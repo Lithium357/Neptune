@@ -1,0 +1,119 @@
+# Neptune Milestone 0 measured results
+
+Measured locally on December 4, 2026. Target: Minecraft 1.21.10 / Fabric / JDK 21. All entries below distinguish the actual exercised behavior from broader V1 objectives. No 20 TPS, 60 FPS, or full-world memory claim is made.
+
+## Environment and commands
+
+Java: Temurin 21.0.13.1+2. Gradle wrapper: 8.14.3 with verified distribution SHA-256. Loom: 1.11.8. Loader: 0.20.1. Fabric API: 0.138.4+1.21.10. Yarn: 1.21.10+build.3. LWJGL: 3.3.3. Dependency locks are checked in.
+
+OpenCL/clinfo identifies Radeon RX 7800 XT / gfx1101, driver 3686.0 (PAL,LC), device OpenCL 2.0, OpenCL C 2.0, platform OpenCL 2.1, compiler available, and 17,163,091,968 bytes reported global device memory. The CPU/RAM hardware target is the user's Ryzen 5 5600 / 32 GiB specification; this checkpoint does not independently measure installed total system RAM.
+
+Executed from the project with JAVA_HOME pointing to Java 21 and a workspace-local GRADLE_USER_HOME:
+
+```text
+gradlew.bat --no-daemon --console=plain --write-locks build runClientGameTest computeBenchmark computeCpuBenchmark computeInvalidDeviceBenchmark computeMissingRuntimeBenchmark -Pelements=1048576
+gradlew.bat --no-daemon --console=plain --write-locks build runClientGameTest productionServerSmoke
+gradlew.bat --no-daemon --console=plain build computeBenchmark computeCpuBenchmark computeInvalidDeviceBenchmark computeMissingRuntimeBenchmark productionServerSmoke -Pelements=1048576
+```
+
+The second run corrects a test-only simulation-distance option from unsupported 4 to supported 5. The last run gives CPU and GPU equal warmups and verifies the locked build. The final client run uses view distance 2 and simulation distance 5; it is not an ordinary-settings performance benchmark.
+
+## Build and automated tests
+
+The exact-version Fabric fixture built successfully, followed by the Neptune project. Seven JUnit tests pass with zero failures/errors: five compute tests (stable hash/order behavior, missing-native recovery, runtime-device recovery, CPU-only isolation, invalid options) and two configuration persistence/validation tests. Test XML is retained in `evidence/TEST-*.xml`.
+
+The Gradle wrapper downloaded and verified its distribution. The lockfile covers resolved project dependencies. The release contains common/client entrypoints and four nested LWJGL core/OpenCL/native JARs with distinct Fabric IDs. Test-mod classes are excluded.
+
+The production Fabric server launcher loaded the actual remapped Neptune JAR and its nested dependencies on Minecraft 1.21.10, reached the common entrypoint, and stopped normally at the unaccepted EULA gate. `eula=false` remained in place. This proves packaged initialization and server-side class safety, not a running dedicated world or external-player connection. First launch also emitted the normal missing server.properties diagnostic before creating defaults.
+
+## Height codec
+
+The official server bundle matched published SHA-1 `95495a7f485eedd84ce928cef5e223b757d2f764`. A standalone Java 21 probe bootstrapped the real dimension codec and tested modified copies of the bundled overworld JSON. All ten cases and constant assertions passed:
+
+| Case | Result |
+| --- | --- |
+| Vanilla min_y -64, height 384 | Accepted |
+| min_y -2032, height 4064 | Accepted |
+| height 4080 | Rejected |
+| min_y -2048 | Rejected |
+| min_y 2016, height 16 | Accepted |
+| min_y 2032, height 16 | Rejected |
+| height 0 | Rejected |
+| height 17 | Rejected |
+| min_y 1 | Rejected |
+| logical_height 17 with height 16 | Rejected |
+
+The maximum unmodified dimension span is 4064, reaching Y -2032 through 2031 inclusive. The ordinary overworld is 384 blocks high, ending at Y 319. Reproduce the standalone diagnostic with `tools/Test-Height.ps1 -JavaHome <jdk21> -CachePath <cache>`; it downloads the official artifact and validates the published checksum. Raw results: `evidence/height-probe.txt`.
+
+## Actual Minecraft client and disk persistence
+
+`runClientGameTest` launched Minecraft 1.21.10 with Neptune's common/client entrypoints and an integrated server. The final suite passed. It created the selectable Neptune technical preset with seed 1313165396, then exercised:
+
+- Actual world bounds -2032..2031; rejection immediately below/above the bounds.
+- On-demand flat terrain layers: bedrock at -2032, surface grass at -1, air at 0.
+- Glowstone at exactly -2032 and sea lantern at exactly 2031.
+- WORLD_SURFACE heightmap value 2032 after placement and after reopening.
+- Block-light level 15 at both emitters and propagation into the lower chamber.
+- Client reception of both extreme block states through integrated-server networking, before and after reopening.
+- Screenshots of the rendered upper marker and lower chamber after reload; images were visually inspected.
+- Two no-gravity armor stands near opposite extremes, still present after ticks and disk reload.
+- Water sources and scheduled horizontal flowing water in bounded basins near both extremes, before and after reload.
+- A lower chest with an item, including retained block-entity inventory after reload.
+- One-block structure-template placement at both extremes and retained placed blocks after reload.
+- Vanilla Nether/End dimension bounds, the 250000-block border, persisted foundation metadata, and region-file existence.
+- Actual world/server close followed by a fresh integrated-server instance opening the same disk save. This is not an in-memory NBT-only roundtrip.
+
+The final diagnostic save contains 31 files totaling 4,136,741 bytes; region files total 4,128,768 bytes. See `evidence/test-world-storage.json`. This highly compressible flat test save does not estimate final terrain storage or whole-world cost.
+
+During deliberate test setup/forced saving, Minecraft logged 2.677 seconds / 53 ticks behind in the final client run; earlier runs logged approximately 3.5–3.8 seconds. These are observed stalls, not acceptable-performance claims. There is no long gameplay, frame-time distribution, ordinary render-distance, survival, or remote dedicated-network benchmark yet.
+
+Evidence: `evidence/packaged-smoke-and-client.txt`, `evidence/final-verification.txt`, `evidence/screenshots/`, and `evidence/foundation-world-metadata.json`. Terrain generation here means the flat diagnostic generator. Structure coverage means a tiny template, not all vanilla structures or their geographic placement. Entity coverage means armor stands, not all mobs or player physics.
+
+## Java CPU/OpenCL correctness and timings
+
+The actual Java backend compiled an OpenCL C 1.2 uint coordinate-hash kernel on the RDNA3 GPU. Every result matched Java unsigned-shift/overflow semantics. Inputs include positive/negative 32-bit values. Fixed seed: 1313165396. Both CPU and selected backend receive three warmups, followed by seven measured samples; medians are reported. Every selected output is checked in every warmup/sample.
+
+Final run, 1,048,576 elements:
+
+| Measurement | Median |
+| --- | ---: |
+| CPU host batch | 1.125500 ms |
+| OpenCL host batch | 3.108000 ms |
+| GPU upload event | 0.365960 ms |
+| GPU kernel event | 0.015920 ms |
+| GPU download event | 0.576040 ms |
+| Peak explicitly allocated GPU buffers in this batch | 8,388,608 bytes (8 MiB) |
+
+Host batch timing includes per-batch native buffer creation, copying and dispatch/readback; it excludes backend/context/program initialization and the subsequent correctness comparison. Event timings do not sum to complete host time. Allocated GPU buffer bytes exclude driver/context/compiler memory. Neither process peak RSS nor full GPU memory usage was measured.
+
+The end-to-end GPU batch is slower than CPU for this simple hash. Kernel speed alone does not establish useful application acceleration. This result supports batching and persistent intermediate data for future, more computationally intensive workloads; it does not justify offloading every small task. No floating-point/erosion/noise or terrain density algorithm has been validated yet.
+
+The earlier 65536-element Java run also matched every output (CPU 0.446600 ms vs OpenCL host 0.718100 ms), but used only selected-backend warmups and is retained as historical evidence in `evidence/neptune-build.txt`. Use the final equal-warmup run for the comparison above. Preliminary native smoke evidence is retained in `evidence/opencl-smoke.json` and `evidence/clinfo.txt`; the Java benchmark supersedes that host probe.
+
+## Graceful unsupported configurations
+
+Real standalone processes verified all three paths:
+
+| Command task | Observed behavior |
+| --- | --- |
+| computeCpuBenchmark | CPU explicitly selected; OpenCL not loaded; correct results |
+| computeInvalidDeviceBenchmark | Device 9999 rejected with found-device count; CPU selected; correct results |
+| computeMissingRuntimeBenchmark | Deliberately nonexistent ICD library reported as unavailable; CPU selected; correct results |
+
+The missing-runtime process emits LWJGL's expected library diagnostic; the process still completes successfully using CPU. Unit tests additionally inject a runtime device failure, verify cleanup, and verify whole-batch CPU retry. Real hardware loss was not induced.
+
+Final build/compute/package evidence: `evidence/checkpoint-build-and-compute.txt`.
+
+## Environment limitation
+
+Two initial sandboxed Loom builds failed with ReadOnlyFileSystemException. An independent Java ZIP test reported writable=false/readOnly=true inside the sandbox, then writable=true/readOnly=false outside it. Automatically approved outside-sandbox builds succeeded using only local project outputs/caches. The failed build log is preserved. This is not a Minecraft version incompatibility.
+
+## Primary sources
+
+- [Fabric 1.21.9/1.21.10 development notes](https://www.fabricmc.net/2025/09/23/1219.html).
+- [Exact-version Loader metadata](https://meta.fabricmc.net/v2/versions/loader/1.21.10) and [Yarn metadata](https://meta.fabricmc.net/v2/versions/yarn/1.21.10).
+- [Fabric API versions](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml).
+- [Mojang manifest](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json); exact server artifact URL/checksum captured in `evidence/compatibility.json`.
+- [1.21.10 DimensionType API](https://maven.fabricmc.net/docs/yarn-1.21.10%2Bbuild.3/net/minecraft/world/dimension/DimensionType.html). Numeric bounds were established against the actual game artifact.
+- [Fabric automated testing](https://docs.fabricmc.net/1.21.10/develop/automatic-testing); exact API/source artifacts were inspected locally for test integration.
+- [Khronos OpenCL specification](https://registry.khronos.org/OpenCL/specs/unified/html/OpenCL_API.html) and [LWJGL guide](https://www.lwjgl.org/guide).

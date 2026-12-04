@@ -1,0 +1,9 @@
+{
+  "Passed": true,
+  "Elements": 65536,
+  "Mismatches": 0,
+  "BuildMilliseconds": 858.6999,
+  "DispatchAndReadbackMilliseconds": 20.1672,
+  "OpenClCStandard": "CL1.2",
+  "TimestampUtc": "2026-12-04T15:05:30.4482380Z"
+}

@@ -1,0 +1,88 @@
+plugins {
+    id 'fabric-loom' version '1.11.8'
+}
+
+version = '0.1.0-milestone0'
+group = 'dev.neptune'
+base { archivesName = 'neptune' }
+
+repositories { mavenCentral() }
+dependencyLocking { lockAllConfigurations() }
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.10'
+    mappings 'net.fabricmc:yarn:1.21.10+build.3:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.138.4+1.21.10'
+    productionRuntimeMods 'net.fabricmc.fabric-api:fabric-api:0.138.4+1.21.10'
+    implementation include('org.lwjgl:lwjgl:3.3.3')
+    implementation include('org.lwjgl:lwjgl-opencl:3.3.3')
+    runtimeOnly include('org.lwjgl:lwjgl:3.3.3:natives-windows')
+    runtimeOnly include('org.lwjgl:lwjgl:3.3.3:natives-linux')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+test { useJUnitPlatform() }
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        neptune {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+    runs {
+        client { vmArg '-Xmx4G' }
+        server { vmArg '-Xmx4G' }
+    }
+}
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'neptune-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = false
+    }
+}
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+}
+tasks.register('computeBenchmark', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.ComputeBenchmark'
+    args = [providers.gradleProperty('computeMode').getOrElse('auto'),
+            providers.gradleProperty('deviceIndex').getOrElse('0'),
+            providers.gradleProperty('elements').getOrElse('65536')]
+}
+tasks.register('computeCpuBenchmark', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.ComputeBenchmark'
+    args 'cpu', '0', '65536'
+}
+tasks.register('computeInvalidDeviceBenchmark', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.ComputeBenchmark'
+    args 'auto', '9999', '65536'
+}
+tasks.register('computeMissingRuntimeBenchmark', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.ComputeBenchmark'
+    systemProperty 'org.lwjgl.opencl.libname', 'neptune_deliberately_missing_opencl_runtime'
+    args 'auto', '0', '65536'
+}
+tasks.register('productionServerSmoke', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+    installerVersion = '1.1.0'
+    runDir = layout.buildDirectory.dir('run/productionServer')
+    jvmArgs.add('-Xmx2G')
+    doFirst {
+        def eulaFile = runDir.file('eula.txt').get().asFile
+        if (eulaFile.exists() && eulaFile.text.readLines().any { it.trim() == 'eula=true' }) {
+            throw new GradleException('Production smoke requires an unaccepted EULA and must stop before opening a server.')
+        }
+    }
+}

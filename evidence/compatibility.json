@@ -1,0 +1,19 @@
+{
+  "checkedDate": "2026-12-04",
+  "minecraft": "1.21.10",
+  "javaRequired": 21,
+  "loader": "0.20.1",
+  "yarn": "1.21.10+build.3",
+  "fabricApi": "0.138.4+1.21.10",
+  "loom": "1.11.8",
+  "gradle": "8.14.3",
+  "serverUrl": "https://piston-data.mojang.com/v1/objects/95495a7f485eedd84ce928cef5e223b757d2f764/server.jar",
+  "serverSha1Expected": "95495a7f485eedd84ce928cef5e223b757d2f764",
+  "serverSha1Actual": "95495a7f485eedd84ce928cef5e223b757d2f764",
+  "sources": [
+    "https://meta.fabricmc.net/v2/versions/loader/1.21.10",
+    "https://meta.fabricmc.net/v2/versions/yarn/1.21.10",
+    "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml",
+    "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
+  ]
+}

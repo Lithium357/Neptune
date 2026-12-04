@@ -1,0 +1,9 @@
+{
+  "description": "Disposable flat M0 integration test world after close/reopen; not geographic initialization",
+  "seed": 1313165396,
+  "minY": -2032,
+  "height": 4064,
+  "fileCount": 31,
+  "totalFileBytes": 4136741.0,
+  "regionFileBytes": 4128768.0
+}

@@ -1,0 +1,11 @@
+[08:13:35] [main/INFO]: [STDOUT]: PASS: vanilla overworld (accepted=true)
+[08:13:35] [main/INFO]: [STDOUT]: PASS: maximum legal span (accepted=true)
+[08:13:35] [main/INFO]: [STDOUT]: PASS: over maximum height (accepted=false)
+[08:13:35] [main/INFO]: [STDOUT]: PASS: below minimum y (accepted=false)
+[08:13:35] [main/INFO]: [STDOUT]: PASS: highest legal section (accepted=true)
+[08:13:35] [main/INFO]: [STDOUT]: PASS: top beyond maximum y (accepted=false)
+[08:13:35] [main/INFO]: [STDOUT]: PASS: zero height (accepted=false)
+[08:13:35] [main/INFO]: [STDOUT]: PASS: unaligned height (accepted=false)
+[08:13:35] [main/INFO]: [STDOUT]: PASS: unaligned minimum (accepted=false)
+[08:13:35] [main/INFO]: [STDOUT]: PASS: logical height above height (accepted=false)
+[08:13:35] [main/INFO]: [STDOUT]: PASS: 10 codec boundary cases; height=4064, min_y=-2032, max_y=2031
