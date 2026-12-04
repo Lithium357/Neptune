@@ -18,7 +18,7 @@ The current compute contract exposes coordinate hashing, the M0 validation workl
 
 ## Compute
 
-LWJGL 3.3.3 matches Minecraft's bundled version. Core, Windows/Linux core natives, and OpenCL bindings are nested into the mod for dedicated-server availability. The system graphics driver supplies the OpenCL ICD/compiler. No CUDA or driver installation is assumed.
+LWJGL 3.3.3 matches Minecraft's bundled version. Core, Windows/Linux core natives, and OpenCL bindings are nested into the mod for dedicated-server availability. The drop-in distribution also nests Fabric API 0.138.4+1.21.10, preserving its own nested modules and metadata. Fabric Loader resolves those dependencies recursively. Fabric Loader itself remains a launcher installation. The system graphics driver supplies the OpenCL ICD/compiler. No CUDA or driver installation is assumed.
 
 Enumeration records device/vendor/version/driver, memory/allocation limits and compiler availability. Properties select auto/opencl/cpu, device index and memory budget. CPU mode does not load OpenCL. Missing native libraries, unsupported drivers, invalid devices, kernel build errors and runtime compute failures report the reason and select/retry CPU. Correctness mismatches fail the benchmark.
 

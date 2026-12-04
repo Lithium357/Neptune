@@ -2,12 +2,17 @@
   "id": "neptune",
   "version": "0.1.0-milestone0",
   "minecraft": "=1.21.10",
-  "sha256": "85f9fc8c2aab0518110b3a35a690181651ce61beaf91ce24d65e00882e8947e1",
+  "sha256": "f5ea830b0d64bb890254dc396d4543294059a10a18fe66ab23a2b61d4cfaf597",
   "testClassesExcluded": true,
   "nestedLibraries": [
+    "fabric-api-0.138.4+1.21.10.jar",
     "lwjgl-3.3.3-natives-linux.jar",
     "lwjgl-3.3.3-natives-windows.jar",
     "lwjgl-3.3.3.jar",
     "lwjgl-opencl-3.3.3.jar"
-  ]
+  ],
+  "recommendedArtifact": "neptune-0.1.0-milestone0-all-in-one.jar",
+  "compatibilityCopy": "neptune-0.1.0-milestone0.jar",
+  "separateFabricApiRequired": false,
+  "fabricLoaderProfileRequired": "0.20.1"
 }

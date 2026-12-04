@@ -22,7 +22,7 @@ The second run corrects a test-only simulation-distance option from unsupported 
 
 The exact-version Fabric fixture built successfully, followed by the Neptune project. Seven JUnit tests pass with zero failures/errors: five compute tests (stable hash/order behavior, missing-native recovery, runtime-device recovery, CPU-only isolation, invalid options) and two configuration persistence/validation tests. Test XML is retained in `evidence/TEST-*.xml`.
 
-The Gradle wrapper downloaded and verified its distribution. The lockfile covers resolved project dependencies. The release contains common/client entrypoints and four nested LWJGL core/OpenCL/native JARs with distinct Fabric IDs. Test-mod classes are excluded.
+The Gradle wrapper downloaded and verified its distribution. The lockfile covers resolved project dependencies. The release contains common/client entrypoints and four nested LWJGL core/OpenCL/native JARs with distinct Fabric IDs. The later all-in-one packaging also nests the complete Fabric API JAR as a fifth dependency. Test-mod classes are excluded.
 
 The production Fabric server launcher loaded the actual remapped Neptune JAR and its nested dependencies on Minecraft 1.21.10, reached the common entrypoint, and stopped normally at the unaccepted EULA gate. `eula=false` remained in place. This proves packaged initialization and server-side class safety, not a running dedicated world or external-player connection. First launch also emitted the normal missing server.properties diagnostic before creating defaults.
 
@@ -109,6 +109,8 @@ Final build/compute/package evidence: `evidence/checkpoint-build-and-compute.txt
 Two initial sandboxed Loom builds failed with ReadOnlyFileSystemException. An independent Java ZIP test reported writable=false/readOnly=true inside the sandbox, then writable=true/readOnly=false outside it. Automatically approved outside-sandbox builds succeeded using only local project outputs/caches. The failed build log is preserved. This is not a Minecraft version incompatibility.
 
 ## Primary sources
+
+Packaging follow-up, December 4: `build productionServerSmoke --write-locks` succeeded with Fabric API included inside Neptune and no separate productionRuntimeMods API dependency. All seven unit tests passed again. The production Loader dependency tree shows Fabric API and its modules nested beneath Neptune, followed by the four LWJGL dependencies; Neptune initialized and the process stopped with eula=false. Evidence: `evidence/all-in-one-packaging.txt`. Both release filenames now contain the same all-in-one bytes; install only one. This follow-up checks packaging/initialization and does not repeat the world or performance benchmarks.
 
 - [Fabric 1.21.9/1.21.10 development notes](https://www.fabricmc.net/2025/09/23/1219.html).
 - [Exact-version Loader metadata](https://meta.fabricmc.net/v2/versions/loader/1.21.10) and [Yarn metadata](https://meta.fabricmc.net/v2/versions/yarn/1.21.10).
