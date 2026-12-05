@@ -41,4 +41,13 @@ class NeptuneConfigTest {
         assertEquals(8, settings.cacheMiB());
         assertEquals(2, settings.workers());
     }
+    @Test
+    void vegetationWriteBudgetIsConfigurableAndInvalidBudgetsFail() throws Exception {
+        Path path = directory.resolve("vegetation.properties");
+        assertEquals(65536, NeptuneConfig.load(path).maximumVegetationWrites());
+        Files.writeString(path, "vegetation.maximumPlannedWrites=4096\n");
+        assertEquals(4096, NeptuneConfig.load(path).maximumVegetationWrites());
+        Files.writeString(path, "vegetation.maximumPlannedWrites=0\n");
+        assertThrows(IllegalArgumentException.class, () -> NeptuneConfig.load(path));
+    }
 }

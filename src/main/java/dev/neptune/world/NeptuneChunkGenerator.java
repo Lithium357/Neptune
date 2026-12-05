@@ -48,10 +48,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 public final class NeptuneChunkGenerator extends ChunkGenerator {
-    public static final int DATA_VERSION = 2;
+    public static final int DATA_VERSION = 3;
     public static final MapCodec<NeptuneChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
         .xmap(NeptuneChunkGenerator::new, generator -> generator.biomeSource);
     private volatile CompletableFuture<NeptuneWorldRuntime> runtime;
+    private volatile java.util.List<net.minecraft.world.gen.feature.util.PlacedFeatureIndexer.IndexedFeatures> vegetationIndices;
     private final java.util.concurrent.atomic.LongAdder assembledChunks = new java.util.concurrent.atomic.LongAdder();
     private final java.util.concurrent.atomic.LongAdder geologyVoxels = new java.util.concurrent.atomic.LongAdder();
     private final java.util.concurrent.atomic.LongAdder visitedVoxels = new java.util.concurrent.atomic.LongAdder();
@@ -283,6 +284,64 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
         return Blocks.AIR.getDefaultState();
     }
 
+    private synchronized java.util.List<net.minecraft.world.gen.feature.util.PlacedFeatureIndexer.IndexedFeatures> vegetationIndices() {
+        if (vegetationIndices == null) {
+            vegetationIndices = net.minecraft.world.gen.feature.util.PlacedFeatureIndexer.collectIndexedFeatures(
+                List.copyOf(biomeSource.getBiomes()), entry -> getGenerationSettings(entry).getFeatures(), true);
+        }
+        return vegetationIndices;
+    }
+    public boolean isPlannedVegetation(net.minecraft.world.gen.feature.PlacedFeature feature) {
+        var stages = vegetationIndices();
+        int stage = net.minecraft.world.gen.GenerationStep.Feature.VEGETAL_DECORATION.ordinal();
+        return stage < stages.size() && stages.get(stage).features().contains(feature);
+    }
+    @Override public void generateFeatures(net.minecraft.world.StructureWorldAccess world, Chunk chunk, StructureAccessor structures) {
+        super.generateFeatures(world, chunk, structures);
+        if (!(world instanceof ChunkRegion region)) { throw new IllegalArgumentException("Neptune vegetation requires a generation region"); }
+        var stages = vegetationIndices();
+        int stage = net.minecraft.world.gen.GenerationStep.Feature.VEGETAL_DECORATION.ordinal();
+        if (stage >= stages.size()) { return; }
+        var indexed = stages.get(stage);
+        var biomes = new java.util.HashSet<net.minecraft.registry.entry.RegistryEntry<net.minecraft.world.biome.Biome>>();
+        var owner = chunk.getPos();
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (var section : region.getChunk(owner.x + dx, owner.z + dz).getSectionArray()) {
+                    section.getBiomeContainer().forEachValue(biomes::add);
+                }
+            }
+        }
+        biomes.retainAll(biomeSource.getBiomes());
+        var selected = new java.util.TreeSet<Integer>();
+        for (var biome : biomes) {
+            var features = getGenerationSettings(biome).getFeatures();
+            if (stage < features.size()) {
+                features.get(stage).forEach(entry -> selected.add(indexed.indexMapping().applyAsInt(entry.value())));
+            }
+        }
+        var plan = new VegetationPlanWorld(region, this, chunk, structures);
+        var random = new ChunkRandom(new net.minecraft.util.math.random.Xoroshiro128PlusPlusRandom(world.getSeed()));
+        var origin = owner.getStartPos().withY(getMinimumY());
+        long seed = random.setPopulationSeed(world.getSeed(), origin.getX(), origin.getZ());
+        for (int index : selected) {
+            random.setDecoratorSeed(seed, index, stage);
+            indexed.features().get(index).generate(plan, this, random, origin);
+        }
+        plan.commit();
+    }
+
+    BlockState referenceBlockState(int x, int y, int z) {
+        if (y < getMinimumY() || y >= getMinimumY() + getWorldHeight()) { return Blocks.VOID_AIR.getDefaultState(); }
+        var model = model(); var column = column(x, z); var surface = surface(x, z);
+        BlockState rock = Blocks.STONE.getDefaultState();
+        if (y <= column.bed() && (y < column.bed() - 3 || column.ice() != Integer.MIN_VALUE
+            || column.bed() > getSeaLevel() + 900 || column.sample().roughness() > 300)) {
+            var geology = geologyAt(model, column, x, z);
+            rock = ROCKS[geology.at(x, y, z, getSeaLevel(), model.settings.seed()).ordinal()];
+        }
+        return state(model, column, surface, x, y, z, rock);
+    }
     @Override public void buildSurface(ChunkRegion region, StructureAccessor structures, NoiseConfig noise, Chunk chunk) {
         // Geological and surface palettes are assembled together during populateNoise.
     }
@@ -304,12 +363,15 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
         while (top >= getMinimumY() && !type.getBlockPredicate().test(state(model(), column, surface, x, top, z, Blocks.STONE.getDefaultState()))) { top--; }
         return Math.min(world.getTopYInclusive() + 1, top + 1);
     }
+    private GeologyReference.Column geologyAt(NeptuneWorldRuntime model, Column column, int x, int z) {
+        int[] context = new int[GeoField.COUNT]; model.plan.sample(x, z, context, 0);
+        return GeologyReference.prepare(x, z, new int[]{column.bed(), column.sample().waterLevel(), column.sample().accumulation(), column.sample().temperature(),
+            column.sample().precipitation(), context[2], context[5], context[6], context[9], context[3], context[10], context[8]}, 0, getSeaLevel(), model.settings.seed());
+    }
     @Override public VerticalBlockSample getColumnSample(int x, int z, HeightLimitView world, NoiseConfig noise) {
         var model = model(); var column = column(x, z);
         var surface = surface(x, z);
-        int[] context = new int[GeoField.COUNT]; model.plan.sample(x, z, context, 0);
-        var geology = GeologyReference.prepare(x, z, new int[]{column.bed(), column.sample().waterLevel(), column.sample().accumulation(), column.sample().temperature(),
-            column.sample().precipitation(), context[2], context[5], context[6], context[9], context[3], context[10], context[8]}, 0, getSeaLevel(), model.settings.seed());
+        var geology = geologyAt(model, column, x, z);
         var states = new BlockState[getWorldHeight()];
         for (int index = 0; index < states.length; index++) {
             int y = getMinimumY() + index;

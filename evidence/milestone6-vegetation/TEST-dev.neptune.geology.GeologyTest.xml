@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.geology.GeologyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-05T20:43:21.094Z" hostname="MASONTURLINGTON" time="0.065">
+  <properties/>
+  <testcase name="fullHeightChunkFitsTheBoundedVolumeAndRequestsAreImmutable()" classname="dev.neptune.geology.GeologyTest" time="0.061"/>
+  <testcase name="sedimentsFormThickContinuousLayersAndTheirMetamorphicCounterparts()" classname="dev.neptune.geology.GeologyTest" time="0.001"/>
+  <testcase name="unavailableGpuRetriesTheActualGeologicalVolume()" classname="dev.neptune.geology.GeologyTest" time="0.001"/>
+  <testcase name="volcanicAndSpringMaterialsRespectTheirContexts()" classname="dev.neptune.geology.GeologyTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

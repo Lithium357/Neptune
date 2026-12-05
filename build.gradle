@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.11.8'
 }
 
-version = '0.2.2-development'
+version = '0.3.0-development'
 group = 'dev.neptune'
 base { archivesName = 'neptune' }
 
@@ -79,7 +79,10 @@ if (providers.gradleProperty('memorySmoke').isPresent()) {
 }
 if (providers.gradleProperty('orderSmoke').isPresent()) {
     loom.runs.configureEach {
-        if (name == 'clientGameTest') { vmArg '-Dneptune.test.orderSmoke=true' }
+        if (name == 'clientGameTest') {
+            vmArg '-Dneptune.test.orderSmoke=true'
+            if (providers.gradleProperty('orderResume').isPresent()) { vmArg '-Dneptune.test.orderResume=true' }
+        }
     }
 }
 processResources {

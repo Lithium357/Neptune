@@ -1,0 +1,30 @@
+NEPTUNE 0.3.0 DEVELOPMENT — NATIVE VEGETATION PLANNING
+
+Minecraft Java Edition exactly 1.21.10; Fabric Loader 0.20.1; Java 21.
+Fabric API and required LWJGL/OpenCL/native dependencies are bundled inside.
+
+Close Minecraft and replace the installed Neptune JAR with
+neptune-0.3.0-development-all-in-one.jar. Keep only ONE Neptune JAR installed.
+Create a NEW NORMAL WORLD. This is generation format 3 and deliberately
+rejects format1/2 saves. Keep their older JARs to reopen those worlds.
+The separate 0.2.0-memory-fix artifact supports the original TestWorld1.
+No original save, installed mod or launcher setting was modified by development.
+
+This revision fixes the recorded forest exploration-order failure using native
+vegetation features, stable terrain reads and persisted overlap priorities.
+Both orders produce identical blocks at the tested forest fixture, including
+saving partway and reopening before continuing. Trees/canopies are not clipped
+to chunk boundaries. Other biomes, cave/feature interactions and longer gameplay
+remain under validation; M6 and the later V1 content are not complete.
+
+World bounds stay Y -2032 through +2031, height4064, sea+48.
+The memory guard is retained. With commands, /neptune landmarks gives mountain
+and ocean positions for your actual seed.
+
+Optional config/neptune.properties key:
+vegetation.maximumPlannedWrites=65536
+This limits one native vegetation pass; exceeding it fails explicitly.
+
+The 2 GiB test passed a two-minute distant teleport and save, but render
+pressure still required an announced reduction from6 to4. This is not a
+20TPS/60FPS or long-exploration guarantee.

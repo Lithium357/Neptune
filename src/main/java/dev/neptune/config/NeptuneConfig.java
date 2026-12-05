@@ -9,7 +9,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory) {
+public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites) {
+    public NeptuneConfig {
+        if (maximumVegetationWrites < 1024 || maximumVegetationWrites > 1040384) { throw new IllegalArgumentException("Invalid vegetation write budget"); }
+    }
+    public NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory) {
+        this(compute, generation, regional, surface, clientMemory, 65536);
+    }
     public NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface) {
         this(compute, generation, regional, surface, ClientMemorySettings.defaults());
     }
@@ -59,6 +65,7 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
             properties.setProperty("regional.cacheMiB", "16");
             SurfaceSettings.defaults().write(properties);
             ClientMemorySettings.defaults().write(properties);
+            properties.setProperty("vegetation.maximumPlannedWrites", "65536");
             try (var writer = Files.newBufferedWriter(file)) {
                 properties.store(writer, "Neptune compute and generation settings. Persisted worlds retain their own geographic settings.");
             }
@@ -66,6 +73,7 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
         return new NeptuneConfig(new ComputeOptions(properties.getProperty("compute.mode", "auto"),
             Integer.parseInt(properties.getProperty("compute.deviceIndex", "0")),
             Math.multiplyExact(Long.parseLong(properties.getProperty("compute.memoryBudgetMiB", "64")), 1024 * 1024)),
-            GenerationSettings.fromProperties(properties, 0), RegionalSettings.fromProperties(properties), SurfaceSettings.fromProperties(properties), ClientMemorySettings.fromProperties(properties));
+            GenerationSettings.fromProperties(properties, 0), RegionalSettings.fromProperties(properties), SurfaceSettings.fromProperties(properties), ClientMemorySettings.fromProperties(properties),
+            Integer.parseInt(properties.getProperty("vegetation.maximumPlannedWrites", "65536")));
     }
 }

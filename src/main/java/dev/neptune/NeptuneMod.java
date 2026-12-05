@@ -41,6 +41,7 @@ public final class NeptuneMod implements ModInitializer {
             throw new IllegalStateException("Invalid Neptune configuration", exception);
         }
         NeptuneBlocks.initialize();
+        dev.neptune.world.VegetationOwnership.initialize();
         currentConfig = config;
         Registry.register(Registries.BIOME_SOURCE, Identifier.of(ID, "geographic"), NeptuneBiomeSource.CODEC);
         Registry.register(Registries.CHUNK_GENERATOR, Identifier.of(ID, "geographic"), NeptuneChunkGenerator.CODEC);

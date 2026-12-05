@@ -1,0 +1,10 @@
+{
+  "version": "0.3.0-development",
+  "minecraft": "=1.21.10",
+  "nestedJars": 5,
+  "normalPreset": true,
+  "planningMixin": true,
+  "testClassExcluded": true,
+  "bytes": 4129805,
+  "sha256": "b0e65847b9614a216f28cb17b707cc1a203049b3dbae8f8121e574e36177640b"
+}

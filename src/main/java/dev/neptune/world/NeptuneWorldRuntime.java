@@ -43,6 +43,7 @@ public final class NeptuneWorldRuntime implements AutoCloseable {
     public final ThreadPoolExecutor workers;
     public final BlockPos spawn;
     public final SurfaceSettings surfaceSettings;
+    public final int maximumVegetationWrites;
 
     private record SavedSettings(int format, String minecraft, int chunkVersion, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface) { }
     private static final class Session {
@@ -87,6 +88,7 @@ public final class NeptuneWorldRuntime implements AutoCloseable {
 
     private NeptuneWorldRuntime(Path directory, NeptuneConfig config, long seed) throws IOException {
         long start = System.nanoTime();
+        maximumVegetationWrites = config.maximumVegetationWrites();
         Files.createDirectories(directory);
         Path manifest = directory.resolve("world-settings.json");
         SavedSettings saved;

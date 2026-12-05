@@ -1,0 +1,29 @@
+{
+  "minecraft": "1.21.10",
+  "modVersion": "0.3.0-development",
+  "chunkVersion": 3,
+  "seed": 1313165396,
+  "requestedChunkRegion": "5x5 forward vs reverse",
+  "comparedInnerChunks": 9,
+  "statesPerWorld": 9363456,
+  "exactFingerprintsMatch": true,
+  "differences": 0,
+  "naturalLogBlocks": 362,
+  "interruptedSaveAfterRequests": 12,
+  "exactOwnershipReloadChunks": 23,
+  "plantSupportCheckPassed": true,
+  "unitTests": 71,
+  "networkSynchronizationDisabled": false,
+  "hashes": {
+    "1098,1290": "289cff5f4cfa6de130a7b1f84ef3886a76fca794724b6c27ba4fca034c29e4e9",
+    "1099,1290": "5c2bb60880e7dd615fc6a09b4e009956f9df42b14f31cb7c4527c753b9aacec8",
+    "1100,1290": "90aa233efd4c6802e6772ffc7a18f9822a6efaf3a48f34e2bf96870ee21c61f9",
+    "1098,1291": "257fa4bafd32ab35ce45cedf28a09382294b467f46f1b298269a8153e1e62de2",
+    "1099,1291": "469d311b8ab808bf06b6a0a6b9a7282d5d29ab31c0eea176a2dfc2770405c51a",
+    "1100,1291": "8ed71d9f4949b17e42e8eaf4eadf40e68222b9ef4288844e4ebd8b2d37ba0d5a",
+    "1098,1292": "a9dd7458260ed2a9d376b310da05a397e13e449cefc507a1f980ae64d8e65ba9",
+    "1099,1292": "944a4a13a52968a4857b1a1528782dd6f8f6da99d4e670f71e049b2530ae841d",
+    "1100,1292": "fe082c3a11a94605ab5e8fb1f5b8c201cae5f78d3855f6bcf10aea5152c86fe6"
+  },
+  "limitations": "One forest seed/region; other biomes, structures, cave/non-vegetation interactions, entities and NBT not comprehensively verified"
+}

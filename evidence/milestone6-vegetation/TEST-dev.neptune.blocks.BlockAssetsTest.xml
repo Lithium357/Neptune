@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.blocks.BlockAssetsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-05T20:43:13.973Z" hostname="MASONTURLINGTON" time="2.284">
+  <properties/>
+  <testcase name="everySelectedBlockHasCompleteModelsLootTranslationAndAcquisitionData()" classname="dev.neptune.blocks.BlockAssetsTest" time="2.278"/>
+  <testcase name="snowHazardHasDistinctTexturePatternAndBrightness()" classname="dev.neptune.blocks.BlockAssetsTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -52,10 +52,20 @@ The Fabric GameTest synchronization watchdog recurred on December 5 during a fas
 
 Version-2's actual 2 GiB hold passed saving and preference restoration, but sustained heap pressure reduced render distance 6 to 4 to 3. This is a recovery result, not proof of ordinary-distance performance. Keep investigating aggregate memory, long exploration and main-thread stalls rather than treating increasingly small view distance as the final performance solution.
 
-## Confirmed exploration-order nondeterminism
+## Algorithm2 exploration-order baseline
 
 The new actual-world order regression disproves whole-chunk determinism. Two same-seed worlds requesting a completed 5x5 forest region in opposite orders yielded 299 versus 319 log blocks and different hashes in all nine inner chunks. Exact block diagnostics later found 6868 differences, none below local bed minus five. With the bounded allocation change, a repeat found 6221 surface/vegetation differences, again none below that depth; feature indices matched. This localizes the sampled failure but does not establish a complete cause. Native vegetation interactions/ownership require further investigation. Do not remove trees or other vanilla survival content to make the test pass.
 
-Run `gradlew.bat runClientGameTest -PorderSmoke` to reproduce; it currently exits nonzero on its comparison assertion. This is an intentional failing acceptance diagnostic, not a passing test or a production crash. Default normal-world and memory tests are separate. M6 cannot be marked complete until this requirement is resolved and broader regions/seeds are verified. The allocation optimization does not fix this issue.
+Under algorithm2, `gradlew.bat runClientGameTest -PorderSmoke` exited nonzero on its comparison assertion; the algorithm3 forest fix below supersedes that result. This is an intentional failing acceptance diagnostic, not a passing test or a production crash. Default normal-world and memory tests are separate. M6 cannot be marked complete until this requirement is resolved and broader regions/seeds are verified. The allocation optimization does not fix this issue.
 
 The bounded-assembly 2 GiB test passes the two-minute hold, save and preference restoration, but still reduces view6 to4 to3 under sustained pressure. Eliminating unused classification buffers is insufficient to establish comfortable 2 GiB gameplay. Keep the announced guard and continue aggregate memory/long-exploration profiling; do not present lower voxel counts as proof of process-memory or frame-time targets.
+
+## Forest order failure corrected in algorithm3
+
+The prior failing forest fixture now passes with retained native vegetation: same362 log blocks and exact nine-chunk hashes in both orders. Saving midway and reopening retains exact priorities in23 real chunks before completing the same result; natural plant support checks pass. Persistent chunk priorities replace order-dependent neighbor influence for the vegetation pass. This is a demonstrated fix for the sampled forest region, not a whole-world determinism guarantee.
+
+This revision uses chunk algorithm3 / mod0.3.0 and needs a new Normal development world; algorithms1/2 are rejected. Retain the separate older JARs for those saves. Structure boxes are protected, but broad natural-structure validation is still pending. The reference planning terrain excludes other native feature mutations and some underground interactions; cave vegetation and non-vegetation feature overlap need expanded tests. Natural bee/block-entity lifecycle, all biome families, serialization under abrupt interruption and longer exploration remain unverified.
+
+The first planning regression was interrupted by the known Fabric GameTest packet watchdog on the second world join. It is retained as milestone6-vegetation-planning-first.txt. Subsequent order/interrupted/normal tests passed with synchronization enabled; the harness-repeatability issue is not declared eliminated.
+
+The final algorithm3 2 GiB stress run passed hold/save/preference restoration but still reduced render6 to4. Whole-process memory, stable ordinary render distances, TPS/FPS and long sessions remain unverified. The historical crashSave option targets the original algorithm1 reproduction; use its compatible branch/artifact, not the current algorithm3 runtime, for that snapshot.

@@ -25,8 +25,12 @@ public final class GenerationOrderTest implements FabricClientGameTest {
             client.options.getSimulationDistance().setValue(5);
         });
         Map<String, String> reference = null;
+        boolean resume = Boolean.getBoolean("neptune.test.orderResume");
         for (int pass = 0; pass < 2; pass++) {
             boolean reverse = pass == 1;
+            net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
+            var persisted = new LinkedHashMap<String, int[]>();
+            Map<String, String> hashes = null;
             try (var game = context.worldBuilder().adjustSettings(creator -> {
                 creator.setWorldName("Neptune Generation Order " + (reverse ? "Reverse" : "Forward"));
                 creator.setSeed("1313165396");
@@ -34,43 +38,84 @@ public final class GenerationOrderTest implements FabricClientGameTest {
                 creator.setWorldType(creator.getNormalWorldTypes().stream().filter(type -> type.preset().getKey().orElseThrow().getValue()
                     .equals(Identifier.ofVanilla("normal"))).findFirst().orElseThrow());
             }).create()) {
+                save = game.getWorldSave();
                 game.getServer().runCommand("gamerule randomTickSpeed 0");
-                game.getServer().runOnServer(server -> {
-                    require(server.getOverworld().getGameRules().getInt(GameRules.RANDOM_TICK_SPEED) == 0, "Random growth disabled for generation comparison");
-                    var world = server.getOverworld();
-                    var generator = (NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator();
-                    String features = featureOrder(world, generator);
-                    if (referenceFeatureOrder == null) { referenceFeatureOrder = features; }
-                    require(referenceFeatureOrder.equals(features), "Biome/feature indexing changed between identical worlds");
-                    NeptuneMod.LOGGER.info("ORDER FEATURE INDEX: {}", features);
-                    int cx = (generator.model().spawn.getX() + 512) >> 4;
-                    int cz = (generator.model().spawn.getZ() + 512) >> 4;
-                    long start = System.nanoTime();
-                    for (int step = 0; step < 25; step++) {
-                        int cell = reverse ? 24 - step : step;
-                        world.getChunk(cx + cell % 5 - 2, cz + cell / 5 - 2);
-                    }
-                    NeptuneMod.LOGGER.info("ORDER ASSEMBLY METRICS: {}", generator.assemblyMetrics());
-                    NeptuneMod.LOGGER.info("ORDER GENERATION: reverse={}, 25 full chunks with engine dependency halo, milliseconds={}", reverse, (System.nanoTime() - start) / 1e6);
-                });
-                context.waitTicks(20);
-                var hashes = new LinkedHashMap<String, String>();
-                game.getServer().runOnServer(server -> {
-                    var world = server.getOverworld();
-                    var generator = (NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator();
-                    fingerprint(world, (generator.model().spawn.getX() + 512) >> 4, (generator.model().spawn.getZ() + 512) >> 4, hashes, reverse);
-                });
-                if (reference == null) { reference = hashes; }
-                else { require(reference.equals(hashes), "Exploration-order block states differ: forward=" + reference + ", reverse=" + hashes); }
+                generate(game, reverse, 0, resume && !reverse ? 12 : 25);
+                if (resume && !reverse) {
+                    game.getServer().runOnServer(server -> {
+                        var world = server.getOverworld();
+                        var generator = (NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator();
+                        int cx = (generator.model().spawn.getX() + 512) >> 4, cz = (generator.model().spawn.getZ() + 512) >> 4;
+                        for (int dz = -2; dz <= 2; dz++) {
+                            for (int dx = -2; dx <= 2; dx++) {
+                                var chunk = world.getChunkManager().getChunk(cx + dx, cz + dz, net.minecraft.world.chunk.ChunkStatus.EMPTY, false);
+                                if (chunk != null) {
+                                    var ownership = chunk.getAttached(dev.neptune.world.VegetationOwnership.TYPE);
+                                    if (ownership != null) { persisted.put((cx + dx) + "," + (cz + dz), ownership.packed()); }
+                                }
+                            }
+                        }
+                        require(!persisted.isEmpty(), "Real ownership data exists before the interrupted save");
+                    });
+                } else { hashes = snapshot(context, game, reverse); }
                 game.getServer().runOnServer(server -> server.getOverworld().save(null, true, false));
             }
             context.waitTicks(10);
+            if (resume && !reverse) {
+                try (var reopened = save.open()) {
+                    reopened.getServer().runOnServer(server -> {
+                        var world = server.getOverworld();
+                        persisted.forEach((key, packed) -> {
+                            String[] parts = key.split(",");
+                            var chunk = world.getChunkManager().getChunk(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), net.minecraft.world.chunk.ChunkStatus.EMPTY, true);
+                            var ownership = chunk.getAttached(dev.neptune.world.VegetationOwnership.TYPE);
+                            require(ownership != null && java.util.Arrays.equals(packed, ownership.packed()), "Ownership persisted exactly for " + key);
+                        });
+                        NeptuneMod.LOGGER.info("ORDER OWNERSHIP RELOAD PASS: {} real chunks retain exact packed priorities before resumed generation", persisted.size());
+                    });
+                    generate(reopened, false, 12, 25);
+                    hashes = snapshot(context, reopened, false);
+                }
+                context.waitTicks(10);
+            }
+            if (reference == null) { reference = hashes; }
+            else { require(reference.equals(hashes), "Exploration-order block states differ: forward=" + reference + ", reverse=" + hashes); }
         }
-        NeptuneMod.LOGGER.info("GENERATION ORDER PASS: forward/reverse completed halo, nine full-height inner chunks, exact block-state hashes={}", reference);
+        NeptuneMod.LOGGER.info("GENERATION ORDER PASS: interruptedReload={}, forward/reverse completed halo, nine full-height inner chunks, exact block-state hashes={}", resume, reference);
     }
 
+    private void generate(net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext game, boolean reverse, int startAt, int endAt) {
+        game.getServer().runOnServer(server -> {
+            var world = server.getOverworld();
+            require(world.getGameRules().getInt(GameRules.RANDOM_TICK_SPEED) == 0, "Random growth disabled for generation comparison");
+            var generator = (NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator();
+            String features = featureOrder(world, generator);
+            if (referenceFeatureOrder == null) { referenceFeatureOrder = features; }
+            require(referenceFeatureOrder.equals(features), "Biome/feature indexing changed between identical worlds");
+            NeptuneMod.LOGGER.info("ORDER FEATURE INDEX: {}", features);
+            int cx = (generator.model().spawn.getX() + 512) >> 4, cz = (generator.model().spawn.getZ() + 512) >> 4;
+            long start = System.nanoTime();
+            for (int step = startAt; step < endAt; step++) {
+                int cell = reverse ? 24 - step : step;
+                world.getChunk(cx + cell % 5 - 2, cz + cell / 5 - 2);
+            }
+            NeptuneMod.LOGGER.info("ORDER ASSEMBLY METRICS: {}", generator.assemblyMetrics());
+            NeptuneMod.LOGGER.info("ORDER GENERATION: reverse={}, requests={}..{}, milliseconds={}", reverse, startAt, endAt, (System.nanoTime() - start) / 1e6);
+        });
+    }
+
+    private Map<String, String> snapshot(ClientGameTestContext context, net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext game, boolean compare) {
+        context.waitTicks(20);
+        var hashes = new LinkedHashMap<String, String>();
+        game.getServer().runOnServer(server -> {
+            var world = server.getOverworld();
+            var generator = (NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator();
+            fingerprint(world, (generator.model().spawn.getX() + 512) >> 4, (generator.model().spawn.getZ() + 512) >> 4, hashes, compare);
+        });
+        return hashes;
+    }
     private void fingerprint(ServerWorld world, int cx, int cz, Map<String, String> output, boolean compare) {
-        int logs = 0, index = 0, differences = 0, undergroundDifferences = 0;
+        int logs = 0, index = 0, differences = 0, undergroundDifferences = 0, invalidPlants = 0;
         var histogram = new java.util.TreeMap<String, Integer>();
         if (!compare) { referenceStates = new int[9 * 256 * world.getHeight()]; }
         var pos = new BlockPos.Mutable();
@@ -96,6 +141,10 @@ public final class GenerationOrderTest implements FabricClientGameTest {
                             index++;
                             hash.update((byte) id); hash.update((byte) (id >>> 8)); hash.update((byte) (id >>> 16)); hash.update((byte) (id >>> 24));
                             if (state.isIn(BlockTags.LOGS)) { logs++; }
+                            if (state.getBlock() instanceof net.minecraft.block.PlantBlock && !state.canPlaceAt(world, pos)) {
+                                invalidPlants++;
+                                if (invalidPlants <= 8) { NeptuneMod.LOGGER.info("ORDER INVALID PLANT: {} at {}", state, pos); }
+                            }
                         }
                     }
                 }
@@ -103,6 +152,7 @@ public final class GenerationOrderTest implements FabricClientGameTest {
             }
         }
         NeptuneMod.LOGGER.info("ORDER DIFFERENCES: total={}, below-surface-minus-five={}, histogram={}", differences, undergroundDifferences, histogram);
+        require(invalidPlants == 0, "Natural plants retain valid support, invalid=" + invalidPlants);
         require(logs > 0, "Comparison includes naturally generated trees");
         NeptuneMod.LOGGER.info("ORDER FINGERPRINT: chunks={}, full-height blocks={}, natural log blocks={}, hashes={}", output.size(), 9L * 256 * world.getHeight(), logs, output);
     }
