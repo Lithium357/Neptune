@@ -25,7 +25,7 @@ public final class GeographicWorldTest implements FabricClientGameTest {
     private java.util.Map<String, BlockPos> naturalSurfaces;
 
     @Override public void runTest(ClientGameTestContext context) {
-        if (Boolean.getBoolean("neptune.test.memorySmoke")) { return; }
+        if (Boolean.getBoolean("neptune.test.memorySmoke") || Boolean.getBoolean("neptune.test.orderSmoke")) { return; }
         context.runOnClient(client -> {
             client.options.getViewDistance().setValue(3);
             client.options.getSimulationDistance().setValue(5);
@@ -111,6 +111,7 @@ public final class GeographicWorldTest implements FabricClientGameTest {
                 int floor = world.getTopY(Heightmap.Type.OCEAN_FLOOR, deep.getX(), deep.getZ());
                 require(floor < -1700 && floor > -2032, "Actual deep trench floor with bedrock clearance, got " + floor);
                 oceanFloor = floor;
+                NeptuneMod.LOGGER.info("GEOGRAPHIC ASSEMBLY METRICS: {}", ((NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator()).assemblyMetrics());
                 world.save(null, true, false);
                 NeptuneMod.LOGGER.info("GEOGRAPHIC PASS: natural ocean at {}, floor Y {}", deep, floor);
             });

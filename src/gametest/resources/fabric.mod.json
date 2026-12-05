@@ -5,6 +5,6 @@
   "name": "Neptune integration tests",
   "environment": "client",
   "entrypoints": {
-    "fabric-client-gametest": ["dev.neptune.test.ExtremeHeightTest", "dev.neptune.test.GeographicWorldTest", "dev.neptune.test.MemoryRecoveryTest"]
+    "fabric-client-gametest": ["dev.neptune.test.ExtremeHeightTest", "dev.neptune.test.GeographicWorldTest", "dev.neptune.test.MemoryRecoveryTest", "dev.neptune.test.GenerationOrderTest"]
   }
 }

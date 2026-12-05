@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-05",
+  "minecraft": "1.21.10",
+  "chunkVersion": 2,
+  "orderTestPassed": false,
+  "comparedChunksPerWorld": 9,
+  "comparedFullHeightBlocksPerWorld": 9363456,
+  "baselineLogBlocks": [
+    299,
+    319
+  ],
+  "optimizedOrderBlockDifferences": 6221,
+  "differencesBelowBedMinusFive": 0,
+  "identicalFeatureIndices": true,
+  "observedForwardAssemblyChunks": 250,
+  "fullHeightReferenceGeologyVoxels": 260096000,
+  "actualGeologyVoxels": 135139840,
+  "actualVisitedVoxels": 135618560,
+  "omittedGeologyPercent": 48.04232283464567,
+  "peakSingleGeologyBatchDeviceBytes": 2208768,
+  "memoryFigureScope": "single compute batch buffers; not whole GPU/system/process memory",
+  "timingScope": "forced test generation; not ordinary gameplay TPS or FPS"
+}

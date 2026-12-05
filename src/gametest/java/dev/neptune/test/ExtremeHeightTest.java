@@ -49,7 +49,7 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (Boolean.getBoolean("neptune.test.memorySmoke")) { return; }
+        if (Boolean.getBoolean("neptune.test.memorySmoke") || Boolean.getBoolean("neptune.test.orderSmoke")) { return; }
         context.runOnClient(client -> {
             client.options.getViewDistance().setValue(2);
             client.options.getSimulationDistance().setValue(5);

@@ -44,6 +44,8 @@ public final class MemoryRecoveryTest implements FabricClientGameTest {
                     (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / 1048576L,
                     Runtime.getRuntime().totalMemory() / 1048576L, Runtime.getRuntime().maxMemory() / 1048576L);
             }
+            game.getServer().runOnServer(server -> NeptuneMod.LOGGER.info("MEMORY ASSEMBLY METRICS: {}",
+                ((NeptuneChunkGenerator) server.getOverworld().getChunkManager().getChunkGenerator()).assemblyMetrics()));
             game.getClientWorld().waitForChunksRender(2400);
             context.takeScreenshot("neptune-memory-recovery");
             game.getServer().runOnServer(server -> server.getOverworld().save(null, true, false));

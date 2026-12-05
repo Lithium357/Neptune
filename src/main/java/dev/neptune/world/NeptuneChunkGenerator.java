@@ -52,6 +52,17 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
     public static final MapCodec<NeptuneChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
         .xmap(NeptuneChunkGenerator::new, generator -> generator.biomeSource);
     private volatile CompletableFuture<NeptuneWorldRuntime> runtime;
+    private final java.util.concurrent.atomic.LongAdder assembledChunks = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder geologyVoxels = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder visitedVoxels = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.AtomicLong peakGeologyBatchDeviceBytes = new java.util.concurrent.atomic.AtomicLong();
+
+    public record AssemblyMetrics(long chunks, long geologyVoxels, long visitedVoxels, long fullHeightReferenceVoxels,
+                                  long peakGeologyBatchDeviceBytes) { }
+    public AssemblyMetrics assemblyMetrics() {
+        long chunks = assembledChunks.sum();
+        return new AssemblyMetrics(chunks, geologyVoxels.sum(), visitedVoxels.sum(), chunks * 256 * getWorldHeight(), peakGeologyBatchDeviceBytes.get());
+    }
     private final java.util.LinkedHashMap<Long, Column> columns = new java.util.LinkedHashMap<>(16384, 0.75f, true);
     private final java.util.LinkedHashMap<Long, SurfaceColumn> surfaces = new java.util.LinkedHashMap<>(8192, 0.75f, true);
     private static final BlockState[] ROCKS = java.util.Arrays.stream(GeologicalMaterial.values())
@@ -210,8 +221,18 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
         }
         SurfaceColumn[] surface = new SurfaceColumn[256];
         for (int cell = 0; cell < 256; cell++) { surface[cell] = surface(x + cell % 16, z + cell / 16); }
-        int[] materials = model.backend.geology(new GeologyRequest(model.settings, grid, columns, getMinimumY(), getWorldHeight(), 1, false)).values();
-        for (int sectionIndex = 0; sectionIndex < chunk.getSectionArray().length; sectionIndex++) {
+        int highestBed = getMinimumY(), highestVisible = getMinimumY();
+        for (int cell = 0; cell < 256; cell++) {
+            highestBed = Math.max(highestBed, terrain[cell].bed());
+            int top = Math.max(surface[cell].highestSolid(), water(terrain[cell]));
+            if (!model.settings.contains(x + cell % 16, z + cell / 16)) { top = model.settings.maximumY(); }
+            highestVisible = Math.max(highestVisible, Math.min(model.settings.maximumY(), top));
+        }
+        int geologicalLayers = highestBed - getMinimumY() + 1;
+        var geology = model.backend.geology(new GeologyRequest(model.settings, grid, columns, getMinimumY(), geologicalLayers, 1, false));
+        int[] materials = geology.values();
+        int sectionCount = (highestVisible - getMinimumY()) / 16 + 1;
+        for (int sectionIndex = 0; sectionIndex < sectionCount; sectionIndex++) {
             var section = chunk.getSection(sectionIndex);
             section.lock();
             try {
@@ -219,13 +240,17 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
                     int y = getMinimumY() + sectionIndex * 16 + ly;
                     for (int cell = 0; cell < 256; cell++) {
                         BlockState state = state(model, terrain[cell], surface[cell], x + cell % 16, y, z + cell / 16,
-                            ROCKS[materials[(y - getMinimumY()) * 256 + cell]]);
+                            y <= highestBed ? ROCKS[materials[(y - getMinimumY()) * 256 + cell]] : Blocks.STONE.getDefaultState());
                         if (!state.isAir()) { section.setBlockState(cell % 16, ly, cell / 16, state, false); }
                     }
                 }
             } finally { section.unlock(); }
         }
         Heightmap.populateHeightmaps(chunk, Set.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
+        geologyVoxels.add(materials.length);
+        visitedVoxels.add(sectionCount * 4096L);
+        peakGeologyBatchDeviceBytes.accumulateAndGet(geology.deviceBytes(), Math::max);
+        assembledChunks.increment();
     }
 
     private BlockState state(NeptuneWorldRuntime model, Column column, SurfaceColumn surface, int x, int y, int z, BlockState rock) {

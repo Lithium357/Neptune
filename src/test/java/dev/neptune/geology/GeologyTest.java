@@ -79,6 +79,10 @@ class GeologyTest {
         int[] values = GeologyReference.calculate(request);
         assertEquals(AIR.ordinal(), values[values.length - 1]);
         assertTrue(Arrays.stream(values).allMatch(value -> value >= 0 && value < GeologicalMaterial.values().length));
+        var truncated = new GeologyRequest(settings, grid, request.columns(), -2032, 2233, 1, false);
+        int[] solidInterval = GeologyReference.calculate(truncated);
+        assertArrayEquals(Arrays.copyOf(values, solidInterval.length), solidInterval);
+        assertTrue(Arrays.stream(values, solidInterval.length, values.length).allMatch(value -> value == AIR.ordinal()));
         int[] invalidPlate = request.columns();
         invalidPlate[GeologyRequest.PLATE] = settings.plates();
         assertThrows(IllegalArgumentException.class, () -> new GeologyRequest(settings, grid, invalidPlate, -2032, 4064, 1, false));

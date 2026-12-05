@@ -368,3 +368,29 @@ The version-2 2 GiB regression also passed in 3m22s (milestone5-natural-surfaces
 The 0.2.1-development all-in-one artifact is 4113281 bytes, SHA-256 b40b7472d85053ada2466aa0fded2ce8f46e84c22c9b522ec1bf41db393b1337. ZIP inspection confirms Minecraft =1.21.10, five nested dependency JARs, the Normal preset and excluded test classes. It requires new chunk-version-2 worlds. The compatible 0.2.0-memory-fix artifact remains available separately. No installed mods, launcher profiles or original user saves were modified.
 
 Version-2 2 GiB sampled used-heap values were 1802, 1631, 1766 and 1509 MiB; committed/max were 2048 MiB. These are four Java heap samples, not process RSS, peak memory or a guarantee against later exhaustion.
+
+## December 5 — M6 bounded vertical assembly and failing order acceptance
+
+Version 0.2.2-development keeps Minecraft 1.21.10, chunk algorithm 2, sea +48 and all 4064 dimension layers. It omits geological classifications above the highest bed and skips empty upper sections. The extended reference-volume unit check verifies that every retained classification equals its full-height prefix and every omitted classification is air. The complete unit suite remains 67 tests, zero failures/errors; retained XML reports are under evidence/milestone6-bounded-assembly/.
+
+| Actual check | Result |
+| --- | --- |
+| Baseline forward/reverse forest order | FAIL, 299 vs 319 log blocks; all nine inner chunk hashes differ; milestone6-order-baseline.txt, 2m08s |
+| Exact block diagnosis | FAIL, 301 vs 343 logs, 6868 differing states, none below bed minus five; milestone6-order-diagnosis.txt, 2m07s |
+| Feature indexing plus bounded assembly | FAIL order acceptance, 297 vs 332 logs, 6221 differing states, none below bed minus five; feature index lists match; milestone6-order-index-and-bounds.txt, 2m21s |
+| Normal engine/save/reload plus packaged entrypoint | PASS, 2m44s; milestone6-bounded-assembly-regression.txt; production smoke stops at unaccepted EULA |
+| Exact natural surface fixtures | PASS: regular snow, open fracture, powder bridge, deep snow, moraine; heightmaps and disk reload |
+| Spawn resources after clipping | Coal599, copper225, diamond122, gold100, iron1429, lapis56, redstone232; cave-air1518, water0 in the existing nine-chunk/depth5..400 sample; these ore/air counts match the earlier full-interval run |
+| Mountain/trench after clipping | Recorded mountain top1940, trench floor-1901; unchanged from the algorithm-2 natural surface checkpoint |
+
+Order tests request a 5x5 region in two opposite orders, complete neighboring feature dependencies, disable random block growth, wait20ticks and hash every block state in nine inner full-height chunks: 9363456 states per world. The first snapshot is retained in memory for exact difference classification. Feature-index inspection is test-only and excluded from the distributable. This diagnoses a genuine outstanding requirement; it does not satisfy whole-chunk determinism, and no vegetation was removed to make it pass.
+
+Observed assembly counters in the optimized order run: 250 chunks, 135139840 emitted geology voxels versus 260096000 full-height reference voxels (48.04% omitted); 135618560 visited section voxels. Maximum buffers for a single geology batch: 2208768bytes. The reverse run recorded 135090944 geology voxels / 135532544 visited voxels for250chunks. Forced 25-chunk request durations were1557.983ms and1380.4893ms. These are single setup observations, not steady-state throughput or statistically controlled speedups.
+
+The broader normal regression (spawn, mountain, natural snow/fractures, deep ocean) recorded 1,233 assembled chunks, 848,155,136 geology voxels versus 1,282,793,472 full-height reference voxels (33.88% omitted), 962,297,856 visited voxels and 4,075,520 maximum single-batch device bytes. Counters are read while the engine can complete neighboring jobs; they are profiling observations rather than an atomic process-wide budget. GPU figures exclude graphics memory, driver allocations and other compute workloads. No RSS, frame-time,20TPS or60FPS claim is made.
+
+Distributable ZIP inspection: 0.2.2-development, exact Minecraft =1.21.10, five nested dependency JARs, Normal preset, no GenerationOrderTest class. Artifact size 4,115,205 bytes, SHA-256 2fcaf6e59e252e4c74e2dc98adf2112901e7bbfed49617bf5edce0ff54a61032. Low-memory reproduction is recorded separately in milestone6-bounded-assembly-2g.txt.
+
+Final bounded-assembly 2 GiB test: PASS in 3m21s, same user seed/teleport, 120-second hold, successful save/disconnect and restored original 32/12 preferences. Heap pressure still reduced render 6 to4 to3 while simulation stayed5. This does not establish a lower steady-state Java heap or ordinary-distance performance; the measured improvement is omitted compute/allocation work. Evidence: milestone6-bounded-assembly-2g.txt. The original launcher, installed mod and user save were not modified.
+
+The final 2 GiB run sampled used Java heap at 1509, 1641, 1766 and 1522 MiB (committed/max 2048 MiB). Assembly counters: 871 chunks, 473043456 geology voxels and 479719424 visited section voxels versus a 906174464 full-height reference; maximum one-batch geology device buffers 2292736 bytes. Samples are not peak/process RSS measurements, and render pressure recovery still reached distance 3.

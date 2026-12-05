@@ -1,0 +1,9 @@
+{
+  "version": "0.2.2-development",
+  "minecraft": "=1.21.10",
+  "nestedJars": 5,
+  "normalPreset": true,
+  "testClassExcluded": true,
+  "bytes": 4115205,
+  "sha256": "2fcaf6e59e252e4c74e2dc98adf2112901e7bbfed49617bf5edce0ff54a61032"
+}

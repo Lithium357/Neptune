@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.storage.GeographicStoreTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-05T20:08:50.348Z" hostname="MASONTURLINGTON" time="1.639">
+  <properties/>
+  <testcase name="initializationRejectsUnboundedWorldResolutionBeforeSchedulingWork()" classname="dev.neptune.storage.GeographicStoreTest" time="0.096"/>
+  <testcase name="corruptCompressedDataFailsRatherThanChangingGeographySilently()" classname="dev.neptune.storage.GeographicStoreTest" time="0.209"/>
+  <testcase name="diskReloadPreservesAllFieldsAndRejectsDifferentSeed()" classname="dev.neptune.storage.GeographicStoreTest" time="0.277"/>
+  <testcase name="neighboringHalosMatchAcrossNegativeAndPositiveCoordinates()" classname="dev.neptune.storage.GeographicStoreTest" time="0.154"/>
+  <testcase name="concurrentRequestsDeduplicateAndEvictWithinBudget()" classname="dev.neptune.storage.GeographicStoreTest" time="0.698"/>
+  <testcase name="differentResolutionLayersAgreeAtCommonWorldCoordinates()" classname="dev.neptune.storage.GeographicStoreTest" time="0.204"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,22 @@
+NEPTUNE 0.2.2 DEVELOPMENT — BOUNDED VERTICAL COMPUTE
+
+Minecraft Java Edition exactly 1.21.10; Fabric Loader 0.20.1; Java 21.
+Fabric API and required LWJGL/OpenCL/native dependencies are inside the JAR.
+
+Close Minecraft. Replace the installed Neptune JAR with
+neptune-0.2.2-development-all-in-one.jar. Keep only one Neptune JAR installed.
+This build uses generation version 2, like 0.2.1. It omits calculations for
+empty space while retaining Y -2032 through +2031, height4064 and sea+48.
+The memory guard remains enabled by default. Prefer new test worlds during
+development; no world conversion is introduced.
+
+For older generation-version-1 worlds (including the reported TestWorld1),
+keep using the separate 0.2.0-memory-fix JAR. Version2 rejects those settings.
+
+Known acceptance failure: completed same-seed worlds can have different
+vegetation/surface blocks when explored in different orders. The failing
+regression is retained; M6 determinism is not complete. This performance
+checkpoint does not fix vegetation ownership, finish later V1 content or
+establish ordinary-distance stability,20TPS or60FPS.
+
+Original user saves, launcher settings and installed mods were not modified.

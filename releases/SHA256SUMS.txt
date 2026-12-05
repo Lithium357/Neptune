@@ -1,3 +1,4 @@
 129aa8165038290ea8d994876aaa8cec0a1d6b6e5c2f1cc39e39c2d63fb80a7b  memory-fix/neptune-0.2.0-development-all-in-one.jar
 f5ea830b0d64bb890254dc396d4543294059a10a18fe66ab23a2b61d4cfaf597  neptune-0.1.0-milestone0.jar
 b40b7472d85053ada2466aa0fded2ce8f46e84c22c9b522ec1bf41db393b1337  neptune-0.2.1-development-all-in-one.jar
+2fcaf6e59e252e4c74e2dc98adf2112901e7bbfed49617bf5edce0ff54a61032  neptune-0.2.2-development-all-in-one.jar
