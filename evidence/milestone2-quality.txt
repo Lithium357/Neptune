@@ -1,0 +1,134 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses
+> Task :compileGametestJava
+> Task :compileTestJava UP-TO-DATE
+> Task :processIncludeJars UP-TO-DATE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :geographyQuality
+Selected OpenCL: gfx1101
+PASS geographic topology and tectonic relationships seed=1313165396
+PASS geographic topology and tectonic relationships seed=0
+PASS geographic topology and tectonic relationships seed=-1
+[
+  {
+    "seed": 1313165396,
+    "algorithmVersion": 2,
+    "fingerprint": "4892b455dae70fc3fbc6da4862f4debabeb35147442db623f4fa7043208bda8d",
+    "sampleSpacing": 512,
+    "sampledOceanFraction": 0.7513894639115761,
+    "majorLandmasses": 5,
+    "majorLandFraction": 0.9999831785762346,
+    "landComponentPixels": [
+      12829,
+      9745,
+      11353,
+      13639,
+      11881,
+      1
+    ],
+    "largestIntercontinentalOceanGapBlocks": 105984,
+    "boundarySegmentsByType": [
+      0,
+      3,
+      12,
+      16,
+      1,
+      16,
+      7
+    ],
+    "highMountainSamples": 6711,
+    "strongVolcanicSamples": 98837,
+    "misplacedMountainSamples": 0,
+    "misplacedVolcanicSamples": 0
+  },
+  {
+    "seed": 0,
+    "algorithmVersion": 2,
+    "fingerprint": "b03eb9c7c854d0da23a5d7710f5c6ed00ce5bd7a5ad8fd60f13db238f6cae2ed",
+    "sampleSpacing": 512,
+    "sampledOceanFraction": 0.7511510908703125,
+    "majorLandmasses": 5,
+    "majorLandFraction": 0.9996638937904377,
+    "landComponentPixels": [
+      12273,
+      10200,
+      2,
+      13089,
+      3,
+      12248,
+      11675,
+      7,
+      8
+    ],
+    "largestIntercontinentalOceanGapBlocks": 106496,
+    "boundarySegmentsByType": [
+      0,
+      3,
+      16,
+      6,
+      5,
+      18,
+      7
+    ],
+    "highMountainSamples": 8571,
+    "strongVolcanicSamples": 92024,
+    "misplacedMountainSamples": 0,
+    "misplacedVolcanicSamples": 0
+  },
+  {
+    "seed": -1,
+    "algorithmVersion": 2,
+    "fingerprint": "ccb51cad566141d55faa747118ed3fd2ba563c4cea04ab9e6527ae939b142b5f",
+    "sampleSpacing": 512,
+    "sampledOceanFraction": 0.7508792619636084,
+    "majorLandmasses": 5,
+    "majorLandFraction": 0.9999160651334564,
+    "landComponentPixels": [
+      10354,
+      11767,
+      4,
+      16501,
+      1,
+      12780,
+      8163
+    ],
+    "largestIntercontinentalOceanGapBlocks": 95744,
+    "boundarySegmentsByType": [
+      0,
+      1,
+      8,
+      15,
+      0,
+      24,
+      7
+    ],
+    "highMountainSamples": 6164,
+    "strongVolcanicSamples": 100008,
+    "misplacedMountainSamples": 0,
+    "misplacedVolcanicSamples": 0
+  }
+]
+
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+
+BUILD SUCCESSFUL in 27s
+10 actionable tasks: 7 executed, 3 up-to-date

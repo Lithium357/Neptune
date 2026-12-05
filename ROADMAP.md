@@ -32,9 +32,9 @@ Implemented and verified: immutable global seed-derived geographic plans; config
 | Standalone preview | Extracted tool runs with just Java, exports maps/cross-sections and measured results; CPU reload PNGs matched byte-for-byte |
 | Sea-level +48 amendment | Source/defaults/spec/debug test updated; final build/client/standalone preview passed; saved metadata records +48 and unchanged bounds |
 
-## Milestone 2 — in progress
+## Milestone 2 — complete for the continental/tectonic foundation on tested seeds
 
-Continental groups, calibrated ocean coverage, moving plates, boundary classes, initial elevation/basin/mountain/volcanic fields and continuous boundary segments are implemented as the M1 workload. Continue testing geographic coherence, feature relationships and preview quality before declaring M2 complete. No playable geographic generator is shipped yet.
+Continental groups, calibrated ocean coverage, moving plates, all six boundary classes, initial elevation/basin/mountain/volcanic fields and continuous boundary segments are implemented. The strict GPU quality gate passes three full-world seeds: five major landmasses each, ocean fractions 75.09–75.14%, intercontinental ocean gaps 95–106 km, motion-consistent boundaries, and zero sampled misplaced high-mountain/strong-volcanic fields. Evidence: evidence/milestone2-quality.txt. This is the tectonic framework; final ocean bathymetry/islands, mountain morphology, climate and erosion remain in M3/M4. No playable geographic generator is shipped yet.
 
 ## Later milestones — not started
 
