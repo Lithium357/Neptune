@@ -1,0 +1,114 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :compileTestJava
+> Task :processIncludeJars UP-TO-DATE
+> Task :geographyToolsJar
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :landscapeQuality
+Selected OpenCL: gfx1101
+PASS acyclic drainage, downstream water/accumulation and runoff conservation seed=1313165396
+PASS acyclic drainage, downstream water/accumulation and runoff conservation seed=0
+PASS acyclic drainage, downstream water/accumulation and runoff conservation seed=-1
+[
+  {
+    "seed": 1313165396,
+    "fingerprint": "972c34651d4e8bbdd667e99c629a49dcfe40608a603c4950d14dabfcf78bfd0f",
+    "cells": 956484,
+    "maximumSampledElevation": 1934,
+    "maximumAboveSea": 1886,
+    "wetLandSamplesOver1000mm": 11612,
+    "dryLandSamplesUnder400mm": 109692,
+    "longestConnectedHighMountainSpanBlocks": 69120,
+    "mountainComponentsSpanning20km": 5,
+    "metrics": {
+      "geographyMilliseconds": 89.09999999999998,
+      "climateMilliseconds": 69.60399999999998,
+      "drainageMilliseconds": 344.4965,
+      "kernelMilliseconds": 95.33588000000002,
+      "transferMilliseconds": 9.226740000000001,
+      "peakDeviceBytes": 1885948,
+      "payloadBytes": 38259360,
+      "conservativeWorkingBytes": 139207168,
+      "runoff": 1105799,
+      "outletRunoff": 1105799,
+      "lakeCells": 11479,
+      "riverCells": 24568
+    }
+  },
+  {
+    "seed": 0,
+    "fingerprint": "ade5c52cc6494fba901c161497478d14da1a14cb404e34387684ad54eae824fc",
+    "cells": 956484,
+    "maximumSampledElevation": 1998,
+    "maximumAboveSea": 1950,
+    "wetLandSamplesOver1000mm": 11504,
+    "dryLandSamplesUnder400mm": 118312,
+    "longestConnectedHighMountainSpanBlocks": 65024,
+    "mountainComponentsSpanning20km": 6,
+    "metrics": {
+      "geographyMilliseconds": 85.56360000000001,
+      "climateMilliseconds": 52.81819999999999,
+      "drainageMilliseconds": 370.5435,
+      "kernelMilliseconds": 80.28928000000002,
+      "transferMilliseconds": 9.441399999999998,
+      "peakDeviceBytes": 1884940,
+      "payloadBytes": 38259360,
+      "conservativeWorkingBytes": 139207168,
+      "runoff": 1039498,
+      "outletRunoff": 1039498,
+      "lakeCells": 13632,
+      "riverCells": 29002
+    }
+  },
+  {
+    "seed": -1,
+    "fingerprint": "46c8486348020659dbfe3f181075343346ff720d5b2cbaa6d107a9f48fe5eaf3",
+    "cells": 956484,
+    "maximumSampledElevation": 1998,
+    "maximumAboveSea": 1950,
+    "wetLandSamplesOver1000mm": 13540,
+    "dryLandSamplesUnder400mm": 84260,
+    "longestConnectedHighMountainSpanBlocks": 49920,
+    "mountainComponentsSpanning20km": 4,
+    "metrics": {
+      "geographyMilliseconds": 78.74960000000002,
+      "climateMilliseconds": 67.4118,
+      "drainageMilliseconds": 345.17,
+      "kernelMilliseconds": 99.21300000000001,
+      "transferMilliseconds": 9.391470000000002,
+      "peakDeviceBytes": 1886344,
+      "payloadBytes": 38259360,
+      "conservativeWorkingBytes": 139207168,
+      "runoff": 1239319,
+      "outletRunoff": 1239319,
+      "lakeCells": 10627,
+      "riverCells": 28931
+    }
+  }
+]
+
+> Task :geographyToolsDistribution
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+
+BUILD SUCCESSFUL in 25s
+12 actionable tasks: 8 executed, 4 up-to-date

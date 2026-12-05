@@ -76,6 +76,11 @@ public final class ComputeSelection {
         }
 
         @Override
+        public synchronized ComputeResult thermal(dev.neptune.erosion.ErosionRequest request) {
+            return recover(active -> active.thermal(request));
+        }
+
+        @Override
         public synchronized void close() {
             backend.close();
         }

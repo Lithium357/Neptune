@@ -1,0 +1,362 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :compileTestJava UP-TO-DATE
+> Task :processIncludeJars UP-TO-DATE
+> Task :geographyToolsJar
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :regionalQuality
+Selected OpenCL: gfx1101
+PASS regional erosion, shared edges and CPU/GPU persistence switching seed=1313165396
+PASS regional erosion, shared edges and CPU/GPU persistence switching seed=0
+PASS regional erosion, shared edges and CPU/GPU persistence switching seed=-1
+[
+  {
+    "seed": 1313165396,
+    "regionalSettings": {
+      "spacing": 16,
+      "tileCells": 64,
+      "erosionPasses": 8,
+      "cacheMiB": 16
+    },
+    "erodedVertices": 1247,
+    "equalSharedVertices": 975,
+    "persistedValuesCompared": 50700,
+    "anchors": [
+      {
+        "x": -9288,
+        "z": 89784,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 691,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596248,
+          "hostMilliseconds": 11.6445,
+          "kernelMilliseconds": 3.287,
+          "transferMilliseconds": 0.96237
+        }
+      },
+      {
+        "x": 20408,
+        "z": -95048,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 2475,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596248,
+          "hostMilliseconds": 11.486999999999998,
+          "kernelMilliseconds": 3.35396,
+          "transferMilliseconds": 1.04709
+        }
+      },
+      {
+        "x": 60600,
+        "z": -14152,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 650,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596248,
+          "hostMilliseconds": 10.5812,
+          "kernelMilliseconds": 4.18024,
+          "transferMilliseconds": 0.8267800000000002
+        }
+      }
+    ]
+  },
+  {
+    "seed": 0,
+    "regionalSettings": {
+      "spacing": 16,
+      "tileCells": 64,
+      "erosionPasses": 8,
+      "cacheMiB": 16
+    },
+    "erodedVertices": 452,
+    "equalSharedVertices": 975,
+    "persistedValuesCompared": 50700,
+    "anchors": [
+      {
+        "x": 60088,
+        "z": -55880,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 1365,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 595240,
+          "hostMilliseconds": 9.0421,
+          "kernelMilliseconds": 2.9887200000000003,
+          "transferMilliseconds": 0.8186399999999998
+        }
+      },
+      {
+        "x": 20152,
+        "z": -86856,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 646,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 595240,
+          "hostMilliseconds": 10.9447,
+          "kernelMilliseconds": 4.09928,
+          "transferMilliseconds": 0.8626500000000001
+        }
+      },
+      {
+        "x": -45896,
+        "z": -4424,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 646,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 595240,
+          "hostMilliseconds": 11.4081,
+          "kernelMilliseconds": 4.10896,
+          "transferMilliseconds": 0.9056000000000001
+        }
+      }
+    ]
+  },
+  {
+    "seed": -1,
+    "regionalSettings": {
+      "spacing": 16,
+      "tileCells": 64,
+      "erosionPasses": 8,
+      "cacheMiB": 16
+    },
+    "erodedVertices": 4315,
+    "equalSharedVertices": 975,
+    "persistedValuesCompared": 50700,
+    "anchors": [
+      {
+        "x": -60744,
+        "z": 3000,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 671,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596644,
+          "hostMilliseconds": 10.0503,
+          "kernelMilliseconds": 3.4684,
+          "transferMilliseconds": 1.0308
+        }
+      },
+      {
+        "x": 62904,
+        "z": 17848,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 5188,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596644,
+          "hostMilliseconds": 10.0472,
+          "kernelMilliseconds": 4.03684,
+          "transferMilliseconds": 0.82545
+        }
+      },
+      {
+        "x": 48568,
+        "z": 68792,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 640,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596644,
+          "hostMilliseconds": 10.1489,
+          "kernelMilliseconds": 4.50184,
+          "transferMilliseconds": 0.8673999999999998
+        }
+      }
+    ]
+  }
+]
+
+> Task :landscapePreview
+Selected OpenCL: gfx1101
+{
+  "seed": 1313165396,
+  "fingerprint": "a730820f7db02b8a9f8649fcbefc4e861d1433ea452f515912d242e994fe0da7",
+  "landscapeVersion": 1,
+  "backend": "OpenCL: gfx1101",
+  "reloaded": true,
+  "spacing": 256,
+  "width": 978,
+  "height": 978,
+  "initializationOrReloadMilliseconds": 838.4491,
+  "exportMilliseconds": 1938.2965,
+  "storedBytes": 4809193,
+  "metrics": {
+    "geographyMilliseconds": 0.0,
+    "climateMilliseconds": 0.0,
+    "drainageMilliseconds": 0.0,
+    "kernelMilliseconds": 0.0,
+    "transferMilliseconds": 0.0,
+    "peakDeviceBytes": 0,
+    "payloadBytes": 38259360,
+    "conservativeWorkingBytes": 139207168,
+    "runoff": 1105609,
+    "outletRunoff": 1105609,
+    "lakeCells": 11648,
+    "riverCells": 24798
+  },
+  "regionalSettings": {
+    "spacing": 16,
+    "tileCells": 64,
+    "erosionPasses": 8,
+    "cacheMiB": 16
+  },
+  "regionalMetrics": {
+    "generatedTiles": 0,
+    "loadedTiles": 131,
+    "residentBytes": 2213900,
+    "peakResidentBytes": 2213900,
+    "storedBytes": 26326,
+    "peakWorkingBytes": 1898692,
+    "peakDeviceBytes": 0,
+    "hostMilliseconds": 0.0,
+    "kernelMilliseconds": 0.0,
+    "transferMilliseconds": 0.0
+  },
+  "sampledRegions": {
+    "terrain_surface": {
+      "originX": -124928,
+      "originZ": -124928,
+      "spacing": 488,
+      "pixels": 512,
+      "minimumElevation": -1902,
+      "maximumElevation": 1937,
+      "waterSamples": 197708,
+      "maximumAdjacentSampleHeightJump": 1068,
+      "regionallyErodedSamples": 0,
+      "minimumErosionDelta": 0,
+      "maximumErosionDelta": 0,
+      "sampledDryLakeShoreEdges": 278,
+      "largestSampledDryLakeShoreDrop": 293,
+      "largestSampledDryLakeShore": {
+        "wetX": -13664,
+        "wetZ": -91256,
+        "dryX": -13664,
+        "dryZ": -91744,
+        "water": 584,
+        "dryElevation": 291
+      }
+    },
+    "mountain_detail": {
+      "originX": -13384,
+      "originZ": 85688,
+      "spacing": 16,
+      "pixels": 512,
+      "minimumElevation": 846,
+      "maximumElevation": 1952,
+      "waterSamples": 16463,
+      "maximumAdjacentSampleHeightJump": 41,
+      "regionallyErodedSamples": 724,
+      "minimumErosionDelta": -14,
+      "maximumErosionDelta": 13,
+      "sampledDryLakeShoreEdges": 58,
+      "largestSampledDryLakeShoreDrop": 12,
+      "largestSampledDryLakeShore": {
+        "wetX": -12600,
+        "wetZ": 87736,
+        "dryX": -12616,
+        "dryZ": 87736,
+        "water": 1313,
+        "dryElevation": 1301
+      }
+    },
+    "lake_detail": {
+      "originX": 18360,
+      "originZ": -97096,
+      "spacing": 8,
+      "pixels": 512,
+      "minimumElevation": 549,
+      "maximumElevation": 1730,
+      "waterSamples": 61600,
+      "maximumAdjacentSampleHeightJump": 20,
+      "regionallyErodedSamples": 13938,
+      "minimumErosionDelta": -18,
+      "maximumErosionDelta": 11,
+      "sampledDryLakeShoreEdges": 19,
+      "largestSampledDryLakeShoreDrop": 8,
+      "largestSampledDryLakeShore": {
+        "wetX": 21128,
+        "wetZ": -93016,
+        "dryX": 21128,
+        "dryZ": -93024,
+        "water": 892,
+        "dryElevation": 884
+      }
+    },
+    "river_detail": {
+      "originX": 58552,
+      "originZ": -16200,
+      "spacing": 8,
+      "pixels": 512,
+      "minimumElevation": 34,
+      "maximumElevation": 112,
+      "waterSamples": 105048,
+      "maximumAdjacentSampleHeightJump": 10,
+      "regionallyErodedSamples": 116,
+      "minimumErosionDelta": -2,
+      "maximumErosionDelta": 2,
+      "sampledDryLakeShoreEdges": 0,
+      "largestSampledDryLakeShoreDrop": 0,
+      "largestSampledDryLakeShore": {}
+    }
+  },
+  "heapUsedAfterBytes": 101325688,
+  "memoryCaveat": "Conservative managed working estimate and post-run heap, not process/driver peak RSS"
+}
+
+> Task :geographyToolsDistribution
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+
+BUILD SUCCESSFUL in 32s
+13 actionable tasks: 8 executed, 5 up-to-date

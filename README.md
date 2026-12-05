@@ -2,7 +2,7 @@
 
 Neptune targets exactly Minecraft Java Edition 1.21.10 with Fabric and JDK 21. SPECIFICATION.md contains the full authoritative V1.0 requirements and user amendments. Full V1 development is active; the latest amendment sets sea level +48 while keeping the 4064-block span at Y -2032 through +2031.
 
-M0 passed on the Windows/RDNA3 environment. Source development now includes seed-derived continents/tectonic fields, CPU/OpenCL geographic sampling, bounded compressed tiled data and a standalone geographic atlas. The custom Minecraft geographic generator and later content are still being implemented. Consult ROADMAP.md for current acceptance status, GEOGRAPHY.md for tool usage, and BENCHMARKS.md / KNOWN_ISSUES.md for evidence and limits.
+M0–M4 pass their documented foundation/geographic gates on the Windows/RDNA3 environment. Development includes seeded continents/tectonics/oceans/mountains, CPU/OpenCL climate and erosion, global drainage, curved rivers, bounded persistent regional refinement and a standalone atlas. The custom Minecraft geographic generator and later content are still being implemented. Consult ROADMAP.md for current acceptance status, GEOGRAPHY.md for tool usage, and BENCHMARKS.md / KNOWN_ISSUES.md for evidence and limits.
 
 ## Build and test
 
@@ -58,4 +58,4 @@ The ongoing climate/hydrology implementation also has standalone diagnostics:
 gradlew.bat build climateCorrectness landscapeQuality landscapePreview geographyToolsDistribution -PcomputeMode=opencl
 ```
 
-See GEOGRAPHY.md for running the extracted tool without Minecraft and selecting seed, resolution or a persisted landscape. The full-product goal remains active; M4 regional refinement and M5–M9 content/game integration are unfinished. These diagnostics do not turn ordinary vanilla worlds into Neptune worlds yet.
+See GEOGRAPHY.md for running the extracted tool without Minecraft and selecting seed, resolution or a persisted landscape. The full-product goal remains active; M5–M9 content/game integration are unfinished. These diagnostics do not turn ordinary vanilla worlds into Neptune worlds yet.

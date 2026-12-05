@@ -1,49 +1,59 @@
 # Neptune architecture
 
-SPECIFICATION.md is authoritative. Milestone 0 implements an executable technical foundation; geographic simulation and content remain in the specified later milestones.
+SPECIFICATION.md is authoritative, including sea level +48 and the unchanged centered 4064-block vertical span. M0–M4 implement the tested engine foundation and independent geographic pipeline. Glaciers/content, geographic Minecraft chunk integration, aquatic mobs, structures, atmosphere and release profiling remain M5–M9. The existing flat technical preset is diagnostic.
 
-## Project and integration
+## Project and boundaries
 
-The project pins Minecraft 1.21.10, Yarn 1.21.10+build.3, Fabric Loader 0.20.1, Fabric API 0.138.4+1.21.10, Loom 1.11.8, Gradle 8.14.3, and Java 21. Resolved project dependencies are locked. Loom splits common/client source sets. Independent compute tests use JUnit 5.11.4. A separate client GameTest mod drives actual Minecraft integration and is excluded from the release. A production server smoke uses Fabric Installer 1.1.0 and the remapped JAR, stopping at the unaccepted EULA gate.
+Pinned: Minecraft 1.21.10, Yarn 1.21.10+build.3, Fabric Loader 0.20.1, Fabric API 0.138.4+1.21.10, Loom 1.11.8, Gradle 8.14.3, Java 21, LWJGL 3.3.3 and JUnit 5.11.4. Dependencies are locked and the wrapper checksum is pinned. Loom splits common/client source sets. A separate excluded test mod drives actual client/world tests.
 
-- `dev.neptune.NeptuneMod`: common entrypoint, validated config, status/benchmark commands, bounded compute worker and lifecycle events.
-- `dev.neptune.client`: client entrypoint; common code imports no client-only classes.
-- `dev.neptune.config`: immutable compute options and properties loading.
-- `dev.neptune.compute`: backend contract, CPU reference, LWJGL OpenCL implementation, explicit fallback/recovery.
-- `dev.neptune.benchmark`: standalone reproducible correctness/timing runner using the production backends.
-- `dev.neptune.world`: initial metadata and finite border for Neptune technical worlds.
-- `src/gametest`: real-client/integrated-server height, synchronization, lighting and disk persistence checks.
+Implemented packages have concrete responsibilities:
 
-The compute contract now exposes coordinate hashing and a fifteen-field geographic grid operation. The latter samples a shared immutable continental/tectonic plan. CPU and OpenCL implementations, compressed tiled persistence, LRU caching, memory reservations and an independent preview are implemented; see GEOGRAPHY.md. Hydrology, detailed erosion, glaciers, new content and the final Minecraft generator remain later work.
+- config: validated compute, world/geographic and regional properties.
+- geography: immutable continents, moving plates, boundary classes, bathymetry, mountains and volcanic features.
+- compute: CPU/OpenCL operations, profiling and recovery for hashing, geography, climate and erosion.
+- climate: complete-row moisture transport and latitude/altitude temperature.
+- hydrology: global drainage, runoff and shared curved river geometry.
+- erosion: conservative reference algorithm and immutable bounded requests.
+- landscape: global snapshots, regional erosion tiles and terrain-column sampling.
+- storage: base geographic tiles, cache and working-memory reservations.
+- preview / benchmark: independent maps, transects and correctness/quality gates.
+- world / NeptuneMod: diagnostic metadata/border, common lifecycle, configuration and commands.
+- client / src/gametest: client-only entrypoint and actual Minecraft diagnostic tests.
 
-## Compute
+The standalone distribution contains independent packages, kernels, Gson and LWJGL, and runs with Java without Minecraft. The mod JAR nests Fabric API and LWJGL core/OpenCL/Windows/Linux native dependencies. Fabric Loader remains a launcher prerequisite; the graphics driver supplies OpenCL. No driver, legal agreement, paid resource or cloud service is installed or accepted automatically.
 
-LWJGL 3.3.3 matches Minecraft's bundled version. Core, Windows/Linux core natives, and OpenCL bindings are nested into the mod for dedicated-server availability. The drop-in distribution also nests Fabric API 0.138.4+1.21.10, preserving its own nested modules and metadata. Fabric Loader resolves those dependencies recursively. Fabric Loader itself remains a launcher installation. The system graphics driver supplies the OpenCL ICD/compiler. No CUDA or driver installation is assumed.
+## Geographic pipeline
 
-Enumeration records device/vendor/version/driver, memory/allocation limits and compiler availability. Properties select auto/opencl/cpu, device index and memory budget. CPU mode does not load OpenCL. Missing native libraries, unsupported drivers, invalid devices, kernel build errors and runtime compute failures report the reason and select/retry CPU. Correctness mismatches fail the benchmark.
+Algorithm 7 establishes continent groups and moving-plate relationships before local sampling. Coast/ocean calibration establishes coverage and depth bands. Shared smooth coordinate deformation curves plate membership, mountain/trench/ridge fields and volcanic arcs together; inverse placement keeps arc/ridge islands on that framework. One-time StrictMath geometry is quantized; samplers use integer operations.
 
-The kernel uses uint multiplication and shifts; Java int overflow and unsigned shifts match bit-for-bit. This says nothing about floating-point agreement for future simulations. The benchmark compares every output, with three warmups and seven measured samples. GPU event profiling separates upload, kernel and download from host batch time.
+Landscape format 2 stores raw elevation, thermal correction, climate, receivers, runoff, spill/channel levels, initial biomes and roughness on a configurable coarse lattice. Complete-row climate batches preserve moisture history. CPU priority flood finds spill levels, steepest-downhill routing and stable flat parents produce an acyclic graph, and reverse accumulation conserves runoff. Receiver water levels never rise downstream.
 
-Context/program/kernel resources persist across benchmark batches. Each batch uses two bounded buffers and blocking transfers on the compute worker or standalone thread. The default 64 MiB budget is additionally capped at one eighth of reported global device memory, and each allocation respects the device maximum. Free VRAM is not queried. Persistent multistage datasets and initialization/gameplay budget adaptation remain M1 work.
+River branches use quadratic curves through shared graph-edge midpoints. Every incoming branch meets the same outgoing midpoint, width and water elevation. Headwaters/lake outlets have connecting half-edges. Width grows with runoff; incision and tapered banks carve valleys. Shared deformation adds local meanders. Lake-interior drainage does not carve parallel trenches. Glacial morphology is M5 work.
 
-The in-game command uses one worker with a one-item queue. It performs no GPU dispatch/readback on the server or render thread. Feedback returns through the server executor. Backend access is synchronized and resource handles are released in failure paths.
+Regional defaults are a 16-block lattice, 64 cells per tile, eight erosion passes and a 16 MiB payload cache. Each tile samples a halo of 2 * passes + 1 cells: incoming sediment depends on a neighbor's neighborhood, giving each pass a two-cell dependency radius. Independent tile interiors therefore agree exactly, including interpolation along shared edges. Global coordinates/floor division handle negative tiles.
 
-## World height
+Thermal passes preserve sediment and protect submerged beds and nearby standing-water levels. Columns retain potential lake fill levels even when dry, allowing erosion to submerge banks correctly. Final sampling clamps terrain to profile bounds and the peak target. Small sampled water gaps between neighboring coarse lake levels remain a Minecraft fluid-validation concern; dataset tests do not prove complete fluid simulation behavior.
 
-The latest user amendment sets sea level to +48 while retaining the centered interval [-2032, 2032), height 4064 and highest block Y 2031. New geographic settings use +48; persisted datasets with other settings are not silently reused. The selectable `neptune:technical_foundation` diagnostic preset retains these vertical bounds and cloud height 192; its plateau now ends at Y 47, with air at datum +48. This flat debug preset is not the final geographic generator. Vanilla flat-generator sea-level reporting is unchanged; the eventual custom generator must report +48. Existing M0 releases and sea-level-0 previews are historical.
+## Compute and resource ownership
 
-Nether/End retain vanilla types, biome sources and generator settings. Neptune technical worlds receive a finite 250000-block square border and seed/bounds/version metadata under `neptune/foundation.json`. Existing metadata is checked on reload rather than overwritten. Independent width/length configuration, all generation budgets, datasets and alternate profiles remain scheduled for M1; the primary height target is unchanged.
+Detection records device/vendor/version/driver, memory/allocation limits and compiler availability. CPU mode avoids OpenCL initialization. Missing runtimes, unsupported devices, build errors and runtime failures report the reason and retry the immutable request on CPU. Strict GPU gates reject fallback. CPU/GPU equality is tested bit-for-bit; future floating-point agreement is not assumed.
 
-The actual 1.21.10 codec accepts at most 4064 blocks and requires 16-block alignment. Codec success alone is insufficient. The integration suite checks the actual world and its saved/reopened state. Broader subsystem coverage and limitations are recorded separately; test scope must never be inflated into complete gameplay validation.
+Contexts/programs/kernels persist across batches. Geography/climate use bounded transfers. Erosion uploads once, keeps two buffers resident through all passes, and reads back once. GPU event profiling separates transfer/kernel time from host time. Handles release on normal/failure paths; backend access is synchronized.
 
-## Retained future commitments
+The default 64 MiB device allocation budget is capped at one eighth of reported global memory, with individual device-allocation limits respected. Free-VRAM sensing and initialization/gameplay budget adaptation remain release optimization work. Metrics exclude driver/context/graphics allocations.
 
-Establish continental and tectonic relationships before chunk sampling. Use immutable versioned multiresolution tiled data, coordinate-derived seeds, deterministic features, bounded caches, memory budgets and on-demand chunk assembly. Never pre-generate the approximately 244 million chunks. Backend changes must not create seams or alter persisted geography silently. Provide a Minecraft-independent preview. These are retained requirements, not M0 features.
+The surrounding lifecycle owns backends; stores do not close shared backends. Blocking methods belong on compute/generation workers. The existing in-game benchmark uses a bounded worker and returns feedback on the server executor. M6 must preserve this rule; the standalone pipeline introduces no main-thread GPU readback.
 
-## Climate and hydrology integration — M4 intermediate state
+## Persistence and budgets
 
-Independent climate, hydrology, erosion and landscape packages now implement actual calculations rather than empty modules. ComputeBackend exposes complete-row climate transport alongside geographic sampling. The CPU reference and OpenCL climate kernel use identical integer operations; runtime failure retries the correct climate operation on CPU. Strict benchmark tasks also reject runtime fallback when GPU execution is required.
+Base geographic tiles have shared halos, gzip integrity checks, atomic publication, deduplicated requests, bounded workers/queues, working reservations and an LRU. Global snapshots and regional format-2 files have fingerprinted/versioned headers, exclusive locks and atomic publication. Seed, physical settings, spacing, pass count or format mismatches fail explicitly. Cache budgets can change without changing values. Corrupt/truncated data fails rather than silently generating different terrain.
 
-A bounded global LandscapeDataset derives climate and an acyclic priority-flood drainage graph before local terrain queries. Its versioned snapshot is persisted separately from base geographic tiles and is keyed by the base plan fingerprint plus spacing/version. Local sampling uses shared graph edges and coordinate-derived river deformation, preserving scheduling/exploration independence. Explicit memory estimates reject unbudgeted world-scale detail. CPU drainage handles nonlocal dependencies; GPU batches climate and base elevation. No Minecraft API is called by the standalone pipeline.
+World-scale fine arrays are rejected before allocation. The default global model contains 956484 geographic samples; regional tiles are computed on demand, not Minecraft chunks. Never pre-generate all approximately 244 million possible chunks. Managed cache/reservation/disk metrics are planning controls, not OS-wide RSS enforcement. The configurable system target remains approximately 24 GiB with headroom on the 32 GiB host.
 
-This is M4 in progress. Fine hydrology containment, regional refinement and final morphology still require acceptance work. The actual custom Minecraft generator, survival resources, mobs, blocks, structures and atmosphere remain their specified milestones; the diagnostic flat preset is unchanged. See GEOGRAPHY.md for current algorithms and BENCHMARKS.md for measured scope.
+## Minecraft height and remaining integration
+
+The primary interval is [-2032, 2032), highest block +2031, sea datum +48. Actual 1.21.10 codec tests establish the aligned 4064 maximum. Real client/world tests establish extreme placement, synchronization, lighting markers, saving and reopening in the diagnostic preset. Nether/End remain vanilla. Broader gameplay, natural structures/fluids, ordinary render distances and custom geographic generation still require their specified tests.
+
+The technical plateau ends at Y 47; vanilla flat-generator sea-level reporting remains unchanged. Diagnostic worlds persist checked neptune/foundation.json metadata and a finite square border. M6 must implement the geographic generator reporting +48, bind actual world seed/settings, consume persisted datasets, assemble chunks on demand, preserve survival resources/content and enforce configurable horizontal dimensions. These are requirements, not completed terrain entrypoints.
+
+Production server smoke loads the remapped JAR/bundled dependencies and stops with eula=false. Linux, full dedicated networking, gameplay TPS/FPS, long-distance exploration, system memory and final content remain release validation. BENCHMARKS.md distinguishes measured results from unverified requirements.

@@ -109,8 +109,10 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
     int first = -1;
     long first_distance = 0x7fffffffffffffffL;
     int plate_start = GEO_HEADER + plan[6] * 5;
-    int warped_x = x + geo_noise(x, z, 32768, 71u, (uint)plan[0], (uint)plan[1]) / 16;
-    int warped_z = z + geo_noise(x, z, 32768, 89u, (uint)plan[0], (uint)plan[1]) / 16;
+    int warped_x = x + geo_precise_noise(x, z, 16384, 71u, (uint)plan[0], (uint)plan[1]) / 20
+        + geo_precise_noise(x, z, 65536, 229u, (uint)plan[0], (uint)plan[1]) / 40;
+    int warped_z = z + geo_precise_noise(x, z, 16384, 89u, (uint)plan[0], (uint)plan[1]) / 20
+        + geo_precise_noise(x, z, 65536, 233u, (uint)plan[0], (uint)plan[1]) / 40;
     for (int plate = 0; plate < plan[7]; plate++) {
         int offset = plate_start + plate * 5;
         long dx = (long)warped_x - plan[offset];

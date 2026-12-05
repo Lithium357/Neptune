@@ -67,4 +67,37 @@ class LandscapeTest {
             assertThrows(IllegalArgumentException.class, () -> LandscapeDataset.generate(plan, 63, backend));
         }
     }
+
+    @Test
+    void dryLakeBankRetainsFillDatumWhenErosionSubmergesIt() {
+        var plan = GeographicPlan.create(new GenerationSettings(17, 4096, 4096, -2032, 4064, 48,
+            1, 4, 750, 64, 64, 64, 1024, 2, 64));
+        int[][] fields = new int[LandscapeField.COUNT][9];
+        Arrays.fill(fields[LandscapeField.BASE_ELEVATION.ordinal()], 300);
+        Arrays.fill(fields[LandscapeField.SPILL_HEIGHT.ordinal()], 300);
+        fields[LandscapeField.BASE_ELEVATION.ordinal()][4] = 100;
+        fields[LandscapeField.SPILL_HEIGHT.ordinal()][4] = 200;
+        var metrics = new LandscapeDataset.Metrics(0, 0, 0, 0, 0, 0, 360, 0, 0, 0, 1, 0);
+        var landscape = new LandscapeDataset(plan, 2048, 3, 3, fields, metrics);
+        int[] geography = new int[dev.neptune.geography.GeoField.COUNT];
+        geography[0] = 205;
+        geography[dev.neptune.geography.GeoField.WATER_LEVEL.ordinal()] = Integer.MIN_VALUE;
+        var bank = landscape.sample(-1000, -1000, geography);
+        assertEquals(Integer.MIN_VALUE, bank.waterLevel());
+        assertEquals(200, bank.potentialWaterLevel());
+        var submerged = bank.erodedBy(-10, 48, -2032, 2031);
+        assertEquals(195, submerged.elevation());
+        assertEquals(200, submerged.waterLevel());
+        assertEquals(LandscapeBiome.RIVER, submerged.biome());
+    }
+
+    @Test
+    void fineRefinementRespectsPrimaryAndDebugProfileBounds() {
+        var peak = new LandscapeDataset.Sample(1990, Integer.MIN_VALUE, -20, 800, 0, 100, LandscapeBiome.SNOWY_PEAKS, Integer.MIN_VALUE);
+        assertEquals(1998, peak.erodedBy(128, 48, -2032, 2031).elevation());
+        assertEquals(495, peak.erodedBy(128, 48, -512, 511).elevation());
+        var floor = new LandscapeDataset.Sample(-1990, 48, 100, 800, 0, 100, LandscapeBiome.DEEP_OCEAN, 48);
+        assertEquals(-2000, floor.erodedBy(-128, 48, -2032, 2031).elevation());
+        assertEquals(-480, floor.erodedBy(-128, 48, -512, 511).elevation());
+    }
 }

@@ -1,0 +1,229 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :compileTestJava
+> Task :processIncludeJars UP-TO-DATE
+> Task :geographyToolsJar
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :erosionCorrectness
+Selected OpenCL: gfx1101
+PASS erosion values=150156 mismatches=0 materialConserved=true cpuHostMs=53.843 selectedHostMs=20.082 kernelMs=1.834 transferMs=0.415 peakDeviceBytes=200208
+
+> Task :regionalQuality
+Selected OpenCL: gfx1101
+PASS regional erosion, shared edges and CPU/GPU persistence switching seed=1313165396
+PASS regional erosion, shared edges and CPU/GPU persistence switching seed=0
+PASS regional erosion, shared edges and CPU/GPU persistence switching seed=-1
+[
+  {
+    "seed": 1313165396,
+    "regionalSettings": {
+      "spacing": 16,
+      "tileCells": 64,
+      "erosionPasses": 8,
+      "cacheMiB": 16
+    },
+    "erodedVertices": 1335,
+    "equalSharedVertices": 975,
+    "persistedValuesCompared": 50700,
+    "anchors": [
+      {
+        "x": 3256,
+        "z": 86456,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 843,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596248,
+          "hostMilliseconds": 12.540700000000001,
+          "kernelMilliseconds": 3.49056,
+          "transferMilliseconds": 0.7276699999999999
+        }
+      },
+      {
+        "x": 20408,
+        "z": -95048,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 2482,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596248,
+          "hostMilliseconds": 11.855599999999999,
+          "kernelMilliseconds": 3.7413200000000004,
+          "transferMilliseconds": 0.7164999999999999
+        }
+      },
+      {
+        "x": 49080,
+        "z": -11336,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 650,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596248,
+          "hostMilliseconds": 12.855599999999999,
+          "kernelMilliseconds": 4.43056,
+          "transferMilliseconds": 0.74659
+        }
+      }
+    ]
+  },
+  {
+    "seed": 0,
+    "regionalSettings": {
+      "spacing": 16,
+      "tileCells": 64,
+      "erosionPasses": 8,
+      "cacheMiB": 16
+    },
+    "erodedVertices": 39,
+    "equalSharedVertices": 975,
+    "persistedValuesCompared": 50700,
+    "anchors": [
+      {
+        "x": 56504,
+        "z": -65864,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 779,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 595240,
+          "hostMilliseconds": 10.1598,
+          "kernelMilliseconds": 3.10128,
+          "transferMilliseconds": 0.82611
+        }
+      },
+      {
+        "x": 20152,
+        "z": -86856,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 650,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 595240,
+          "hostMilliseconds": 11.1676,
+          "kernelMilliseconds": 4.367959999999999,
+          "transferMilliseconds": 0.8039299999999998
+        }
+      },
+      {
+        "x": -46408,
+        "z": -4680,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 654,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 595240,
+          "hostMilliseconds": 12.4329,
+          "kernelMilliseconds": 4.2716400000000005,
+          "transferMilliseconds": 0.8273
+        }
+      }
+    ]
+  },
+  {
+    "seed": -1,
+    "regionalSettings": {
+      "spacing": 16,
+      "tileCells": 64,
+      "erosionPasses": 8,
+      "cacheMiB": 16
+    },
+    "erodedVertices": 4302,
+    "equalSharedVertices": 975,
+    "persistedValuesCompared": 50700,
+    "anchors": [
+      {
+        "x": -57672,
+        "z": 3768,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 800,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596644,
+          "hostMilliseconds": 9.417,
+          "kernelMilliseconds": 3.51976,
+          "transferMilliseconds": 0.81606
+        }
+      },
+      {
+        "x": 62904,
+        "z": 17848,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 5096,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596644,
+          "hostMilliseconds": 10.7265,
+          "kernelMilliseconds": 4.20884,
+          "transferMilliseconds": 0.7862500000000001
+        }
+      },
+      {
+        "x": -73288,
+        "z": 31672,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 658,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596644,
+          "hostMilliseconds": 11.2769,
+          "kernelMilliseconds": 4.89572,
+          "transferMilliseconds": 0.8119200000000001
+        }
+      }
+    ]
+  }
+]
+
+> Task :geographyToolsDistribution
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+
+BUILD SUCCESSFUL in 31s
+13 actionable tasks: 9 executed, 4 up-to-date

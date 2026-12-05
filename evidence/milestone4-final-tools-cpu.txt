@@ -1,0 +1,135 @@
+CPU backend explicitly selected; OpenCL was not loaded
+{
+  "seed": 1313165396,
+  "fingerprint": "972c34651d4e8bbdd667e99c629a49dcfe40608a603c4950d14dabfcf78bfd0f",
+  "landscapeVersion": 2,
+  "backend": "CPU reference",
+  "reloaded": true,
+  "spacing": 256,
+  "width": 978,
+  "height": 978,
+  "initializationOrReloadMilliseconds": 269.3896,
+  "exportMilliseconds": 14790.6883,
+  "storedBytes": 4814782,
+  "metrics": {
+    "geographyMilliseconds": 0.0,
+    "climateMilliseconds": 0.0,
+    "drainageMilliseconds": 0.0,
+    "kernelMilliseconds": 0.0,
+    "transferMilliseconds": 0.0,
+    "peakDeviceBytes": 0,
+    "payloadBytes": 38259360,
+    "conservativeWorkingBytes": 139207168,
+    "runoff": 1105799,
+    "outletRunoff": 1105799,
+    "lakeCells": 11479,
+    "riverCells": 24568
+  },
+  "regionalSettings": {
+    "spacing": 16,
+    "tileCells": 64,
+    "erosionPasses": 8,
+    "cacheMiB": 16
+  },
+  "regionalMetrics": {
+    "generatedTiles": 0,
+    "loadedTiles": 131,
+    "residentBytes": 2213900,
+    "peakResidentBytes": 2213900,
+    "storedBytes": 26960,
+    "peakWorkingBytes": 1898692,
+    "peakDeviceBytes": 0,
+    "hostMilliseconds": 0.0,
+    "kernelMilliseconds": 0.0,
+    "transferMilliseconds": 0.0
+  },
+  "sampledRegions": {
+    "terrain_surface": {
+      "originX": -124928,
+      "originZ": -124928,
+      "spacing": 488,
+      "pixels": 512,
+      "minimumElevation": -1902,
+      "maximumElevation": 1919,
+      "waterSamples": 197735,
+      "maximumAdjacentSampleHeightJump": 1076,
+      "regionallyErodedSamples": 0,
+      "minimumErosionDelta": 0,
+      "maximumErosionDelta": 0,
+      "sampledDryLakeShoreEdges": 241,
+      "largestSampledDryLakeShoreDrop": 245,
+      "largestSampledDryLakeShore": {
+        "wetX": -56608,
+        "wetZ": 89792,
+        "dryX": -57096,
+        "dryZ": 89792,
+        "water": 471,
+        "dryElevation": 226
+      }
+    },
+    "lake_detail": {
+      "originX": 18360,
+      "originZ": -97096,
+      "spacing": 8,
+      "pixels": 512,
+      "minimumElevation": 546,
+      "maximumElevation": 1751,
+      "waterSamples": 57567,
+      "maximumAdjacentSampleHeightJump": 21,
+      "regionallyErodedSamples": 14604,
+      "minimumErosionDelta": -19,
+      "maximumErosionDelta": 9,
+      "sampledDryLakeShoreEdges": 20,
+      "largestSampledDryLakeShoreDrop": 3,
+      "largestSampledDryLakeShore": {
+        "wetX": 21736,
+        "wetZ": -94280,
+        "dryX": 21736,
+        "dryZ": -94288,
+        "water": 855,
+        "dryElevation": 852
+      }
+    },
+    "mountain_detail": {
+      "originX": -840,
+      "originZ": 82360,
+      "spacing": 16,
+      "pixels": 512,
+      "minimumElevation": 821,
+      "maximumElevation": 1945,
+      "waterSamples": 15689,
+      "maximumAdjacentSampleHeightJump": 35,
+      "regionallyErodedSamples": 962,
+      "minimumErosionDelta": -12,
+      "maximumErosionDelta": 19,
+      "sampledDryLakeShoreEdges": 24,
+      "largestSampledDryLakeShoreDrop": 7,
+      "largestSampledDryLakeShore": {
+        "wetX": 4024,
+        "wetZ": 82376,
+        "dryX": 4008,
+        "dryZ": 82376,
+        "water": 1228,
+        "dryElevation": 1221
+      }
+    },
+    "river_detail": {
+      "originX": 47032,
+      "originZ": -13384,
+      "spacing": 8,
+      "pixels": 512,
+      "minimumElevation": 42,
+      "maximumElevation": 184,
+      "waterSamples": 73290,
+      "maximumAdjacentSampleHeightJump": 14,
+      "regionallyErodedSamples": 87,
+      "minimumErosionDelta": -6,
+      "maximumErosionDelta": 6,
+      "sampledDryLakeShoreEdges": 0,
+      "largestSampledDryLakeShoreDrop": 0,
+      "largestSampledDryLakeShore": {}
+    }
+  },
+  "heapUsedAfterBytes": 69824744,
+  "memoryCaveat": "Conservative managed working estimate and post-run heap, not process/driver peak RSS"
+}

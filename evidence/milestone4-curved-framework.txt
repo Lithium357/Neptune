@@ -1,0 +1,886 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :compileTestJava
+> Task :processIncludeJars UP-TO-DATE
+> Task :geographyToolsJar
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :geographyCorrectness
+Selected OpenCL: gfx1101
+PASS geographic plan seed=1313165396 fingerprint=972c34651d4e8bbdd667e99c629a49dcfe40608a603c4950d14dabfcf78bfd0f
+PASS geographic plan seed=0 fingerprint=ade5c52cc6494fba901c161497478d14da1a14cb404e34387684ad54eae824fc
+PASS geographic plan seed=-1 fingerprint=46c8486348020659dbfe3f181075343346ff720d5b2cbaa6d107a9f48fe5eaf3
+PASS geographic plan seed=-9223372036854775751 fingerprint=0f096c489f4bb1da983d582a3d5760f6d330bf43b70980de5b1c9769be578f36
+PASS persisted backend switch: selected-backend tile reopened on CPU; new adjacent CPU tile shares every edge value
+PASS geographic correctness backend=OpenCL: gfx1101 values=1014000 mismatches=0 cpuHostMs=1038.726 selectedHostMs=29.447 kernelMs=13.941
+
+> Task :climateCorrectness
+Selected OpenCL: gfx1101
+PASS climate backend=OpenCL: gfx1101 values=524288 mismatches=0 cpuHostMs=58.480 selectedHostMs=26.735 kernelMs=13.849
+
+> Task :erosionCorrectness
+Selected OpenCL: gfx1101
+PASS erosion values=150156 mismatches=0 materialConserved=true cpuHostMs=31.856 selectedHostMs=17.419 kernelMs=1.822 transferMs=0.411 peakDeviceBytes=200208
+
+> Task :geographyQuality
+Selected OpenCL: gfx1101
+PASS geographic topology and tectonic relationships seed=1313165396
+PASS geographic topology and tectonic relationships seed=0
+PASS geographic topology and tectonic relationships seed=-1
+[
+  {
+    "seed": 1313165396,
+    "algorithmVersion": 7,
+    "fingerprint": "972c34651d4e8bbdd667e99c629a49dcfe40608a603c4950d14dabfcf78bfd0f",
+    "sampleSpacing": 512,
+    "sampledOceanFraction": 0.7416412611188478,
+    "majorLandmasses": 5,
+    "majorLandFraction": 0.9739069910487382,
+    "landComponentPixels": [
+      12811,
+      9774,
+      8,
+      12,
+      12,
+      21,
+      11,
+      49,
+      44,
+      8,
+      18,
+      5,
+      10,
+      18,
+      7,
+      10,
+      18,
+      16,
+      6,
+      8,
+      21,
+      282,
+      11492,
+      14183,
+      18,
+      9,
+      3,
+      31,
+      1,
+      80,
+      18,
+      10,
+      2,
+      38,
+      12,
+      210,
+      63,
+      11907,
+      7,
+      12,
+      4,
+      9,
+      12,
+      13,
+      12,
+      21,
+      8,
+      6,
+      14,
+      14,
+      9,
+      7,
+      129,
+      10,
+      3,
+      12,
+      3,
+      15,
+      1,
+      1,
+      14,
+      13,
+      9,
+      11,
+      8,
+      29,
+      12,
+      3,
+      28,
+      12,
+      8,
+      10,
+      12,
+      7,
+      9,
+      9,
+      11,
+      6
+    ],
+    "largestIntercontinentalOceanGapBlocks": 154112,
+    "boundarySegmentsByType": [
+      0,
+      3,
+      12,
+      16,
+      1,
+      16,
+      7
+    ],
+    "highMountainSamples": 6192,
+    "strongVolcanicSamples": 100474,
+    "misplacedMountainSamples": 0,
+    "misplacedVolcanicSamples": 0
+  },
+  {
+    "seed": 0,
+    "algorithmVersion": 7,
+    "fingerprint": "ade5c52cc6494fba901c161497478d14da1a14cb404e34387684ad54eae824fc",
+    "sampleSpacing": 512,
+    "sampledOceanFraction": 0.7420343675377737,
+    "majorLandmasses": 5,
+    "majorLandFraction": 0.9749696036313529,
+    "landComponentPixels": [
+      4,
+      24,
+      260,
+      181,
+      12776,
+      5,
+      10190,
+      4,
+      2,
+      12,
+      2,
+      12,
+      8,
+      3,
+      501,
+      32,
+      13276,
+      8,
+      1,
+      1,
+      1,
+      1,
+      7,
+      10,
+      3,
+      6,
+      14,
+      48,
+      6,
+      10,
+      4,
+      4,
+      1,
+      227,
+      30,
+      12236,
+      1,
+      11663,
+      15,
+      5,
+      8,
+      5,
+      4,
+      8,
+      13,
+      9,
+      12,
+      4,
+      7,
+      4,
+      9,
+      8
+    ],
+    "largestIntercontinentalOceanGapBlocks": 167936,
+    "boundarySegmentsByType": [
+      0,
+      3,
+      16,
+      6,
+      5,
+      18,
+      7
+    ],
+    "highMountainSamples": 7542,
+    "strongVolcanicSamples": 90425,
+    "misplacedMountainSamples": 0,
+    "misplacedVolcanicSamples": 0
+  },
+  {
+    "seed": -1,
+    "algorithmVersion": 7,
+    "fingerprint": "46c8486348020659dbfe3f181075343346ff720d5b2cbaa6d107a9f48fe5eaf3",
+    "sampleSpacing": 512,
+    "sampledOceanFraction": 0.7392617126893916,
+    "majorLandmasses": 5,
+    "majorLandFraction": 0.9601751459549625,
+    "landComponentPixels": [
+      7,
+      2,
+      3,
+      7,
+      13,
+      13,
+      4,
+      13,
+      9,
+      10,
+      14,
+      14,
+      10487,
+      12,
+      12,
+      16,
+      9,
+      13,
+      6,
+      7,
+      197,
+      14,
+      4,
+      9,
+      7,
+      7,
+      14,
+      11754,
+      13,
+      2,
+      4,
+      4,
+      11,
+      7,
+      9,
+      22,
+      102,
+      14,
+      86,
+      4,
+      13,
+      319,
+      5,
+      2,
+      16709,
+      7,
+      16,
+      65,
+      1,
+      9,
+      20,
+      11,
+      16,
+      12,
+      263,
+      19,
+      12763,
+      1,
+      22,
+      4,
+      1,
+      17,
+      4,
+      16,
+      7,
+      12,
+      5,
+      1,
+      8152,
+      426,
+      5,
+      9,
+      9,
+      3,
+      4,
+      9,
+      11,
+      180,
+      113,
+      2,
+      34,
+      3,
+      4,
+      14,
+      10,
+      2,
+      13,
+      6,
+      7,
+      8,
+      9,
+      9,
+      11
+    ],
+    "largestIntercontinentalOceanGapBlocks": 141312,
+    "boundarySegmentsByType": [
+      0,
+      1,
+      8,
+      15,
+      0,
+      24,
+      7
+    ],
+    "highMountainSamples": 5818,
+    "strongVolcanicSamples": 101056,
+    "misplacedMountainSamples": 0,
+    "misplacedVolcanicSamples": 0
+  }
+]
+
+> Task :oceanQuality
+Selected OpenCL: gfx1101
+PASS ocean depth distribution and connected tectonic trenches seed=1313165396
+PASS ocean depth distribution and connected tectonic trenches seed=0
+PASS ocean depth distribution and connected tectonic trenches seed=-1
+[
+  {
+    "seed": 1313165396,
+    "fingerprint": "972c34651d4e8bbdd667e99c629a49dcfe40608a603c4950d14dabfcf78bfd0f",
+    "sampleSpacing": 256,
+    "oceanFraction": 0.7408701045227541,
+    "depthBandFractions": [
+      0.20249101362874056,
+      0.3652327123710728,
+      0.2906041160549901,
+      0.0912890882403681,
+      0.041303370278089654,
+      0.009079699426738802
+    ],
+    "maximumDepth": 1950,
+    "oceanRegionSamples": [
+      0,
+      140310,
+      230278,
+      190275,
+      57171,
+      32537,
+      37836,
+      16607,
+      1813,
+      355
+    ],
+    "deepSamplesOver1400": 6421,
+    "nonConvergentDeepSamples": 0,
+    "longConnectedTrenches": 10,
+    "longestDeepComponentSpanBlocks": 85248,
+    "deepSamplesInLongTrenches": 5874,
+    "aboveSeaCalderaLakeSamples": 93,
+    "volcanicCones": 111,
+    "canyonSegments": 60
+  },
+  {
+    "seed": 0,
+    "fingerprint": "ade5c52cc6494fba901c161497478d14da1a14cb404e34387684ad54eae824fc",
+    "sampleSpacing": 256,
+    "oceanFraction": 0.7413122073818605,
+    "depthBandFractions": [
+      0.2002546622121978,
+      0.35609182537125283,
+      0.29995449432168275,
+      0.09385899457888876,
+      0.04044069846976558,
+      0.009399325046212288
+    ],
+    "maximumDepth": 1950,
+    "oceanRegionSamples": [
+      0,
+      139012,
+      222971,
+      196198,
+      60173,
+      33029,
+      42037,
+      12211,
+      1818,
+      155
+    ],
+    "deepSamplesOver1400": 6651,
+    "nonConvergentDeepSamples": 0,
+    "longConnectedTrenches": 9,
+    "longestDeepComponentSpanBlocks": 48128,
+    "deepSamplesInLongTrenches": 5813,
+    "aboveSeaCalderaLakeSamples": 53,
+    "volcanicCones": 83,
+    "canyonSegments": 60
+  },
+  {
+    "seed": -1,
+    "fingerprint": "46c8486348020659dbfe3f181075343346ff720d5b2cbaa6d107a9f48fe5eaf3",
+    "sampleSpacing": 256,
+    "oceanFraction": 0.7383473943693696,
+    "depthBandFractions": [
+      0.20293881442845507,
+      0.3561240908433058,
+      0.3052453694375786,
+      0.0865695953596472,
+      0.03925229931864683,
+      0.009869830612366518
+    ],
+    "maximumDepth": 1950,
+    "oceanRegionSamples": [
+      0,
+      140014,
+      223344,
+      190363,
+      50626,
+      31066,
+      50267,
+      16994,
+      1784,
+      316
+    ],
+    "deepSamplesOver1400": 6956,
+    "nonConvergentDeepSamples": 0,
+    "longConnectedTrenches": 9,
+    "longestDeepComponentSpanBlocks": 81408,
+    "deepSamplesInLongTrenches": 6730,
+    "aboveSeaCalderaLakeSamples": 114,
+    "volcanicCones": 122,
+    "canyonSegments": 60
+  }
+]
+
+> Task :landscapeQuality
+Selected OpenCL: gfx1101
+PASS acyclic drainage, downstream water/accumulation and runoff conservation seed=1313165396
+PASS acyclic drainage, downstream water/accumulation and runoff conservation seed=0
+
+> Task :remapJar
+
+> Task :landscapeQuality
+PASS acyclic drainage, downstream water/accumulation and runoff conservation seed=-1
+[
+  {
+    "seed": 1313165396,
+    "fingerprint": "972c34651d4e8bbdd667e99c629a49dcfe40608a603c4950d14dabfcf78bfd0f",
+    "cells": 956484,
+    "maximumSampledElevation": 1934,
+    "maximumAboveSea": 1886,
+    "wetLandSamplesOver1000mm": 11612,
+    "dryLandSamplesUnder400mm": 109692,
+    "metrics": {
+      "geographyMilliseconds": 76.04289999999997,
+      "climateMilliseconds": 51.3322,
+      "drainageMilliseconds": 365.6829,
+      "kernelMilliseconds": 73.99332,
+      "transferMilliseconds": 8.744430000000001,
+      "peakDeviceBytes": 1885948,
+      "payloadBytes": 38259360,
+      "conservativeWorkingBytes": 139207168,
+      "runoff": 1105799,
+      "outletRunoff": 1105799,
+      "lakeCells": 11479,
+      "riverCells": 24568
+    }
+  },
+  {
+    "seed": 0,
+    "fingerprint": "ade5c52cc6494fba901c161497478d14da1a14cb404e34387684ad54eae824fc",
+    "cells": 956484,
+    "maximumSampledElevation": 1998,
+    "maximumAboveSea": 1950,
+    "wetLandSamplesOver1000mm": 11504,
+    "dryLandSamplesUnder400mm": 118312,
+    "metrics": {
+      "geographyMilliseconds": 79.73559999999999,
+      "climateMilliseconds": 62.0188,
+      "drainageMilliseconds": 400.2994,
+      "kernelMilliseconds": 89.66087999999998,
+      "transferMilliseconds": 9.595670000000005,
+      "peakDeviceBytes": 1884940,
+      "payloadBytes": 38259360,
+      "conservativeWorkingBytes": 139207168,
+      "runoff": 1039498,
+      "outletRunoff": 1039498,
+      "lakeCells": 13632,
+      "riverCells": 29002
+    }
+  },
+  {
+    "seed": -1,
+    "fingerprint": "46c8486348020659dbfe3f181075343346ff720d5b2cbaa6d107a9f48fe5eaf3",
+    "cells": 956484,
+    "maximumSampledElevation": 1998,
+    "maximumAboveSea": 1950,
+    "wetLandSamplesOver1000mm": 13540,
+    "dryLandSamplesUnder400mm": 84260,
+    "metrics": {
+      "geographyMilliseconds": 75.9411,
+      "climateMilliseconds": 45.8893,
+      "drainageMilliseconds": 369.1377,
+      "kernelMilliseconds": 77.50164,
+      "transferMilliseconds": 8.535770000000001,
+      "peakDeviceBytes": 1886344,
+      "payloadBytes": 38259360,
+      "conservativeWorkingBytes": 139207168,
+      "runoff": 1239319,
+      "outletRunoff": 1239319,
+      "lakeCells": 10627,
+      "riverCells": 28931
+    }
+  }
+]
+
+> Task :regionalQuality
+Selected OpenCL: gfx1101
+PASS regional erosion, shared edges and CPU/GPU persistence switching seed=1313165396
+PASS regional erosion, shared edges and CPU/GPU persistence switching seed=0
+PASS regional erosion, shared edges and CPU/GPU persistence switching seed=-1
+[
+  {
+    "seed": 1313165396,
+    "regionalSettings": {
+      "spacing": 16,
+      "tileCells": 64,
+      "erosionPasses": 8,
+      "cacheMiB": 16
+    },
+    "erodedVertices": 1325,
+    "equalSharedVertices": 975,
+    "persistedValuesCompared": 50700,
+    "anchors": [
+      {
+        "x": 3256,
+        "z": 86456,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 840,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596248,
+          "hostMilliseconds": 11.6156,
+          "kernelMilliseconds": 3.34248,
+          "transferMilliseconds": 0.8605
+        }
+      },
+      {
+        "x": 20408,
+        "z": -95048,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 2454,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596248,
+          "hostMilliseconds": 11.2915,
+          "kernelMilliseconds": 3.37032,
+          "transferMilliseconds": 0.77008
+        }
+      },
+      {
+        "x": 49080,
+        "z": -11336,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 648,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596248,
+          "hostMilliseconds": 10.803600000000001,
+          "kernelMilliseconds": 4.41092,
+          "transferMilliseconds": 0.8362999999999999
+        }
+      }
+    ]
+  },
+  {
+    "seed": 0,
+    "regionalSettings": {
+      "spacing": 16,
+      "tileCells": 64,
+      "erosionPasses": 8,
+      "cacheMiB": 16
+    },
+    "erodedVertices": 39,
+    "equalSharedVertices": 975,
+    "persistedValuesCompared": 50700,
+    "anchors": [
+      {
+        "x": 56504,
+        "z": -65864,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 776,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 595240,
+          "hostMilliseconds": 9.532499999999999,
+          "kernelMilliseconds": 3.0146,
+          "transferMilliseconds": 0.8480500000000001
+        }
+      },
+      {
+        "x": 20152,
+        "z": -86856,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 648,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 595240,
+          "hostMilliseconds": 10.0041,
+          "kernelMilliseconds": 4.09256,
+          "transferMilliseconds": 0.8219200000000001
+        }
+      },
+      {
+        "x": -46408,
+        "z": -4680,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 650,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 595240,
+          "hostMilliseconds": 9.5343,
+          "kernelMilliseconds": 3.8929999999999993,
+          "transferMilliseconds": 0.79191
+        }
+      }
+    ]
+  },
+  {
+    "seed": -1,
+    "regionalSettings": {
+      "spacing": 16,
+      "tileCells": 64,
+      "erosionPasses": 8,
+      "cacheMiB": 16
+    },
+    "erodedVertices": 4302,
+    "equalSharedVertices": 975,
+    "persistedValuesCompared": 50700,
+    "anchors": [
+      {
+        "x": -57672,
+        "z": 3768,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 801,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596644,
+          "hostMilliseconds": 8.6344,
+          "kernelMilliseconds": 3.4614800000000003,
+          "transferMilliseconds": 0.7952600000000001
+        }
+      },
+      {
+        "x": 62904,
+        "z": 17848,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 5098,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596644,
+          "hostMilliseconds": 10.0996,
+          "kernelMilliseconds": 4.02992,
+          "transferMilliseconds": 0.8118299999999999
+        }
+      },
+      {
+        "x": -73288,
+        "z": 31672,
+        "metrics": {
+          "generatedTiles": 4,
+          "loadedTiles": 0,
+          "residentBytes": 67600,
+          "peakResidentBytes": 67600,
+          "storedBytes": 662,
+          "peakWorkingBytes": 1898692,
+          "peakDeviceBytes": 596644,
+          "hostMilliseconds": 9.9412,
+          "kernelMilliseconds": 4.349760000000001,
+          "transferMilliseconds": 0.99495
+        }
+      }
+    ]
+  }
+]
+
+> Task :landscapePreview
+Selected OpenCL: gfx1101
+{
+  "seed": 1313165396,
+  "fingerprint": "972c34651d4e8bbdd667e99c629a49dcfe40608a603c4950d14dabfcf78bfd0f",
+  "landscapeVersion": 1,
+  "backend": "OpenCL: gfx1101",
+  "reloaded": false,
+  "spacing": 256,
+  "width": 978,
+  "height": 978,
+  "initializationOrReloadMilliseconds": 2430.3256,
+  "exportMilliseconds": 2419.4994,
+  "storedBytes": 4814774,
+  "metrics": {
+    "geographyMilliseconds": 81.4165,
+    "climateMilliseconds": 66.24549999999999,
+    "drainageMilliseconds": 388.9425,
+    "kernelMilliseconds": 95.01212000000001,
+    "transferMilliseconds": 9.157119999999999,
+    "peakDeviceBytes": 1885948,
+    "payloadBytes": 38259360,
+    "conservativeWorkingBytes": 139207168,
+    "runoff": 1105799,
+    "outletRunoff": 1105799,
+    "lakeCells": 11479,
+    "riverCells": 24568
+  },
+  "regionalSettings": {
+    "spacing": 16,
+    "tileCells": 64,
+    "erosionPasses": 8,
+    "cacheMiB": 16
+  },
+  "regionalMetrics": {
+    "generatedTiles": 131,
+    "loadedTiles": 0,
+    "residentBytes": 2213900,
+    "peakResidentBytes": 2213900,
+    "storedBytes": 26668,
+    "peakWorkingBytes": 1898692,
+    "peakDeviceBytes": 596248,
+    "hostMilliseconds": 322.2126000000002,
+    "kernelMilliseconds": 113.03592000000009,
+    "transferMilliseconds": 28.17789000000001
+  },
+  "sampledRegions": {
+    "terrain_surface": {
+      "originX": -124928,
+      "originZ": -124928,
+      "spacing": 488,
+      "pixels": 512,
+      "minimumElevation": -1902,
+      "maximumElevation": 1919,
+      "waterSamples": 197749,
+      "maximumAdjacentSampleHeightJump": 1076,
+      "regionallyErodedSamples": 0,
+      "minimumErosionDelta": 0,
+      "maximumErosionDelta": 0,
+      "sampledDryLakeShoreEdges": 245,
+      "largestSampledDryLakeShoreDrop": 245,
+      "largestSampledDryLakeShore": {
+        "wetX": -56608,
+        "wetZ": 89792,
+        "dryX": -57096,
+        "dryZ": 89792,
+        "water": 471,
+        "dryElevation": 226
+      }
+    },
+    "river_detail": {
+      "originX": 47032,
+      "originZ": -13384,
+      "spacing": 8,
+      "pixels": 512,
+      "minimumElevation": 42,
+      "maximumElevation": 184,
+      "waterSamples": 73329,
+      "maximumAdjacentSampleHeightJump": 12,
+      "regionallyErodedSamples": 28,
+      "minimumErosionDelta": -3,
+      "maximumErosionDelta": 3,
+      "sampledDryLakeShoreEdges": 0,
+      "largestSampledDryLakeShoreDrop": 0,
+      "largestSampledDryLakeShore": {}
+    },
+    "mountain_detail": {
+      "originX": -840,
+      "originZ": 82360,
+      "spacing": 16,
+      "pixels": 512,
+      "minimumElevation": 820,
+      "maximumElevation": 1945,
+      "waterSamples": 15692,
+      "maximumAdjacentSampleHeightJump": 36,
+      "regionallyErodedSamples": 932,
+      "minimumErosionDelta": -9,
+      "maximumErosionDelta": 18,
+      "sampledDryLakeShoreEdges": 24,
+      "largestSampledDryLakeShoreDrop": 4,
+      "largestSampledDryLakeShore": {
+        "wetX": 4024,
+        "wetZ": 82376,
+        "dryX": 4008,
+        "dryZ": 82376,
+        "water": 1228,
+        "dryElevation": 1224
+      }
+    },
+    "lake_detail": {
+      "originX": 18360,
+      "originZ": -97096,
+      "spacing": 8,
+      "pixels": 512,
+      "minimumElevation": 546,
+      "maximumElevation": 1751,
+      "waterSamples": 57592,
+      "maximumAdjacentSampleHeightJump": 21,
+      "regionallyErodedSamples": 14556,
+      "minimumErosionDelta": -19,
+      "maximumErosionDelta": 9,
+      "sampledDryLakeShoreEdges": 23,
+      "largestSampledDryLakeShoreDrop": 3,
+      "largestSampledDryLakeShore": {
+        "wetX": 21736,
+        "wetZ": -94280,
+        "dryX": 21736,
+        "dryZ": -94288,
+        "water": 855,
+        "dryElevation": 852
+      }
+    }
+  },
+  "heapUsedAfterBytes": 344746232,
+  "memoryCaveat": "Conservative managed working estimate and post-run heap, not process/driver peak RSS"
+}
+
+> Task :geographyToolsDistribution
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 18s
+19 actionable tasks: 16 executed, 3 up-to-date

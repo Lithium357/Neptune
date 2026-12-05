@@ -12,6 +12,9 @@ public interface ComputeBackend extends AutoCloseable {
     default ComputeResult climate(dev.neptune.climate.ClimateRequest request) {
         throw new UnsupportedOperationException("Climate compute is unsupported by this backend");
     }
+    default ComputeResult thermal(dev.neptune.erosion.ErosionRequest request) {
+        throw new UnsupportedOperationException("Thermal compute is unsupported by this backend");
+    }
     @Override
     void close();
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.geography.GeographyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-05T01:29:54.727Z" hostname="MASONTURLINGTON" time="3.816">
+  <properties/>
+  <testcase name="calibratedOceanCoverageAndHeightBoundsMatchDefaultGeography()" classname="dev.neptune.geography.GeographyTest" time="2.778"/>
+  <testcase name="amendedSeaLevelDoesNotShiftTheZeroCenteredVerticalSpan()" classname="dev.neptune.geography.GeographyTest" time="0.001"/>
+  <testcase name="globalPlanIsStableIndependentOfSamplingOrderAndExternalMutation()" classname="dev.neptune.geography.GeographyTest" time="0.683"/>
+  <testcase name="invalidBudgetsWorldProfilesAndRequestsFailExplicitly()" classname="dev.neptune.geography.GeographyTest" time="0.001"/>
+  <testcase name="integerSquareRootHandlesPackingAndLargeDistanceBoundaries()" classname="dev.neptune.geography.GeographyTest" time="0.001"/>
+  <testcase name="steepContinentalShoreDoesNotQuantizeIntoRepeatedTwentyBlockSteps()" classname="dev.neptune.geography.GeographyTest" time="0.351"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

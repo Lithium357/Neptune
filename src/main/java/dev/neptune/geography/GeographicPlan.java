@@ -11,7 +11,7 @@ import java.util.ArrayList;
 
 /** Immutable global continental geometry and moving-plate model, shared by every tile and backend. */
 public final class GeographicPlan {
-    public static final int ALGORITHM_VERSION = 6;
+    public static final int ALGORITHM_VERSION = 7;
     public static final int HEADER = 18;
     private final GenerationSettings settings;
     private final int[] packed;
@@ -218,6 +218,24 @@ public final class GeographicPlan {
         return fingerprint;
     }
 
+    static int boundaryDisplacement(int x, int z, boolean northSouth, long seed) {
+        return FixedMath.preciseNoise(x, z, 16384, northSouth ? 89 : 71, seed) / 20
+            + FixedMath.preciseNoise(x, z, 65536, northSouth ? 233 : 229, seed) / 40;
+    }
+
+    static int[] worldFromBoundarySpace(int x, int z, long seed) {
+        int worldX = x;
+        int worldZ = z;
+        for (int iteration = 0; iteration < 24; iteration++) {
+            int nextX = x - boundaryDisplacement(worldX, worldZ, false, seed);
+            int nextZ = z - boundaryDisplacement(worldX, worldZ, true, seed);
+            if (nextX == worldX && nextZ == worldZ) { break; }
+            worldX = nextX;
+            worldZ = nextZ;
+        }
+        return new int[]{worldX, worldZ};
+    }
+
     static int continentalScore(int[] plan, int x, int z) {
         int score = Integer.MAX_VALUE;
         for (int lobe = 0; lobe < plan[6]; lobe++) {
@@ -253,8 +271,8 @@ public final class GeographicPlan {
         int first = -1;
         long firstDistance = Long.MAX_VALUE;
         int plateStart = HEADER + packed[6] * 5;
-        int warpedX = x + FixedMath.noise(x, z, 32768, 71, settings.seed()) / 16;
-        int warpedZ = z + FixedMath.noise(x, z, 32768, 89, settings.seed()) / 16;
+        int warpedX = x + boundaryDisplacement(x, z, false, settings.seed());
+        int warpedZ = z + boundaryDisplacement(x, z, true, settings.seed());
         for (int plate = 0; plate < packed[7]; plate++) {
             int offset = plateStart + plate * 5;
             long deltaX = (long) warpedX - packed[offset];

@@ -9,13 +9,14 @@ import dev.neptune.geography.GeoField;
 import dev.neptune.geography.GeographicPlan;
 import dev.neptune.geography.GridRequest;
 import dev.neptune.hydrology.DrainageNetwork;
+import dev.neptune.hydrology.RiverGeometry;
 
 import java.io.IOException;
 import java.util.Arrays;
 
 /** Immutable bounded global drainage/climate lattice, independent of Minecraft chunk order. */
 public final class LandscapeDataset {
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
     private final GeographicPlan plan;
     private final int spacing;
     private final int width;
@@ -30,7 +31,19 @@ public final class LandscapeDataset {
     }
 
     public record Sample(int elevation, int waterLevel, int temperature, int precipitation,
-                         int accumulation, int roughness, LandscapeBiome biome) {
+                         int accumulation, int roughness, LandscapeBiome biome, int potentialWaterLevel) {
+        public Sample erodedBy(int delta, int seaLevel, int minimumY, int maximumY) {
+            int refinedElevation = Math.max(minimumY + 32, Math.min(Math.min(maximumY - 16, seaLevel + 1950), elevation + delta));
+            int water = potentialWaterLevel;
+            if (refinedElevation < seaLevel) { water = Math.max(water, seaLevel); }
+            if (water <= refinedElevation) { water = Integer.MIN_VALUE; }
+            int refinedTemperature = temperature - (refinedElevation - elevation) * 65 / 1000;
+            var refinedBiome = LandscapeBiome.classify(refinedElevation, seaLevel, refinedTemperature, precipitation, roughness);
+            if (water != Integer.MIN_VALUE && (water > seaLevel || accumulation > 0)) {
+                refinedBiome = refinedTemperature < 0 ? LandscapeBiome.FROZEN_RIVER : LandscapeBiome.RIVER;
+            }
+            return new Sample(refinedElevation, water, refinedTemperature, precipitation, accumulation, roughness, refinedBiome, potentialWaterLevel);
+        }
     }
 
     LandscapeDataset(GeographicPlan plan, int spacing, int width, int height, int[][] fields, Metrics metrics) {
@@ -173,15 +186,16 @@ public final class LandscapeDataset {
         int gridX = Math.floorDiv(x + plan.settings().width() / 2, spacing);
         int gridZ = Math.floorDiv(z + plan.settings().length() / 2, spacing);
         int lakeSurface = lakeSurface(gridX, gridZ, sea);
-        if (lakeSurface != Integer.MIN_VALUE && elevation < lakeSurface) {
+        if (lakeSurface != Integer.MIN_VALUE) {
             water = Math.max(water, lakeSurface);
         }
         int accumulation = 0;
         int terrainBeforeChannels = elevation;
         int riverX = x + FixedMath.noise(x, z, 1024, 181, plan.settings().seed()) / 512;
         int riverZ = z + FixedMath.noise(x, z, 1024, 191, plan.settings().seed()) / 512;
-        for (int dz = -2; dz <= 2; dz++) {
-            for (int dx = -2; dx <= 2; dx++) {
+        int searchRadius = (spacing * 3 / 2 + Math.max(spacing, 128) + 64 + spacing - 1) / spacing;
+        for (int dz = -searchRadius; dz <= searchRadius; dz++) {
+            for (int dx = -searchRadius; dx <= searchRadius; dx++) {
                 int gx = gridX + dx;
                 int gz = gridZ + dz;
                 if (gx < 0 || gz < 0 || gx >= width || gz >= height) {
@@ -202,46 +216,80 @@ public final class LandscapeDataset {
                 }
                 int ax = -plan.settings().width() / 2 + gx * spacing;
                 int az = -plan.settings().length() / 2 + gz * spacing;
-                long vx = (to % width - gx) * (long) spacing;
-                long vz = (to / width - gz) * (long) spacing;
-                long lengthSquared = vx * vx + vz * vz;
-                long fraction = Math.max(0, Math.min(1024, ((riverX - (long) ax) * vx + (riverZ - (long) az) * vz) * 1024 / lengthSquared));
-                long rx = riverX - ax - vx * fraction / 1024;
-                long rz = riverZ - az - vz * fraction / 1024;
-                int distance = (int) FixedMath.squareRoot(rx * rx + rz * rz);
-                int channelWidth = Math.max(3, Math.min(64, (int) FixedMath.squareRoot(flow) / 8));
-                int valleyWidth = Math.min(spacing, channelWidth * 6);
-                if (distance > valleyWidth) {
-                    continue;
-                }
+                int bx = -plan.settings().width() / 2 + to % width * spacing;
+                int bz = -plan.settings().length() / 2 + to / width * spacing;
+                int next = value(LandscapeField.RECEIVER, to);
+                int cx = next < 0 ? bx : -plan.settings().width() / 2 + next % width * spacing;
+                int cz = next < 0 ? bz : -plan.settings().length() / 2 + next / width * spacing;
                 int firstWater = value(LandscapeField.CHANNEL_WATER, from);
                 int lastWater = value(LandscapeField.CHANNEL_WATER, to);
-                int channelWater = firstWater + (int) ((lastWater - (long) firstWater) * fraction / 1024);
-                int bed = channelWater - Math.max(2, channelWidth / 8);
-                int bankDistance = Math.max(0, distance - channelWidth);
-                int bankWidth = Math.max(1, valleyWidth - channelWidth);
-                int valley = bed + (int) ((long) Math.max(0, terrainBeforeChannels - bed) * bankDistance * bankDistance / ((long) bankWidth * bankWidth));
-                elevation = Math.min(elevation, valley);
-                if (distance <= channelWidth) {
-                    elevation = Math.min(elevation, bed);
-                    water = Math.max(water, channelWater);
-                    accumulation = Math.max(accumulation, flow);
+                int nextWater = next < 0 ? lastWater : value(LandscapeField.CHANNEL_WATER, next);
+                int downstreamFlow = value(LandscapeField.ACCUMULATION, to);
+                boolean headwater = fromLake || !hasRiverDonor(from);
+                int maximumWidth = Math.max(3, Math.min(64, (int) FixedMath.squareRoot(downstreamFlow) / 8));
+                int maximumValley = Math.min(Math.max(spacing, maximumWidth * 2), maximumWidth * 6);
+                for (int part = 0; part < (headwater ? 2 : 1); part++) {
+                    int startX = part == 0 ? (ax + bx) / 2 : ax;
+                    int startZ = part == 0 ? (az + bz) / 2 : az;
+                    int endX = part == 0 ? (bx + cx) / 2 : (ax + bx) / 2;
+                    int endZ = part == 0 ? (bz + cz) / 2 : (az + bz) / 2;
+                    int controlX = part == 0 ? bx : (startX + endX) / 2;
+                    int controlZ = part == 0 ? bz : (startZ + endZ) / 2;
+                    var projection = RiverGeometry.project(riverX, riverZ, startX, startZ, controlX, controlZ, endX, endZ, maximumValley);
+                    if (projection == null) { continue; }
+                    int fraction = projection.fraction();
+                    int distance = projection.distance();
+                    int localFlow = part == 0 ? flow + (int) ((downstreamFlow - (long) flow) * fraction / 65536) : flow;
+                    int channelWidth = Math.max(3, Math.min(64, (int) FixedMath.squareRoot(localFlow) / 8));
+                    int valleyWidth = Math.min(Math.max(spacing, channelWidth * 2), channelWidth * 6);
+                    if (distance > valleyWidth) { continue; }
+                    int startWater = part == 0 ? (firstWater + lastWater) / 2 : firstWater;
+                    int endWater = part == 0 ? (lastWater + nextWater) / 2 : (firstWater + lastWater) / 2;
+                    int controlWater = part == 0 ? lastWater : (startWater + endWater) / 2;
+                    int channelWater = RiverGeometry.coordinate(startWater, controlWater, endWater, fraction);
+                    int bed = channelWater - Math.max(2, channelWidth / 8);
+                    int bankDistance = Math.max(0, distance - channelWidth);
+                    int bankWidth = Math.max(1, valleyWidth - channelWidth);
+                    int valley = bed + (int) ((long) Math.max(0, terrainBeforeChannels - bed) * bankDistance * bankDistance / ((long) bankWidth * bankWidth));
+                    elevation = Math.min(elevation, valley);
+                    if (distance <= channelWidth) {
+                        elevation = Math.min(elevation, bed);
+                        water = Math.max(water, channelWater);
+                        accumulation = Math.max(accumulation, localFlow);
+                    }
                 }
             }
         }
         if (elevation < sea) { water = Math.max(water, sea); }
+        int potentialWater = water;
         if (water <= elevation) { water = Integer.MIN_VALUE; }
         var biome = LandscapeBiome.classify(elevation, sea, temperature, rain, roughness);
         if (water != Integer.MIN_VALUE && (water > sea || accumulation > 0)) {
             biome = temperature < 0 ? LandscapeBiome.FROZEN_RIVER : LandscapeBiome.RIVER;
         }
-        return new Sample(elevation, water, temperature, rain, accumulation, roughness, biome);
+        return new Sample(elevation, water, temperature, rain, accumulation, roughness, biome, potentialWater);
     }
 
     public int nearestCell(int x, int z) {
         int gx = Math.max(0, Math.min(width - 1, Math.floorDiv(x + plan.settings().width() / 2 + spacing / 2, spacing)));
         int gz = Math.max(0, Math.min(height - 1, Math.floorDiv(z + plan.settings().length() / 2 + spacing / 2, spacing)));
         return gz * width + gx;
+    }
+
+    private boolean hasRiverDonor(int cell) {
+        int x = cell % width;
+        int z = cell / width;
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                int nx = x + dx;
+                int nz = z + dz;
+                if (nx < 0 || nz < 0 || nx >= width || nz >= height) { continue; }
+                int neighbor = nz * width + nx;
+                if (value(LandscapeField.RECEIVER, neighbor) == cell && value(LandscapeField.ACCUMULATION, neighbor) >= 128
+                    && value(LandscapeField.BASE_ELEVATION, neighbor) > plan.settings().seaLevel()) { return true; }
+            }
+        }
+        return false;
     }
 
     private int lakeSurface(int gx, int gz, int seaLevel) {

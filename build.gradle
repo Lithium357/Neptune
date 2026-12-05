@@ -146,6 +146,20 @@ tasks.register('landscapeQuality', JavaExec) {
     maxHeapSize = '1G'
     args providers.gradleProperty('computeMode').getOrElse('auto')
 }
+
+tasks.register('erosionCorrectness', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.ErosionCorrectnessBenchmark'
+    maxHeapSize = '1G'
+    args providers.gradleProperty('computeMode').getOrElse('auto')
+}
+
+tasks.register('regionalQuality', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.RegionalTerrainQualityBenchmark'
+    maxHeapSize = '1G'
+    args providers.gradleProperty('computeMode').getOrElse('auto')
+}
 tasks.register('geographyToolsJar', Jar) {
     archiveBaseName = 'neptune-geography-tools'
     from(sourceSets.main.output) {

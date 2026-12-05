@@ -30,6 +30,7 @@ public final class OpenClBackend implements ComputeBackend {
     private long kernel;
     private long geographyKernel;
     private long climateKernel;
+    private long thermalKernel;
 
     public static List<Device> devices() {
         // CL initializes lazily through LWJGL's function provider.
@@ -100,6 +101,12 @@ public final class OpenClBackend implements ComputeBackend {
                     }
                     source += "\n" + new String(climateSource.readAllBytes(), StandardCharsets.UTF_8);
                 }
+                try (var thermalSource = OpenClBackend.class.getResourceAsStream("/neptune/kernels/thermal_erosion.cl")) {
+                    if (thermalSource == null) {
+                        throw new IllegalStateException("Missing thermal_erosion.cl resource");
+                    }
+                    source += "\n" + new String(thermalSource.readAllBytes(), StandardCharsets.UTF_8);
+                }
             } catch (IOException exception) {
                 throw new IllegalStateException("Unable to read OpenCL kernel", exception);
             }
@@ -119,6 +126,8 @@ public final class OpenClBackend implements ComputeBackend {
             check(error.get(0), "geographic kernel");
             climateKernel = clCreateKernel(program, "climate_rows", error);
             check(error.get(0), "climate kernel");
+            thermalKernel = clCreateKernel(program, "thermal_pass", error);
+            check(error.get(0), "thermal kernel");
         } catch (RuntimeException | LinkageError failure) {
             close();
             throw failure;
@@ -217,6 +226,10 @@ public final class OpenClBackend implements ComputeBackend {
 
     @Override
     public synchronized void close() {
+        if (thermalKernel != 0) {
+            clReleaseKernel(thermalKernel);
+            thermalKernel = 0;
+        }
         if (climateKernel != 0) {
             clReleaseKernel(climateKernel);
             climateKernel = 0;
@@ -248,6 +261,78 @@ public final class OpenClBackend implements ComputeBackend {
         return execute(climateKernel, request.elevations(), new int[]{request.width(), request.originX(),
             request.originZ(), request.spacing(), request.worldLength(), request.seaLevel(),
             (int) request.seed(), (int) (request.seed() >>> 32)}, request.cells() * 2);
+    }
+
+    @Override
+    public synchronized ComputeResult thermal(dev.neptune.erosion.ErosionRequest request) {
+        if (context == 0) {
+            throw new IllegalStateException("OpenCL backend is closed");
+        }
+        if (request.iterations() == 0) {
+            return new ComputeResult(request.elevations(), 0, 0, 0, 0, 0);
+        }
+        long bufferBytes = request.cells() * 2L * Integer.BYTES;
+        if (bufferBytes * 2 > budget || bufferBytes > device.maxAllocationBytes()) {
+            throw new IllegalArgumentException("Thermal batch exceeds OpenCL memory budget");
+        }
+        long start = System.nanoTime();
+        IntBuffer input = MemoryUtil.memAllocInt(request.cells() * 2);
+        IntBuffer output = null;
+        long firstBuffer = 0;
+        long secondBuffer = 0;
+        long upload = 0;
+        long download = 0;
+        long[] executionEvents = new long[request.iterations()];
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            input.put(request.packed()).flip();
+            output = MemoryUtil.memAllocInt(request.cells() * 2);
+            IntBuffer error = stack.mallocInt(1);
+            firstBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE, bufferBytes, error);
+            check(error.get(0), "thermal first buffer");
+            secondBuffer = clCreateBuffer(context, CL_MEM_READ_WRITE, bufferBytes, error);
+            check(error.get(0), "thermal second buffer");
+            PointerBuffer event = stack.mallocPointer(1);
+            check(clEnqueueWriteBuffer(queue, firstBuffer, true, 0, input, null, event), "thermal upload");
+            upload = event.get(0);
+            check(clSetKernelArg1i(thermalKernel, 2, request.width()), "thermal width");
+            check(clSetKernelArg1i(thermalKernel, 3, request.height()), "thermal height");
+            check(clSetKernelArg1i(thermalKernel, 4, request.spacing()), "thermal spacing");
+            check(clSetKernelArg1i(thermalKernel, 5, request.seaLevel()), "thermal datum");
+            long current = firstBuffer;
+            long next = secondBuffer;
+            for (int pass = 0; pass < request.iterations(); pass++) {
+                check(clSetKernelArg1p(thermalKernel, 0, current), "thermal input");
+                check(clSetKernelArg1p(thermalKernel, 1, next), "thermal output");
+                check(clEnqueueNDRangeKernel(queue, thermalKernel, 1, null, stack.pointers(request.cells()), null, null, event), "thermal pass");
+                executionEvents[pass] = event.get(0);
+                long swap = current;
+                current = next;
+                next = swap;
+            }
+            check(clEnqueueReadBuffer(queue, current, true, 0, output, null, event), "thermal download");
+            download = event.get(0);
+            int[] result = new int[request.cells()];
+            for (int index = 0; index < result.length; index++) {
+                result[index] = output.get(index * 2);
+            }
+            double kernelMilliseconds = 0;
+            for (long execution : executionEvents) {
+                kernelMilliseconds += eventMilliseconds(execution);
+            }
+            return new ComputeResult(result, (System.nanoTime() - start) / 1e6, eventMilliseconds(upload),
+                kernelMilliseconds, eventMilliseconds(download), bufferBytes * 2);
+        } finally {
+            if (queue != 0) { clFinish(queue); }
+            for (long execution : executionEvents) {
+                if (execution != 0) { clReleaseEvent(execution); }
+            }
+            if (upload != 0) { clReleaseEvent(upload); }
+            if (download != 0) { clReleaseEvent(download); }
+            if (secondBuffer != 0) { clReleaseMemObject(secondBuffer); }
+            if (firstBuffer != 0) { clReleaseMemObject(firstBuffer); }
+            MemoryUtil.memFree(output);
+            MemoryUtil.memFree(input);
+        }
     }
 
     private static String stringInfo(long device, int key) {

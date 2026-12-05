@@ -66,6 +66,9 @@ final class OceanFeatureBuilder {
                 int shift = type == 3 ? (int) ((3500 + random.unit() * 1500) * scale / 1000) : 0;
                 x += (int) (-dz * shift / length);
                 z += (int) (dx * shift / length);
+                int[] curved = GeographicPlan.worldFromBoundarySpace(x, z, settings.seed());
+                x = curved[0];
+                z = curved[1];
                 int radius = Math.max(256, (int) ((type == 3 ? 3000 : 3600) * scale / 1000));
                 int peak = type == 3 ? (int) (200 + random.unit() * 650) : (int) (-250 + random.unit() * 400);
                 int before = volcanoes.size();

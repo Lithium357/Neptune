@@ -42,6 +42,13 @@ public final class CpuBackend implements ComputeBackend {
     }
 
     @Override
+    public ComputeResult thermal(dev.neptune.erosion.ErosionRequest request) {
+        long start = System.nanoTime();
+        int[] values = dev.neptune.erosion.ThermalErosion.apply(request);
+        return new ComputeResult(values, (System.nanoTime() - start) / 1e6, 0, 0, 0, 0);
+    }
+
+    @Override
     public ComputeResult geography(GeographicPlan plan, GridRequest request) {
         long start = System.nanoTime();
         int[] output = new int[request.outputElements()];

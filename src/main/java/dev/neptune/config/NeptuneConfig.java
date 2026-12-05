@@ -1,13 +1,17 @@
 package dev.neptune.config;
 
 import dev.neptune.geography.GenerationSettings;
+import dev.neptune.landscape.RegionalSettings;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation) {
+public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional) {
+    public NeptuneConfig(ComputeOptions compute, GenerationSettings generation) {
+        this(compute, generation, RegionalSettings.defaults());
+    }
     public static NeptuneConfig load(Path file) throws IOException {
         Properties properties = new Properties();
         if (Files.exists(file)) {
@@ -42,6 +46,10 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
             properties.setProperty("ocean.maximumDepth", "1950");
             properties.setProperty("ocean.hotspotChains", "5");
             properties.setProperty("ocean.islandScalePermille", "1000");
+            properties.setProperty("regional.spacing", "16");
+            properties.setProperty("regional.tileCells", "64");
+            properties.setProperty("regional.erosionPasses", "8");
+            properties.setProperty("regional.cacheMiB", "16");
             try (var writer = Files.newBufferedWriter(file)) {
                 properties.store(writer, "Neptune compute and generation settings. Persisted worlds retain their own geographic settings.");
             }
@@ -49,6 +57,6 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
         return new NeptuneConfig(new ComputeOptions(properties.getProperty("compute.mode", "auto"),
             Integer.parseInt(properties.getProperty("compute.deviceIndex", "0")),
             Math.multiplyExact(Long.parseLong(properties.getProperty("compute.memoryBudgetMiB", "64")), 1024 * 1024)),
-            GenerationSettings.fromProperties(properties, 0));
+            GenerationSettings.fromProperties(properties, 0), RegionalSettings.fromProperties(properties));
     }
 }

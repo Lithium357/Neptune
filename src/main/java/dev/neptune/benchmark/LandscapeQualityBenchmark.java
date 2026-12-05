@@ -76,6 +76,46 @@ public final class LandscapeQualityBenchmark {
                     || dataset.metrics().riverCells() < 100 || dataset.metrics().lakeCells() == 0) {
                     throw new IllegalStateException("Global runoff or landscape diversity gate failed");
                 }
+                java.util.Arrays.fill(state, (byte) 0);
+                int[] queue = new int[count];
+                int longestMountainSpan = 0;
+                int majorMountainComponents = 0;
+                for (int start = 0; start < count; start++) {
+                    if (state[start] != 0 || dataset.value(LandscapeField.BASE_ELEVATION, start) < plan.settings().seaLevel() + 900) { continue; }
+                    int head = 0;
+                    int tail = 1;
+                    queue[0] = start;
+                    state[start] = 1;
+                    int minX = start % dataset.width();
+                    int maxX = minX;
+                    int minZ = start / dataset.width();
+                    int maxZ = minZ;
+                    while (head < tail) {
+                        int cell = queue[head++];
+                        int x = cell % dataset.width();
+                        int z = cell / dataset.width();
+                        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+                        minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+                        for (int dz = -1; dz <= 1; dz++) {
+                            for (int dx = -1; dx <= 1; dx++) {
+                                int nx = x + dx;
+                                int nz = z + dz;
+                                if (nx < 0 || nz < 0 || nx >= dataset.width() || nz >= dataset.height()) { continue; }
+                                int neighbor = nz * dataset.width() + nx;
+                                if (state[neighbor] == 0 && dataset.value(LandscapeField.BASE_ELEVATION, neighbor) >= plan.settings().seaLevel() + 900) {
+                                    state[neighbor] = 1;
+                                    queue[tail++] = neighbor;
+                                }
+                            }
+                        }
+                    }
+                    int span = Math.max(maxX - minX, maxZ - minZ) * dataset.spacing();
+                    longestMountainSpan = Math.max(longestMountainSpan, span);
+                    if (span >= 20000) { majorMountainComponents++; }
+                }
+                if (longestMountainSpan < 20000 || maximumHeight < plan.settings().seaLevel() + 1850) {
+                    throw new IllegalStateException("Mountain belts lack required scale/height on benchmark seed");
+                }
                 var report = new LinkedHashMap<String, Object>();
                 report.put("seed", seed);
                 report.put("fingerprint", plan.fingerprint());
@@ -84,6 +124,8 @@ public final class LandscapeQualityBenchmark {
                 report.put("maximumAboveSea", maximumHeight - plan.settings().seaLevel());
                 report.put("wetLandSamplesOver1000mm", wetLand);
                 report.put("dryLandSamplesUnder400mm", dryLand);
+                report.put("longestConnectedHighMountainSpanBlocks", longestMountainSpan);
+                report.put("mountainComponentsSpanning20km", majorMountainComponents);
                 report.put("metrics", dataset.metrics());
                 reports.add(report);
                 System.out.println("PASS acyclic drainage, downstream water/accumulation and runoff conservation seed=" + seed);

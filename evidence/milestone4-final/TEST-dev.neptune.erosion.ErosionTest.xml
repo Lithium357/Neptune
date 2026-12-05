@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.erosion.ErosionTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-05T01:29:54.718Z" hostname="MASONTURLINGTON" time="0.006">
+  <properties/>
+  <testcase name="shoreProtectionAndWetBedsPreserveWaterContainmentAndMass()" classname="dev.neptune.erosion.ErosionTest" time="0.005"/>
+  <testcase name="thermalFallbackRetriesErosionRatherThanAnotherComputeOperation()" classname="dev.neptune.erosion.ErosionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
