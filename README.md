@@ -2,7 +2,17 @@
 
 Neptune targets exactly Minecraft Java Edition 1.21.10 with Fabric and JDK 21. SPECIFICATION.md contains the full authoritative V1.0 requirements and user amendments. Full V1 development is active; the latest amendment sets sea level +48 while keeping the 4064-block span at Y -2032 through +2031.
 
-M0–M4 pass their documented foundation/geographic gates on the Windows/RDNA3 environment. Development includes seeded continents/tectonics/oceans/mountains, CPU/OpenCL climate and erosion, global drainage, curved rivers, bounded persistent regional refinement and a standalone atlas. The custom Minecraft geographic generator and later content are still being implemented. Consult ROADMAP.md for current acceptance status, GEOGRAPHY.md for tool usage, and BENCHMARKS.md / KNOWN_ISSUES.md for evidence and limits.
+M0–M4 pass their documented foundation/geographic gates on the Windows/RDNA3 environment. The first Minecraft geographic integration now connects those datasets to normal new Overworlds, with actual mountains, deep oceans, geological strata, glaciers, vanilla vegetation, initial caves and surface-relative vanilla ores. M5 surface features and full M6 acceptance remain in progress, along with the later content/performance milestones. Consult ROADMAP.md for current status, GEOGRAPHY.md for standalone tools, and BENCHMARKS.md / KNOWN_ISSUES.md for evidence and limits.
+
+## First geographic development build
+
+Use `releases/neptune-0.2.0-development-all-in-one.jar` in the mods folder of a **Minecraft 1.21.10 / Fabric Loader 0.20.1 / Java 21** profile. Fabric API and required LWJGL/OpenCL native dependencies are nested inside this one JAR. Replace earlier Neptune JARs so only one Neptune version is installed. Loader, Java and the GPU driver remain launcher/system prerequisites.
+
+Create a **new Normal world**. It now uses Neptune geography automatically; the Technical Foundation preset is still a flat diagnostic world. Existing vanilla worlds are not converted. The primary profile is Y -2032..2031, sea +48. Generation settings and dataset versions are persisted inside each new world. This is a development checkpoint; generation revisions can reject earlier development saves, so use a new test world rather than a long-term save.
+
+For a reproducible check, use seed `1313165396`. The tested land spawn is near X 17080 / Z 20152. In a Creative world with commands, `/gamemode spectator` and `/tp @s 3256 1953 86444 0 35` show a tested alpine/glacial location. A deep-ocean test location is X 107448 / Z 84664, with surface Y +48 and measured floor Y -1901. Those coordinates are seed-specific. The normal spawn can look familiar because vanilla trees, blocks and survival mechanics are retained.
+
+Actual client tests prove new-world loading, terrain/wood/ore/cave presence, mountain and ocean chunks, player-block persistence, dataset reload and unchanged Nether/End generators on the tested Windows/RDNA3 host. Full V1 is unfinished: crevasse/deep-snow/powder distribution is not yet connected to chunks, the four new mobs and three structure families are pending, and atmosphere plus release performance validation remain open. Initial cave/ore placement requires broader statistics and playtesting. The test uses view distance 3 / simulation distance 5; 20 TPS and 60 FPS are not claimed. See the measured results and known issues before choosing a development world.
 
 ## Build and test
 
@@ -24,9 +34,9 @@ $env:JAVA_HOME = 'C:\path\to\jdk-21'
 
 On Linux use `sh ./gradlew` with a Java 21 JAVA_HOME. Linux execution is not yet verified. The wrapper pins Gradle 8.14.3 and its distribution SHA-256. Initial builds download free dependencies. On this Codex host, the Java ZIP sandbox issue requires automatically reviewed outside-sandbox Gradle execution; see KNOWN_ISSUES.md.
 
-`build` runs the independent unit tests and currently produces `build/libs/neptune-0.2.0-development.jar`. `runClientGameTest` launches actual Minecraft with a test mod, creates the full-height debug world, closes/reopens its save, asserts boundary markers, and captures screenshots. It uses singleplayer and does not accept a dedicated-server EULA. The test mod is excluded from the release.
+`build` runs the independent unit tests and currently produces `build/libs/neptune-0.2.0-development.jar`. `runClientGameTest` launches actual Minecraft with a test mod, exercises both the diagnostic full-height world and a normal geographic world, closes/reopens their saves, checks actual terrain/resources and captures screenshots. It uses singleplayer and does not accept a dedicated-server EULA. The test mod is excluded from the release.
 
-The historical M0 diagnostic bundle is `releases/neptune-0.1.0-milestone0-all-in-one.jar`, with SHA256SUMS.txt. It bundles Fabric API and the required LWJGL OpenCL/core/native libraries inside Neptune. The shorter `neptune-0.1.0-milestone0.jar` release filename is an identical compatibility copy. Those old files do not contain the new geographic development work; a new playable geographic release has not yet been produced.
+The older `neptune-0.1.0-milestone0.jar` is a historical diagnostic artifact. It does not contain geographic terrain. Use the new development JAR above for actual geographic worlds; current checksums are in releases/SHA256SUMS.txt.
 
 `productionServerSmoke` loads only the build's remapped Neptune JAR through Fabric's production server launcher. Fabric API must resolve from inside Neptune; no separate API JAR is provided to the task. It stops at the unaccepted EULA gate and does not test a live dedicated world. Resolved dependencies are pinned in gradle.lockfile; ordinary builds do not rewrite it.
 
@@ -34,7 +44,7 @@ The historical M0 diagnostic bundle is `releases/neptune-0.1.0-milestone0-all-in
 
 For reproducing M0 only, use a Minecraft 1.21.10 launcher profile with Fabric Loader 0.20.1. Fabric API 0.138.4+1.21.10 is bundled inside the diagnostic JAR. Fabric Loader is installed through the launcher/installer and is not a mods-folder dependency. Java 21 and the system graphics driver remain runtime prerequisites; unavailable OpenCL falls back to CPU.
 
-The existing M0 release is a historical diagnostic build. Current development follows the amended sea datum +48 with the vertical interval fixed at [-2032, 2032), highest block Y +2031. The source's **Neptune Technical Foundation (Milestone 0)** flat debug preset now has its surface at +48. Normal vanilla presets, Nether and End are retained. This debug preset remains unsuitable for starting a long-term geography world.
+The existing M0 release is a historical diagnostic build. Current development follows the amended sea datum +48 with the vertical interval fixed at [-2032, 2032), highest block Y +2031. The source's **Neptune Technical Foundation (Milestone 0)** flat debug preset has its surface at +48. Normal new worlds now use the geographic generator; Nether and End retain vanilla generators. This debug preset remains unsuitable for a geography world.
 
 `/neptune status` reports active world bounds and compute mode. Operator command `/neptune benchmark` queues a bounded off-thread correctness benchmark. The console records device/fallback details and timing; command feedback returns on the server thread.
 

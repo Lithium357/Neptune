@@ -1,0 +1,20 @@
+[23:41:12] [Render thread/INFO] (neptune) Neptune development initialized on Minecraft 1.21.10; 53 blocks registered; geographic terrain integration is in progress
+[23:41:12] [Render thread/INFO] (neptune) Neptune client initialized; normal new worlds use geographic generation; the Technical Foundation preset is diagnostic
+[23:41:30] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2820ms or 56 ticks behind
+[23:41:38] [Test thread/INFO] (neptune) M0 EXTREME HEIGHT INTEGRATION PASS; saved world=C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\build\run\clientGameTest\saves\Neptune Milestone 0 Height Test
+[23:41:42] [neptune-geography-init/INFO] (neptune) Neptune geographic Overworld initialized: seed 1313165396, sea 48, Y -2032..2031, backend OpenCL: gfx1101, spawn BlockPos{x=17080, y=65, z=20152}, initialization 3898.5401 ms
+[23:42:19] [Server thread/INFO] (neptune) GEOGRAPHIC RESOURCE SAMPLE: nine spawn chunks, depths 5..400, ores={coal_ore=599, copper_ore=225, diamond_ore=122, gold_ore=100, iron_ore=1429, lapis_ore=56, redstone_ore=232}, tree columns=59, cave-air=1518, water=0
+[23:42:20] [Server thread/INFO] (neptune) GEOGRAPHIC PASS: normal preset, actual seed, full profile, dry spawn at BlockPos{x=17080, y=65, z=20152}, bedrock and vanilla dimensions
+[23:42:23] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2025ms or 40 ticks behind
+[23:42:28] [Server thread/INFO] (neptune) GEOGRAPHIC PASS: natural mountain at BlockPos{x=3256, y=0, z=86456} has top Y 1941
+[23:42:40] [Server thread/INFO] (neptune) GEOGRAPHIC PASS: natural ocean at BlockPos{x=107448, y=0, z=84664}, floor Y -1901
+[23:42:41] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Geographic Integration]'/minecraft:overworld
+[23:42:42] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Geographic Integration]'/minecraft:the_end
+[23:42:42] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Geographic Integration]'/minecraft:the_nether
+[23:42:42] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (Neptune Geographic Integration): All chunks are saved
+[23:42:44] [neptune-geography-init/INFO] (neptune) Neptune geographic Overworld initialized: seed 1313165396, sea 48, Y -2032..2031, backend OpenCL: gfx1101, spawn BlockPos{x=17080, y=65, z=20152}, initialization 1040.6248 ms
+[23:42:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Geographic Integration]'/minecraft:overworld
+[23:42:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Geographic Integration]'/minecraft:the_end
+[23:42:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Geographic Integration]'/minecraft:the_nether
+[23:42:51] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (Neptune Geographic Integration): All chunks are saved
+[23:42:51] [Test thread/INFO] (neptune) GEOGRAPHIC WORLD INTEGRATION PASS; saved world=C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\build\run\clientGameTest\saves\Neptune Geographic Integration

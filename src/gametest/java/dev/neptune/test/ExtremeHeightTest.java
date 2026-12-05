@@ -227,7 +227,7 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
         world.setBlockState(center.east().north(), Blocks.STONE.getDefaultState());
         world.setBlockState(center.east().south(), Blocks.STONE.getDefaultState());
         world.setBlockState(center.east(2), Blocks.STONE.getDefaultState());
-        world.setBlockState(center.west(), Blocks.STONE.getDefaultState());
+        world.setBlockState(center.west(), Blocks.GLOWSTONE.getDefaultState());
         world.setBlockState(center.east(), Blocks.AIR.getDefaultState());
         world.setBlockState(center, Blocks.WATER.getDefaultState());
     }

@@ -1,0 +1,50 @@
+NEPTUNE — FIRST GEOGRAPHIC DEVELOPMENT BUILD
+
+File: neptune-0.2.0-development-all-in-one.jar
+Minecraft: exactly Java Edition 1.21.10
+Fabric Loader: 0.20.1
+Java: 21
+
+1. Close Minecraft.
+2. Replace earlier Neptune JARs in that launcher's mods folder with this JAR.
+   Keep only one Neptune version installed.
+3. Launch the Fabric 1.21.10 profile.
+4. Create a NEW NORMAL WORLD. Do not choose Technical Foundation; that preset
+   is a flat diagnostic world. Existing vanilla saves are not converted.
+
+Fabric API and the required LWJGL/OpenCL/native mods-folder dependencies are
+nested inside this single JAR. Fabric Loader, Java and the graphics driver are
+launcher/system prerequisites. CPU fallback exists for unavailable OpenCL.
+
+QUICK TERRAIN CHECK
+Create a Creative test world with seed 1313165396 and commands enabled.
+The tested forest spawn is near X 17080 / Z 20152.
+For the tested alpine/glacial location:
+  /gamemode spectator
+  /tp @s 3256 1953 86444 0 35
+For the tested deep-ocean surface:
+  /tp @s 107448 60 84664 0 60
+Sea is Y +48. The vertical range is -2032 through +2031.
+Coordinates above apply to that seed only.
+
+WHAT THIS BUILD DOES
+Actual geographic Overworld chunks, mountains, deep oceans, geological strata,
+glacier ice/regular snow, vanilla vegetation, initial small caves and accessible
+vanilla ores. It includes the selected 53 building/environment blocks and recipes.
+The actual client test passed terrain, resource checks and world save/reopen.
+
+DEVELOPMENT LIMITS
+This is an early terrain build, not the full V1 product. Natural crevasses,
+deep-snow/powder distribution and moraine placement are still being connected.
+The four new aquatic mobs, new structure families and atmosphere are pending.
+Ore/cave balance, strict full-chunk determinism and broad vanilla structure/fluid
+behavior still need validation. Generation revisions may reject development
+saves; use a new test world instead of a long-term save.
+
+The game test used view distance 3 / simulation distance 5 and a 4 GiB heap.
+Large-teleport/setup stalls were observed. Stable 20 TPS / 60 FPS and higher
+render distances have not been established. Linux and a live dedicated-world
+session remain unverified. No cloud resources or paid services are required.
+
+Detailed evidence and ongoing work: ../BENCHMARKS.md, ../KNOWN_ISSUES.md,
+../ROADMAP.md. Verify the file against SHA256SUMS.txt if desired.

@@ -56,11 +56,18 @@ The initial glacial mass-routing component now passes 51 total unit tests and th
 
 The next checkpoint adds glacial geometry format 3 and terrain kernel/reference version 2: shared curved paths, non-ascending node ice elevations, bounded U-shaped erosion, smooth accumulation cover and compressed persistent geometry. The current Java 21 build passes 58 unit tests. Strict synthetic CPU/OpenCL comparison passes 1597536 fields; a refined actual-world region/section passes another 2105344. Three complete geometry snapshots reload with 22955616 matching values, 106455 checked non-ascending icy edges, 101400 CPU/GPU regional values and 104544 reversed overlapping-batch values. Independent Java-only CPU export reproduces five PNGs and the section CSV byte-for-byte. Evidence: evidence/milestone5-glacial-final-checkpoint.txt, milestone5-glacial-quality.txt and milestone5-glacial-export-parity.txt. Crevasses/seracs/icefalls, moraines and associated lake/fjord shaping, natural snow/powder placement and Minecraft assembly remain unfinished; M5 is not complete.
 
+The surface-feature reference now defines connected flow-space crevasses, icefall fracture families, configurable 80/15/5 cover classes, sheltered deep/rare powder snow and moraine columns. Four unit tests exercise those rules and configuration. This reference is not yet connected to Minecraft chunks; its natural-placement gates remain open.
+
+## Milestone 6 — early integration in progress
+
+To obtain a usable world and actual engine feedback, the existing datasets were connected to Minecraft while unfinished M5 surface features remain open. Normal new worlds use a registered geographic generator and biome source. The runtime binds the actual world seed, persists physical settings/versions, initializes climate/drainage/glacier snapshots, uses bounded compute workers/caches, samples geography on demand and assembles full-height chunks. Vanilla feature integration supplies vegetation; initial coordinate-owned cave links and surface-relative vanilla ore veins preserve basic resource access. The vanilla spawn search receives a geographic land candidate, preserving its later checks and bonus-chest path. Nether/End generation is unchanged.
+
+Actual client/integrated-world tests pass for the normal preset, +48 sea/full vertical range, dry forest spawn, natural bottom bedrock, nearby wood/common/diamond ores and cave air, an exceptional mountain, a deep trench, saved player blocks and exact mountain/trench heights after disk reopen. This is a first terrain development checkpoint. M5 completion, complete M6 determinism/statistical ores/structure/cave/fluids tests, later content and release performance acceptance remain required; neither M5 nor M6 is marked complete.
+
 ## Later milestones — pending
 
 | Milestone | Scope | Acceptance focus |
 | --- | --- | --- |
-| 6 | Custom generator/biome source, geology, caves, ore redistribution, vanilla placement, parallel processing | Playability, exploration-order determinism, persistence, accessible survival, statistical ores |
 | 7 | Exactly four aquatic mobs, bioluminescence, vents, underwater atmosphere | Intended behaviors, strict populations, measured ambience cost, no roster expansion |
 | 8 | Wrecks, redstone lighthouses, alpine camps, archaeology, clouds | Geographic placement, modest loot, working redstone, storytelling, no cairn blocks |
 | 9 | Profiling, memory/frame/chunk optimization, exploration/extreme-height playtests, balancing, release | Reproducible build, full required functionality/tests, honest limitations/performance, install instructions, no prohibited expansion |

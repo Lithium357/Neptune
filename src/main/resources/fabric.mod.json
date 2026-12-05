@@ -3,7 +3,7 @@
   "id": "neptune",
   "version": "${version}",
   "name": "Neptune for Minecraft",
-  "description": "Neptune V1 development: deterministic geographic foundation; Minecraft terrain integration is in progress.",
+  "description": "Neptune V1 development: geographic Overworld terrain, deep oceans, mountains, glaciers and geological building blocks. Full V1 content remains in development.",
   "environment": "*",
   "mixins": ["neptune.mixins.json"],
   "entrypoints": {

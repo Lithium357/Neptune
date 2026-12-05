@@ -4,6 +4,12 @@ import dev.neptune.benchmark.ComputeBenchmark;
 import dev.neptune.blocks.NeptuneBlocks;
 import dev.neptune.config.NeptuneConfig;
 import dev.neptune.world.FoundationWorld;
+import dev.neptune.world.NeptuneBiomeSource;
+import dev.neptune.world.NeptuneChunkGenerator;
+import dev.neptune.world.NeptuneWorldRuntime;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.util.Identifier;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -33,7 +39,11 @@ public final class NeptuneMod implements ModInitializer {
             throw new IllegalStateException("Invalid Neptune configuration", exception);
         }
         NeptuneBlocks.initialize();
+        Registry.register(Registries.BIOME_SOURCE, Identifier.of(ID, "geographic"), NeptuneBiomeSource.CODEC);
+        Registry.register(Registries.CHUNK_GENERATOR, Identifier.of(ID, "geographic"), NeptuneChunkGenerator.CODEC);
         LOGGER.info("Neptune development initialized on Minecraft 1.21.10; {} blocks registered; geographic terrain integration is in progress", NeptuneBlocks.all().size());
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> NeptuneWorldRuntime.start(server, config));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> NeptuneWorldRuntime.stop());
         ServerLifecycleEvents.SERVER_STARTING.register(server -> worker = new ThreadPoolExecutor(1, 1,
             0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(1), runnable -> {
                 Thread thread = new Thread(runnable, "neptune-compute");
@@ -50,8 +60,9 @@ public final class NeptuneMod implements ModInitializer {
             dispatcher.register(CommandManager.literal("neptune")
                 .then(CommandManager.literal("status").executes(context -> {
                     var world = context.getSource().getWorld();
-                    context.getSource().sendFeedback(() -> Text.literal("Neptune M0; " + world.getRegistryKey().getValue()
+                    context.getSource().sendFeedback(() -> Text.literal("Neptune development; " + world.getRegistryKey().getValue()
                         + "; Y " + world.getBottomY() + ".." + (world.getTopYInclusive())
+                        + "; generator=" + world.getChunkManager().getChunkGenerator().getClass().getSimpleName()
                         + "; compute mode=" + config.compute().mode()), false);
                     return 1;
                 }))

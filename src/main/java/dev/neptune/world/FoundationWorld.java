@@ -18,6 +18,11 @@ public final class FoundationWorld {
 
     public static void initialize(MinecraftServer server) {
         var world = server.getOverworld();
+        if (world.getChunkManager().getChunkGenerator() instanceof NeptuneChunkGenerator) {
+            world.getWorldBorder().setSize(Math.max(((NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator()).model().settings.width(),
+                ((NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator()).model().settings.length()));
+            return;
+        }
         boolean neptune = world.getDimensionEntry().getKey().map(key ->
             key.getValue().toString().equals("neptune:overworld")).orElse(false);
         if (!neptune) {

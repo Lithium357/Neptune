@@ -295,3 +295,32 @@ Three complete world snapshots also pass explicit reload and regional checks:
 | -1 | 7651872 | 24470 | 33800 | 34848 | 2295 / 3603 | 4002417 |
 
 Totals: **22955616 persisted fields**, **106455 non-ascending icy edges**, **101400 CPU/GPU fields**, **104544 reversed shared-batch fields**, zero mismatches. The three-world build/quality run took **37 seconds**. Evidence: evidence/milestone5-glacial-quality.txt and milestone5-glacial/quality-three-worlds.json. Graph-edge monotonicity is at the coarse nodes; it does not prove physical flow over every blended ice-cover block. Pressure overflow, crevasses/seracs/icefalls, moraines/lake/fjord refinement, natural snow/material placement and actual Minecraft integration remain unfinished. M5 is still in progress, and no 20 TPS/60 FPS or final-world fluid claim is made.
+
+## First geographic Minecraft development checkpoint — M5/M6 remain open
+
+Normal new worlds now use the actual registered Neptune generator and geographic biome source. This early integration was prioritized to obtain a usable Minecraft world and engine feedback while remaining M5 surface features stay open. It does not waive any M5/M6 or V1 acceptance criterion.
+
+The final Java 21 build passes **63 independent unit tests**, zero failures/errors, in **30 seconds**. Four new tests cover configurable 80/15/5 crevasse classes over 100000 stable feature IDs, connected transverse fractures, partial/full powder bridges, longitudinal icefall fractures, sheltered deep snow, ridge exclusion and moraine columns. Those surface rules are **not yet applied to chunks**. A fifth test proves non-compute threads cannot dispatch GPU operations and that device ownership is cleaned up. ThreadBoundBackend uses CPU point work outside owned compute workers; chunk/global GPU work stays on owned threads. Evidence: evidence/milestone6-distribution-build.txt and milestone6-first-world/ test XML files.
+
+The final actual Minecraft 1.21.10 client/integrated-server run passes both the existing extreme-height/content regression and the new **Normal-world geographic test**, including closing and reopening the world. It took **2 minutes** with view distance **3**, simulation distance **5**, a 4 GiB client-process heap, and actual OpenCL gfx1101 computation. The geographic runtime initialized in **3898.5401 ms** and reopened its datasets in **1040.6248 ms**. This timing excludes later Minecraft spawn/chunk/light preparation and is not world-load or chunk-throughput latency. Evidence: evidence/milestone6-distribution-client.txt.
+
+Observed geographic results for seed **1313165396**:
+
+| Check | Actual result |
+| --- | --- |
+| Normal world preset | Registered NeptuneChunkGenerator / NeptuneBiomeSource, actual seed bound |
+| Vertical/sea profile | Min -2032, height 4064, sea +48 |
+| Validated land spawn | X 17080, Y 65, Z 20152; real forest/ground, bottom bedrock |
+| Mountain sample | X 3256, Z 86456; final WORLD_SURFACE heightmap **1941**, stable after reload |
+| Deep ocean sample | X 107448, Z 84664; water block Y +48; OCEAN_FLOOR heightmap **-1901** (solid bed at -1902), stable after reload |
+| Player block | Gold marker placed in world and retained across disk reopen |
+| Other dimensions | Nether and End retain vanilla generator types |
+| Save sample | **23303497 B**, 253 files; Neptune geographic datasets/settings **8987552 B** |
+
+The nine chunks around spawn were sampled at local depths 5–400, before placing the persistence marker. They contained **599 coal**, **1429 iron**, **225 copper**, **100 gold**, **232 redstone**, **56 lapis** and **122 diamond ore blocks**, including native deepslate variants where applicable; emeralds are gated to rough mountain terrain and were absent from this forest sample. The run found **59 log-topped columns**, **1518 cave-air blocks**, and zero water blocks in this underground sample. These are actual availability counts, not final relative-rarity statistics. Larger multi-seed samples, cave forms and survival progression remain required. Earlier same-seed smokes counted 81 tree columns, so strict whole-chunk/vegetation determinism remains an open investigation rather than a passing claim.
+
+Actual screenshots of forest spawn, glacier/alpine terrain and ocean were captured and inspected. An initial high camera was outside the small test render radius; the final capture waits for the real chunk and moves near the measured surface. The first full-height fluid fixture also proved sensitive to vanilla altitude freezing. Exact Biome bytecode confirmed the block-light freezing condition; the fixture now has a glowstone wall to isolate scheduled water flow from freezing. Game freeze mechanics were not changed. A separate earlier run failed in the Fabric test harness network synchronizer; retained logs distinguish this from the final passing run. The final mountain support check caught and fixed an invalid snow-layer-on-packed-ice arrangement by using regular full snow blocks there. Full snow/glacier surface feature placement remains unfinished.
+
+The final run still logged a **2820 ms / 56-tick** diagnostic setup/save stall and a **2025 ms / 40-tick** geographic teleport/chunk-setup stall. Previous successful geographic runs logged up to **3088 ms**. This is a development terrain build, with no ordinary exploration TPS/FPS distribution, aggregate process memory proof or release-performance claim. Full natural fluid/structure behavior, remote dedicated-world networking, Linux and long-distance exploration remain unverified.
+
+The remapped packaged mod then initialized successfully with its **five outer nested dependency JARs** through the production Fabric server launcher in **17 seconds**, stopping intentionally at eula=false. No live dedicated world or legal acceptance is claimed. Distribution inspection verifies exact Minecraft `=1.21.10`, the geographic Normal preset, nested Fabric API/LWJGL/native dependencies and exclusion of the test mod. The first drop-in development artifact is releases/neptune-0.2.0-development-all-in-one.jar, SHA-256 **35427619b7c09564ca3ce106d2661c74e52b3a49f9d6e0e6b7681da109059421**. Evidence: milestone6-distribution-production.txt and milestone6-first-world/distribution-inspection.txt. This is an early playable terrain checkpoint; full V1 and its later content/release gates remain active.

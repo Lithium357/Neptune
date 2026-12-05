@@ -1,0 +1,54 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "neptune:overworld",
+      "generator": {
+        "biome_source": {
+          "type": "neptune:geographic",
+          "biomes": [
+            "minecraft:ocean",
+            "minecraft:deep_ocean",
+            "minecraft:frozen_ocean",
+            "minecraft:beach",
+            "minecraft:snowy_plains",
+            "minecraft:taiga",
+            "minecraft:meadow",
+            "minecraft:plains",
+            "minecraft:forest",
+            "minecraft:birch_forest",
+            "minecraft:desert",
+            "minecraft:savanna",
+            "minecraft:jungle",
+            "minecraft:swamp",
+            "minecraft:stony_peaks",
+            "minecraft:frozen_peaks",
+            "minecraft:river",
+            "minecraft:frozen_river"
+          ]
+        },
+        "type": "neptune:geographic"
+      }
+    },
+    "minecraft:the_nether": {
+      "type": "minecraft:the_nether",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:nether"
+        },
+        "settings": "minecraft:nether"
+      }
+    },
+    "minecraft:the_end": {
+      "type": "minecraft:the_end",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:the_end"
+        },
+        "settings": "minecraft:end"
+      }
+    }
+  }
+}

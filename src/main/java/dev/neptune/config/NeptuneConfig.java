@@ -2,13 +2,17 @@ package dev.neptune.config;
 
 import dev.neptune.geography.GenerationSettings;
 import dev.neptune.landscape.RegionalSettings;
+import dev.neptune.glaciation.SurfaceSettings;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional) {
+public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface) {
+    public NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional) {
+        this(compute, generation, regional, SurfaceSettings.defaults());
+    }
     public NeptuneConfig(ComputeOptions compute, GenerationSettings generation) {
         this(compute, generation, RegionalSettings.defaults());
     }
@@ -50,6 +54,7 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
             properties.setProperty("regional.tileCells", "64");
             properties.setProperty("regional.erosionPasses", "8");
             properties.setProperty("regional.cacheMiB", "16");
+            SurfaceSettings.defaults().write(properties);
             try (var writer = Files.newBufferedWriter(file)) {
                 properties.store(writer, "Neptune compute and generation settings. Persisted worlds retain their own geographic settings.");
             }
@@ -57,6 +62,6 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
         return new NeptuneConfig(new ComputeOptions(properties.getProperty("compute.mode", "auto"),
             Integer.parseInt(properties.getProperty("compute.deviceIndex", "0")),
             Math.multiplyExact(Long.parseLong(properties.getProperty("compute.memoryBudgetMiB", "64")), 1024 * 1024)),
-            GenerationSettings.fromProperties(properties, 0), RegionalSettings.fromProperties(properties));
+            GenerationSettings.fromProperties(properties, 0), RegionalSettings.fromProperties(properties), SurfaceSettings.fromProperties(properties));
     }
 }
