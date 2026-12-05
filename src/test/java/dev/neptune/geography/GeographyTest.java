@@ -59,7 +59,7 @@ class GeographyTest {
                 if (point[0] <= settings.seaLevel()) {
                     water++;
                 }
-                assertTrue(point[0] >= settings.minY() + 32 && point[0] <= settings.maximumY() - 64);
+                assertTrue(point[0] >= settings.minY() + 32 && point[0] <= Math.min(settings.maximumY() - 16, settings.seaLevel() + 1950));
                 assertTrue(point[2] >= 0 && point[2] < settings.plates());
                 count++;
             }
@@ -73,5 +73,22 @@ class GeographyTest {
         assertThrows(IllegalArgumentException.class, () -> new GridRequest(31000001, 0, 1, 1, 1));
         assertThrows(IllegalArgumentException.class, () -> new GenerationSettings(0, 250000, 250000, -2032, 4064, 0,
             5, 24, 750, 128, 1024, 1024, 512, 6, 1024));
+    }
+
+    @Test
+    void steepContinentalShoreDoesNotQuantizeIntoRepeatedTwentyBlockSteps() {
+        var plan = GeographicPlan.create(GenerationSettings.defaults(1313165396));
+        int[] point = new int[GeoField.COUNT];
+        plan.sample(19480, -95048, point, 0);
+        int previous = point[0];
+        for (int x = 19481; x <= 19700; x++) {
+            plan.sample(x, -95048, point, 0);
+            assertTrue(Math.abs(point[0] - previous) <= 8, "Coastal quantization at x=" + x);
+            previous = point[0];
+        }
+        for (int x : new int[]{-31000000, 31000000}) {
+            plan.sample(x, x, point, 0);
+            assertTrue(point[0] >= -2000 && point[0] <= 1998);
+        }
     }
 }

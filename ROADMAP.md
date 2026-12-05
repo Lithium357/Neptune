@@ -40,11 +40,14 @@ Continental groups, calibrated ocean coverage, moving plates, all six boundary c
 
 Algorithm 3 implements configurable calibrated shelf/slope/abyss/basin/trench depth bands, continuous convergent trenches, divergent ridges, transform cliffs, tapered submarine canyon paths, and plate-related hotspot/arc/ridge volcanic chains with submerged foundations and occasional enclosed crater lakes. Build and 23 unit tests pass. All 1014000 sampled CPU/GPU values match exactly. Three full-world 256-block quality grids meet depth targets; deepest sampled depth is 1950, every >1400-block sample has convergent influence, and long connected trench components span 51–87 km. Standalone exports and CPU reload are checked separately. Evidence: evidence/milestone3-ocean-verification-fixed.txt. These are geographic datasets; Minecraft integration and natural material placement remain M5/M6, and further terrain morphology remains M4.
 
+## Milestone 4 — in progress
+
+Implemented: latitude/altitude temperature, blended prevailing-wind moisture transport with windward precipitation/rain shadows on CPU/OpenCL, global priority-flood drainage with steepest-downhill routing and stable flat routing, conserved rainfall runoff, lakes/spill elevations, continuous coordinate-derived river/valley sampling, conservative thermal relaxation, drainage-driven incision, initial climate/height biomes, bounded versioned landscape persistence and standalone detailed maps/cross-sections. Algorithm 6 fixes coarse coastal elevation steps and adds mountain folds/subordinate relief. Three complete 956484-cell worlds pass acyclicity, locality, water/flow monotonicity and runoff conservation; CPU/GPU geographic and climate checks pass. This is an intermediate checkpoint, not completion of M4 or V1. Remaining: refine mountain/valley morphology, validate fine lake containment and river transitions, finish regional erosion/refinement and seam/quality acceptance. Minecraft behavior, fluids and vegetation are still M6 integration gates.
+
 ## Later milestones — pending
 
 | Milestone | Scope | Acceptance focus |
 | --- | --- | --- |
-| 4 | Mountain systems, erosion, climate, rainfall, hydrology, biomes, refinement | Coherent ridges/valleys/drainage, no chunk or tile seams |
 | 5 | Glaciers, snow mechanics, geology, stone families/environment blocks | Plausible glaciers/crevasses, identifiable uncommon powder snow, specified deep snow, complete assets, no new ores/tools |
 | 6 | Custom generator/biome source, geology, caves, ore redistribution, vanilla placement, parallel processing | Playability, exploration-order determinism, persistence, accessible survival, statistical ores |
 | 7 | Exactly four aquatic mobs, bioluminescence, vents, underwater atmosphere | Intended behaviors, strict populations, measured ambience cost, no roster expansion |

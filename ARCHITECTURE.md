@@ -39,3 +39,11 @@ The actual 1.21.10 codec accepts at most 4064 blocks and requires 16-block align
 ## Retained future commitments
 
 Establish continental and tectonic relationships before chunk sampling. Use immutable versioned multiresolution tiled data, coordinate-derived seeds, deterministic features, bounded caches, memory budgets and on-demand chunk assembly. Never pre-generate the approximately 244 million chunks. Backend changes must not create seams or alter persisted geography silently. Provide a Minecraft-independent preview. These are retained requirements, not M0 features.
+
+## Climate and hydrology integration — M4 intermediate state
+
+Independent climate, hydrology, erosion and landscape packages now implement actual calculations rather than empty modules. ComputeBackend exposes complete-row climate transport alongside geographic sampling. The CPU reference and OpenCL climate kernel use identical integer operations; runtime failure retries the correct climate operation on CPU. Strict benchmark tasks also reject runtime fallback when GPU execution is required.
+
+A bounded global LandscapeDataset derives climate and an acyclic priority-flood drainage graph before local terrain queries. Its versioned snapshot is persisted separately from base geographic tiles and is keyed by the base plan fingerprint plus spacing/version. Local sampling uses shared graph edges and coordinate-derived river deformation, preserving scheduling/exploration independence. Explicit memory estimates reject unbudgeted world-scale detail. CPU drainage handles nonlocal dependencies; GPU batches climate and base elevation. No Minecraft API is called by the standalone pipeline.
+
+This is M4 in progress. Fine hydrology containment, regional refinement and final morphology still require acceptance work. The actual custom Minecraft generator, survival resources, mobs, blocks, structures and atmosphere remain their specified milestones; the diagnostic flat preset is unchanged. See GEOGRAPHY.md for current algorithms and BENCHMARKS.md for measured scope.

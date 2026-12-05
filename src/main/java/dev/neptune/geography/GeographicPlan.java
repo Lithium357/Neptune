@@ -11,7 +11,7 @@ import java.util.ArrayList;
 
 /** Immutable global continental geometry and moving-plate model, shared by every tile and backend. */
 public final class GeographicPlan {
-    public static final int ALGORITHM_VERSION = 3;
+    public static final int ALGORITHM_VERSION = 6;
     public static final int HEADER = 18;
     private final GenerationSettings settings;
     private final int[] packed;
@@ -239,16 +239,17 @@ public final class GeographicPlan {
         int score = Integer.MAX_VALUE;
         for (int lobe = 0; lobe < packed[6]; lobe++) {
             int offset = HEADER + lobe * 5;
-            long normalizedX = ((long) x - packed[offset]) * 1024 / packed[offset + 2];
-            long normalizedZ = ((long) z - packed[offset + 1]) * 1024 / packed[offset + 3];
+            long normalizedX = Math.max(-1000000000L, Math.min(1000000000L, ((long) x - packed[offset]) * 65536 / packed[offset + 2]));
+            long normalizedZ = Math.max(-1000000000L, Math.min(1000000000L, ((long) z - packed[offset + 1]) * 65536 / packed[offset + 3]));
             int distance = (int) FixedMath.squareRoot(normalizedX * normalizedX + normalizedZ * normalizedZ);
             if (distance < score) {
                 score = distance;
                 nearestLobe = offset;
             }
         }
-        score -= FixedMath.noise(x, z, 4096, 17, settings.seed()) / 256;
-        int margin = packed[5] - score;
+        score -= FixedMath.preciseNoise(x, z, 4096, 17, settings.seed()) / 4;
+        int fineMargin = packed[5] * 64 - score;
+        int margin = fineMargin / 64;
         int first = -1;
         long firstDistance = Long.MAX_VALUE;
         int plateStart = HEADER + packed[6] * 5;
@@ -323,21 +324,26 @@ public final class GeographicPlan {
             + FixedMath.noise(x, z, 16384, 53, settings.seed()) / 64
             + (long) narrowTrench * offshore * 2048 / 1000 - ridge * 32L + faultOffset * 128L));
         if (calibrating) {
-            return margin > 0 ? -1 : severity;
+            return fineMargin > 0 ? -1 : severity;
         }
-        if (margin <= 0) {
+        if (fineMargin <= 0) {
             mountain = 0;
         }
         int height;
         int region = 0;
-        if (margin > 0) {
+        if (fineMargin > 0) {
             int upland = 20 + Math.min(400, margin / 3)
                 + FixedMath.noise(x, z, 2048, 29, settings.seed()) / 1024
                 + (int) (mountain * (long) mountain * 1600 / 1000000) - rift / 5;
-            height = settings.seaLevel() + Math.max(1, (int) (upland * (long) Math.min(1000, margin * 20) / 1000));
+            int foldX = x + FixedMath.noise(x, z, 8192, 157, settings.seed()) / 64;
+            int ridges = 32768 - Math.abs(FixedMath.noise(foldX, z, 1024, 163, settings.seed()));
+            int relief = ridges * 320 / 32768 - 240 + FixedMath.noise(x, z, 8192, 167, settings.seed()) / 256
+                + FixedMath.noise(x, z, 128, 173, settings.seed()) / 2048;
+            upland += (int) (relief * (long) mountain * mountain / 1000000);
+            height = settings.seaLevel() + Math.max(1, (int) (upland * Math.min(1000L, fineMargin * 20L / 64) / 1000));
         } else {
             int depth = calibratedDepth(severity);
-            depth = Math.max(1, (int) (depth * Math.min(1000L, coast * 20L) / 1000));
+            depth = Math.max(1, (int) (depth * Math.min(1000L, -fineMargin * 20L / 64) / 1000));
             height = settings.seaLevel() - Math.max(1, depth);
             region = depth <= 50 ? 1 : depth <= 200 ? 2 : depth <= 400 ? 3 : depth <= 800 ? 4 : 5;
             if (ridge > 700 && depth > 50) {
@@ -349,7 +355,7 @@ public final class GeographicPlan {
         }
         int canyon = 0;
         int canyonStart = edgeStart + packed[8] * 6 + packed[9] * OceanFeatureBuilder.VOLCANO_STRIDE;
-        if (margin <= 0) {
+        if (fineMargin <= 0) {
             int cut = 0;
             for (int channel = 0; channel < packed[10]; channel++) {
                 int offset = canyonStart + channel * OceanFeatureBuilder.CANYON_STRIDE;
@@ -405,13 +411,14 @@ public final class GeographicPlan {
                 }
             }
         }
-        height = Math.max(Math.max(settings.minY() + 32, settings.seaLevel() - packed[17]), Math.min(settings.maximumY() - 64, height));
+        height = Math.max(Math.max(settings.minY() + 32, settings.seaLevel() - packed[17]),
+            Math.min(Math.min(settings.maximumY() - 16, settings.seaLevel() + 1950), height));
         int depth = Math.max(0, settings.seaLevel() - height);
         if (depth == 0) {
             region = 0;
         }
         target[outputOffset] = height;
-        target[outputOffset + 1] = margin > 0 ? packed[nearestLobe + 4] : -1;
+        target[outputOffset + 1] = fineMargin > 0 ? packed[nearestLobe + 4] : -1;
         target[outputOffset + 2] = (first - plateStart) / 5;
         target[outputOffset + 3] = boundaryDistance >= 16000 ? 0 : boundary;
         target[outputOffset + 4] = boundaryDistance;

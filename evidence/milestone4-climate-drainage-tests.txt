@@ -1,0 +1,44 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :compileTestJava
+> Task :processIncludeJars UP-TO-DATE
+> Task :geographyToolsJar
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :climateCorrectness
+Selected OpenCL: gfx1101
+PASS climate backend=OpenCL: gfx1101 values=524288 mismatches=0 cpuHostMs=41.966 selectedHostMs=17.366 kernelMs=5.254
+
+> Task :geographyCorrectness
+Selected OpenCL: gfx1101
+PASS geographic plan seed=1313165396 fingerprint=232ddac69adaf0fc2707d30a4ac7590ae442ac54b02dfaa416b9c600483c3784
+PASS geographic plan seed=0 fingerprint=f39cb7cd823eb8e1e08d21d16379149e82914a9518a11ba76c4e53e83f29ec77
+PASS geographic plan seed=-1 fingerprint=0822586194e6f927835cb1e501b212455f4534f87bd1846bcfdadb6d34e5a303
+PASS geographic plan seed=-9223372036854775751 fingerprint=7cfa6989acf808abe8aa3dadef7ece213950772d14a6f089a4ce08909d7aeb78
+PASS persisted backend switch: selected-backend tile reopened on CPU; new adjacent CPU tile shares every edge value
+PASS geographic correctness backend=OpenCL: gfx1101 values=1014000 mismatches=0 cpuHostMs=929.241 selectedHostMs=28.592 kernelMs=13.611
+
+> Task :geographyToolsDistribution
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+
+BUILD SUCCESSFUL in 28s
+13 actionable tasks: 9 executed, 4 up-to-date

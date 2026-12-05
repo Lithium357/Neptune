@@ -71,6 +71,11 @@ public final class ComputeSelection {
         }
 
         @Override
+        public synchronized ComputeResult climate(dev.neptune.climate.ClimateRequest request) {
+            return recover(active -> active.climate(request));
+        }
+
+        @Override
         public synchronized void close() {
             backend.close();
         }

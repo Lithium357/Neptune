@@ -51,3 +51,11 @@ Modes are auto, opencl and cpu. Both GPU-requesting modes report unsupported con
 Use `-Pelements=1048576` for a larger standalone batch, capped at 1048576 elements. Three warmups and seven measured samples report medians, including separate GPU upload/kernel/download events. These are hash microbenchmarks, not Minecraft FPS/TPS or terrain-generation claims.
 
 Project documents: AGENTS.md (persistent instructions), ROADMAP.md (acceptance status), ARCHITECTURE.md (implemented design), BENCHMARKS.md (actual measurements), KNOWN_ISSUES.md (limits). Small evidence captures are retained under `evidence/`. Game jars, test saves and dependency caches are excluded from Git.
+
+The ongoing climate/hydrology implementation also has standalone diagnostics:
+
+```text
+gradlew.bat build climateCorrectness landscapeQuality landscapePreview geographyToolsDistribution -PcomputeMode=opencl
+```
+
+See GEOGRAPHY.md for running the extracted tool without Minecraft and selecting seed, resolution or a persisted landscape. The full-product goal remains active; M4 regional refinement and M5–M9 content/game integration are unfinished. These diagnostics do not turn ordinary vanilla worlds into Neptune worlds yet.

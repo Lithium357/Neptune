@@ -1,6 +1,6 @@
 # Geographic simulation foundation
 
-This is the implementation record for Milestone 1 and the initial continental/tectonic work for Milestone 2. It is not the final world generator or a V1 completion claim. The active goal remains the full specification.
+This records the M1–M3 geographic foundations and the ongoing M4 climate, hydrology and terrain work. It is not the final world generator or a V1 completion claim. The active goal remains the full specification.
 
 ## Coordinates and settings
 
@@ -14,7 +14,7 @@ The core supports 4096..59999968 horizontal dimensions within Minecraft's coordi
 
 ## Global model and backend consistency
 
-Algorithm version 3 establishes seeded continental groups from overlapping elliptical lobes and a bounded coastal perturbation. A bounded calibration grid selects the continental threshold to approximate the configured ocean fraction. This supplies persistent, continent-scale spatial relationships; the world is not composed from independent per-chunk noise decisions.
+Current algorithm version 6 establishes seeded continental groups from overlapping elliptical lobes and a bounded coastal perturbation. A bounded calibration grid selects the continental threshold to approximate the configured ocean fraction. This supplies persistent, continent-scale spatial relationships; the world is not composed from independent per-chunk noise decisions.
 
 Plate seeds have movement vectors and continental/oceanic classifications. Pairwise clipped Voronoi boundaries are constructed once as finite global segments. Their movement relationship classifies continental convergence, oceanic–continental convergence, oceanic convergence, continental rift, oceanic divergence and transform boundaries. Continuous segment-distance influence fields establish initial mountain belts, ocean basins/ridges/trenches, fault/rift valleys and volcanic influence. Gentle coordinate deformation curves those boundaries. Geographic refinement and final balancing remain M2–M4 work.
 
@@ -64,3 +64,19 @@ Hotspot chains follow local plate motion, with decreasing peak height by age. Oc
 The fifteen fields now include ocean depth/region, volcanic feature type, continentalness, trench/ridge/canyon influence and water level. MIN_VALUE means no standing water. Categorical water levels preserve datum rather than interpolate a dry sentinel. Hydrology will refine river/lake representation separately. M1's earlier seven-field counts are historical evidence.
 
 The ocean quality gate checks three full-world 256-block grids, band fractions, convergent association of extreme depths, eight-neighbor trench connectivity/elongation, and occurrence of ridges, seamounts, canyons and cliffs. This is geographic validation, not Minecraft terrain, fluids or gameplay testing. CPU/GPU strict equality, persistence switching, and byte-identical standalone CPU reload exports also pass.
+
+## Climate, drainage and regional sampling — M4 in progress
+
+Geographic algorithm 6 adds coordinate-derived folded mountain relief and preserves block-level coastal gradients with 64 times the previous continental-distance precision plus 16-bit coastal-noise interpolation. The maximum planned peak is sea level +1950 (absolute 1998 with the amended datum), additionally bounded by the chosen profile's build limit. Three coarse worlds sample peaks 1899/1950/1950 above sea. This does not validate final alpine morphology. A detailed shoreline inspection exposed repeated ~25-block quantization steps in earlier algorithms; the fixed CPU/GPU samplers and a retained coordinate regression address the cause.
+
+Climate is a separate full-transect compute operation: temperature uses latitude and altitude, while opposing prevailing-wind moisture sweeps recharge over oceans, precipitate more on upslope terrain, and lose moisture inland. Latitude blends the wind regimes gradually. Integer CPU/OpenCL calculations are identical. Rows may be batched independently, but splitting a row would lose its moisture history and is prohibited by the pipeline's complete-transect requests. These are simplified geographic climate indices expressed as deci-degrees C and annual precipitation mm, not a weather forecast.
+
+LandscapeDataset holds a bounded global lattice, default spacing 256, with raw elevation, thermal delta, temperature, precipitation, receiver, rainfall-weighted contributing area, spill elevation, channel water, initial biome and roughness. The default 978-square grid has 956484 cells and 38259360 payload bytes. A conservative 139207168-byte working estimate is checked before allocating. Fine full-world requests fail explicitly if over budget; no resolution is silently substituted. The lattice is geographic data, not blocks or Minecraft chunks.
+
+Drainage uses an eight-neighbor priority flood seeded by ocean and finite-world edges. A primitive stable min heap avoids boxed per-node objects. Receiver edges follow steepest lower filled terrain where possible and retain deterministic flood parents on flats. Each parent precedes its children in processing order, making the graph acyclic. Reverse-order accumulation routes rain-derived runoff to outlets without loss. Depression spill elevations establish lake levels. Conservative synchronous talus transfers deposit exactly what they remove. Drainage-driven incision deepens larger channels, and downstream water surfaces never rise along receiver edges.
+
+Final sampling combines exact global terrain with interpolated thermal correction, neighboring river segments, shared coordinate deformation, tapered valley banks and bounded channel widths. Lake interior drainage does not carve parallel river trenches. Both sides of a chunk/tile query use identical global data and coordinates. Detailed PNGs and CSV transects expose local artifacts; real lake containment, natural river transitions, full regional erosion and Minecraft fluid updates remain acceptance work. Initial biome classes use elevation, climate, roughness and standing/flowing water. Material/vegetation placement is not yet integrated.
+
+LandscapeStore uses a fingerprinted, bounded gzip snapshot with CRC validation, complete-read checks, exclusive creation/load locking and atomic publication. Different seed/spacing/version fails explicitly. The global model is intentionally modest; fine world-scale arrays are rejected. Regional persistent refinement and Minecraft integration remain upcoming.
+
+Build and inspect with `gradlew.bat build climateCorrectness landscapeQuality landscapePreview geographyToolsDistribution -PcomputeMode=opencl`. The independent distribution also supports `java -Xmx1G -cp "neptune-geography-tools-0.2.0-development.jar;lib/*" dev.neptune.preview.LandscapePreview --output landscape --backend auto` (use colon rather than semicolon on Linux). Set --seed, --spacing and --dataset as needed. This exports all ten lattice layers, sampled full terrain and three detailed regions, cross-section CSVs, HTML and measured JSON. It is not a gameplay release.

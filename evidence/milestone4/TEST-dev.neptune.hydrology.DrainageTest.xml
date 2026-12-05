@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.hydrology.DrainageTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T00:57:34.502Z" hostname="MASONTURLINGTON" time="0.008">
+  <properties/>
+  <testcase name="downslopeRoutingUsesSlopeRatherThanFloodVisitOrder()" classname="dev.neptune.hydrology.DrainageTest" time="0.002"/>
+  <testcase name="talusRelaxationConservesMaterialAndReducesIsolatedPeak()" classname="dev.neptune.hydrology.DrainageTest" time="0.004"/>
+  <testcase name="closedBasinFillsToSpillAndRoutesEveryDropWithoutCycles()" classname="dev.neptune.hydrology.DrainageTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

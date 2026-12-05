@@ -1,0 +1,78 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :compileTestJava
+> Task :processIncludeJars UP-TO-DATE
+> Task :geographyToolsJar
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :climateCorrectness FAILED
+OpenCL unavailable; using CPU reference: java.lang.IllegalStateException: OpenCL build error -11: C:\Users\turli\AppData\Local\Temp\comgr-21068-6-08d31a\input\CompileSource:183:53: error: use of undeclared identifier 'low'
+  183 |         int fold_x = x + geo_noise(x, z, 8192, 157, low, high) / 64;
+      |                                                     ^~~
+C:\Users\turli\AppData\Local\Temp\comgr-21068-6-08d31a\input\CompileSource:183:58: error: use of undeclared identifier 'high'
+  183 |         int fold_x = x + geo_noise(x, z, 8192, 157, low, high) / 64;
+      |                                                          ^~~~
+Exception in thread "main" java.lang.IllegalStateException: Strict climate gate requires a real OpenCL device
+	at dev.neptune.benchmark.ClimateCorrectnessBenchmark.main(ClimateCorrectnessBenchmark.java:23)
+C:\Users\turli\AppData\Local\Temp\comgr-21068-6-08d31a\input\CompileSource:184:66: error: use of undeclared identifier 'low'
+  184 |         int ridges = 32768 - abs(geo_noise(fold_x, z, 1024, 163, low, high));
+      |                                                                  ^~~
+C:\Users\turli\AppData\Local\Temp\comgr-21068-6-08d31a\input\CompileSource:184:71: error: use of undeclared identifier 'high'
+  184 |         int ridges = 32768 - abs(geo_noise(fold_x, z, 1024, 163, low, high));
+      |                                                                       ^~~~
+C:\Users\turli\AppData\Local\Temp\comgr-21068-6-08d31a\input\CompileSource:185:78: error: use of undeclared identifier 'low'
+  185 |         int relief = ridges * 320 / 32768 - 240 + geo_noise(x, z, 8192, 167, low, high) / 256
+      |                                                                              ^~~
+C:\Users\turli\AppData\Local\Temp\comgr-21068-6-08d31a\input\CompileSource:185:83: error: use of undeclared identifier 'high'
+  185 |         int relief = ridges * 320 / 32768 - 240 + geo_noise(x, z, 8192, 167, low, high) / 256
+      |                                                                                   ^~~~
+C:\Users\turli\AppData\Local\Temp\comgr-21068-6-08d31a\input\CompileSource:186:41: error: use of undeclared identifier 'low'
+  186 |             + geo_noise(x, z, 128, 173, low, high) / 2048;
+      |                                         ^~~
+C:\Users\turli\AppData\Local\Temp\comgr-21068-6-08d31a\input\CompileSource:186:46: error: use of undeclared identifier 'high'
+  186 |             + geo_noise(x, z, 128, 173, low, high) / 2048;
+      |                                              ^~~~
+8 errors generated.
+Error: Failed to compile source (from CL or HIP source to LLVM IR).
+
+
+> Task :remapJar
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':climateCorrectness'.
+> Process 'command 'C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\work\verification\jdk21\jdk-21.0.13.1+2\bin\java.exe'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 22s
+11 actionable tasks: 8 executed, 3 up-to-date

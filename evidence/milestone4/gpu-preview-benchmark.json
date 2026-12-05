@@ -1,0 +1,71 @@
+{
+  "seed": 1313165396,
+  "fingerprint": "a730820f7db02b8a9f8649fcbefc4e861d1433ea452f515912d242e994fe0da7",
+  "landscapeVersion": 1,
+  "backend": "OpenCL: gfx1101",
+  "reloaded": false,
+  "spacing": 256,
+  "width": 978,
+  "height": 978,
+  "initializationOrReloadMilliseconds": 2647.0442,
+  "exportMilliseconds": 1322.8271,
+  "storedBytes": 4809193,
+  "metrics": {
+    "geographyMilliseconds": 83.7668,
+    "climateMilliseconds": 72.5795,
+    "drainageMilliseconds": 337.1231,
+    "kernelMilliseconds": 94.90036,
+    "transferMilliseconds": 9.107280000000005,
+    "peakDeviceBytes": 1885948,
+    "payloadBytes": 38259360,
+    "conservativeWorkingBytes": 139207168,
+    "runoff": 1105609,
+    "outletRunoff": 1105609,
+    "lakeCells": 11648,
+    "riverCells": 24798
+  },
+  "sampledRegions": {
+    "terrain_surface": {
+      "originX": -124928,
+      "originZ": -124928,
+      "spacing": 488,
+      "pixels": 512,
+      "minimumElevation": -1902,
+      "maximumElevation": 1937,
+      "waterSamples": 197708,
+      "maximumAdjacentSampleHeightJump": 1068
+    },
+    "lake_detail": {
+      "originX": 18360,
+      "originZ": -97096,
+      "spacing": 8,
+      "pixels": 512,
+      "minimumElevation": 549,
+      "maximumElevation": 1732,
+      "waterSamples": 61644,
+      "maximumAdjacentSampleHeightJump": 22
+    },
+    "river_detail": {
+      "originX": 58552,
+      "originZ": -16200,
+      "spacing": 8,
+      "pixels": 512,
+      "minimumElevation": 34,
+      "maximumElevation": 112,
+      "waterSamples": 105048,
+      "maximumAdjacentSampleHeightJump": 10
+    },
+    "mountain_detail": {
+      "originX": -13384,
+      "originZ": 85688,
+      "spacing": 16,
+      "pixels": 512,
+      "minimumElevation": 846,
+      "maximumElevation": 1952,
+      "waterSamples": 16481,
+      "maximumAdjacentSampleHeightJump": 56
+    }
+  },
+  "heapUsedAfterBytes": 463930472,
+  "memoryCaveat": "Conservative managed working estimate and post-run heap, not process/driver peak RSS"
+}

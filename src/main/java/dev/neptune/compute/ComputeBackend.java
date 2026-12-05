@@ -9,6 +9,9 @@ public interface ComputeBackend extends AutoCloseable {
     default ComputeResult geography(GeographicPlan plan, GridRequest request) {
         throw new UnsupportedOperationException("Geographic compute is unsupported by this backend");
     }
+    default ComputeResult climate(dev.neptune.climate.ClimateRequest request) {
+        throw new UnsupportedOperationException("Climate compute is unsupported by this backend");
+    }
     @Override
     void close();
 }

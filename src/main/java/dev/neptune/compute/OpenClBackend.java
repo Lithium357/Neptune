@@ -29,6 +29,7 @@ public final class OpenClBackend implements ComputeBackend {
     private long program;
     private long kernel;
     private long geographyKernel;
+    private long climateKernel;
 
     public static List<Device> devices() {
         // CL initializes lazily through LWJGL's function provider.
@@ -93,6 +94,12 @@ public final class OpenClBackend implements ComputeBackend {
                     source += "\n#define GEO_HEADER " + GeographicPlan.HEADER + "\n#define GEO_FIELDS " + GeoField.COUNT
                         + "\n" + new String(geographicSource.readAllBytes(), StandardCharsets.UTF_8);
                 }
+                try (var climateSource = OpenClBackend.class.getResourceAsStream("/neptune/kernels/climate.cl")) {
+                    if (climateSource == null) {
+                        throw new IllegalStateException("Missing climate.cl resource");
+                    }
+                    source += "\n" + new String(climateSource.readAllBytes(), StandardCharsets.UTF_8);
+                }
             } catch (IOException exception) {
                 throw new IllegalStateException("Unable to read OpenCL kernel", exception);
             }
@@ -110,6 +117,8 @@ public final class OpenClBackend implements ComputeBackend {
             check(error.get(0), "kernel");
             geographyKernel = clCreateKernel(program, "geographic_grid", error);
             check(error.get(0), "geographic kernel");
+            climateKernel = clCreateKernel(program, "climate_rows", error);
+            check(error.get(0), "climate kernel");
         } catch (RuntimeException | LinkageError failure) {
             close();
             throw failure;
@@ -172,7 +181,8 @@ public final class OpenClBackend implements ComputeBackend {
             for (int index = 0; index < arguments.length; index++) {
                 check(clSetKernelArg1i(activeKernel, 2 + index, arguments[index]), "scalar argument");
             }
-            long workItems = activeKernel == geographyKernel ? outputElements / GeoField.COUNT : outputElements;
+            long workItems = activeKernel == geographyKernel ? outputElements / GeoField.COUNT
+                : activeKernel == climateKernel ? outputElements / (2L * arguments[0]) : outputElements;
             check(clEnqueueNDRangeKernel(queue, activeKernel, 1, null, stack.pointers(workItems), null, null, event), "dispatch");
             execution = event.get(0);
             check(clEnqueueReadBuffer(queue, outputBuffer, true, 0, output, null, event), "download");
@@ -207,6 +217,10 @@ public final class OpenClBackend implements ComputeBackend {
 
     @Override
     public synchronized void close() {
+        if (climateKernel != 0) {
+            clReleaseKernel(climateKernel);
+            climateKernel = 0;
+        }
         if (geographyKernel != 0) {
             clReleaseKernel(geographyKernel);
             geographyKernel = 0;
@@ -227,6 +241,13 @@ public final class OpenClBackend implements ComputeBackend {
             clReleaseContext(context);
             context = 0;
         }
+    }
+
+    @Override
+    public synchronized ComputeResult climate(dev.neptune.climate.ClimateRequest request) {
+        return execute(climateKernel, request.elevations(), new int[]{request.width(), request.originX(),
+            request.originZ(), request.spacing(), request.worldLength(), request.seaLevel(),
+            (int) request.seed(), (int) (request.seed() >>> 32)}, request.cells() * 2);
     }
 
     private static String stringInfo(long device, int key) {

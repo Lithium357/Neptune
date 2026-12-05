@@ -29,6 +29,26 @@ public final class FixedMath {
         return (int) (value * value * (3072 - 2 * value) / 1048576);
     }
 
+    public static int preciseNoise(int x, int z, int scale, int salt, long seed) {
+        int gridX = Math.floorDiv(x, scale);
+        int gridZ = Math.floorDiv(z, scale);
+        int fractionX = preciseFade(Math.floorMod(x, scale) * 65536L / scale);
+        int fractionZ = preciseFade(Math.floorMod(z, scale) * 65536L / scale);
+        int north = preciseLerp((hash(gridX, gridZ, salt, seed) >>> 16) - 32768,
+            (hash(gridX + 1, gridZ, salt, seed) >>> 16) - 32768, fractionX);
+        int south = preciseLerp((hash(gridX, gridZ + 1, salt, seed) >>> 16) - 32768,
+            (hash(gridX + 1, gridZ + 1, salt, seed) >>> 16) - 32768, fractionX);
+        return preciseLerp(north, south, fractionZ);
+    }
+
+    private static int preciseFade(long value) {
+        return (int) (value * value * (196608 - 2 * value) / 4294967296L);
+    }
+
+    private static int preciseLerp(int first, int second, int fraction) {
+        return first + (int) ((second - (long) first) * fraction / 65536);
+    }
+
     private static int lerp(int first, int second, int fraction) {
         return first + (int) ((long) (second - first) * fraction / 1024);
     }
