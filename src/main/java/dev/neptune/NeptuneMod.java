@@ -29,6 +29,8 @@ public final class NeptuneMod implements ModInitializer {
     public static final String ID = "neptune";
     public static final Logger LOGGER = LoggerFactory.getLogger(ID);
     private NeptuneConfig config;
+    private static NeptuneConfig currentConfig;
+    public static NeptuneConfig configuration() { return java.util.Objects.requireNonNull(currentConfig, "Neptune configuration is not initialized"); }
     private ThreadPoolExecutor worker;
 
     @Override
@@ -39,6 +41,7 @@ public final class NeptuneMod implements ModInitializer {
             throw new IllegalStateException("Invalid Neptune configuration", exception);
         }
         NeptuneBlocks.initialize();
+        currentConfig = config;
         Registry.register(Registries.BIOME_SOURCE, Identifier.of(ID, "geographic"), NeptuneBiomeSource.CODEC);
         Registry.register(Registries.CHUNK_GENERATOR, Identifier.of(ID, "geographic"), NeptuneChunkGenerator.CODEC);
         LOGGER.info("Neptune development initialized on Minecraft 1.21.10; {} blocks registered; geographic terrain integration is in progress", NeptuneBlocks.all().size());
@@ -63,7 +66,30 @@ public final class NeptuneMod implements ModInitializer {
                     context.getSource().sendFeedback(() -> Text.literal("Neptune development; " + world.getRegistryKey().getValue()
                         + "; Y " + world.getBottomY() + ".." + (world.getTopYInclusive())
                         + "; generator=" + world.getChunkManager().getChunkGenerator().getClass().getSimpleName()
+                        + "; heap=" + Runtime.getRuntime().maxMemory() / 1048576L + " MiB"
                         + "; compute mode=" + config.compute().mode()), false);
+                    return 1;
+                }))
+                .then(CommandManager.literal("landmarks").executes(context -> {
+                    var source = context.getSource();
+                    if (!(source.getWorld().getChunkManager().getChunkGenerator() instanceof NeptuneChunkGenerator generator)) {
+                        source.sendError(Text.literal("This world does not use Neptune geography")); return 0;
+                    }
+                    var model = generator.model();
+                    int highest = 0, lowest = 0;
+                    var elevation = dev.neptune.landscape.LandscapeField.BASE_ELEVATION;
+                    for (int cell = 0; cell < model.landscape.width() * model.landscape.height(); cell++) {
+                        if (model.landscape.value(elevation, cell) > model.landscape.value(elevation, highest)) { highest = cell; }
+                        if (model.landscape.value(elevation, cell) < model.landscape.value(elevation, lowest)) { lowest = cell; }
+                    }
+                    int px = -model.settings.width() / 2 + highest % model.landscape.width() * model.landscape.spacing();
+                    int pz = -model.settings.length() / 2 + highest / model.landscape.width() * model.landscape.spacing();
+                    var column = generator.column(px, pz);
+                    int py = Math.max(column.bed(), column.ice()) + 16;
+                    int ox = -model.settings.width() / 2 + lowest % model.landscape.width() * model.landscape.spacing();
+                    int oz = -model.settings.length() / 2 + lowest / model.landscape.width() * model.landscape.spacing();
+                    source.sendFeedback(() -> Text.literal("Neptune seed " + model.settings.seed() + ": mountain /tp @s " + px + " " + py + " " + pz
+                        + "; deep ocean /tp @s " + ox + " " + (model.settings.seaLevel() + 12) + " " + oz), false);
                     return 1;
                 }))
                 .then(CommandManager.literal("benchmark").requires(source -> source.hasPermissionLevel(2)).executes(context -> {

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-05",
+  "crash": "java.lang.OutOfMemoryError: Java heap space",
+  "maximumHeapMiB": 2048,
+  "requestedRenderDistance": 32,
+  "requestedSimulationDistance": 12,
+  "activeFabricProfileJavaArgs": "",
+  "unrelatedVanillaProfileHeapGiB": 24,
+  "minecraft": "1.21.10",
+  "fabricLoader": "0.20.1",
+  "seed": "-8707637396444917108",
+  "seaLevel": 48,
+  "height": 4064,
+  "chunkVersion": 1,
+  "sourceLevelDatSha256BeforeAndAfter": "05f23ce69a3a603fe2d4a3dcfd7edff42db5862e7bf10d01340f4e100403235b",
+  "originalUserFilesModified": false,
+  "workspaceCopyReopenSavePassed": true,
+  "memoryMeasurementsAre": "sampled Java heap; not process RSS or guaranteed peak"
+}

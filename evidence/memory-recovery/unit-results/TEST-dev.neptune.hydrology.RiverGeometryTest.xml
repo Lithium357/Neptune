@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.hydrology.RiverGeometryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-05T19:29:38.123Z" hostname="MASONTURLINGTON" time="0.001">
+  <properties/>
+  <testcase name="roundedJunctionsShareOutgoingPositionAndWaterWithoutUphillFlow()" classname="dev.neptune.hydrology.RiverGeometryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

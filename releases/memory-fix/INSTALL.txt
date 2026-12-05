@@ -1,0 +1,23 @@
+NEPTUNE MEMORY FIX — Minecraft 1.21.10 / Fabric Loader 0.20.1 / Java 21
+
+1. Close Minecraft.
+2. Drag neptune-0.2.0-development-all-in-one.jar into your existing mods folder.
+3. Replace the existing file of the same name. Keep only one Neptune JAR.
+4. Launch your Fabric 1.21.10 profile and reopen your Neptune test world.
+
+Internal mod version: 0.2.0-memory-fix. Existing terrain algorithm version 1
+is retained. A copy of the reported TestWorld1 save reopened and saved in tests.
+The original world and launcher settings were not modified.
+
+Fabric API and required LWJGL/OpenCL/native dependencies are inside this JAR.
+Fabric Loader, Java and the GPU driver remain launcher/system prerequisites.
+
+At the reported 2 GiB heap, Neptune announces temporary render 6 / simulation 5
+limits and restores preferences after leaving. It does not change launcher RAM.
+Sea stays +48; min Y -2032 / maximum block +2031, height 4064.
+
+With commands enabled, /neptune landmarks prints mountain and ocean coordinates
+for YOUR seed. /neptune status includes actual maximum heap.
+
+This is a compatible crash repair of the early terrain development build.
+Full V1 content and long-session/performance acceptance remain unfinished.

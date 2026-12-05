@@ -324,3 +324,23 @@ Actual screenshots of forest spawn, glacier/alpine terrain and ocean were captur
 The final run still logged a **2820 ms / 56-tick** diagnostic setup/save stall and a **2025 ms / 40-tick** geographic teleport/chunk-setup stall. Previous successful geographic runs logged up to **3088 ms**. This is a development terrain build, with no ordinary exploration TPS/FPS distribution, aggregate process memory proof or release-performance claim. Full natural fluid/structure behavior, remote dedicated-world networking, Linux and long-distance exploration remain unverified.
 
 The remapped packaged mod then initialized successfully with its **five outer nested dependency JARs** through the production Fabric server launcher in **17 seconds**, stopping intentionally at eula=false. No live dedicated world or legal acceptance is claimed. Distribution inspection verifies exact Minecraft `=1.21.10`, the geographic Normal preset, nested Fabric API/LWJGL/native dependencies and exclusion of the test mod. The first drop-in development artifact is releases/neptune-0.2.0-development-all-in-one.jar, SHA-256 **35427619b7c09564ca3ce106d2661c74e52b3a49f9d6e0e6b7681da109059421**. Evidence: milestone6-distribution-production.txt and milestone6-first-world/distribution-inspection.txt. This is an early playable terrain checkpoint; full V1 and its later content/release gates remain active.
+
+## December 5, 2026 — user crash diagnosis and memory recovery
+
+Actual launcher crash: Java heap space exhaustion, maximum heap 2048 MiB, render distance 32 / simulation distance 12. Active Fabric profile JVM arguments were blank; 24 GiB arguments were on other vanilla profiles. Installed original JAR SHA-256 matched the first terrain release. User seed -8707637396444917108, teleport 3256 / 1953 / 86444; generation profile 4064 high, sea +48, chunk version 1. These are selected diagnostics, not a performance estimate.
+
+| Check | Actual result / retained evidence |
+| --- | --- |
+| Java 21 build and unit suite | PASS, 65 tests, zero failures/errors; memory-recovery-build.txt and final regression |
+| 2 GiB / requested 32/12 / same seed and teleport | PASS; announced 6/5, server view 6, four samples over 120 seconds, save and preference restoration; memory-recovery-2g-client.txt, 3m28s overall |
+| Initial 2 GiB samples | Used heap 1581, 1743, 1509, 1673 MiB; committed/max 2048 MiB; sampled Java heap, not peak or process RSS |
+| Existing user-world copy | PASS; TestWorld1 reopened, seed and chunk version 1 retained, 30-second hold, save and preference restoration; memory-recovery-existing-save.txt, 2m14s overall |
+| Normal regression and packaged dependency smoke | PASS after preflight packet correction; diagnostic extreme blocks save/reopen, normal geographic resources/mountain/ocean/save/reopen, production server initialization with nested dependencies; memory-recovery-regression-network-fix.txt, 2m23s overall |
+| Earlier full regression | FAILED with Fabric packet synchronization watchdog during rapid diagnostic-world reopen; memory-recovery-final-regression.txt retained. Corrected by avoiding preflight settings packets through the previous connection; normal regression then passed |
+| Original save preservation | Original launcher TestWorld1/level.dat SHA-256 remained 05f23ce69a3a603fe2d4a3dcfd7edff42db5862e7bf10d01340f4e100403235b after copy/tests |
+
+The crash snapshot was copied to the workspace only after checking the source world was unlocked. Original launcher world, installed mod, options and launcher profiles were read only. Test fixture replacement is restricted to generated GameTest directories and workspace sources. No player save is included in Git or the release.
+
+The final post-packet-fix 2 GiB repeat is recorded separately in memory-recovery-final-2g.txt. Larger-heap tiers are conservative heuristics, not measured performance claims. The tests do not establish long exploration stability, total system memory budget, 20 TPS or 60 FPS. Full V1 acceptance remains open.
+
+Final post-packet-fix repeat: PASS in 3m22s, actual max heap 2048 MiB, render 6 / simulation 5, 120-second distant teleport hold, successful save/disconnect and restored 32/12 preferences. Evidence: memory-recovery-final-2g.txt. Final distributable: releases/memory-fix/neptune-0.2.0-development-all-in-one.jar, 4108256 bytes, SHA-256 129aa8165038290ea8d994876aaa8cec0a1d6b6e5c2f1cc39e39c2d63fb80a7b. ZIP inspection confirms exact Minecraft =1.21.10, five nested dependency JARs, Normal preset and no test-mod class.

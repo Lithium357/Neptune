@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.config.NeptuneConfigTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T19:29:33.424Z" hostname="MASONTURLINGTON" time="0.03">
+  <properties/>
+  <testcase name="invalidExistingConfigurationFailsWithNoRewrite()" classname="dev.neptune.config.NeptuneConfigTest" time="0.011"/>
+  <testcase name="defaultsAreWrittenAndReadWithoutChangingAnExistingConfiguration()" classname="dev.neptune.config.NeptuneConfigTest" time="0.013"/>
+  <testcase name="worldDimensionsAndBudgetsAreConfigurableAndSeedCanBeBoundToAWorld()" classname="dev.neptune.config.NeptuneConfigTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

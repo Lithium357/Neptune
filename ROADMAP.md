@@ -73,3 +73,7 @@ Actual client/integrated-world tests pass for the normal preset, +48 sea/full ve
 | 9 | Profiling, memory/frame/chunk optimization, exploration/extreme-height playtests, balancing, release | Reproducible build, full required functionality/tests, honest limitations/performance, install instructions, no prohibited expansion |
 
 At each milestone compile, run automated/relevant smoke tests, record actual results, update status/issues/design decisions, and produce a reviewable working checkpoint. Performance targets remain 20 TPS, 60 FPS and configurable memory near 24 GiB, with actual benchmarks required before claims.
+
+## December 5 crash-recovery checkpoint
+
+The user-reported heap exhaustion takes priority over content. A compatible build adds announced heap-based loading distances, pressure response, preference restoration and actual-seed landmarks. Unit tests, normal full-height/geographic regression, production dependency-load smoke and actual 2 GiB reproduction are recorded in BENCHMARKS.md. A workspace copy of the existing user save reopened and saved with chunk version 1. M5/M6 remain in progress; this repair completes no later milestone or performance gate.

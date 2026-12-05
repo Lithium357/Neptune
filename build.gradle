@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.11.8'
 }
 
-version = '0.2.0-development'
+version = '0.2.0-memory-fix'
 group = 'dev.neptune'
 base { archivesName = 'neptune' }
 
@@ -57,6 +57,24 @@ fabricApi {
         enableGameTests = false
         enableClientGameTests = true
         eula = false
+    }
+}
+if (providers.gradleProperty('memorySmoke').isPresent()) {
+    loom.runs.configureEach {
+        if (name == 'clientGameTest') {
+            vmArg '-Xmx2G'
+            vmArg '-XX:+UnlockExperimentalVMOptions'
+            vmArg '-XX:+UseG1GC'
+            vmArg '-XX:G1NewSizePercent=20'
+            vmArg '-XX:G1ReservePercent=20'
+            vmArg '-XX:MaxGCPauseMillis=50'
+            vmArg '-XX:G1HeapRegionSize=32M'
+            vmArg '-Dneptune.test.memorySmoke=true'
+            vmArg('-Dneptune.test.project=' + project.projectDir.absolutePath)
+            if (providers.gradleProperty('crashSave').isPresent()) {
+                vmArg('-Dneptune.test.crashSave=' + file(providers.gradleProperty('crashSave').get()).absolutePath)
+            }
+        }
     }
 }
 processResources {
