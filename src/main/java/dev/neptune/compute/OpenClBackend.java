@@ -31,6 +31,7 @@ public final class OpenClBackend implements ComputeBackend {
     private long geographyKernel;
     private long climateKernel;
     private long thermalKernel;
+    private long geologyKernel;
 
     public static List<Device> devices() {
         // CL initializes lazily through LWJGL's function provider.
@@ -107,6 +108,13 @@ public final class OpenClBackend implements ComputeBackend {
                     }
                     source += "\n" + new String(thermalSource.readAllBytes(), StandardCharsets.UTF_8);
                 }
+                for (var material : dev.neptune.geology.GeologicalMaterial.values()) {
+                    source += "\n#define GEOLOGY_" + material.name() + " " + material.ordinal();
+                }
+                try (var geologicalSource = OpenClBackend.class.getResourceAsStream("/neptune/kernels/geology.cl")) {
+                    if (geologicalSource == null) { throw new IllegalStateException("Missing geology.cl resource"); }
+                    source += "\n" + new String(geologicalSource.readAllBytes(), StandardCharsets.UTF_8);
+                }
             } catch (IOException exception) {
                 throw new IllegalStateException("Unable to read OpenCL kernel", exception);
             }
@@ -128,6 +136,8 @@ public final class OpenClBackend implements ComputeBackend {
             check(error.get(0), "climate kernel");
             thermalKernel = clCreateKernel(program, "thermal_pass", error);
             check(error.get(0), "thermal kernel");
+            geologyKernel = clCreateKernel(program, "geology_volume", error);
+            check(error.get(0), "geological kernel");
         } catch (RuntimeException | LinkageError failure) {
             close();
             throw failure;
@@ -226,6 +236,10 @@ public final class OpenClBackend implements ComputeBackend {
 
     @Override
     public synchronized void close() {
+        if (geologyKernel != 0) {
+            clReleaseKernel(geologyKernel);
+            geologyKernel = 0;
+        }
         if (thermalKernel != 0) {
             clReleaseKernel(thermalKernel);
             thermalKernel = 0;
@@ -261,6 +275,19 @@ public final class OpenClBackend implements ComputeBackend {
         return execute(climateKernel, request.elevations(), new int[]{request.width(), request.originX(),
             request.originZ(), request.spacing(), request.worldLength(), request.seaLevel(),
             (int) request.seed(), (int) (request.seed() >>> 32)}, request.cells() * 2);
+    }
+
+    @Override
+    public synchronized ComputeResult geology(dev.neptune.geology.GeologyRequest request) {
+        long start = System.nanoTime();
+        int[] prepared = dev.neptune.geology.GeologyReference.preparedColumns(request);
+        var grid = request.grid();
+        var settings = request.settings();
+        var result = execute(geologyKernel, prepared, new int[]{grid.originX(), grid.originZ(), grid.spacing(), grid.width(),
+            request.columnCount(), request.verticalOrigin(), request.verticalSpacing(), request.surfaceRelative() ? 1 : 0,
+            settings.minY(), settings.maximumY(), settings.seaLevel(), (int) settings.seed(), (int) (settings.seed() >>> 32)}, request.outputElements());
+        return new ComputeResult(result.values(), (System.nanoTime() - start) / 1e6, result.uploadMilliseconds(),
+            result.kernelMilliseconds(), result.downloadMilliseconds(), result.deviceBytes());
     }
 
     @Override

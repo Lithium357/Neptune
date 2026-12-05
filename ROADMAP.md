@@ -50,6 +50,8 @@ This milestone's acceptance scope is geographic ridges/valleys, consistent drain
 
 Implemented and tested intermediate content: 53 selected stone/environment building blocks, all required block/item assets, original textures, 84 recipes/advancements, mining/shape/vanilla stone-material tags, full solid deep snow with leather-boot slowdown exemption, and identifiable powder-snow texture. Java 21 build, 43 unit tests, actual client/integrated-world save/reopen and production JAR initialization pass. Evidence: evidence/milestone5-blocks/ and milestone5-block-client-smoke.txt. Glaciers, glacial erosion/crevasses, geological formations and natural snow distribution remain required M5 work; M5 is not complete.
 
+The subsequent geology checkpoint implements a versioned column/volume sampler: plate-related sedimentary provinces, thick displaced/folded beds, metamorphic material relationships, deep crust/plutons, volcanic foundations and rare carbonate spring deposits. Java 21 build and 47 unit tests pass. Strict OpenCL tests compare 4710656 synthetic full-height/relative material values across four seeds. Actual-world preview compares another 2084864 values with CPU and 1560576 values in reversed smaller batches. All match exactly; standalone CPU exports reproduce all five PNGs and three raw section snapshots byte-for-byte. Evidence: evidence/milestone5-geology-final.txt, milestone5-geology-standalone-cpu.txt and milestone5-geology-export-parity.txt. Geological Minecraft placement, glaciers and natural snow distribution remain unfinished; M5 is still in progress.
+
 ## Later milestones — pending
 
 | Milestone | Scope | Acceptance focus |

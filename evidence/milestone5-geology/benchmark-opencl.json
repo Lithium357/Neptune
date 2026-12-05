@@ -1,0 +1,252 @@
+{
+  "seed": 1313165396,
+  "geographicFingerprint": "972c34651d4e8bbdd667e99c629a49dcfe40608a603c4950d14dabfcf78bfd0f",
+  "geologyVersion": 1,
+  "landscapeVersion": 2,
+  "worldSettings": {
+    "seed": 1313165396,
+    "width": 250000,
+    "length": 250000,
+    "minY": -2032,
+    "height": 4064,
+    "seaLevel": 48,
+    "continents": 5,
+    "plates": 24,
+    "oceanPermille": 750,
+    "tileCells": 128,
+    "cacheMiB": 256,
+    "workingMiB": 256,
+    "systemBudgetMiB": 24576,
+    "workers": 6,
+    "storageBudgetMiB": 16384,
+    "ocean": {
+      "shelfPermille": 200,
+      "slopePermille": 350,
+      "abyssPermille": 300,
+      "basinPermille": 100,
+      "deepPermille": 40,
+      "trenchPermille": 10,
+      "maximumDepth": 1950,
+      "hotspotChains": 5,
+      "islandScalePermille": 1000
+    }
+  },
+  "sectionVerticalSpacing": 8,
+  "sectionHorizontalSpacing": 16,
+  "caveat": "Standalone lithology on terrain; Minecraft placement and survival integration remain Milestone 6 work. Water is a section overlay, not a geological material. No caves or ores in these sections.",
+  "materials": {
+    "AIR": {
+      "surfaceSamples": 0,
+      "block": "minecraft:air",
+      "color": "#101923",
+      "id": 0
+    },
+    "STONE": {
+      "surfaceSamples": 18876,
+      "block": "minecraft:stone",
+      "color": "#808080",
+      "id": 1
+    },
+    "DEEPSLATE": {
+      "surfaceSamples": 20,
+      "block": "minecraft:deepslate",
+      "color": "#48484e",
+      "id": 2
+    },
+    "GRANITE": {
+      "surfaceSamples": 23511,
+      "block": "minecraft:granite",
+      "color": "#9a6b5b",
+      "id": 3
+    },
+    "DIORITE": {
+      "surfaceSamples": 9359,
+      "block": "minecraft:diorite",
+      "color": "#b5b5b0",
+      "id": 4
+    },
+    "ANDESITE": {
+      "surfaceSamples": 28390,
+      "block": "minecraft:andesite",
+      "color": "#777e7c",
+      "id": 5
+    },
+    "BASALT": {
+      "surfaceSamples": 62760,
+      "block": "minecraft:basalt",
+      "color": "#444549",
+      "id": 6
+    },
+    "TUFF": {
+      "surfaceSamples": 16067,
+      "block": "minecraft:tuff",
+      "color": "#6e7365",
+      "id": 7
+    },
+    "CALCITE": {
+      "surfaceSamples": 10866,
+      "block": "minecraft:calcite",
+      "color": "#d6d9cc",
+      "id": 8
+    },
+    "SANDSTONE": {
+      "surfaceSamples": 22777,
+      "block": "minecraft:sandstone",
+      "color": "#d7c58c",
+      "id": 9
+    },
+    "LIMESTONE": {
+      "surfaceSamples": 36828,
+      "block": "neptune:limestone",
+      "color": "#c5bca3",
+      "id": 10
+    },
+    "MARBLE": {
+      "surfaceSamples": 1740,
+      "block": "neptune:marble",
+      "color": "#d8d9d4",
+      "id": 11
+    },
+    "SHALE": {
+      "surfaceSamples": 24943,
+      "block": "neptune:shale",
+      "color": "#65615b",
+      "id": 12
+    },
+    "SLATE": {
+      "surfaceSamples": 689,
+      "block": "neptune:slate",
+      "color": "#515964",
+      "id": 13
+    },
+    "GNEISS": {
+      "surfaceSamples": 541,
+      "block": "neptune:gneiss",
+      "color": "#89847e",
+      "id": 14
+    },
+    "SCHIST": {
+      "surfaceSamples": 1195,
+      "block": "neptune:schist",
+      "color": "#777d78",
+      "id": 15
+    },
+    "QUARTZITE": {
+      "surfaceSamples": 827,
+      "block": "neptune:quartzite",
+      "color": "#c5afa9",
+      "id": 16
+    },
+    "TRAVERTINE": {
+      "surfaceSamples": 3,
+      "block": "neptune:travertine",
+      "color": "#c8b993",
+      "id": 17
+    },
+    "SCORIA": {
+      "surfaceSamples": 1912,
+      "block": "neptune:scoria",
+      "color": "#54443d",
+      "id": 18
+    },
+    "BLACK_VOLCANIC_SAND": {
+      "surfaceSamples": 705,
+      "block": "neptune:black_volcanic_sand",
+      "color": "#3c3d40",
+      "id": 19
+    },
+    "VOLCANIC_ASH": {
+      "surfaceSamples": 135,
+      "block": "neptune:volcanic_ash",
+      "color": "#93918b",
+      "id": 20
+    }
+  },
+  "globalGrid": {
+    "originX": -125000,
+    "originZ": -125000,
+    "spacing": 488,
+    "width": 512,
+    "height": 512
+  },
+  "regionalMetrics": {
+    "generatedTiles": 17,
+    "loadedTiles": 34,
+    "residentBytes": 861900,
+    "peakResidentBytes": 861900,
+    "storedBytes": 12210,
+    "peakWorkingBytes": 1898692,
+    "peakDeviceBytes": 596248,
+    "hostMilliseconds": 50.810399999999994,
+    "kernelMilliseconds": 16.82176,
+    "transferMilliseconds": 3.701870000000001
+  },
+  "sections": {
+    "mountain_section": {
+      "grid": {
+        "originX": -4936,
+        "originZ": 86456,
+        "spacing": 16,
+        "width": 1024,
+        "height": 1
+      },
+      "snapshotBytes": 30560,
+      "materialSha256": "25aad8b7c0acdd17c367e56dd299a9b40a9d9b71accda2faa03c9130a143fbf2",
+      "comparedInReversedBatches": 520192,
+      "metrics": {
+        "hostMilliseconds": 100.6813,
+        "kernelMilliseconds": 0.6912400000000001,
+        "transferMilliseconds": 0.65832,
+        "peakDeviceBytes": 2129920
+      }
+    },
+    "basin_section": {
+      "grid": {
+        "originX": -57552,
+        "originZ": 2856,
+        "spacing": 16,
+        "width": 1024,
+        "height": 1
+      },
+      "snapshotBytes": 16689,
+      "materialSha256": "40cf75d1ff98b275feb6a3454d3bd47eaf68ceaa1d612cc50f716105cb6d90cd",
+      "comparedInReversedBatches": 520192,
+      "metrics": {
+        "hostMilliseconds": 189.239,
+        "kernelMilliseconds": 0.98592,
+        "transferMilliseconds": 0.31624,
+        "peakDeviceBytes": 2129920
+      }
+    },
+    "volcanic_section": {
+      "grid": {
+        "originX": 15648,
+        "originZ": -25936,
+        "spacing": 16,
+        "width": 1024,
+        "height": 1
+      },
+      "snapshotBytes": 9951,
+      "materialSha256": "d0a7a696dc59f580c975deab3b36d7631be91051cfc60562cc622cebfdb2065a",
+      "comparedInReversedBatches": 520192,
+      "metrics": {
+        "hostMilliseconds": 91.2885,
+        "kernelMilliseconds": 0.93472,
+        "transferMilliseconds": 0.3165,
+        "peakDeviceBytes": 2129920
+      }
+    }
+  },
+  "backend": "OpenCL: gfx1101",
+  "measurements": {
+    "comparedValues": 2084864,
+    "referenceHostMilliseconds": 84.77960000000002,
+    "selectedSamplingHostMilliseconds": 734.6371,
+    "kernelMilliseconds": 34.863479999999996,
+    "transferMilliseconds": 10.884609999999999,
+    "peakDeviceBytes": 2129920
+  },
+  "elapsedMilliseconds": 2323.1495,
+  "heapUsedAfterBytes": 130062664,
+  "memoryCaveat": "Post-run Java heap and observed kernel buffers, not total process/driver peak memory"
+}

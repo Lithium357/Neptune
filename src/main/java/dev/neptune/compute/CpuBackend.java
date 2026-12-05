@@ -49,6 +49,13 @@ public final class CpuBackend implements ComputeBackend {
     }
 
     @Override
+    public ComputeResult geology(dev.neptune.geology.GeologyRequest request) {
+        long start = System.nanoTime();
+        int[] values = dev.neptune.geology.GeologyReference.calculate(request);
+        return new ComputeResult(values, (System.nanoTime() - start) / 1e6, 0, 0, 0, 0);
+    }
+
+    @Override
     public ComputeResult geography(GeographicPlan plan, GridRequest request) {
         long start = System.nanoTime();
         int[] output = new int[request.outputElements()];

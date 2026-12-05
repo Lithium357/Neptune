@@ -160,12 +160,28 @@ tasks.register('regionalQuality', JavaExec) {
     maxHeapSize = '1G'
     args providers.gradleProperty('computeMode').getOrElse('auto')
 }
+
+tasks.register('geologyCorrectness', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.GeologyCorrectnessBenchmark'
+    maxHeapSize = '1G'
+    args providers.gradleProperty('computeMode').getOrElse('auto')
+}
+
+tasks.register('geologyPreview', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.preview.GeologyPreview'
+    maxHeapSize = '1G'
+    args '--output', providers.gradleProperty('geologyOutput').getOrElse('build/geology-preview'),
+         '--dataset', providers.gradleProperty('geologyLandscape').getOrElse('build/geology-preview/landscape.npl.gz'),
+         '--backend', providers.gradleProperty('computeMode').getOrElse('auto')
+}
 tasks.register('geographyToolsJar', Jar) {
     archiveBaseName = 'neptune-geography-tools'
     from(sourceSets.main.output) {
         include 'dev/neptune/compute/**', 'dev/neptune/config/**', 'dev/neptune/geography/**',
                 'dev/neptune/storage/**', 'dev/neptune/preview/**', 'dev/neptune/benchmark/**', 'neptune/kernels/**',
-                'dev/neptune/climate/**', 'dev/neptune/hydrology/**', 'dev/neptune/erosion/**', 'dev/neptune/landscape/**'
+                'dev/neptune/climate/**', 'dev/neptune/hydrology/**', 'dev/neptune/erosion/**', 'dev/neptune/landscape/**', 'dev/neptune/geology/**'
     }
     manifest {
         attributes 'Main-Class': 'dev.neptune.preview.GeographyPreview',

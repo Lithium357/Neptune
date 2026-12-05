@@ -1,0 +1,62 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :compileTestJava
+> Task :processIncludeJars UP-TO-DATE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :geologyCorrectness
+Selected OpenCL: gfx1101
+PASS geological volume values=4710656 mismatches=0 cpuHostMs=101.240 selectedHostMs=26.581 kernelMs=0.457 transferMs=3.976
+AIR=1219073
+STONE=118022
+DEEPSLATE=1108279
+GRANITE=68511
+DIORITE=216600
+ANDESITE=204340
+BASALT=474717
+TUFF=7651
+CALCITE=48137
+SANDSTONE=98942
+LIMESTONE=165766
+MARBLE=40371
+SHALE=129370
+SLATE=22633
+GNEISS=473561
+SCHIST=278695
+QUARTZITE=19604
+TRAVERTINE=20
+SCORIA=15696
+BLACK_VOLCANIC_SAND=192
+VOLCANIC_ASH=476
+
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 37s
+10 actionable tasks: 7 executed, 3 up-to-date

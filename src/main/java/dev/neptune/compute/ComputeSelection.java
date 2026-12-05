@@ -81,6 +81,11 @@ public final class ComputeSelection {
         }
 
         @Override
+        public synchronized ComputeResult geology(dev.neptune.geology.GeologyRequest request) {
+            return recover(active -> active.geology(request));
+        }
+
+        @Override
         public synchronized void close() {
             backend.close();
         }
