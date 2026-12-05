@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "neptune:block/polished_marble",
+    "top": "neptune:block/polished_marble",
+    "side": "neptune:block/polished_marble"
+  }
+}

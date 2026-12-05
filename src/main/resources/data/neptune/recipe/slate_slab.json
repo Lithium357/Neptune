@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "neptune:slate"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "neptune:slate_slab",
+    "count": 6
+  }
+}

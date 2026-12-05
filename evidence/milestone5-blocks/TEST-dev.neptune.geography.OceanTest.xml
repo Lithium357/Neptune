@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.geography.OceanTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-05T04:57:06.735Z" hostname="MASONTURLINGTON" time="0.351">
+  <properties/>
+  <testcase name="depthTargetsAndVolcanicBudgetsAreValidatedAndConfigurable()" classname="dev.neptune.geography.OceanTest" time="0.004"/>
+  <testcase name="volcanicChainsAgeAndTheirUnderwaterFoundationsHaveNoRadiusWalls()" classname="dev.neptune.geography.OceanTest" time="0.347"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

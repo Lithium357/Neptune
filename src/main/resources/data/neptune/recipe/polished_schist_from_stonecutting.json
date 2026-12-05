@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "neptune:schist",
+  "result": {
+    "id": "neptune:polished_schist",
+    "count": 1
+  }
+}

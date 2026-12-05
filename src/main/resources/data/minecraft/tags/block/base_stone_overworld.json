@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "neptune:limestone",
+    "neptune:marble",
+    "neptune:shale",
+    "neptune:slate",
+    "neptune:gneiss",
+    "neptune:schist",
+    "neptune:quartzite",
+    "neptune:travertine",
+    "neptune:scoria"
+  ]
+}

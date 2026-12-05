@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "neptune:block/travertine_pillar"
+    },
+    "axis=x": {
+      "model": "neptune:block/travertine_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "neptune:block/travertine_pillar_horizontal",
+      "x": 90
+    }
+  }
+}

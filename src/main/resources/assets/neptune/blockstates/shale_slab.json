@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "neptune:block/shale_slab"
+    },
+    "type=top": {
+      "model": "neptune:block/shale_slab_top"
+    },
+    "type=double": {
+      "model": "neptune:block/shale"
+    }
+  }
+}

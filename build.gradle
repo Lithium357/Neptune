@@ -178,3 +178,12 @@ tasks.register('geographyToolsDistribution', Zip) {
     from(tasks.named('geographyToolsJar'))
     into('lib') { from configurations.geographyRuntime }
 }
+
+tasks.register('generateBlockAssets', Exec) {
+    dependsOn tasks.named('compileJava')
+    doFirst {
+        executable = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }.get().executablePath.asFile.absolutePath
+        args '-Djava.awt.headless=true', '--class-path', files(sourceSets.main.output.classesDirs, configurations.geographyRuntime).asPath,
+             file('tools/GenerateBlockAssets.java').absolutePath, file('src/main/resources').absolutePath
+    }
+}

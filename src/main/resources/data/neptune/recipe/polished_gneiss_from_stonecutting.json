@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "neptune:gneiss",
+  "result": {
+    "id": "neptune:polished_gneiss",
+    "count": 1
+  }
+}

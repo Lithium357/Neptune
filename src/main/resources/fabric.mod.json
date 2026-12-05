@@ -5,6 +5,7 @@
   "name": "Neptune for Minecraft",
   "description": "Neptune V1 development: deterministic geographic foundation; Minecraft terrain integration is in progress.",
   "environment": "*",
+  "mixins": ["neptune.mixins.json"],
   "entrypoints": {
     "main": ["dev.neptune.NeptuneMod"],
     "client": ["dev.neptune.client.NeptuneClient"]

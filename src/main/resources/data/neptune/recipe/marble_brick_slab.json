@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "neptune:marble_bricks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "neptune:marble_brick_slab",
+    "count": 6
+  }
+}

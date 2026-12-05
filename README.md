@@ -59,3 +59,5 @@ gradlew.bat build climateCorrectness landscapeQuality landscapePreview geography
 ```
 
 See GEOGRAPHY.md for running the extracted tool without Minecraft and selecting seed, resolution or a persisted landscape. The full-product goal remains active; M5–M9 content/game integration are unfinished. These diagnostics do not turn ordinary vanilla worlds into Neptune worlds yet.
+
+Current M5 building content is documented in CONTENT.md. To regenerate its original textures/models/data from the shared catalog, run `gradlew.bat generateBlockAssets build`. The checked-in resources are tested for completeness, and the real-client test checks registry/recipe/loot loading, the building palette and deep-snow movement/collision/persistence. Glaciers, geological placement and geographic Minecraft integration remain in progress.

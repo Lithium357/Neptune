@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "neptune:travertine",
+  "result": {
+    "id": "neptune:travertine_pillar",
+    "count": 1
+  }
+}

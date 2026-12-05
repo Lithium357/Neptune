@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.landscape.RegionalTerrainTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-05T04:57:07.636Z" hostname="MASONTURLINGTON" time="1.954">
+  <properties/>
+  <testcase name="independentRegionalTilesHaveExactSharedEdgesAndPersistWithoutOrderDependence()" classname="dev.neptune.landscape.RegionalTerrainTest" time="0.398"/>
+  <testcase name="regionalCacheEvictsAndReloadsInsideItsConfiguredBudget()" classname="dev.neptune.landscape.RegionalTerrainTest" time="1.556"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

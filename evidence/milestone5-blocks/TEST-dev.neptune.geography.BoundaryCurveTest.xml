@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.geography.BoundaryCurveTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-05T04:57:02.902Z" hostname="MASONTURLINGTON" time="0.001">
+  <properties/>
+  <testcase name="inverseCoordinatesKeepVolcanicArcsOnTheSameCurvedTectonicFramework()" classname="dev.neptune.geography.BoundaryCurveTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

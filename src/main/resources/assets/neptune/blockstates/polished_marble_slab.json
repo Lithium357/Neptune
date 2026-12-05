@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "neptune:block/polished_marble_slab"
+    },
+    "type=top": {
+      "model": "neptune:block/polished_marble_slab_top"
+    },
+    "type=double": {
+      "model": "neptune:block/polished_marble"
+    }
+  }
+}

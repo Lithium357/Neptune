@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "neptune:block/marble_pillar"
+    },
+    "axis=x": {
+      "model": "neptune:block/marble_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "neptune:block/marble_pillar_horizontal",
+      "x": 90
+    }
+  }
+}

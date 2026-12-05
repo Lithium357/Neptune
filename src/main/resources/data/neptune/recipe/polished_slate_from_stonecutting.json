@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "neptune:slate",
+  "result": {
+    "id": "neptune:polished_slate",
+    "count": 1
+  }
+}

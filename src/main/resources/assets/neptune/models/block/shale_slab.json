@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "neptune:block/shale",
+    "top": "neptune:block/shale",
+    "side": "neptune:block/shale"
+  }
+}

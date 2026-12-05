@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "neptune:limestone",
+  "result": {
+    "id": "neptune:limestone_slab",
+    "count": 2
+  }
+}

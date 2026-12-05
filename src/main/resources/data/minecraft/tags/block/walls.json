@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "neptune:limestone_wall",
+    "neptune:limestone_brick_wall",
+    "neptune:marble_brick_wall",
+    "neptune:shale_wall",
+    "neptune:shale_brick_wall",
+    "neptune:slate_wall",
+    "neptune:slate_tile_wall"
+  ]
+}

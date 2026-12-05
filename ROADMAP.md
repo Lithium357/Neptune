@@ -46,11 +46,14 @@ Algorithm 7, landscape format 2 and regional format 2 implement mountains, folde
 
 This milestone's acceptance scope is geographic ridges/valleys, consistent drainage and local tile continuity. Actual geographic Minecraft chunks, vegetation, lake/river fluid updates and their performance remain mandatory M6/M9 gates. Small coarse-lake water transition gaps are documented for those tests; no full fluid or gameplay claim is made. Glaciers and their alpine morphology are M5 work. Full V1 remains unfinished and the goal stays active.
 
+## Milestone 5 — in progress
+
+Implemented and tested intermediate content: 53 selected stone/environment building blocks, all required block/item assets, original textures, 84 recipes/advancements, mining/shape/vanilla stone-material tags, full solid deep snow with leather-boot slowdown exemption, and identifiable powder-snow texture. Java 21 build, 43 unit tests, actual client/integrated-world save/reopen and production JAR initialization pass. Evidence: evidence/milestone5-blocks/ and milestone5-block-client-smoke.txt. Glaciers, glacial erosion/crevasses, geological formations and natural snow distribution remain required M5 work; M5 is not complete.
+
 ## Later milestones — pending
 
 | Milestone | Scope | Acceptance focus |
 | --- | --- | --- |
-| 5 | Glaciers, snow mechanics, geology, stone families/environment blocks | Plausible glaciers/crevasses, identifiable uncommon powder snow, specified deep snow, complete assets, no new ores/tools |
 | 6 | Custom generator/biome source, geology, caves, ore redistribution, vanilla placement, parallel processing | Playability, exploration-order determinism, persistence, accessible survival, statistical ores |
 | 7 | Exactly four aquatic mobs, bioluminescence, vents, underwater atmosphere | Intended behaviors, strict populations, measured ambience cost, no roster expansion |
 | 8 | Wrecks, redstone lighthouses, alpine camps, archaeology, clouds | Geographic placement, modest loot, working redstone, storytelling, no cairn blocks |

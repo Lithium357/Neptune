@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "neptune:shale"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "neptune:shale_slab",
+    "count": 6
+  }
+}

@@ -1,6 +1,8 @@
 package dev.neptune.test;
 
 import dev.neptune.NeptuneMod;
+import dev.neptune.blocks.BlockCatalog;
+import dev.neptune.blocks.NeptuneBlocks;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -9,6 +11,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.client.gui.screen.world.WorldCreator;
 import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.fluid.Fluids;
@@ -21,6 +25,11 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.loot.LootTable;
 
 import java.nio.file.Files;
 import java.util.List;
@@ -35,6 +44,8 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
     private static final BlockPos LOW_STRUCTURE = new BlockPos(4, -2031, 10);
     private static final BlockPos HIGH_STRUCTURE = new BlockPos(4, 2031, 10);
     private final UUID[] entities = new UUID[2];
+    private UUID snowProbe;
+    private static final BlockPos DEEP_SNOW_FLOOR = new BlockPos(2, 48, 12);
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -63,6 +74,7 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
                 require(world.getBlockState(new BlockPos(1, -2032, 1)).isOf(Blocks.BEDROCK), "Generated bottom bedrock");
                 require(world.getBlockState(new BlockPos(1, 47, 1)).isOf(Blocks.GRASS_BLOCK), "Generated surface below sea datum +48");
                 require(world.getBlockState(new BlockPos(1, 48, 1)).isAir(), "Generated air at sea datum +48");
+                initializeBuildingBlocks(server);
                 for (BlockPos position : BlockPos.iterate(4, -2031, 4, 13, -2027, 13)) {
                     world.setBlockState(position, Blocks.AIR.getDefaultState());
                 }
@@ -95,6 +107,10 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
             });
             verifyClient(context);
             game.getServer().runCommand("gamemode spectator @a");
+            game.getServer().runCommand("tp @a 8 59 36 180 40");
+            game.getClientWorld().waitForChunksRender(2400);
+            context.takeScreenshot("neptune-m5-building-palette");
+            game.getServer().runOnServer(server -> verifyBuildingBlocks(server.getOverworld()));
             game.getServer().runCommand("tp @a 8 2030 6 0 0");
             game.getClientWorld().waitForChunksRender(2400);
             context.takeScreenshot("neptune-m0-maximum-height");
@@ -117,6 +133,7 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
                 require(world.getTopY(Heightmap.Type.WORLD_SURFACE, 8, 8) == 2032, "Heightmap survives reload");
                 require(world.getWorldBorder().getSize() == 250000, "Finite border survives reload");
                 verifySubsystems(world);
+                verifyBuildingBlocks(world);
                 require(Files.isRegularFile(save.getSaveDirectory().resolve("neptune/foundation.json")), "Seed/settings metadata persisted");
                 NeptuneMod.LOGGER.info("M0 PASS: close/reopen, actual region storage, extreme markers, heightmap, finite border");
             });
@@ -128,6 +145,62 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
             context.takeScreenshot("neptune-m0-minimum-height-reloaded");
         }
         NeptuneMod.LOGGER.info("M0 EXTREME HEIGHT INTEGRATION PASS; saved world={}", save.getSaveDirectory());
+    }
+
+    private void initializeBuildingBlocks(net.minecraft.server.MinecraftServer server) {
+        var world = server.getOverworld();
+        require(NeptuneBlocks.all().size() == 53, "Restrained 53-block roster registered");
+        int index = 0;
+        for (var definition : BlockCatalog.BLOCKS) {
+            var block = NeptuneBlocks.get(definition.id());
+            require(Registries.BLOCK.getId(block).equals(Identifier.of("neptune", definition.id())), "Registered block ID " + definition.id());
+            require(block.asItem() != Items.AIR, "Block item " + definition.id());
+            boolean environmental = definition.family().equals("deep_snow") || definition.family().equals("black_volcanic_sand") || definition.family().equals("volcanic_ash");
+            require(block.getDefaultState().isIn(environmental ? BlockTags.SHOVEL_MINEABLE : BlockTags.PICKAXE_MINEABLE), "Mining tag " + definition.id());
+            if (!environmental) { require(new ItemStack(Items.WOODEN_PICKAXE).isSuitableFor(block.getDefaultState()), "Ordinary pickaxe suitability " + definition.id()); }
+            var key = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of("neptune", "blocks/" + definition.id()));
+            require(server.getReloadableRegistries().getLootTable(key) != LootTable.EMPTY, "Loot table loaded " + definition.id());
+            world.setBlockState(palettePosition(index++), block.getDefaultState());
+        }
+        long recipes = server.getRecipeManager().values().stream().filter(entry -> entry.id().getValue().getNamespace().equals("neptune")).count();
+        require(recipes == 84, "All 84 crafting/stonecutting/smelting recipes loaded, got " + recipes);
+        world.setBlockState(DEEP_SNOW_FLOOR, NeptuneBlocks.DEEP_SNOW.getDefaultState());
+        var shape = NeptuneBlocks.DEEP_SNOW.getDefaultState().getCollisionShape(world, DEEP_SNOW_FLOOR);
+        require(!shape.isEmpty() && shape.getBoundingBox().getLengthY() == 1.0, "Deep snow has solid full-block collision");
+        var probe = new ArmorStandEntity(world, 2.5, 49, 12.5);
+        probe.setInvulnerable(true);
+        require(Math.abs(velocityMultiplier(probe) - Blocks.SOUL_SAND.getVelocityMultiplier()) < 0.0001f, "Deep snow matches soul-sand slowdown");
+        probe.equipStack(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+        require(velocityMultiplier(probe) == 1.0f, "Leather boots negate deep snow slowdown");
+        probe.equipStack(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
+        require(Math.abs(velocityMultiplier(probe) - 0.4f) < 0.0001f, "Other boots retain slowdown");
+        probe.equipStack(EquipmentSlot.FEET, ItemStack.EMPTY);
+        snowProbe = probe.getUuid();
+        require(world.spawnEntity(probe), "Deep snow probe spawned");
+        NeptuneMod.LOGGER.info("M5 PASS: 53 blocks/items, tags, loot, 84 recipes, full deep-snow collision and boots-aware engine velocity multiplier");
+    }
+
+    private void verifyBuildingBlocks(ServerWorld world) {
+        int index = 0;
+        for (var definition : BlockCatalog.BLOCKS) {
+            require(world.getBlockState(palettePosition(index++)).isOf(NeptuneBlocks.get(definition.id())), "Building palette persists " + definition.id());
+        }
+        var probe = world.getEntity(snowProbe);
+        require(probe != null && Math.abs(probe.getY() - 49) < 0.01, "Deep snow does not sink");
+        require(probe.getFrozenTicks() == 0, "Deep snow does not freeze");
+        NeptuneMod.LOGGER.info("M5 PASS: palette blocks retained; deep snow probe remains on solid surface without freezing");
+    }
+
+    private static BlockPos palettePosition(int index) { return new BlockPos(index % 9 * 2, 48, 16 + index / 9 * 2); }
+
+    private static float velocityMultiplier(Entity entity) {
+        try {
+            var method = Entity.class.getDeclaredMethod("getVelocityMultiplier");
+            method.setAccessible(true);
+            return (float) method.invoke(entity);
+        } catch (ReflectiveOperationException failure) {
+            throw new AssertionError("Unable to inspect exact-version engine movement multiplier", failure);
+        }
     }
 
     private void verifySubsystems(ServerWorld world) {

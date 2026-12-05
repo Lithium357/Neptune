@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "neptune:quartzite",
+  "result": {
+    "id": "neptune:smooth_quartzite",
+    "count": 1
+  }
+}

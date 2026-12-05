@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "neptune:marble_bricks",
+  "result": {
+    "id": "neptune:marble_brick_stairs",
+    "count": 1
+  }
+}
