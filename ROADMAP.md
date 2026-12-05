@@ -52,6 +52,8 @@ Implemented and tested intermediate content: 53 selected stone/environment build
 
 The subsequent geology checkpoint implements a versioned column/volume sampler: plate-related sedimentary provinces, thick displaced/folded beds, metamorphic material relationships, deep crust/plutons, volcanic foundations and rare carbonate spring deposits. Java 21 build and 47 unit tests pass. Strict OpenCL tests compare 4710656 synthetic full-height/relative material values across four seeds. Actual-world preview compares another 2084864 values with CPU and 1560576 values in reversed smaller batches. All match exactly; standalone CPU exports reproduce all five PNGs and three raw section snapshots byte-for-byte. Evidence: evidence/milestone5-geology-final.txt, milestone5-geology-standalone-cpu.txt and milestone5-geology-export-parity.txt. Geological Minecraft placement, glaciers and natural snow distribution remain unfinished; M5 is still in progress.
 
+The initial glacial mass-routing component now passes 51 total unit tests and three complete 956484-cell landscape checks. Snowfall equals melt plus marine calving plus closed-basin retention exactly; all routed edges descend the actual terrain, and repeated networks match at 17216712 field values. Cold accumulation regions feed source-free ablation tongues. This is the CPU graph stage over existing CPU/GPU climate/terrain, not completed glacial morphology: continuous ice surfaces, curved valley carving, cirques/moraines/fjords, crevasses/icefalls and natural snow placement remain required. Evidence: evidence/milestone5-ice-flow-initial.txt and milestone5-ice-flow/benchmark.json.
+
 ## Later milestones — pending
 
 | Milestone | Scope | Acceptance focus |

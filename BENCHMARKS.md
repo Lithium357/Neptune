@@ -255,3 +255,19 @@ The actual-world geological preview reused the seed-1313165396 algorithm-7/lands
 The final OpenCL export took **2323.1495 ms total**, including snapshot reopen, sampling, reference comparison, reverse-order checks and file output. Selected sampling host time across verified main batches was **734.6371 ms**, aggregate geography/geology kernel time **34.86348 ms**, transfers **10.88461 ms**, peak explicit device buffers **2129920 B**. CPU reference material classification alone took **84.7796 ms**; it excludes geographic sampling, regional refinement and export, so must not be compared directly to the selected sampling host total. Post-run Java heap was **130062664 B**, not total process/driver peak memory.
 
 The extracted Java-only tools then independently reopened the same landscape, generated their own CPU regional data and exported all **five PNGs and three compressed raw section snapshots byte-identically**. CPU total was **11443.083 ms**, selected sampling host **10453.9216 ms**, post-run heap **130781392 B** under -Xmx1G. Evidence: evidence/milestone5-geology-standalone-cpu.txt, milestone5-geology-export-parity.txt and milestone5-geology/benchmark-opencl.json / benchmark-cpu.json. Section snapshots record raw context and material IDs; they do not represent a Minecraft world save. M5 remains in progress, and Minecraft geology/cave/ore/survival integration and release TPS/FPS remain unverified.
+
+The final budget-regression build also passes all 47 tests and the actual remapped production Fabric initialization smoke, loading all 53 blocks and bundled dependencies before deliberately stopping at the unaccepted EULA gate. This took **36 seconds** including build/package work; evidence/milestone5-geology-checkpoint.txt. No dedicated world was opened. Geological volume requests now reject an over-budget direct call before cloning its context, in addition to the sampler's earlier allocation guard.
+
+## Milestone 5 — initial glacial mass-routing component
+
+Build and **51 total unit tests** pass. New tests verify cold accumulation feeding a warm ablation tongue, marine calving and closed-cirque retention, exact flux equality under an independent descending-elevation processing order, strictly downhill adjacent receivers, warm/dry exclusion, immutable outputs after input mutation and allocation rejection. The three-world diagnostic/build task took **43 seconds**. Evidence: evidence/milestone5-ice-flow-initial.txt and milestone5-ice-flow/.
+
+Each actual landscape contains **956484 coarse cells**. Six network fields repeated exactly at every cell in all three worlds: **17216712 values**, zero mismatches. Source-free ice tongues occur in every seed. Each receiver descends the real terrain. Whole-world model mass balances are exact:
+
+| Seed | Snowfall mass | Melted | Calved at sea | Retained in closed basins | Icy cells | Source-free tongue cells | CPU network time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1313165396 | 12786646 | 300393 | 6090848 | 6395405 | 48020 | 4336 | 81.1607 ms |
+| 0 | 7611986 | 262201 | 3872446 | 3477339 | 34977 | 5424 | 26.1122 ms |
+| -1 | 5363911 | 100638 | 2822240 | 2441033 | 24818 | 4039 | 41.0350 ms |
+
+Units are model mass, not tonnes or annual precipitation measurements. Maximum suggested thickness is 192 blocks; the conservative per-network working estimate is **93295936 B**. Upstream geographic/climate data was generated with OpenCL gfx1101; **ice graph routing itself is CPU work**. No glacier-kernel speed or complete ice terrain claim is made. Coverage/flow maps were inspected: their coarse D8 cells require continuous curved geometry and fine shaping in the next M5 work. Closed-basin retention is explicit and substantial; pressure-driven overflow is not modeled in this initial pass. Actual ice placement, sealed lakes, glacial erosion and gameplay performance remain unverified.

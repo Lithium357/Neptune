@@ -1,0 +1,72 @@
+{
+  "caveat": "CPU steady-state downhill climatic mass routing on the shared landscape, not final glacial terrain. Thickness/erosion/speed are bounded model indices. Valley geometry, ice surfaces, crevasses and natural placement remain unfinished.",
+  "worlds": [
+    {
+      "networkMetrics": {
+        "snowfallMass": 12786646,
+        "meltedMass": 300393,
+        "calvedMass": 6090848,
+        "retainedMass": 6395405,
+        "icyCells": 48020,
+        "accumulationCells": 43684,
+        "ablationCells": 4336,
+        "maximumThickness": 192,
+        "maximumFlux": 195662,
+        "conservativeWorkingBytes": 93295936,
+        "hostMilliseconds": 81.1607
+      },
+      "repeatedFieldValues": 5738904,
+      "downhillEdges": 233016,
+      "cells": 956484,
+      "seed": 1313165396,
+      "landscapeFingerprint": "972c34651d4e8bbdd667e99c629a49dcfe40608a603c4950d14dabfcf78bfd0f",
+      "upstreamComputeBackend": "OpenCL: gfx1101",
+      "sourceFreeTongueCells": 4336
+    },
+    {
+      "networkMetrics": {
+        "snowfallMass": 7611986,
+        "meltedMass": 262201,
+        "calvedMass": 3872446,
+        "retainedMass": 3477339,
+        "icyCells": 34977,
+        "accumulationCells": 29553,
+        "ablationCells": 5424,
+        "maximumThickness": 192,
+        "maximumFlux": 218905,
+        "conservativeWorkingBytes": 93295936,
+        "hostMilliseconds": 26.1122
+      },
+      "repeatedFieldValues": 5738904,
+      "downhillEdges": 226860,
+      "cells": 956484,
+      "seed": 0,
+      "landscapeFingerprint": "ade5c52cc6494fba901c161497478d14da1a14cb404e34387684ad54eae824fc",
+      "upstreamComputeBackend": "OpenCL: gfx1101",
+      "sourceFreeTongueCells": 5424
+    },
+    {
+      "networkMetrics": {
+        "snowfallMass": 5363911,
+        "meltedMass": 100638,
+        "calvedMass": 2822240,
+        "retainedMass": 2441033,
+        "icyCells": 24818,
+        "accumulationCells": 20779,
+        "ablationCells": 4039,
+        "maximumThickness": 192,
+        "maximumFlux": 63896,
+        "conservativeWorkingBytes": 93295936,
+        "hostMilliseconds": 41.035
+      },
+      "repeatedFieldValues": 5738904,
+      "downhillEdges": 239030,
+      "cells": 956484,
+      "seed": -1,
+      "landscapeFingerprint": "46c8486348020659dbfe3f181075343346ff720d5b2cbaa6d107a9f48fe5eaf3",
+      "upstreamComputeBackend": "OpenCL: gfx1101",
+      "sourceFreeTongueCells": 4039
+    }
+  ],
+  "modelVersion": 1
+}

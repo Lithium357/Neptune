@@ -176,12 +176,21 @@ tasks.register('geologyPreview', JavaExec) {
          '--dataset', providers.gradleProperty('geologyLandscape').getOrElse('build/geology-preview/landscape.npl.gz'),
          '--backend', providers.gradleProperty('computeMode').getOrElse('auto')
 }
+
+tasks.register('glacialNetworkQuality', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.GlacialNetworkBenchmark'
+    maxHeapSize = '1G'
+    args providers.gradleProperty('computeMode').getOrElse('auto'),
+         providers.gradleProperty('glacialOutput').getOrElse('build/glacial-network')
+}
 tasks.register('geographyToolsJar', Jar) {
     archiveBaseName = 'neptune-geography-tools'
     from(sourceSets.main.output) {
         include 'dev/neptune/compute/**', 'dev/neptune/config/**', 'dev/neptune/geography/**',
                 'dev/neptune/storage/**', 'dev/neptune/preview/**', 'dev/neptune/benchmark/**', 'neptune/kernels/**',
-                'dev/neptune/climate/**', 'dev/neptune/hydrology/**', 'dev/neptune/erosion/**', 'dev/neptune/landscape/**', 'dev/neptune/geology/**'
+                'dev/neptune/climate/**', 'dev/neptune/hydrology/**', 'dev/neptune/erosion/**', 'dev/neptune/landscape/**', 'dev/neptune/geology/**',
+                'dev/neptune/glaciation/**'
     }
     manifest {
         attributes 'Main-Class': 'dev.neptune.preview.GeographyPreview',
