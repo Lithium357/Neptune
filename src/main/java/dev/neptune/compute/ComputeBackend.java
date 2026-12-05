@@ -18,6 +18,9 @@ public interface ComputeBackend extends AutoCloseable {
     default ComputeResult geology(dev.neptune.geology.GeologyRequest request) {
         throw new UnsupportedOperationException("Geological compute is unsupported by this backend");
     }
+    default ComputeResult glacial(dev.neptune.glaciation.GlacialRequest request) {
+        throw new UnsupportedOperationException("Glacial terrain compute is unsupported by this backend");
+    }
     @Override
     void close();
 }

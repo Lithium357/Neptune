@@ -184,6 +184,31 @@ tasks.register('glacialNetworkQuality', JavaExec) {
     args providers.gradleProperty('computeMode').getOrElse('auto'),
          providers.gradleProperty('glacialOutput').getOrElse('build/glacial-network')
 }
+
+tasks.register('glacialCorrectness', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.GlacialCorrectnessBenchmark'
+    maxHeapSize = '1G'
+    args providers.gradleProperty('computeMode').getOrElse('auto')
+}
+
+tasks.register('glacialPreview', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.preview.GlacialPreview'
+    maxHeapSize = '1G'
+    args '--output', providers.gradleProperty('glacialOutput').getOrElse('build/glacial-preview'),
+         '--dataset', providers.gradleProperty('glacialLandscape').getOrElse('build/glacial-preview/landscape.npl.gz'),
+         '--backend', providers.gradleProperty('computeMode').getOrElse('auto')
+}
+
+tasks.register('glacialQuality', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.GlacialQualityBenchmark'
+    maxHeapSize = '1G'
+    args providers.gradleProperty('computeMode').getOrElse('auto'),
+         providers.gradleProperty('glacialQualityOutput').getOrElse('build/glacial-quality'),
+         providers.gradleProperty('glacialQualityLandscapes').getOrElse('build/glacial-network')
+}
 tasks.register('geographyToolsJar', Jar) {
     archiveBaseName = 'neptune-geography-tools'
     from(sourceSets.main.output) {

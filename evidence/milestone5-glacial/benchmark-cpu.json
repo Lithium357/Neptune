@@ -1,0 +1,100 @@
+{
+  "iceReloaded": true,
+  "section": {
+    "curves": 458,
+    "grid": {
+      "originX": -82504,
+      "originZ": -70984,
+      "spacing": 16,
+      "width": 1024,
+      "height": 1
+    }
+  },
+  "regionalMetrics": {
+    "generatedTiles": 89,
+    "loadedTiles": 0,
+    "residentBytes": 1504100,
+    "peakResidentBytes": 1504100,
+    "storedBytes": 13321,
+    "peakWorkingBytes": 1898692,
+    "peakDeviceBytes": 0,
+    "hostMilliseconds": 9511.326099999998,
+    "kernelMilliseconds": 0.0,
+    "transferMilliseconds": 0.0
+  },
+  "region": {
+    "seamValues": 24576,
+    "grid": {
+      "originX": -78408,
+      "originZ": -75080,
+      "spacing": 16,
+      "width": 512,
+      "height": 512
+    },
+    "erodedPixels": 136779,
+    "maximumErosion": 135,
+    "icyPixels": 87990,
+    "maximumIceThickness": 211
+  },
+  "seed": 1313165396,
+  "settings": {
+    "seed": 1313165396,
+    "width": 250000,
+    "length": 250000,
+    "minY": -2032,
+    "height": 4064,
+    "seaLevel": 48,
+    "continents": 5,
+    "plates": 24,
+    "oceanPermille": 750,
+    "tileCells": 128,
+    "cacheMiB": 256,
+    "workingMiB": 256,
+    "systemBudgetMiB": 24576,
+    "workers": 6,
+    "storageBudgetMiB": 16384,
+    "ocean": {
+      "shelfPermille": 200,
+      "slopePermille": 350,
+      "abyssPermille": 300,
+      "basinPermille": 100,
+      "deepPermille": 40,
+      "trenchPermille": 10,
+      "maximumDepth": 1950,
+      "hotspotChains": 5,
+      "islandScalePermille": 1000
+    }
+  },
+  "geographicFingerprint": "972c34651d4e8bbdd667e99c629a49dcfe40608a603c4950d14dabfcf78bfd0f",
+  "landscapeVersion": 2,
+  "glacialDatasetVersion": 3,
+  "glacialTerrainVersion": 2,
+  "flowMetrics": {
+    "snowfallMass": 12786646,
+    "meltedMass": 300393,
+    "calvedMass": 6090848,
+    "retainedMass": 6395405,
+    "icyCells": 48020,
+    "accumulationCells": 43684,
+    "ablationCells": 4336,
+    "maximumThickness": 192,
+    "maximumFlux": 195662,
+    "conservativeWorkingBytes": 93295936,
+    "hostMilliseconds": 64.5951
+  },
+  "backend": "CPU reference",
+  "initializationOrReloadMilliseconds": 1021.9713,
+  "storedGlacialBytes": 4143631,
+  "measurements": {
+    "comparedValues": 2105344,
+    "peakGlacialDeviceBytes": 0,
+    "cpuClassificationMilliseconds": 337.3579,
+    "glacialSelectedHostMilliseconds": 345.2062,
+    "totalSamplingHostMilliseconds": 13802.5366,
+    "glacialKernelMilliseconds": 0.0,
+    "glacialTransferMilliseconds": 0.0
+  },
+  "totalMilliseconds": 15501.4199,
+  "heapUsedAfterBytes": 341052872,
+  "caveat": "Standalone glacial bed/ice geometry, not Minecraft chunks. Crevasses, moraines, glacier materials and natural snow remain unfinished. Heap is post-run, not whole-system peak RSS. Kernel timings exclude host sampling."
+}

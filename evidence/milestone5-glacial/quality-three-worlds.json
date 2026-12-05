@@ -1,0 +1,39 @@
+{
+  "worlds": [
+    {
+      "snapshotBytes": 4143621,
+      "cpuGpuValues": 33800,
+      "sharedBatchValues": 34848,
+      "nonAscendingIceEdges": 47445,
+      "persistedValues": 7651872,
+      "erodedSamples": 2027,
+      "iceSamples": 1019,
+      "seed": 1313165396,
+      "kernelMilliseconds": 0.06992
+    },
+    {
+      "snapshotBytes": 4055771,
+      "cpuGpuValues": 33800,
+      "sharedBatchValues": 34848,
+      "nonAscendingIceEdges": 34540,
+      "persistedValues": 7651872,
+      "erodedSamples": 3137,
+      "iceSamples": 2331,
+      "seed": 0,
+      "kernelMilliseconds": 0.23048
+    },
+    {
+      "snapshotBytes": 4002417,
+      "cpuGpuValues": 33800,
+      "sharedBatchValues": 34848,
+      "nonAscendingIceEdges": 24470,
+      "persistedValues": 7651872,
+      "erodedSamples": 3603,
+      "iceSamples": 2295,
+      "seed": -1,
+      "kernelMilliseconds": 0.153
+    }
+  ],
+  "glacialDatasetVersion": 3,
+  "caveat": "Standalone shared glacier geometry/persistence, not actual Minecraft natural-generation or performance acceptance."
+}

@@ -86,6 +86,11 @@ public final class ComputeSelection {
         }
 
         @Override
+        public synchronized ComputeResult glacial(dev.neptune.glaciation.GlacialRequest request) {
+            return recover(active -> active.glacial(request));
+        }
+
+        @Override
         public synchronized void close() {
             backend.close();
         }

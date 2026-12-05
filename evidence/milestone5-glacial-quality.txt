@@ -1,0 +1,71 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :compileTestJava UP-TO-DATE
+> Task :processIncludeJars UP-TO-DATE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :glacialQuality
+Selected OpenCL: gfx1101
+{
+  "worlds": [
+    {
+      "snapshotBytes": 4143621,
+      "cpuGpuValues": 33800,
+      "sharedBatchValues": 34848,
+      "nonAscendingIceEdges": 47445,
+      "persistedValues": 7651872,
+      "erodedSamples": 2027,
+      "iceSamples": 1019,
+      "seed": 1313165396,
+      "kernelMilliseconds": 0.06992
+    },
+    {
+      "snapshotBytes": 4055771,
+      "cpuGpuValues": 33800,
+      "sharedBatchValues": 34848,
+      "nonAscendingIceEdges": 34540,
+      "persistedValues": 7651872,
+      "erodedSamples": 3137,
+      "iceSamples": 2331,
+      "seed": 0,
+      "kernelMilliseconds": 0.23048
+    },
+    {
+      "snapshotBytes": 4002417,
+      "cpuGpuValues": 33800,
+      "sharedBatchValues": 34848,
+      "nonAscendingIceEdges": 24470,
+      "persistedValues": 7651872,
+      "erodedSamples": 3603,
+      "iceSamples": 2295,
+      "seed": -1,
+      "kernelMilliseconds": 0.153
+    }
+  ],
+  "glacialDatasetVersion": 3,
+  "caveat": "Standalone shared glacier geometry/persistence, not actual Minecraft natural-generation or performance acceptance."
+}
+
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+
+BUILD SUCCESSFUL in 37s
+10 actionable tasks: 5 executed, 5 up-to-date
