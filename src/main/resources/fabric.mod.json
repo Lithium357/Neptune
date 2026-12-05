@@ -3,7 +3,7 @@
   "id": "neptune",
   "version": "${version}",
   "name": "Neptune for Minecraft",
-  "description": "Milestone 0 technical foundation for geographically coherent Overworld generation.",
+  "description": "Neptune V1 development: deterministic geographic foundation; Minecraft terrain integration is in progress.",
   "environment": "*",
   "entrypoints": {
     "main": ["dev.neptune.NeptuneMod"],

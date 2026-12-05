@@ -61,8 +61,8 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
                 require(server.getWorld(World.END).getBottomY() == 0 && server.getWorld(World.END).getHeight() == 256,
                     "End dimension unchanged");
                 require(world.getBlockState(new BlockPos(1, -2032, 1)).isOf(Blocks.BEDROCK), "Generated bottom bedrock");
-                require(world.getBlockState(new BlockPos(1, -1, 1)).isOf(Blocks.GRASS_BLOCK), "Generated datum surface");
-                require(world.getBlockState(new BlockPos(1, 0, 1)).isAir(), "Generated air above datum");
+                require(world.getBlockState(new BlockPos(1, 47, 1)).isOf(Blocks.GRASS_BLOCK), "Generated surface below sea datum +48");
+                require(world.getBlockState(new BlockPos(1, 48, 1)).isAir(), "Generated air at sea datum +48");
                 for (BlockPos position : BlockPos.iterate(4, -2031, 4, 13, -2027, 13)) {
                     world.setBlockState(position, Blocks.AIR.getDefaultState());
                 }

@@ -1,5 +1,9 @@
 package dev.neptune.compute;
 
+import dev.neptune.geography.GeographicPlan;
+import dev.neptune.geography.GridRequest;
+import dev.neptune.geography.GeoField;
+
 public final class CpuBackend implements ComputeBackend {
     public static int hashCoordinate(int coordinate, int seed) {
         int value = coordinate ^ seed;
@@ -28,5 +32,18 @@ public final class CpuBackend implements ComputeBackend {
 
     @Override
     public void close() {
+    }
+
+    @Override
+    public ComputeResult geography(GeographicPlan plan, GridRequest request) {
+        long start = System.nanoTime();
+        int[] output = new int[request.outputElements()];
+        for (int z = 0; z < request.height(); z++) {
+            for (int x = 0; x < request.width(); x++) {
+                plan.sample(request.originX() + x * request.spacing(), request.originZ() + z * request.spacing(),
+                    output, (z * request.width() + x) * GeoField.COUNT);
+            }
+        }
+        return new ComputeResult(output, (System.nanoTime() - start) / 1e6, 0, 0, 0, 0);
     }
 }

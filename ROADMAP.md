@@ -1,6 +1,6 @@
 # Neptune roadmap
 
-Authoritative scope and complete acceptance criteria: SPECIFICATION.md, section 23. All V1 features and prohibitions remain in scope. This checkpoint works only on Milestone 0.
+Authoritative scope and complete acceptance criteria: SPECIFICATION.md, section 23, including the December 4 amendment setting sea level +48 with unchanged centered vertical bounds. The user has authorized the full V1 product. All milestones and prohibitions remain in scope, and the persistent goal stays active until V1 is complete.
 
 ## Milestone 0 — complete on the tested Windows/RDNA3 environment
 
@@ -19,12 +19,27 @@ Authoritative scope and complete acceptance criteria: SPECIFICATION.md, section 
 | Unsupported OpenCL fails gracefully | Real missing-library and invalid-device processes passed via CPU; unit tests cover runtime failure/cleanup and explicit CPU isolation |
 | Reviewable checkpoint and measured results | Local Git repository, source/release artifacts, evidence, measured BENCHMARKS and explicit KNOWN_ISSUES |
 
-## Remaining milestones — not started
+## Milestone 1 — complete on the tested Windows/RDNA3 environment
+
+Implemented and verified: immutable global seed-derived geographic plans; configurable dimensions and budgets; deterministic CPU/OpenCL geographic sampling; versioned compressed tiled storage; bounded LRU/work queues/working reservations; standalone preview/export with regional zoom and cross-sections. The amended +48 default passes 21 unit tests, strict GPU comparison and a real Minecraft full-height save/reopen regression. Superseded sea-level-0 previews are archived. The full V1 product goal remains active.
+
+| Acceptance criterion | Evidence / remaining check |
+| --- | --- |
+| Same seed gives reproducible geography | Four seeds reproduce packed global plans/fingerprints; exploration-order tests pass |
+| Fits configured memory limits | Full coarse world generated in 64 tiles; cache/backpressure/eviction/storage-limit tests pass; managed scope is explicit |
+| CPU/GPU consistency | 473200 values match exactly across negative/high-bit inputs; GPU-persisted tile reloads on CPU and adjacent CPU edge matches |
+| No visible tile seams | Every field's shared halo matches at negative/positive tile edges; interpolation/shared-resolution-node tests pass; maps inspected |
+| Standalone preview | Extracted tool runs with just Java, exports maps/cross-sections and measured results; CPU reload PNGs matched byte-for-byte |
+| Sea-level +48 amendment | Source/defaults/spec/debug test updated; final build/client/standalone preview passed; saved metadata records +48 and unchanged bounds |
+
+## Milestone 2 — in progress
+
+Continental groups, calibrated ocean coverage, moving plates, boundary classes, initial elevation/basin/mountain/volcanic fields and continuous boundary segments are implemented as the M1 workload. Continue testing geographic coherence, feature relationships and preview quality before declaring M2 complete. No playable geographic generator is shipped yet.
+
+## Later milestones — not started
 
 | Milestone | Scope | Acceptance focus |
 | --- | --- | --- |
-| 1 | Deterministic tiled datasets, configurable dimensions, CPU/GPU backends, preview, memory budgets | Reproducible seed, bounded memory, documented CPU/GPU consistency, no tile seams |
-| 2 | Continents, basins, plates, boundary classes, mountain foundations, volcanism | Coherent continents, approximate ocean coverage, tectonic correlations |
 | 3 | Shelves, slopes, basins, trenches, ridges, seamounts, archipelagos | Depth distribution, continuous trenches, island foundations, rare extreme depths |
 | 4 | Mountain systems, erosion, climate, rainfall, hydrology, biomes, refinement | Coherent ridges/valleys/drainage, no chunk or tile seams |
 | 5 | Glaciers, snow mechanics, geology, stone families/environment blocks | Plausible glaciers/crevasses, identifiable uncommon powder snow, specified deep snow, complete assets, no new ores/tools |

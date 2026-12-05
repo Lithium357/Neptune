@@ -26,4 +26,19 @@ class NeptuneConfigTest {
         assertThrows(IllegalArgumentException.class, () -> NeptuneConfig.load(path));
         assertEquals("compute.memoryBudgetMiB=-1\n", Files.readString(path));
     }
+
+    @Test
+    void worldDimensionsAndBudgetsAreConfigurableAndSeedCanBeBoundToAWorld() throws Exception {
+        Path path = directory.resolve("neptune.properties");
+        Files.writeString(path, "world.width=80000\nworld.length=120000\nworld.minY=-512\nworld.height=1024\n"
+            + "geography.cacheMiB=8\ngeography.workingMiB=16\ngeography.workers=2\n");
+        var settings = NeptuneConfig.load(path).generation().withSeed(177);
+        assertEquals(80000, settings.width());
+        assertEquals(120000, settings.length());
+        assertEquals(-512, settings.minY());
+        assertEquals(1024, settings.height());
+        assertEquals(177, settings.seed());
+        assertEquals(8, settings.cacheMiB());
+        assertEquals(2, settings.workers());
+    }
 }

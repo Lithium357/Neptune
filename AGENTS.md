@@ -1,10 +1,10 @@
 # Neptune development instructions
 
-Read SPECIFICATION.md in its entirety. It contains the user's authoritative V1.0 requirements, supplied December 4, 2026. Preserve the full scope and milestone sequence. Work through Milestone 0; do not implement later milestones in an uncontrolled pass.
+Read SPECIFICATION.md in its entirety. It contains the user's authoritative V1.0 requirements, supplied December 4, 2026. The user has authorized completing the full V1 product, through milestones 1–9 after the existing M0 checkpoint. Preserve the full scope and milestone sequence, and compile/test/document a reviewable checkpoint at each milestone. Do not present a foundation, preview, flat preset, or partial terrain implementation as the completed product.
 
 Target exactly Minecraft 1.21.10, Fabric, JDK 21, Gradle/Loom, mod ID `neptune`. Pin dependencies and retain the wrapper checksum. Do not change target versions to avoid a difficult API or test. No cloud resources, purchases, paid services, API charges, or hardware upgrades are authorized.
 
-The primary dimension target is min Y -2032, height 4064, maximum block Y 2031, sea level 0, default horizontal dimensions 250000 by 250000. Smaller profiles are debugging tools, not replacements. Preserve vanilla Nether and End. Generate chunks on demand; never allocate world-scale block-resolution arrays or pre-generate the entire world.
+The latest user amendment sets sea level to Y +48. The primary dimension remains min Y -2032, height 4064, maximum block Y +2031, upper exclusive boundary +2032, centered on zero; sea level does not move those bounds. Default horizontal dimensions remain 250000 by 250000. This amendment overrides earlier goal text saying sea level 0. Smaller profiles are debugging tools, not replacements. Preserve vanilla Nether and End. Generate chunks on demand; never allocate world-scale block-resolution arrays or pre-generate the entire world.
 
 GPU compute is core scope. Retain a CPU reference, configurable device selection and budgets, capability diagnostics, profiling, and graceful failure handling. Avoid synchronous GPU readbacks on Minecraft main threads. Bounded worker pools may compute independent data; Minecraft APIs stay on their owning threads. Persist settings/dataset versions and document CPU/GPU numerical behavior.
 

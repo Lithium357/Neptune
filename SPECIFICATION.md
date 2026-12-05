@@ -76,9 +76,11 @@ Default configuration:
 | Vertical span | 4,064 blocks |
 | Minimum Y | -2032 |
 | Maximum buildable Y | 2031 |
-| Sea level | 0 |
+| Sea level | +48 |
 | Ocean coverage | Approximately 70–80% |
 | World border | Finite and configurable |
+
+User amendment, December 4, 2026: sea level is Y = +48. The 4,064-block bedrock-to-build-limit span remains centered on Y = 0: its lower boundary is -2,032 and upper boundary is +2,032 (exclusive), giving buildable block coordinates -2,032 through +2,031. Sea level does not shift the vertical bounds. This amendment supersedes the original sea-level-0 default and any earlier goal text, examples, or previews using that default.
 
 The horizontal world dimensions and all practical generation budgets must be configurable.
 

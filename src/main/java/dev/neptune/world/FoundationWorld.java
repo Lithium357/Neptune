@@ -28,20 +28,21 @@ public final class FoundationWorld {
             if (Files.exists(path)) {
                 try (var reader = Files.newBufferedReader(path)) {
                     JsonObject saved = JSON.fromJson(reader, JsonObject.class);
-                    if (saved.get("formatVersion").getAsInt() != 1 || saved.get("seed").getAsLong() != world.getSeed()
+                    if (saved.get("formatVersion").getAsInt() != 2 || saved.get("seed").getAsLong() != world.getSeed()
                         || saved.get("minY").getAsInt() != world.getBottomY()
-                        || saved.get("height").getAsInt() != world.getHeight()) {
+                        || saved.get("height").getAsInt() != world.getHeight() || saved.get("seaLevel").getAsInt() != 48) {
                         throw new IllegalStateException("Neptune world metadata differs from loaded world; refusing to overwrite it");
                     }
                 }
                 return;
             }
             JsonObject settings = new JsonObject();
-            settings.addProperty("formatVersion", 1);
+            settings.addProperty("formatVersion", 2);
             settings.addProperty("minecraft", "1.21.10");
             settings.addProperty("seed", world.getSeed());
             settings.addProperty("minY", world.getBottomY());
             settings.addProperty("height", world.getHeight());
+            settings.addProperty("seaLevel", 48);
             settings.addProperty("borderSize", 250000);
             settings.addProperty("geographyStatus", "not_generated_milestone0");
             Files.createDirectories(path.getParent());

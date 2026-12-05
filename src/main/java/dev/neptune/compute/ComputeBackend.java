@@ -1,8 +1,14 @@
 package dev.neptune.compute;
 
+import dev.neptune.geography.GeographicPlan;
+import dev.neptune.geography.GridRequest;
+
 public interface ComputeBackend extends AutoCloseable {
     String name();
     ComputeResult hash(int[] coordinates, int seed);
+    default ComputeResult geography(GeographicPlan plan, GridRequest request) {
+        throw new UnsupportedOperationException("Geographic compute is unsupported by this backend");
+    }
     @Override
     void close();
 }

@@ -1,9 +1,12 @@
 package dev.neptune.compute;
 
 import dev.neptune.config.ComputeOptions;
+import dev.neptune.geography.GeographicPlan;
+import dev.neptune.geography.GridRequest;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.function.Function;
 
 public final class ComputeSelection {
     private ComputeSelection() {
@@ -44,8 +47,17 @@ public final class ComputeSelection {
 
         @Override
         public synchronized ComputeResult hash(int[] coordinates, int seed) {
+            return recover(active -> active.hash(coordinates, seed));
+        }
+
+        @Override
+        public synchronized ComputeResult geography(GeographicPlan plan, GridRequest request) {
+            return recover(active -> active.geography(plan, request));
+        }
+
+        private ComputeResult recover(Function<ComputeBackend, ComputeResult> operation) {
             try {
-                return backend.hash(coordinates, seed);
+                return operation.apply(backend);
             } catch (RuntimeException | LinkageError failure) {
                 report.accept("OpenCL batch failed; retrying on CPU: " + failure);
                 try {
@@ -54,7 +66,7 @@ public final class ComputeSelection {
                     report.accept("OpenCL cleanup failure: " + closeFailure);
                 }
                 backend = new CpuBackend();
-                return backend.hash(coordinates, seed);
+                return operation.apply(backend);
             }
         }
 

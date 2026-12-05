@@ -1,0 +1,92 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :compileTestJava
+> Task :processIncludeJars UP-TO-DATE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :geographyCorrectness
+Selected OpenCL: gfx1101
+PASS geographic plan seed=1313165396 fingerprint=28534d9cc3188a7a71e352a2d8404e65d22e1818b2000b664a27d4525f62c108
+PASS geographic plan seed=0 fingerprint=730c65be9fce84ee67fecd82f56785f24b01c5b46c91ded0d700f59bd156dc90
+PASS geographic plan seed=-1 fingerprint=a92bb7474fc07e13c76fe8a864de9d8f8e76a0d3d57516da86af65793a8d3f6b
+PASS geographic plan seed=-9223372036854775751 fingerprint=fd464d2c8b0418ba5648ba5a66a6c863b1dbd48ecaae8980eeae4e3d2870845a
+PASS geographic correctness backend=OpenCL: gfx1101 values=473200 mismatches=0 cpuHostMs=406.998 selectedHostMs=17.661 kernelMs=3.601
+
+> Task :geographyPreview
+Global plan 28534d9cc3188a7a71e352a2d8404e65d22e1818b2000b664a27d4525f62c108; 364.3174 ms
+Selected OpenCL: gfx1101
+{
+  "settings": {
+    "seed": 1313165396,
+    "width": 250000,
+    "length": 250000,
+    "minY": -2032,
+    "height": 4064,
+    "seaLevel": 0,
+    "continents": 5,
+    "plates": 24,
+    "oceanPermille": 750,
+    "tileCells": 128,
+    "cacheMiB": 256,
+    "workingMiB": 256,
+    "systemBudgetMiB": 24576,
+    "workers": 6,
+    "storageBudgetMiB": 16384
+  },
+  "planFingerprint": "28534d9cc3188a7a71e352a2d8404e65d22e1818b2000b664a27d4525f62c108",
+  "backend": "OpenCL: gfx1101",
+  "planMilliseconds": 364.3174,
+  "initializationMilliseconds": 484.9813,
+  "previewMilliseconds": 939.9931,
+  "sampledOceanFraction": 0.7508554458618164,
+  "sampledMinimumElevation": -1764,
+  "sampledMaximumElevation": 1826,
+  "store": {
+    "generatedTiles": 64,
+    "loadedTiles": 0,
+    "residentBytes": 29820672,
+    "peakResidentBytes": 29820672,
+    "peakWorkingReservationBytes": 11575968,
+    "storedBytes": 7287125,
+    "peakDeviceBufferBytes": 468184,
+    "computeHostMilliseconds": 204.8007,
+    "kernelMilliseconds": 16.43576,
+    "transferMilliseconds": 24.48738
+  },
+  "heapUsedAfterBytes": 186596464,
+  "heapMaximumBytes": 1073741824,
+  "memoryCaveat": "Managed cache/working reservations and post-run JVM heap; not whole-process peak RSS or total GPU memory"
+}
+Preview written to C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\..\neptune-geography-preview-v2\index.html
+
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 29s
+11 actionable tasks: 8 executed, 3 up-to-date

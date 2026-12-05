@@ -1,6 +1,9 @@
 package dev.neptune.compute;
 
 import dev.neptune.config.ComputeOptions;
+import dev.neptune.geography.GeographicPlan;
+import dev.neptune.geography.GenerationSettings;
+import dev.neptune.geography.GridRequest;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -66,5 +69,24 @@ class ComputeTest {
         assertThrows(IllegalArgumentException.class, () -> new ComputeOptions("auto", -1, 8192));
         assertThrows(IllegalArgumentException.class, () -> new ComputeOptions("auto", 0, 0));
         assertThrows(IllegalArgumentException.class, () -> new ComputeOptions("cuda", 0, 8192));
+    }
+
+    @Test
+    void geographicDispatchFailureRetriesReferenceAlgorithmRatherThanHashWorkload() {
+        var plan = GeographicPlan.create(GenerationSettings.defaults(177));
+        var request = new GridRequest(-128, 0, 64, 4, 4);
+        boolean[] closed = {false};
+        var messages = new ArrayList<String>();
+        ComputeBackend unsupported = new ComputeBackend() {
+            public String name() { return "GPU without geographic kernel"; }
+            public ComputeResult hash(int[] values, int seed) { return new CpuBackend().hash(values, seed); }
+            public void close() { closed[0] = true; }
+        };
+        try (var selected = ComputeSelection.open(ComputeOptions.defaults(), () -> unsupported, messages::add)) {
+            assertArrayEquals(new CpuBackend().geography(plan, request).values(), selected.geography(plan, request).values());
+            assertEquals("CPU reference", selected.name());
+            assertTrue(closed[0]);
+            assertTrue(messages.stream().anyMatch(message -> message.contains("Geographic compute is unsupported")));
+        }
     }
 }

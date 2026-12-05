@@ -1,11 +1,13 @@
 package dev.neptune.config;
 
+import dev.neptune.geography.GenerationSettings;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-public record NeptuneConfig(ComputeOptions compute) {
+public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation) {
     public static NeptuneConfig load(Path file) throws IOException {
         Properties properties = new Properties();
         if (Files.exists(file)) {
@@ -17,12 +19,27 @@ public record NeptuneConfig(ComputeOptions compute) {
             properties.setProperty("compute.mode", "auto");
             properties.setProperty("compute.deviceIndex", "0");
             properties.setProperty("compute.memoryBudgetMiB", "64");
+            properties.setProperty("world.width", "250000");
+            properties.setProperty("world.length", "250000");
+            properties.setProperty("world.minY", "-2032");
+            properties.setProperty("world.height", "4064");
+            properties.setProperty("world.seaLevel", "48");
+            properties.setProperty("geography.continents", "5");
+            properties.setProperty("geography.plates", "24");
+            properties.setProperty("geography.oceanPermille", "750");
+            properties.setProperty("geography.tileCells", "128");
+            properties.setProperty("geography.cacheMiB", "256");
+            properties.setProperty("geography.workingMiB", "256");
+            properties.setProperty("geography.workers", Integer.toString(GenerationSettings.defaults(0).workers()));
+            properties.setProperty("geography.storageMiB", "16384");
+            properties.setProperty("system.memoryBudgetMiB", "24576");
             try (var writer = Files.newBufferedWriter(file)) {
-                properties.store(writer, "Neptune Milestone 0 compute settings. World generation settings arrive in Milestone 1.");
+                properties.store(writer, "Neptune compute and generation settings. Persisted worlds retain their own geographic settings.");
             }
         }
         return new NeptuneConfig(new ComputeOptions(properties.getProperty("compute.mode", "auto"),
             Integer.parseInt(properties.getProperty("compute.deviceIndex", "0")),
-            Math.multiplyExact(Long.parseLong(properties.getProperty("compute.memoryBudgetMiB", "64")), 1024 * 1024)));
+            Math.multiplyExact(Long.parseLong(properties.getProperty("compute.memoryBudgetMiB", "64")), 1024 * 1024)),
+            GenerationSettings.fromProperties(properties, 0));
     }
 }

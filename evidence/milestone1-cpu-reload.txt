@@ -1,0 +1,45 @@
+Global plan 95ed729d283fe69be94dca4b6ede878334141d2be1f1c7b2bfae2a4698f1e784; 392.1555 ms
+CPU backend explicitly selected; OpenCL was not loaded
+{
+  "settings": {
+    "seed": 1313165396,
+    "width": 250000,
+    "length": 250000,
+    "minY": -2032,
+    "height": 4064,
+    "seaLevel": 0,
+    "continents": 5,
+    "plates": 24,
+    "oceanPermille": 750,
+    "tileCells": 128,
+    "cacheMiB": 256,
+    "workingMiB": 256,
+    "systemBudgetMiB": 24576,
+    "workers": 6,
+    "storageBudgetMiB": 16384
+  },
+  "planFingerprint": "95ed729d283fe69be94dca4b6ede878334141d2be1f1c7b2bfae2a4698f1e784",
+  "backend": "CPU reference",
+  "planMilliseconds": 392.1555,
+  "initializationMilliseconds": 242.399,
+  "previewMilliseconds": 946.1479,
+  "sampledOceanFraction": 0.7508554458618164,
+  "sampledMinimumElevation": -1764,
+  "sampledMaximumElevation": 1826,
+  "store": {
+    "generatedTiles": 0,
+    "loadedTiles": 64,
+    "residentBytes": 29820672,
+    "peakResidentBytes": 29820672,
+    "peakWorkingReservationBytes": 11575968,
+    "storedBytes": 7287199,
+    "peakDeviceBufferBytes": 0,
+    "computeHostMilliseconds": 0.0,
+    "kernelMilliseconds": 0.0,
+    "transferMilliseconds": 0.0
+  },
+  "heapUsedAfterBytes": 296630368,
+  "heapMaximumBytes": 1073741824,
+  "memoryCaveat": "Managed cache/working reservations and post-run JVM heap; not whole-process peak RSS or total GPU memory"
+}
+Preview written to C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune-atlas-cpu-reload\index.html

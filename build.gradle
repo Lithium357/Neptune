@@ -2,12 +2,19 @@ plugins {
     id 'fabric-loom' version '1.11.8'
 }
 
-version = '0.1.0-milestone0'
+version = '0.2.0-development'
 group = 'dev.neptune'
 base { archivesName = 'neptune' }
 
 repositories { mavenCentral() }
 dependencyLocking { lockAllConfigurations() }
+configurations {
+    geographyRuntime {
+        canBeResolved = true
+        canBeConsumed = false
+        transitive = false
+    }
+}
 
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.10'
@@ -20,6 +27,11 @@ dependencies {
     runtimeOnly include('org.lwjgl:lwjgl:3.3.3:natives-linux')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+    geographyRuntime 'com.google.code.gson:gson:2.11.0'
+    geographyRuntime 'org.lwjgl:lwjgl:3.3.3'
+    geographyRuntime 'org.lwjgl:lwjgl-opencl:3.3.3'
+    geographyRuntime 'org.lwjgl:lwjgl:3.3.3:natives-windows'
+    geographyRuntime 'org.lwjgl:lwjgl:3.3.3:natives-linux'
 }
 
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
@@ -84,4 +96,36 @@ tasks.register('productionServerSmoke', net.fabricmc.loom.task.prod.ServerProduc
             throw new GradleException('Production smoke requires an unaccepted EULA and must stop before opening a server.')
         }
     }
+}
+tasks.register('geographyPreview', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.preview.GeographyPreview'
+    maxHeapSize = '1G'
+    args '--seed', providers.gradleProperty('geographySeed').getOrElse('1313165396'),
+         '--output', providers.gradleProperty('previewOutput').getOrElse('build/geography-preview'),
+         '--backend', providers.gradleProperty('computeMode').getOrElse('auto'),
+         '--pixels', providers.gradleProperty('previewPixels').getOrElse('1024')
+}
+tasks.register('geographyCorrectness', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.GeographyCorrectnessBenchmark'
+    maxHeapSize = '1G'
+    args providers.gradleProperty('computeMode').getOrElse('auto')
+}
+tasks.register('geographyToolsJar', Jar) {
+    archiveBaseName = 'neptune-geography-tools'
+    from(sourceSets.main.output) {
+        include 'dev/neptune/compute/**', 'dev/neptune/config/**', 'dev/neptune/geography/**',
+                'dev/neptune/storage/**', 'dev/neptune/preview/**', 'dev/neptune/benchmark/**', 'neptune/kernels/**'
+    }
+    manifest {
+        attributes 'Main-Class': 'dev.neptune.preview.GeographyPreview',
+                   'Class-Path': configurations.geographyRuntime.files.sort().collect { 'lib/' + it.name }.join(' ')
+    }
+}
+tasks.register('geographyToolsDistribution', Zip) {
+    archiveBaseName = 'neptune-geography-tools'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from(tasks.named('geographyToolsJar'))
+    into('lib') { from configurations.geographyRuntime }
 }

@@ -31,7 +31,7 @@ public final class NeptuneMod implements ModInitializer {
         } catch (IOException | IllegalArgumentException exception) {
             throw new IllegalStateException("Invalid Neptune configuration", exception);
         }
-        LOGGER.info("Neptune Milestone 0 initialized on Minecraft 1.21.10; full geography is not implemented yet");
+        LOGGER.info("Neptune development initialized on Minecraft 1.21.10; geographic Minecraft terrain integration is in progress");
         ServerLifecycleEvents.SERVER_STARTING.register(server -> worker = new ThreadPoolExecutor(1, 1,
             0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(1), runnable -> {
                 Thread thread = new Thread(runnable, "neptune-compute");

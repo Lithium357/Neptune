@@ -14,7 +14,7 @@ The project pins Minecraft 1.21.10, Yarn 1.21.10+build.3, Fabric Loader 0.20.1, 
 - `dev.neptune.world`: initial metadata and finite border for Neptune technical worlds.
 - `src/gametest`: real-client/integrated-server height, synchronization, lighting and disk persistence checks.
 
-The current compute contract exposes coordinate hashing, the M0 validation workload. Add simulation passes when their data and scheduling requirements are established; no empty geographic modules are presented as working features.
+The compute contract now exposes coordinate hashing and a seven-field geographic grid operation. The latter samples a shared immutable continental/tectonic plan. CPU and OpenCL implementations, compressed tiled persistence, LRU caching, memory reservations and an independent preview are implemented; see GEOGRAPHY.md. Hydrology, detailed erosion, glaciers, new content and the final Minecraft generator remain later work.
 
 ## Compute
 
@@ -30,7 +30,7 @@ The in-game command uses one worker with a one-item queue. It performs no GPU di
 
 ## World height
 
-The selectable `neptune:technical_foundation` world preset assigns `neptune:overworld` the full min Y -2032, height/logical height 4064, highest block Y 2031, and cloud height 192. Its flat diagnostic plateau ends at Y -1, with air at datum 0. It is not the final geographic generator. Vanilla flat-generator sea-level reporting is unchanged. Normal vanilla presets are not replaced in M0.
+The latest user amendment sets sea level to +48 while retaining the centered interval [-2032, 2032), height 4064 and highest block Y 2031. New geographic settings use +48; persisted datasets with other settings are not silently reused. The selectable `neptune:technical_foundation` diagnostic preset retains these vertical bounds and cloud height 192; its plateau now ends at Y 47, with air at datum +48. This flat debug preset is not the final geographic generator. Vanilla flat-generator sea-level reporting is unchanged; the eventual custom generator must report +48. Existing M0 releases and sea-level-0 previews are historical.
 
 Nether/End retain vanilla types, biome sources and generator settings. Neptune technical worlds receive a finite 250000-block square border and seed/bounds/version metadata under `neptune/foundation.json`. Existing metadata is checked on reload rather than overwritten. Independent width/length configuration, all generation budgets, datasets and alternate profiles remain scheduled for M1; the primary height target is unchanged.
 

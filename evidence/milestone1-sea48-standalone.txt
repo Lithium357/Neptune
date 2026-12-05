@@ -1,0 +1,45 @@
+Global plan 4892b455dae70fc3fbc6da4862f4debabeb35147442db623f4fa7043208bda8d; 351.0522 ms
+Selected OpenCL: gfx1101
+{
+  "settings": {
+    "seed": 1313165396,
+    "width": 250000,
+    "length": 250000,
+    "minY": -2032,
+    "height": 4064,
+    "seaLevel": 48,
+    "continents": 5,
+    "plates": 24,
+    "oceanPermille": 750,
+    "tileCells": 128,
+    "cacheMiB": 256,
+    "workingMiB": 256,
+    "systemBudgetMiB": 24576,
+    "workers": 6,
+    "storageBudgetMiB": 16384
+  },
+  "planFingerprint": "4892b455dae70fc3fbc6da4862f4debabeb35147442db623f4fa7043208bda8d",
+  "backend": "OpenCL: gfx1101",
+  "planMilliseconds": 351.0522,
+  "initializationMilliseconds": 460.4253,
+  "previewMilliseconds": 917.977,
+  "sampledOceanFraction": 0.7508554458618164,
+  "sampledMinimumElevation": -1716,
+  "sampledMaximumElevation": 1874,
+  "store": {
+    "generatedTiles": 64,
+    "loadedTiles": 0,
+    "residentBytes": 29820672,
+    "peakResidentBytes": 29820672,
+    "peakWorkingReservationBytes": 11575968,
+    "storedBytes": 7294334,
+    "peakDeviceBufferBytes": 468184,
+    "computeHostMilliseconds": 83.3012,
+    "kernelMilliseconds": 18.53932,
+    "transferMilliseconds": 14.71595
+  },
+  "heapUsedAfterBytes": 242512064,
+  "heapMaximumBytes": 1073741824,
+  "memoryCaveat": "Managed cache/working reservations and post-run JVM heap; not whole-process peak RSS or total GPU memory"
+}
+Preview written to C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune-atlas\index.html

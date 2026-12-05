@@ -1,6 +1,8 @@
 package dev.neptune.compute;
 
 import dev.neptune.config.ComputeOptions;
+import dev.neptune.geography.GeographicPlan;
+import dev.neptune.geography.GridRequest;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opencl.CL;
 import org.lwjgl.system.MemoryStack;
@@ -25,6 +27,7 @@ public final class OpenClBackend implements ComputeBackend {
     private long queue;
     private long program;
     private long kernel;
+    private long geographyKernel;
 
     public static List<Device> devices() {
         // CL initializes lazily through LWJGL's function provider.
@@ -82,6 +85,12 @@ public final class OpenClBackend implements ComputeBackend {
                     throw new IllegalStateException("Missing coordinate_hash.cl resource");
                 }
                 source = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+                try (var geographicSource = OpenClBackend.class.getResourceAsStream("/neptune/kernels/geography.cl")) {
+                    if (geographicSource == null) {
+                        throw new IllegalStateException("Missing geography.cl resource");
+                    }
+                    source += "\n" + new String(geographicSource.readAllBytes(), StandardCharsets.UTF_8);
+                }
             } catch (IOException exception) {
                 throw new IllegalStateException("Unable to read OpenCL kernel", exception);
             }
@@ -97,6 +106,8 @@ public final class OpenClBackend implements ComputeBackend {
             }
             kernel = clCreateKernel(program, "coordinate_hash", error);
             check(error.get(0), "kernel");
+            geographyKernel = clCreateKernel(program, "geographic_grid", error);
+            check(error.get(0), "geographic kernel");
         } catch (RuntimeException | LinkageError failure) {
             close();
             throw failure;
@@ -114,18 +125,29 @@ public final class OpenClBackend implements ComputeBackend {
 
     @Override
     public synchronized ComputeResult hash(int[] coordinates, int seed) {
+        return execute(kernel, coordinates, new int[]{seed}, coordinates.length);
+    }
+
+    @Override
+    public synchronized ComputeResult geography(GeographicPlan plan, GridRequest request) {
+        return execute(geographyKernel, plan.packed(), new int[]{request.originX(), request.originZ(),
+            request.spacing(), request.width()}, request.outputElements());
+    }
+
+    private ComputeResult execute(long activeKernel, int[] inputValues, int[] arguments, int outputElements) {
         if (context == 0) {
             throw new IllegalStateException("OpenCL backend is closed");
         }
-        long bytes = Math.multiplyExact((long) coordinates.length, Integer.BYTES);
-        if (bytes * 2 > budget || bytes > device.maxAllocationBytes()) {
+        long inputBytes = Math.multiplyExact((long) inputValues.length, Integer.BYTES);
+        long outputBytes = Math.multiplyExact((long) outputElements, Integer.BYTES);
+        if (inputBytes + outputBytes > budget || Math.max(inputBytes, outputBytes) > device.maxAllocationBytes()) {
             throw new IllegalArgumentException("Batch exceeds OpenCL memory budget");
         }
-        if (coordinates.length == 0) {
+        if (outputElements == 0) {
             return new ComputeResult(new int[0], 0, 0, 0, 0, 0);
         }
         long start = System.nanoTime();
-        IntBuffer input = MemoryUtil.memAllocInt(coordinates.length);
+        IntBuffer input = MemoryUtil.memAllocInt(inputValues.length);
         IntBuffer output = null;
         long inputBuffer = 0;
         long outputBuffer = 0;
@@ -133,27 +155,30 @@ public final class OpenClBackend implements ComputeBackend {
         long execution = 0;
         long download = 0;
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            output = MemoryUtil.memAllocInt(coordinates.length);
-            input.put(coordinates).flip();
+            output = MemoryUtil.memAllocInt(outputElements);
+            input.put(inputValues).flip();
             IntBuffer error = stack.mallocInt(1);
-            inputBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY, bytes, error);
+            inputBuffer = clCreateBuffer(context, CL_MEM_READ_ONLY, inputBytes, error);
             check(error.get(0), "input buffer");
-            outputBuffer = clCreateBuffer(context, CL_MEM_WRITE_ONLY, bytes, error);
+            outputBuffer = clCreateBuffer(context, CL_MEM_WRITE_ONLY, outputBytes, error);
             check(error.get(0), "output buffer");
             PointerBuffer event = stack.mallocPointer(1);
             check(clEnqueueWriteBuffer(queue, inputBuffer, true, 0, input, null, event), "upload");
             upload = event.get(0);
-            check(clSetKernelArg1p(kernel, 0, inputBuffer), "input argument");
-            check(clSetKernelArg1p(kernel, 1, outputBuffer), "output argument");
-            check(clSetKernelArg1i(kernel, 2, seed), "seed argument");
-            check(clEnqueueNDRangeKernel(queue, kernel, 1, null, stack.pointers(coordinates.length), null, null, event), "dispatch");
+            check(clSetKernelArg1p(activeKernel, 0, inputBuffer), "input argument");
+            check(clSetKernelArg1p(activeKernel, 1, outputBuffer), "output argument");
+            for (int index = 0; index < arguments.length; index++) {
+                check(clSetKernelArg1i(activeKernel, 2 + index, arguments[index]), "scalar argument");
+            }
+            long workItems = activeKernel == geographyKernel ? outputElements / 7 : outputElements;
+            check(clEnqueueNDRangeKernel(queue, activeKernel, 1, null, stack.pointers(workItems), null, null, event), "dispatch");
             execution = event.get(0);
             check(clEnqueueReadBuffer(queue, outputBuffer, true, 0, output, null, event), "download");
             download = event.get(0);
-            int[] values = new int[coordinates.length];
+            int[] values = new int[outputElements];
             output.get(values);
             return new ComputeResult(values, (System.nanoTime() - start) / 1e6,
-                eventMilliseconds(upload), eventMilliseconds(execution), eventMilliseconds(download), bytes * 2);
+                eventMilliseconds(upload), eventMilliseconds(execution), eventMilliseconds(download), inputBytes + outputBytes);
         } finally {
             if (queue != 0) {
                 clFinish(queue);
@@ -180,6 +205,10 @@ public final class OpenClBackend implements ComputeBackend {
 
     @Override
     public synchronized void close() {
+        if (geographyKernel != 0) {
+            clReleaseKernel(geographyKernel);
+            geographyKernel = 0;
+        }
         if (kernel != 0) {
             clReleaseKernel(kernel);
             kernel = 0;

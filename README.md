@@ -1,8 +1,8 @@
-# Neptune for Minecraft — Milestone 0
+# Neptune for Minecraft — V1 development
 
-Neptune targets exactly Minecraft Java Edition 1.21.10 with Fabric and JDK 21. SPECIFICATION.md contains the full authoritative V1.0 requirements. This checkpoint implements the technical foundation, not the eventual geographic overhaul.
+Neptune targets exactly Minecraft Java Edition 1.21.10 with Fabric and JDK 21. SPECIFICATION.md contains the full authoritative V1.0 requirements and user amendments. Full V1 development is active; the latest amendment sets sea level +48 while keeping the 4064-block span at Y -2032 through +2031.
 
-Milestone 0 is complete on the tested Windows/RDNA3 environment: the mod builds, Minecraft launches, the full-height test world survives saving/reopening, and Java OpenCL correctness and graceful fallback pass. Consult ROADMAP.md and BENCHMARKS.md for evidence and KNOWN_ISSUES.md for the limits of this checkpoint.
+M0 passed on the Windows/RDNA3 environment. Source development now includes seed-derived continents/tectonic fields, CPU/OpenCL geographic sampling, bounded compressed tiled data and a standalone geographic atlas. The custom Minecraft geographic generator and later content are still being implemented. Consult ROADMAP.md for current acceptance status, GEOGRAPHY.md for tool usage, and BENCHMARKS.md / KNOWN_ISSUES.md for evidence and limits.
 
 ## Build and test
 
@@ -17,21 +17,24 @@ $env:JAVA_HOME = 'C:\path\to\jdk-21'
 ./gradlew.bat computeMissingRuntimeBenchmark
 ./gradlew.bat runClientGameTest
 ./gradlew.bat productionServerSmoke
+./gradlew.bat geographyCorrectness -PcomputeMode=opencl
+./gradlew.bat geographyPreview
+./gradlew.bat geographyToolsDistribution
 ```
 
 On Linux use `sh ./gradlew` with a Java 21 JAVA_HOME. Linux execution is not yet verified. The wrapper pins Gradle 8.14.3 and its distribution SHA-256. Initial builds download free dependencies. On this Codex host, the Java ZIP sandbox issue requires automatically reviewed outside-sandbox Gradle execution; see KNOWN_ISSUES.md.
 
-`build` runs the independent unit tests and produces `build/libs/neptune-0.1.0-milestone0.jar`. `runClientGameTest` launches actual Minecraft with a test mod, creates the full-height world, closes/reopens its save, asserts boundary markers, and captures screenshots. It uses singleplayer and does not accept a dedicated-server EULA. The test mod is excluded from the release.
+`build` runs the independent unit tests and currently produces `build/libs/neptune-0.2.0-development.jar`. `runClientGameTest` launches actual Minecraft with a test mod, creates the full-height debug world, closes/reopens its save, asserts boundary markers, and captures screenshots. It uses singleplayer and does not accept a dedicated-server EULA. The test mod is excluded from the release.
 
-The recommended drop-in file is `releases/neptune-0.1.0-milestone0-all-in-one.jar`, with SHA256SUMS.txt. It bundles Fabric API and the required LWJGL OpenCL/core/native libraries inside Neptune. The shorter `neptune-0.1.0-milestone0.jar` release filename is an identical compatibility copy. Install one of these files, replacing any earlier Neptune JAR; do not install both.
+The historical M0 diagnostic bundle is `releases/neptune-0.1.0-milestone0-all-in-one.jar`, with SHA256SUMS.txt. It bundles Fabric API and the required LWJGL OpenCL/core/native libraries inside Neptune. The shorter `neptune-0.1.0-milestone0.jar` release filename is an identical compatibility copy. Those old files do not contain the new geographic development work; a new playable geographic release has not yet been produced.
 
 `productionServerSmoke` loads only the build's remapped Neptune JAR through Fabric's production server launcher. Fabric API must resolve from inside Neptune; no separate API JAR is provided to the task. It stops at the unaccepted EULA gate and does not test a live dedicated world. Resolved dependencies are pinned in gradle.lockfile; ordinary builds do not rewrite it.
 
-## Try the technical world
+## Historical technical world
 
-Use a Minecraft 1.21.10 launcher profile with Fabric Loader 0.20.1 installed, and drag the all-in-one Neptune JAR into `mods`. Fabric API 0.138.4+1.21.10 is already bundled; a separate API download is unnecessary. Fabric Loader is installed through the launcher/installer and is not a mods-folder dependency. Java 21 and the system graphics driver remain runtime prerequisites; unavailable OpenCL falls back to CPU.
+For reproducing M0 only, use a Minecraft 1.21.10 launcher profile with Fabric Loader 0.20.1. Fabric API 0.138.4+1.21.10 is bundled inside the diagnostic JAR. Fabric Loader is installed through the launcher/installer and is not a mods-folder dependency. Java 21 and the system graphics driver remain runtime prerequisites; unavailable OpenCL falls back to CPU.
 
-In Create World, cycle the world type to **Neptune Technical Foundation (Milestone 0)**. This flat test world spans Y -2032 through 2031, with its ground surface at datum 0. Normal vanilla presets, Nether and End are retained. Do not use this checkpoint to start a long-term geography world.
+The existing M0 release is a historical diagnostic build. Current development follows the amended sea datum +48 with the vertical interval fixed at [-2032, 2032), highest block Y +2031. The source's **Neptune Technical Foundation (Milestone 0)** flat debug preset now has its surface at +48. Normal vanilla presets, Nether and End are retained. This debug preset remains unsuitable for starting a long-term geography world.
 
 `/neptune status` reports active world bounds and compute mode. Operator command `/neptune benchmark` queues a bounded off-thread correctness benchmark. The console records device/fallback details and timing; command feedback returns on the server thread.
 

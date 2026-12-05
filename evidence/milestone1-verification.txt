@@ -1,0 +1,42 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses
+> Task :compileGametestJava UP-TO-DATE
+> Task :compileTestJava
+> Task :processIncludeJars UP-TO-DATE
+> Task :geographyToolsJar
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :geographyCorrectness
+Selected OpenCL: gfx1101
+PASS geographic plan seed=1313165396 fingerprint=95ed729d283fe69be94dca4b6ede878334141d2be1f1c7b2bfae2a4698f1e784
+PASS geographic plan seed=0 fingerprint=67ac3894e8a9f7b00cbeaae5167831f5fbb42a145d32352206ef8b211de3afbe
+PASS geographic plan seed=-1 fingerprint=962cab5d4515c8a812a4b18116a3786e3133567b305a9683584393f3dabd988b
+PASS geographic plan seed=-9223372036854775751 fingerprint=4d6bad7145a5461b57f61c0b9f2239b16b26a53d4ca5760844bec540fb999e0f
+PASS persisted backend switch: selected-backend tile reopened on CPU; new adjacent CPU tile shares every edge value
+PASS geographic correctness backend=OpenCL: gfx1101 values=473200 mismatches=0 cpuHostMs=418.088 selectedHostMs=18.523 kernelMs=3.419
+
+> Task :geographyToolsDistribution
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+Persisted dependency lock state for buildscript of root project 'neptune'
+Persisted dependency lock state for root project 'neptune'
+
+BUILD SUCCESSFUL in 30s
+12 actionable tasks: 9 executed, 3 up-to-date

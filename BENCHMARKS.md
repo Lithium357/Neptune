@@ -1,4 +1,4 @@
-# Neptune Milestone 0 measured results
+# Neptune measured results
 
 Measured locally on December 4, 2026. Target: Minecraft 1.21.10 / Fabric / JDK 21. All entries below distinguish the actual exercised behavior from broader V1 objectives. No 20 TPS, 60 FPS, or full-world memory claim is made.
 
@@ -119,3 +119,41 @@ Packaging follow-up, December 4: `build productionServerSmoke --write-locks` suc
 - [1.21.10 DimensionType API](https://maven.fabricmc.net/docs/yarn-1.21.10%2Bbuild.3/net/minecraft/world/dimension/DimensionType.html). Numeric bounds were established against the actual game artifact.
 - [Fabric automated testing](https://docs.fabricmc.net/1.21.10/develop/automatic-testing); exact API/source artifacts were inspected locally for test integration.
 - [Khronos OpenCL specification](https://registry.khronos.org/OpenCL/specs/unified/html/OpenCL_API.html) and [LWJGL guide](https://www.lwjgl.org/guide).
+
+## Milestone 1 — geographic foundation and sea-level +48 amendment
+
+The user authorized full V1 development and then amended the sea datum to +48. The centered range remains [-2032, 2032), height 4064, with highest buildable block 2031. Prior M0 results and sea-level-0 prototypes above are historical, not edited into new results. Superseded preview directories are archived under the task's work/geography-prototypes directory.
+
+The new source builds as 0.2.0-development. Twenty-one unit tests pass with zero failures/errors: compute 6, configuration 3, geography 5, tiled storage 6, memory reservation 1. They cover signed/high-bit deterministic sampling, calibration/bounds, immutable plans, negative-coordinate shared halos, interpolation, common nodes across resolutions, disk reload, corruption failure, concurrent deduplication, eviction, initialization/storage limits, memory backpressure, geographic-dispatch fallback and the amended datum/range. Evidence: `evidence/milestone1/TEST-*.xml` and `evidence/milestone1-sea48-checkpoint.txt`.
+
+The strict OpenCL geographic check compared **473200 int32 values**, all seven fields across four seeds and four grids, with zero mismatches. It also persisted a GPU tile, reopened it with CPU, generated an adjacent CPU tile, and compared every shared-edge field. That run measured aggregate CPU host work 401.709 ms, selected GPU host work 16.956 ms, and GPU kernel events 3.442 ms. These are aggregate observations for the tested geographic workload, not a warmed statistical gameplay benchmark or general speed guarantee.
+
+The actual Minecraft client/integrated-server regression passed with the new diagnostic plateau at +48, unchanged -2032..2031 bounds, save/reopen, markers, lighting, entities, fluids, structure template, heightmap and metadata format 2 recording seaLevel 48. This is still a diagnostic flat world; geographic chunk integration remains upcoming.
+
+The standalone distribution was extracted and run with **java -Xmx1G -jar**, without a Minecraft JAR, game launch or Gradle runtime. It contains the preview tool, Gson 2.11.0 and LWJGL 3.3.3 core/OpenCL/native libraries. Default seed 1313165396, full horizontal dimensions 250000 × 250000, 256-block coarse lattice, 128-cell tiles, sea level +48:
+
+| Measurement | Actual result |
+| --- | ---: |
+| Global plan construction | 351.0522 ms |
+| Coarse dataset initialization | 460.4253 ms |
+| PNG/HTML/transect preview export | 917.977 ms |
+| Geographic tiles generated | 64 |
+| Sampled ocean fraction | 75.0855446% |
+| Sampled absolute elevation range | -1716 to +1874 |
+| Resident / peak cached payload | 29820672 bytes |
+| Peak working-buffer reservation | 11575968 bytes |
+| Geographic dataset files incl. metadata | 7294334 bytes |
+| Peak explicit GPU buffers per dispatch | 468184 bytes |
+| Aggregate GPU host dispatch work | 83.3012 ms |
+| Aggregate GPU kernel events | 18.53932 ms |
+| Aggregate upload/download events | 14.71595 ms |
+| Post-run JVM heap used | 242512064 bytes |
+| JVM maximum heap | 1073741824 bytes |
+
+Those 64 tiles are geographic samples, not Minecraft chunks. Initialization does not pre-generate the approximately 244 million chunks. The current model is inexpensive; hydrology, erosion, glaciation and final terrain are not included in these times. Cached/working/buffer counts exclude object overhead and driver/context memory; the heap snapshot is not peak RSS or total system memory.
+
+A separate CPU process reopened all 64 tiles without generating replacements. All nine exported PNG maps/cross-sections were byte-identical to the GPU-generated dataset's exports. CPU reload initialization was 237.5909 ms and export 972.7204 ms. Evidence: `evidence/milestone1-sea48-standalone.txt`, `evidence/milestone1-sea48-cpu-reload.txt`, and copied benchmark JSON under `evidence/milestone1/`.
+
+An independent connected-component check of the exported elevation palette found **five major connected landmasses**, one two-pixel coastal fragment, and a horizontal ocean gap of approximately **105957 blocks between distinct landmasses**. This is a coarse-preview measurement for the default seed, not validation of all continent configurations or a shipping geography-quality claim. Evidence: `evidence/milestone1/atlas-connectivity.json`.
+
+Before the +48 amendment, regional 64-block CPU sampling was also exercised with a 256 MiB JVM heap, 8 MiB cache and 16 MiB working budget: 16 new regional tiles, peak cache 7455168 bytes, peak working reservation 1929328 bytes, roughly 2166 ms preview/export. Its sea-level-0 preview is superseded; the regional API and bounded-memory paths remain tested. Backend/profile/platform limits remain in KNOWN_ISSUES.md.
