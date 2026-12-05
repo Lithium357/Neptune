@@ -4,7 +4,14 @@ Neptune targets exactly Minecraft Java Edition 1.21.10 with Fabric and JDK 21. S
 
 M0–M4 pass their documented foundation/geographic gates on the Windows/RDNA3 environment. The first Minecraft geographic integration now connects those datasets to normal new Overworlds, with actual mountains, deep oceans, geological strata, glaciers, vanilla vegetation, initial caves and surface-relative vanilla ores. M5 surface features and full M6 acceptance remain in progress, along with the later content/performance milestones. Consult ROADMAP.md for current status, GEOGRAPHY.md for standalone tools, and BENCHMARKS.md / KNOWN_ISSUES.md for evidence and limits.
 
-## First geographic development build
+## Natural glacier/snow development revision
+
+Current source version is `0.2.1-development`, chunk algorithm 2. Its terrain artifact is `releases/neptune-0.2.1-development-all-in-one.jar`. Use a **new Normal world** for this revision: it deliberately rejects algorithm-1 saves. Keep the separate memory-fix JAR below to reopen those earlier worlds. Only one Neptune JAR may be installed at a time. Both revisions retain exact Minecraft 1.21.10, sea +48, full 4064-block height, bundled dependencies and the announced memory guard.
+
+Natural flow-band crevasses, selected powder bridges, sheltered deep snow and gravel moraine rims now assemble in Minecraft. Actual naturally discovered sites passed block/heightmap and disk-reload checks. In seed `1313165396`, an open fracture is near X3228 / Z86132, with ice surface 1805 and floor 1785; a powder bridge is at X3240 / Y1835 / Z86224; deep snow is near X4528 / Y865 / Z-81640. Commands and spectator mode help inspect these development fixtures. These are seed-specific locations, not generated structures or test-placed blocks.
+
+This advances M5 and early M6. Broader glacier morphology, snow distribution, natural freezing of water, exploration-order determinism and performance remain under validation. The four mobs, structure families and atmosphere are still pending. An intermittent Fabric GameTest packet watchdog on diagnostic-world reopen is retained in evidence; a passing run does not establish its elimination.
+## Compatible repair for first-generation saves
 
 Use `releases/memory-fix/neptune-0.2.0-development-all-in-one.jar` in the mods folder of a **Minecraft 1.21.10 / Fabric Loader 0.20.1 / Java 21** profile. Internal version: `0.2.0-memory-fix`. Fabric API and required LWJGL/OpenCL native dependencies are nested inside this one JAR. Replace earlier Neptune JARs so only one Neptune version is installed. Loader, Java and the GPU driver remain launcher/system prerequisites.
 
@@ -20,7 +27,7 @@ Create a **new Normal world**. It now uses Neptune geography automatically; the 
 
 For a reproducible check, use seed `1313165396`. The tested land spawn is near X 17080 / Z 20152. In a Creative world with commands, `/gamemode spectator` and `/tp @s 3256 1953 86444 0 35` show a tested alpine/glacial location. A deep-ocean test location is X 107448 / Z 84664, with surface Y +48 and measured floor Y -1901. Those coordinates are seed-specific. The normal spawn can look familiar because vanilla trees, blocks and survival mechanics are retained.
 
-Actual client tests prove new-world loading, terrain/wood/ore/cave presence, mountain and ocean chunks, player-block persistence, dataset reload and unchanged Nether/End generators on the tested Windows/RDNA3 host. Full V1 is unfinished: crevasse/deep-snow/powder distribution is not yet connected to chunks, the four new mobs and three structure families are pending, and atmosphere plus release performance validation remain open. Initial cave/ore placement requires broader statistics and playtesting. The test uses view distance 3 / simulation distance 5; 20 TPS and 60 FPS are not claimed. See the measured results and known issues before choosing a development world.
+For the version-1 memory-fix build below, actual client tests prove new-world loading, terrain/wood/ore/cave presence, mountain and ocean chunks, player-block persistence, dataset reload and unchanged Nether/End generators on the tested Windows/RDNA3 host. Full V1 is unfinished: crevasse/deep-snow/powder distribution is not yet connected to chunks, the four new mobs and three structure families are pending, and atmosphere plus release performance validation remain open. Initial cave/ore placement requires broader statistics and playtesting. The test uses view distance 3 / simulation distance 5; 20 TPS and 60 FPS are not claimed. See the measured results and known issues before choosing a development world.
 
 ## Build and test
 
@@ -42,7 +49,7 @@ $env:JAVA_HOME = 'C:\path\to\jdk-21'
 
 On Linux use `sh ./gradlew` with a Java 21 JAVA_HOME. Linux execution is not yet verified. The wrapper pins Gradle 8.14.3 and its distribution SHA-256. Initial builds download free dependencies. On this Codex host, the Java ZIP sandbox issue requires automatically reviewed outside-sandbox Gradle execution; see KNOWN_ISSUES.md.
 
-`build` runs the independent unit tests and currently produces `build/libs/neptune-0.2.0-memory-fix.jar`. `runClientGameTest` launches actual Minecraft with a test mod, exercises both the diagnostic full-height world and a normal geographic world, closes/reopens their saves, checks actual terrain/resources and captures screenshots. It uses singleplayer and does not accept a dedicated-server EULA. The test mod is excluded from the release.
+`build` runs the independent unit tests and currently produces `build/libs/neptune-0.2.1-development.jar`. `runClientGameTest` launches actual Minecraft with a test mod, exercises both the diagnostic full-height world and a normal geographic world, closes/reopens their saves, checks actual terrain/resources and captures screenshots. It uses singleplayer and does not accept a dedicated-server EULA. The test mod is excluded from the release.
 
 The older `neptune-0.1.0-milestone0.jar` is a historical diagnostic artifact. It does not contain geographic terrain. Use the new development JAR above for actual geographic worlds; current checksums are in releases/SHA256SUMS.txt.
 

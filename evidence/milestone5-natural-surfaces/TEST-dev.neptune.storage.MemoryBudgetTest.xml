@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.storage.MemoryBudgetTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-05T19:39:13.722Z" hostname="MASONTURLINGTON" time="0.067">
+  <properties/>
+  <testcase name="reservationsApplyBackpressureAndReleaseWithoutExceedingBudget()" classname="dev.neptune.storage.MemoryBudgetTest" time="0.067"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.glaciation.GlacialStoreTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T19:39:09.037Z" hostname="MASONTURLINGTON" time="0.454">
+  <properties/>
+  <testcase name="immutableGeometrySurvivesReloadAndMonotonicHeadsMatchTheGraph()" classname="dev.neptune.glaciation.GlacialStoreTest" time="0.237"/>
+  <testcase name="truncatedSnapshotsFailInsteadOfRegenerating()" classname="dev.neptune.glaciation.GlacialStoreTest" time="0.105"/>
+  <testcase name="validCompressionDoesNotHideInvalidGeometryOrVersions()" classname="dev.neptune.glaciation.GlacialStoreTest" time="0.11"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

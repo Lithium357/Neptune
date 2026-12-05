@@ -125,6 +125,7 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
             });
         }
         require(Files.isRegularFile(save.getSaveDirectory().resolve("region/r.0.0.mca")), "Region file saved to disk");
+        context.waitTicks(10);
         try (TestSingleplayerContext reopened = save.open()) {
             reopened.getServer().runOnServer(server -> {
                 var world = server.getOverworld();

@@ -1,0 +1,20 @@
+NEPTUNE 0.2.1 DEVELOPMENT — NATURAL GLACIER AND SNOW SURFACES
+
+Requires Minecraft Java Edition exactly 1.21.10, Fabric Loader 0.20.1, Java 21.
+Fabric API and required LWJGL/OpenCL/native dependencies are bundled inside.
+
+Close Minecraft. Replace your Neptune mod with
+neptune-0.2.1-development-all-in-one.jar. Keep only ONE Neptune JAR installed.
+Create a NEW NORMAL WORLD for this generation revision.
+
+IMPORTANT: chunk algorithm 2 intentionally rejects algorithm-1 development
+saves. Keep the separate memory-fix/0.2.0 JAR to reopen those older worlds.
+There is no save conversion. Original user worlds were not modified.
+
+New natural placement: open crevasses, selected vanilla powder-snow bridges,
+sheltered deep snow, ordinary snow and gravel moraine rims. Terrain stays
+Y -2032 through +2031, height 4064, sea +48. Memory safeguards are retained.
+
+With commands enabled, /neptune landmarks prints your seed's mountain/ocean
+locations. This remains a development checkpoint; M5/M6 and later V1 content,
+long-session stability, 20 TPS / 60 FPS remain unfinished validation.

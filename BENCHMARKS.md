@@ -344,3 +344,27 @@ The crash snapshot was copied to the workspace only after checking the source wo
 The final post-packet-fix 2 GiB repeat is recorded separately in memory-recovery-final-2g.txt. Larger-heap tiers are conservative heuristics, not measured performance claims. The tests do not establish long exploration stability, total system memory budget, 20 TPS or 60 FPS. Full V1 acceptance remains open.
 
 Final post-packet-fix repeat: PASS in 3m22s, actual max heap 2048 MiB, render 6 / simulation 5, 120-second distant teleport hold, successful save/disconnect and restored 32/12 preferences. Evidence: memory-recovery-final-2g.txt. Final distributable: releases/memory-fix/neptune-0.2.0-development-all-in-one.jar, 4108256 bytes, SHA-256 129aa8165038290ea8d994876aaa8cec0a1d6b6e5c2f1cc39e39c2d63fb80a7b. ZIP inspection confirms exact Minecraft =1.21.10, five nested dependency JARs, Normal preset and no test-mod class.
+
+## December 5 — natural glacier/snow integration, chunk version 2
+
+Java 21 build passes 67 unit tests (zero failures/errors). Restored fixed-radius surface probe tests supplement the existing fracture/cover/snow logic tests. Initial summit-only search found open fractures and powder bridges but no deep snow and failed its acceptance assertion (milestone5-natural-surfaces-first.txt, 2m10s). The expanded search included gentler cold alpine terrain; actual generated blocks, stored-versus-sampled heightmaps and close/reopen checks all passed (milestone5-natural-surfaces-expanded.txt, 2m14s).
+
+| Naturally discovered fixture, seed 1313165396 | Actual block/geometry |
+| --- | --- |
+| Regular snow, 3160 / 1888 / 86360 | Vanilla snow block on glacier head 1887 |
+| Open crevasse, 3228 / 1785 / 86132 | Blue ice floor, air above, original ice surface 1805: 20-block fracture |
+| Bridge, 3240 / 1835 / 86224 | Vanilla powder snow over air, fracture floor 1817; partial-cover feature |
+| Deep snow, 4528 / 865 / -81640 | Natural Neptune deep-snow deposit in cold alpine terrain |
+| Moraine, 8984 / 491 / -73196 | Natural gravel rim next to glacier ice |
+
+The tests never place these surface features. Fixed fixtures replace the expensive discovery scan in subsequent regressions. The discovery run queried roughly 89,000 surface points on the server test callback, so its stalls are artificial test-search cost and are not ordinary gameplay performance measurements. Runtime point/column caches remain bounded. The same pass checks spawn resources, full-height terrain, exceptional mountain, deep ocean and player-block persistence.
+
+A subsequent screenshot/packaging regression failed before geographic tests with Fabric's 10-second network synchronization watchdog on reopening the diagnostic flat world (milestone5-natural-surfaces-final.txt). This recurrence means the earlier preflight change did not establish elimination of the intermittent harness failure. Network synchronization remains enabled. A follow-up tests ten client cleanup ticks between save close and reopen; its evidence is separate. Do not present a green individual run as proof that all reconnect races are resolved.
+
+The fixed-fixture run with ten client cleanup ticks passed in 2m33s: all five natural surface sites, exact sampled/stored heightmaps, close/reopen, full geographic resource/mountain/ocean checks and nested-dependency production entrypoint. Production smoke stopped at the unaccepted EULA; no dedicated world was run. Source/runtime target remains Minecraft 1.21.10 / Java 21 / Fabric 0.20.1. Evidence: milestone5-natural-surfaces-reopen.txt; close-up PNGs and 67-test XML reports under evidence/milestone5-natural-surfaces/. Visual inspection shows open ice channels and visibly brighter patterned powder cover; broader glacier-scale aesthetics remain under review. Current peak heightmap at the recorded mountain is 1940; trench floor remains -1901. These are new chunk-version-2 measurements, not relabeled version-1 results.
+
+The version-2 2 GiB regression also passed in 3m22s (milestone5-natural-surfaces-2g.txt): actual max heap 2048 MiB, same user seed and teleport, 120-second hold, complete save, original 32/12 preferences restored. Initial render 6 / simulation 5 was reduced under sustained heap pressure to render 4 and then 3; simulation stayed 5. This demonstrates pressure recovery, not stable six-chunk performance or acceptable ordinary-distance gameplay. The 2 GiB heap is tight and broader memory optimization remains open.
+
+The 0.2.1-development all-in-one artifact is 4113281 bytes, SHA-256 b40b7472d85053ada2466aa0fded2ce8f46e84c22c9b522ec1bf41db393b1337. ZIP inspection confirms Minecraft =1.21.10, five nested dependency JARs, the Normal preset and excluded test classes. It requires new chunk-version-2 worlds. The compatible 0.2.0-memory-fix artifact remains available separately. No installed mods, launcher profiles or original user saves were modified.
+
+Version-2 2 GiB sampled used-heap values were 1802, 1631, 1766 and 1509 MiB; committed/max were 2048 MiB. These are four Java heap samples, not process RSS, peak memory or a guarantee against later exhaustion.

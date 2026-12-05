@@ -1,0 +1,51 @@
+{
+  "format": 2,
+  "minecraft": "1.21.10",
+  "chunkVersion": 2,
+  "generation": {
+    "seed": -8707637396444917108,
+    "width": 250000,
+    "length": 250000,
+    "minY": -2032,
+    "height": 4064,
+    "seaLevel": 48,
+    "continents": 5,
+    "plates": 24,
+    "oceanPermille": 750,
+    "tileCells": 128,
+    "cacheMiB": 256,
+    "workingMiB": 256,
+    "systemBudgetMiB": 24576,
+    "workers": 6,
+    "storageBudgetMiB": 16384,
+    "ocean": {
+      "shelfPermille": 200,
+      "slopePermille": 350,
+      "abyssPermille": 300,
+      "basinPermille": 100,
+      "deepPermille": 40,
+      "trenchPermille": 10,
+      "maximumDepth": 1950,
+      "hotspotChains": 5,
+      "islandScalePermille": 1000
+    }
+  },
+  "regional": {
+    "spacing": 16,
+    "tileCells": 64,
+    "erosionPasses": 8,
+    "cacheMiB": 16
+  },
+  "surface": {
+    "openPercent": 80,
+    "partialPercent": 15,
+    "coveredPercent": 5,
+    "fractureSpacing": 48,
+    "fractureWidth": 2,
+    "minimumSpeed": 120,
+    "minimumIceDepth": 12,
+    "maximumCrevasseDepth": 40,
+    "icefallSpeed": 700,
+    "shelteredPowderPermille": 1
+  }
+}

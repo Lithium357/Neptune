@@ -8,6 +8,11 @@ import dev.neptune.geology.GeologyReference;
 import dev.neptune.geology.GeologyRequest;
 import dev.neptune.glaciation.GlacialReference;
 import dev.neptune.glaciation.GlacialRequest;
+import dev.neptune.glaciation.SurfaceColumn;
+import dev.neptune.glaciation.SurfaceProbes;
+import dev.neptune.glaciation.SurfaceReference;
+import dev.neptune.glaciation.SurfaceRequest;
+import dev.neptune.blocks.NeptuneBlocks;
 import dev.neptune.landscape.LandscapeBiome;
 import dev.neptune.landscape.LandscapeDataset;
 import net.minecraft.block.BlockState;
@@ -43,11 +48,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 public final class NeptuneChunkGenerator extends ChunkGenerator {
-    public static final int DATA_VERSION = 1;
+    public static final int DATA_VERSION = 2;
     public static final MapCodec<NeptuneChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
         .xmap(NeptuneChunkGenerator::new, generator -> generator.biomeSource);
     private volatile CompletableFuture<NeptuneWorldRuntime> runtime;
     private final java.util.LinkedHashMap<Long, Column> columns = new java.util.LinkedHashMap<>(16384, 0.75f, true);
+    private final java.util.LinkedHashMap<Long, SurfaceColumn> surfaces = new java.util.LinkedHashMap<>(8192, 0.75f, true);
     private static final BlockState[] ROCKS = java.util.Arrays.stream(GeologicalMaterial.values())
         .map(material -> Registries.BLOCK.get(Identifier.of(material.blockId())).getDefaultState()).toArray(BlockState[]::new);
 
@@ -61,8 +67,9 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
         original.getCarversForStep().forEach(builder::carver);
         for (int step = 0; step < original.getFeatures().size(); step++) {
             for (var entry : original.getFeatures().get(step)) {
-                boolean ore = entry.value().getDecoratedFeatures().anyMatch(feature -> feature.feature() == Feature.ORE || feature.feature() == Feature.SCATTERED_ORE);
-                if (!ore) { builder.addFeature(step, entry); }
+                boolean replaced = entry.value().getDecoratedFeatures().anyMatch(feature -> feature.feature() == Feature.ORE
+                    || feature.feature() == Feature.SCATTERED_ORE || feature.feature() == Feature.FREEZE_TOP_LAYER);
+                if (!replaced) { builder.addFeature(step, entry); }
             }
         }
         return builder.build();
@@ -83,8 +90,13 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
     @Override public int getSeaLevel() { return 48; }
     @Override public int getSpawnHeight(HeightLimitView view) { return view.getBottomY() - 1; }
 
-    public record Column(LandscapeDataset.Sample sample, int bed, int ice) {
+    public record Column(LandscapeDataset.Sample sample, int bed, int ice, int speed, int flowX, int flowZ, int arc,
+                         int outlet, int source, boolean glacialContext) {
+        int ground() { return Math.max(bed, ice); }
         int top() { return Math.max(Math.max(bed, ice), Math.max(sample.waterLevel(), bed < 48 ? 48 : Integer.MIN_VALUE)); }
+        static Column from(LandscapeDataset.Sample sample, int[] values, int at, boolean context) {
+            return new Column(sample, values[at], values[at + 1], values[at + 2], values[at + 3], values[at + 4], values[at + 5], values[at + 6], values[at + 7], context);
+        }
     }
 
     public Column column(int x, int z) {
@@ -98,8 +110,9 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
             int[] background = new int[4];
             model.glaciers.background(x, z, sample.elevation(), sample.temperature(), background, 0);
             var grid = new GridRequest(x, z, 1, 1, 1);
-            int[] ice = GlacialReference.calculate(new GlacialRequest(model.settings, grid, new int[]{sample.elevation()}, model.glaciers.curves(grid), background));
-            var result = new Column(sample, ice[GlacialRequest.BED], ice[GlacialRequest.ICE_SURFACE]);
+            int[] curves = model.glaciers.curves(grid);
+            int[] ice = GlacialReference.calculate(new GlacialRequest(model.settings, grid, new int[]{sample.elevation()}, curves, background));
+            var result = Column.from(sample, ice, 0, curves.length > 0);
             synchronized (columns) {
                 columns.put(key, result);
                 if (columns.size() > 16384) { columns.remove(columns.keySet().iterator().next()); }
@@ -107,6 +120,43 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
             return result;
         } catch (IOException failure) { throw new IllegalStateException("Neptune surface sampling failed", failure); }
     }
+
+    public SurfaceColumn surface(int x, int z) {
+        long key = (long) x << 32 ^ (z & 0xffffffffL);
+        synchronized (surfaces) { var saved = surfaces.get(key); if (saved != null) { return saved; } }
+        var center = column(x, z);
+        SurfaceColumn result;
+        if (center.sample().temperature() > 0 && center.ice() == Integer.MIN_VALUE && !center.glacialContext()) {
+            result = SurfaceColumn.bare(center.bed());
+        } else {
+            int[] values = new int[SurfaceRequest.STRIDE];
+            writeSurfaceContext(values, 0, center, x, z);
+            var grid = new GridRequest(x, z, 1, 1, 1);
+            result = SurfaceColumn.from(SurfaceReference.calculate(new SurfaceRequest(model().settings, model().surfaceSettings,
+                grid, values, model().glaciers.curves(grid))), 0);
+        }
+        synchronized (surfaces) {
+            surfaces.put(key, result);
+            if (surfaces.size() > 8192) { surfaces.remove(surfaces.keySet().iterator().next()); }
+        }
+        return result;
+    }
+
+    private void writeSurfaceContext(int[] values, int at, Column center, int x, int z) {
+        values[at] = center.bed(); values[at + 1] = center.ice(); values[at + 2] = center.speed();
+        values[at + 3] = center.flowX(); values[at + 4] = center.flowZ(); values[at + 5] = center.arc();
+        values[at + 6] = center.outlet(); values[at + 7] = center.source();
+        var north = column(x, z - 4); var south = column(x, z + 4); var east = column(x + 4, z); var west = column(x - 4, z);
+        boolean westWind = SurfaceProbes.westWind(x, z, model().settings.seed());
+        int upwind = column(x - (westWind ? 32 : 0), z - (westWind ? 0 : 32)).ground();
+        int icy = (north.ice() == Integer.MIN_VALUE ? 0 : 1) + (south.ice() == Integer.MIN_VALUE ? 0 : 1)
+            + (east.ice() == Integer.MIN_VALUE ? 0 : 1) + (west.ice() == Integer.MIN_VALUE ? 0 : 1);
+        int temperature = center.sample().temperature() - (center.ground() - center.sample().elevation()) * 65 / 1000;
+        SurfaceProbes.write(values, at, center.ground(), temperature, center.sample().precipitation(), water(center),
+            north.ground(), south.ground(), east.ground(), west.ground(), upwind, center.ice() != Integer.MIN_VALUE, icy, x, z, model().settings.seed());
+    }
+
+    private int water(Column column) { return Math.max(column.sample().potentialWaterLevel(), column.bed() < getSeaLevel() ? getSeaLevel() : Integer.MIN_VALUE); }
 
     @Override public CompletableFuture<Chunk> populateNoise(Blender blender, NoiseConfig noise, StructureAccessor structures, Chunk chunk) {
         return runtime.thenApplyAsync(model -> {
@@ -144,11 +194,12 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
             columns[at + GeologyRequest.CONTINENTALNESS] = geographic[GeoField.CONTINENTALNESS.ordinal()];
             columns[at + GeologyRequest.OCEAN_REGION] = geographic[GeoField.OCEAN_REGION.ordinal()];
         }
-        int[] glaciers = model.backend.glacial(new GlacialRequest(model.settings, grid, heights, model.glaciers.curves(grid), background)).values();
+        int[] curves = model.glaciers.curves(grid);
+        int[] glaciers = model.backend.glacial(new GlacialRequest(model.settings, grid, heights, curves, background)).values();
         Column[] terrain = new Column[256];
         for (int cell = 0; cell < 256; cell++) {
             columns[cell * GeologyRequest.STRIDE] = glaciers[cell * GlacialRequest.FIELDS + GlacialRequest.BED];
-            terrain[cell] = new Column(samples[cell], columns[cell * GeologyRequest.STRIDE], glaciers[cell * GlacialRequest.FIELDS + GlacialRequest.ICE_SURFACE]);
+            terrain[cell] = Column.from(samples[cell], glaciers, cell * GlacialRequest.FIELDS, curves.length > 0);
         }
         synchronized (this.columns) {
             for (int cell = 0; cell < 256; cell++) {
@@ -157,6 +208,8 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
             }
             while (this.columns.size() > 16384) { this.columns.remove(this.columns.keySet().iterator().next()); }
         }
+        SurfaceColumn[] surface = new SurfaceColumn[256];
+        for (int cell = 0; cell < 256; cell++) { surface[cell] = surface(x + cell % 16, z + cell / 16); }
         int[] materials = model.backend.geology(new GeologyRequest(model.settings, grid, columns, getMinimumY(), getWorldHeight(), 1, false)).values();
         for (int sectionIndex = 0; sectionIndex < chunk.getSectionArray().length; sectionIndex++) {
             var section = chunk.getSection(sectionIndex);
@@ -165,7 +218,7 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
                 for (int ly = 0; ly < 16; ly++) {
                     int y = getMinimumY() + sectionIndex * 16 + ly;
                     for (int cell = 0; cell < 256; cell++) {
-                        BlockState state = state(model, terrain[cell], x + cell % 16, y, z + cell / 16,
+                        BlockState state = state(model, terrain[cell], surface[cell], x + cell % 16, y, z + cell / 16,
                             ROCKS[materials[(y - getMinimumY()) * 256 + cell]]);
                         if (!state.isAir()) { section.setBlockState(cell % 16, ly, cell / 16, state, false); }
                     }
@@ -175,7 +228,7 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
         Heightmap.populateHeightmaps(chunk, Set.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
     }
 
-    private BlockState state(NeptuneWorldRuntime model, Column column, int x, int y, int z, BlockState rock) {
+    private BlockState state(NeptuneWorldRuntime model, Column column, SurfaceColumn surface, int x, int y, int z, BlockState rock) {
         if (!model.settings.contains(x, z) || y == getMinimumY()) { return Blocks.BEDROCK.getDefaultState(); }
         if (y <= column.bed()) {
             var sample = column.sample();
@@ -187,10 +240,20 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
             }
             return rock;
         }
+        if (column.ice() == Integer.MIN_VALUE && y <= surface.surface()) { return Blocks.GRAVEL.getDefaultState(); }
+        if (surface.fractured() && y > surface.crevasseFloor() && y <= column.ice()) {
+            if (surface.bridge() && y == column.ice()) { return Blocks.POWDER_SNOW.getDefaultState(); }
+            return (y <= water(column) ? Blocks.WATER : Blocks.CAVE_AIR).getDefaultState();
+        }
         if (column.ice() != Integer.MIN_VALUE && y <= column.ice()) { return (y < column.ice() - 4 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE).getDefaultState(); }
-        if (y <= Math.max(column.sample().waterLevel(), column.bed() < getSeaLevel() ? getSeaLevel() : Integer.MIN_VALUE)) { return Blocks.WATER.getDefaultState(); }
-        if (y == column.top() + 1 && column.sample().temperature() < 0 && column.sample().waterLevel() == Integer.MIN_VALUE) {
-            return (column.ice() != Integer.MIN_VALUE ? Blocks.SNOW_BLOCK : Blocks.SNOW).getDefaultState();
+        if (y <= water(column)) { return Blocks.WATER.getDefaultState(); }
+        if (!surface.fractured() && y > surface.surface() && y <= surface.highestSolid()) {
+            if (surface.snowKind() == SurfaceRequest.DEEP_SNOW) { return NeptuneBlocks.DEEP_SNOW.getDefaultState(); }
+            if (surface.snowKind() == SurfaceRequest.POWDER_SNOW) { return Blocks.POWDER_SNOW.getDefaultState(); }
+            if (surface.snowKind() == SurfaceRequest.REGULAR_SNOW) {
+                return column.ice() != Integer.MIN_VALUE ? Blocks.SNOW_BLOCK.getDefaultState()
+                    : Blocks.SNOW.getDefaultState().with(net.minecraft.block.SnowBlock.LAYERS, surface.snowDepth());
+            }
         }
         return Blocks.AIR.getDefaultState();
     }
@@ -208,20 +271,24 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
         SpawnHelper.populateEntities(region, region.getBiome(pos.getStartPos().withY(getSeaLevel())), pos, random);
     }
     @Override public int getHeight(int x, int z, Heightmap.Type type, HeightLimitView world, NoiseConfig noise) {
+        if (!model().settings.contains(x, z)) { return getMinimumY() + getWorldHeight(); }
         var column = column(x, z);
-        int top = type == Heightmap.Type.OCEAN_FLOOR || type == Heightmap.Type.OCEAN_FLOOR_WG ? Math.max(column.bed(), column.ice()) : column.top();
-        if (top == column.top() && column.sample().temperature() < 0 && column.sample().waterLevel() == Integer.MIN_VALUE) { top++; }
+        var surface = surface(x, z);
+        int top = type == Heightmap.Type.OCEAN_FLOOR || type == Heightmap.Type.OCEAN_FLOOR_WG
+            ? surface.highestSolid() : Math.max(surface.highestSolid(), water(column));
+        while (top >= getMinimumY() && !type.getBlockPredicate().test(state(model(), column, surface, x, top, z, Blocks.STONE.getDefaultState()))) { top--; }
         return Math.min(world.getTopYInclusive() + 1, top + 1);
     }
     @Override public VerticalBlockSample getColumnSample(int x, int z, HeightLimitView world, NoiseConfig noise) {
         var model = model(); var column = column(x, z);
+        var surface = surface(x, z);
         int[] context = new int[GeoField.COUNT]; model.plan.sample(x, z, context, 0);
         var geology = GeologyReference.prepare(x, z, new int[]{column.bed(), column.sample().waterLevel(), column.sample().accumulation(), column.sample().temperature(),
             column.sample().precipitation(), context[2], context[5], context[6], context[9], context[3], context[10], context[8]}, 0, getSeaLevel(), model.settings.seed());
         var states = new BlockState[getWorldHeight()];
         for (int index = 0; index < states.length; index++) {
             int y = getMinimumY() + index;
-            states[index] = state(model, column, x, y, z, ROCKS[geology.at(x, y, z, getSeaLevel(), model.settings.seed()).ordinal()]);
+            states[index] = state(model, column, surface, x, y, z, ROCKS[geology.at(x, y, z, getSeaLevel(), model.settings.seed()).ordinal()]);
         }
         return new VerticalBlockSample(getMinimumY(), states);
     }

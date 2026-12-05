@@ -22,6 +22,7 @@ public final class GeographicWorldTest implements FabricClientGameTest {
     private int spawnHeight;
     private int peakHeight;
     private int oceanFloor;
+    private java.util.Map<String, BlockPos> naturalSurfaces;
 
     @Override public void runTest(ClientGameTestContext context) {
         if (Boolean.getBoolean("neptune.test.memorySmoke")) { return; }
@@ -79,6 +80,7 @@ public final class GeographicWorldTest implements FabricClientGameTest {
                 int height = world.getTopY(Heightmap.Type.WORLD_SURFACE, peak.getX(), peak.getZ());
                 require(height > 1700 && height <= 2032, "Actual generated mountain reaches exceptional altitude, got " + height);
                 peakHeight = height;
+                naturalSurfaces = NaturalSurfaceChecks.verify(world, (NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator());
                 var top = new BlockPos(peak.getX(), height - 1, peak.getZ());
                 require(world.getBlockState(top).canPlaceAt(world, top), "Natural mountain surface has valid block support");
                 NeptuneMod.LOGGER.info("GEOGRAPHIC PASS: natural mountain at {} has top Y {}", peak, height);
@@ -88,6 +90,16 @@ public final class GeographicWorldTest implements FabricClientGameTest {
             game.getClientWorld().waitForChunksRender(2400);
             context.waitTicks(40);
             context.takeScreenshot("neptune-geographic-mountain");
+            for (String kind : java.util.List.of("open", "bridge", "deep")) {
+                var feature = naturalSurfaces.get(kind);
+                int surface = kind.equals("open") ? 1805 : feature.getY();
+                game.getServer().runCommand("tp @a " + feature.getX() + " " + (surface + 12) + " " + (feature.getZ() - 12) + " 0 45");
+                context.waitFor(client -> client.player != null && Math.abs(client.player.getX() - feature.getX()) < 2
+                    && Math.abs(client.player.getZ() - (feature.getZ() - 12)) < 2, 1200);
+                game.getClientWorld().waitForChunksRender(2400);
+                context.waitTicks(40);
+                context.takeScreenshot("neptune-natural-" + kind);
+            }
             game.getServer().runCommand("tp @a " + deep.getX() + " 60 " + deep.getZ() + " 0 60");
             context.waitFor(client -> client.player != null && Math.abs(client.player.getX() - deep.getX()) < 2 && client.player.getY() < 100, 1200);
             game.getClientWorld().waitForChunksRender(2400);
@@ -107,6 +119,7 @@ public final class GeographicWorldTest implements FabricClientGameTest {
         require(Files.isRegularFile(save.getSaveDirectory().resolve("neptune/world-settings.json")), "World settings persisted");
         require(Files.isRegularFile(save.getSaveDirectory().resolve("neptune/landscape.npl.gz")), "Landscape dataset persisted");
         require(Files.isRegularFile(save.getSaveDirectory().resolve("neptune/glaciers.npi.gz")), "Glacier dataset persisted");
+        context.waitTicks(10);
         try (TestSingleplayerContext reopened = save.open()) {
             reopened.getServer().runOnServer(server -> {
                 var world = server.getOverworld();
@@ -114,6 +127,7 @@ public final class GeographicWorldTest implements FabricClientGameTest {
                 world.getChunk(deep.getX() >> 4, deep.getZ() >> 4);
                 world.getChunk(marker.getX() >> 4, marker.getZ() >> 4);
                 require(world.getChunkManager().getChunkGenerator() instanceof NeptuneChunkGenerator, "Geographic generator codec survives reload");
+                NaturalSurfaceChecks.verifyReload(world, naturalSurfaces);
                 require(world.getBlockState(marker).isOf(Blocks.GOLD_BLOCK), "Player block survives geographic-world reload");
                 require(world.getBlockState(deep.withY(48)).isOf(Blocks.WATER), "Ocean water survives reload");
                 require(world.getTopY(Heightmap.Type.WORLD_SURFACE, peak.getX(), peak.getZ()) == peakHeight, "Exact mountain height survives reload");

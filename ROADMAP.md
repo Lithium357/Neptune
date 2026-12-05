@@ -77,3 +77,7 @@ At each milestone compile, run automated/relevant smoke tests, record actual res
 ## December 5 crash-recovery checkpoint
 
 The user-reported heap exhaustion takes priority over content. A compatible build adds announced heap-based loading distances, pressure response, preference restoration and actual-seed landmarks. Unit tests, normal full-height/geographic regression, production dependency-load smoke and actual 2 GiB reproduction are recorded in BENCHMARKS.md. A workspace copy of the existing user save reopened and saved with chunk version 1. M5/M6 remain in progress; this repair completes no later milestone or performance gate.
+
+## Natural surface integration — chunk algorithm 2
+
+The surface reference is now connected to actual chunks, height queries and column sampling. A bounded real-world discovery run found regular snow, open fractures, powder bridges, sheltered deep snow and moraine gravel. All five passed actual block/heightmap checks and close/reopen persistence in the expanded client regression. Their discovered locations are now fixed seed-specific engine fixtures; the tests do not place these features. Build/unit checks pass 67 tests, including fixed-radius shelter/moraine probes. This advances M5 and early M6; wider glacier morphology, associated lakes/fjords, physical snow/ice behavior, distribution statistics and broader exploration remain required. M5/M6 are not declared complete.
