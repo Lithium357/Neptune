@@ -51,6 +51,21 @@ int geo_noise(int x, int z, int scale, uint salt, uint low, uint high) {
     return geo_lerp(north, south, fraction_z);
 }
 
+int geo_depth(int severity, __global const int *plan) {
+    int previous_score = 0;
+    int previous_depth = 0;
+    for (int band = 0; band < 6; band++) {
+        int limit = plan[11 + band];
+        int depth = band == 0 ? 50 : band == 1 ? 200 : band == 2 ? 400 : band == 3 ? 800 : band == 4 ? 1400 : plan[17];
+        if (severity <= limit) {
+            return previous_depth + (int)(((long)severity - previous_score) * (depth - previous_depth) / max(1, limit - previous_score));
+        }
+        previous_score = limit;
+        previous_depth = depth;
+    }
+    return plan[17];
+}
+
 __kernel void geographic_grid(__global const int *plan, __global int *output,
                               int origin_x, int origin_z, int spacing, int width) {
     size_t index = get_global_id(0);
@@ -59,7 +74,7 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
     int score = 2147483647;
     int nearest_lobe = -1;
     for (int lobe = 0; lobe < plan[6]; lobe++) {
-        int offset = 9 + lobe * 5;
+        int offset = GEO_HEADER + lobe * 5;
         long nx = ((long)x - plan[offset]) * 1024 / plan[offset + 2];
         long nz = ((long)z - plan[offset + 1]) * 1024 / plan[offset + 3];
         int distance = (int)geo_sqrt(nx * nx + nz * nz);
@@ -72,7 +87,7 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
     int margin = plan[5] - score;
     int first = -1;
     long first_distance = 0x7fffffffffffffffL;
-    int plate_start = 9 + plan[6] * 5;
+    int plate_start = GEO_HEADER + plan[6] * 5;
     int warped_x = x + geo_noise(x, z, 32768, 71u, (uint)plan[0], (uint)plan[1]) / 16;
     int warped_z = z + geo_noise(x, z, 32768, 89u, (uint)plan[0], (uint)plan[1]) / 16;
     for (int plate = 0; plate < plan[7]; plate++) {
@@ -92,6 +107,8 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
     int trench = 0;
     int ridge = 0;
     int rift = 0;
+    int fault_offset = 0;
+    int cliff = 0;
     int edge_start = plate_start + plan[7] * 5;
     for (int edge = 0; edge < plan[8]; edge++) {
         int offset = edge_start + edge * 6;
@@ -126,29 +143,118 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
         if (type == 4 || type == 6) {
             rift = max(rift, influence);
         }
+        if (type == 6) {
+            long cross_distance = (((long)warped_x - plan[offset]) * dz - ((long)warped_z - plan[offset + 1]) * dx) / length;
+            int side = (int)max(-1000L, min(1000L, cross_distance * 1000 / 32));
+            int end_fade = (int)min(1000L, min(along, length - along) * 1000 / 2000);
+            fault_offset += (int)((long)side * influence * end_fade * 128 / 1000000000);
+            cliff |= abs(cross_distance) < 80 && influence > 800 && end_fade > 500;
+        }
     }
+    int coast = max(0, -margin);
+    int narrow_trench = (int)((long)trench * trench * trench * trench / 1000000000);
+    int offshore = (int)max(0L, min(1000L, ((long)coast - 60) * 1000 / 180));
+    int severity = (int)max(1L, min(1000000000L, (long)coast * 64 + 4096
+        + geo_noise(x, z, 16384, 53u, (uint)plan[0], (uint)plan[1]) / 64
+        + (long)narrow_trench * offshore * 2048 / 1000 - (long)ridge * 32 + (long)fault_offset * 128));
     if (margin <= 0) {
         mountain = 0;
     }
     int height;
+    int region = 0;
     if (margin > 0) {
-        height = plan[2] + max(1, 20 + min(400, margin / 3)
+        int upland = 20 + min(400, margin / 3)
             + geo_noise(x, z, 2048, 29u, (uint)plan[0], (uint)plan[1]) / 1024
-            + (int)((long)mountain * mountain * 1600 / 1000000) - rift / 5);
+            + (int)((long)mountain * mountain * 1600 / 1000000) - rift / 5;
+        height = plan[2] + max(1, (int)((long)upland * min(1000, margin * 20) / 1000));
     } else {
-        int depth = 200 + min(600, -margin / 2) + geo_noise(x, z, 8192, 53u, (uint)plan[0], (uint)plan[1]) / 400;
-        if (margin > -100) {
-            depth = 10 + (-margin * depth / 100);
-        }
-        depth += trench * 900 / 1000;
-        depth = max(1, depth - ridge / 5);
+        int depth = geo_depth(severity, plan);
+        depth = max(1, (int)((long)depth * min(1000L, (long)coast * 20) / 1000));
         height = plan[2] - max(1, depth);
+        region = depth <= 50 ? 1 : depth <= 200 ? 2 : depth <= 400 ? 3 : depth <= 800 ? 4 : 5;
+        if (ridge > 700 && depth > 50) {
+            region = 6;
+        }
+        if (cliff) {
+            region = 9;
+        }
     }
-    output[index * 7] = max(plan[3] + 32, min(plan[4] - 64, height));
-    output[index * 7 + 1] = margin > 0 ? plan[nearest_lobe + 4] : -1;
-    output[index * 7 + 2] = (first - plate_start) / 5;
-    output[index * 7 + 3] = boundary_distance >= 16000 ? 0 : boundary;
-    output[index * 7 + 4] = boundary_distance;
-    output[index * 7 + 5] = mountain;
-    output[index * 7 + 6] = volcanic;
+    int canyon = 0;
+    int canyon_start = edge_start + plan[8] * 6 + plan[9] * 9;
+    if (margin <= 0) {
+        int cut = 0;
+        for (int channel = 0; channel < plan[10]; channel++) {
+            int offset = canyon_start + channel * 8;
+            long dx = (long)plan[offset + 2] - plan[offset];
+            long dz = (long)plan[offset + 3] - plan[offset + 1];
+            long length = plan[offset + 4];
+            long along = (((long)x - plan[offset]) * dx + ((long)z - plan[offset + 1]) * dz) / length;
+            along = max(0L, min(length, along));
+            long rx = (long)x - plan[offset] - dx * along / length;
+            long rz = (long)z - plan[offset + 1] - dz * along / length;
+            int distance = (int)geo_sqrt(rx * rx + rz * rz);
+            int influence = max(0, 1000 - (int)min(1000L, (long)distance * 1000 / plan[offset + 5]));
+            int incision = plan[offset + 6] + (int)(((long)plan[offset + 7] - plan[offset + 6]) * along / length);
+            int local_cut = (int)((long)incision * influence * influence / 1000000);
+            if (local_cut > cut) {
+                cut = local_cut;
+                canyon = influence;
+            }
+        }
+        height -= cut;
+        if (cut > 30) {
+            region = 8;
+        }
+    }
+    int volcanic_feature = 0;
+    int local_water_level = (-2147483647 - 1);
+    int volcano_start = edge_start + plan[8] * 6;
+    for (int volcano = 0; volcano < plan[9]; volcano++) {
+        int offset = volcano_start + volcano * 9;
+        long dx = (long)x - plan[offset];
+        long dz = (long)z - plan[offset + 1];
+        int distance = (int)geo_sqrt(dx * dx + dz * dz);
+        int radius = plan[offset + 2];
+        if (distance >= radius) {
+            continue;
+        }
+        int fraction = (int)(((long)radius - distance) * 1000 / radius);
+        int weight = fraction * fraction / 1000;
+        int peak = plan[2] + plan[offset + 3];
+        int candidate = height + (int)(((long)peak - height) * weight / 1000);
+        int caldera_radius = plan[offset + 5];
+        if (caldera_radius > 0 && distance < caldera_radius) {
+            int depression = max(plan[offset + 6], (peak - height) / 3);
+            candidate -= (int)((long)depression * (caldera_radius - distance) / caldera_radius);
+            local_water_level = max(local_water_level, plan[offset + 8]);
+        }
+        if (candidate > height) {
+            height = candidate;
+            volcanic = max(volcanic, fraction);
+            if (weight > 100) {
+                volcanic_feature = caldera_radius > 0 && distance < caldera_radius ? 4 : plan[offset + 4];
+                region = height < plan[2] ? 7 : 0;
+            }
+        }
+    }
+    height = max(max(plan[3] + 32, plan[2] - plan[17]), min(plan[4] - 64, height));
+    int depth = max(0, plan[2] - height);
+    if (depth == 0) {
+        region = 0;
+    }
+    output[index * GEO_FIELDS] = height;
+    output[index * GEO_FIELDS + 1] = margin > 0 ? plan[nearest_lobe + 4] : -1;
+    output[index * GEO_FIELDS + 2] = (first - plate_start) / 5;
+    output[index * GEO_FIELDS + 3] = boundary_distance >= 16000 ? 0 : boundary;
+    output[index * GEO_FIELDS + 4] = boundary_distance;
+    output[index * GEO_FIELDS + 5] = mountain;
+    output[index * GEO_FIELDS + 6] = volcanic;
+    output[index * GEO_FIELDS + 7] = depth;
+    output[index * GEO_FIELDS + 8] = region;
+    output[index * GEO_FIELDS + 9] = volcanic_feature;
+    output[index * GEO_FIELDS + 10] = margin;
+    output[index * GEO_FIELDS + 11] = trench;
+    output[index * GEO_FIELDS + 12] = ridge;
+    output[index * GEO_FIELDS + 13] = canyon;
+    output[index * GEO_FIELDS + 14] = height < local_water_level ? local_water_level : height < plan[2] ? plan[2] : (-2147483647 - 1);
 }

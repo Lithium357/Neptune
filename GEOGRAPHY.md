@@ -14,7 +14,7 @@ The core supports 4096..59999968 horizontal dimensions within Minecraft's coordi
 
 ## Global model and backend consistency
 
-Algorithm version 2 establishes seeded continental groups from overlapping elliptical lobes and a bounded coastal perturbation. A bounded calibration grid selects the continental threshold to approximate the configured ocean fraction. This supplies persistent, continent-scale spatial relationships; the world is not composed from independent per-chunk noise decisions.
+Algorithm version 3 establishes seeded continental groups from overlapping elliptical lobes and a bounded coastal perturbation. A bounded calibration grid selects the continental threshold to approximate the configured ocean fraction. This supplies persistent, continent-scale spatial relationships; the world is not composed from independent per-chunk noise decisions.
 
 Plate seeds have movement vectors and continental/oceanic classifications. Pairwise clipped Voronoi boundaries are constructed once as finite global segments. Their movement relationship classifies continental convergence, oceanic–continental convergence, oceanic convergence, continental rift, oceanic divergence and transform boundaries. Continuous segment-distance influence fields establish initial mountain belts, ocean basins/ridges/trenches, fault/rift valleys and volcanic influence. Gentle coordinate deformation curves those boundaries. Geographic refinement and final balancing remain M2–M4 work.
 
@@ -26,7 +26,7 @@ Implemented fields are elevation, continent ID, plate ID, nearest tectonic bound
 
 ## Persistence, concurrency and budgets
 
-Every resolution uses independent 2D tiles with a one-sample shared halo. A 128-cell tile contains 129 × 129 samples and seven int32 fields (465948 payload bytes). Sampling uses global coordinates and floor division, including across negative coordinates. Continuous fields interpolate; categorical fields select the nearest lattice sample. Different resolutions agree at shared lattice coordinates. Adaptive cross-resolution terrain blending is not yet an implemented renderer/generator feature.
+Every resolution uses independent 2D tiles with a one-sample shared halo. A 128-cell tile contains 129 × 129 samples and fifteen int32 fields (998460 payload bytes). Sampling uses global coordinates and floor division, including across negative coordinates. Continuous fields interpolate; categorical fields select the nearest lattice sample. Different resolutions agree at shared lattice coordinates. Adaptive cross-resolution terrain blending is not yet an implemented renderer/generator feature.
 
 Dataset manifests persist format/algorithm versions, settings, global plan and SHA-256 fingerprint. Gzip tile files carry identifying headers and CRC integrity checks. Writes use a temporary sibling and atomic rename. Invalid/truncated/corrupt data fails explicitly. Exclusive dataset file locks prevent multiple processes from concurrently altering the same dataset. The store counts existing files against its storage budget, including metadata or abandoned temporary files.
 
@@ -51,4 +51,16 @@ java -Xmx256M -jar neptune-geography-tools-0.2.0-development.jar --output region
 
 Open the exported `index.html` for selectable map layers, pan/zoom and central cross-sections. PNGs and CSV transects can also be read directly. `benchmark.json` records actual settings, backend, times, ocean fraction, sampled elevation bounds, managed memory/storage and heap snapshots. Region coordinates and sampling resolutions are configurable; world-scale initialization at unbudgeted fine resolutions is explicitly refused.
 
-The strict `geographyCorrectness` task requires an actual OpenCL backend when requested with `-PcomputeMode=opencl`; a silent CPU fallback cannot turn that gate green. It compares all seven fields across four seeds and four grids, then reopens a GPU-written tile using CPU and generates an adjacent CPU tile with identical shared-edge values.
+The strict `geographyCorrectness` task requires an actual OpenCL backend when requested with `-PcomputeMode=opencl`; a silent CPU fallback cannot turn that gate green. It compares all fifteen fields across four seeds and four grids, then reopens a GPU-written tile using CPU and generates an adjacent CPU tile with identical shared-edge values.
+
+## Ocean datasets — algorithm 3
+
+OceanProfile persists six configurable depth-band weights (defaults 200/350/300/100/40/10 permille), maximum depth 1950, five hotspot chains, and island size scale. Properties are ocean.shelfPermille, slopePermille, abyssPermille, basinPermille, deepPermille, trenchPermille, maximumDepth, hotspotChains and islandScalePermille under the ocean. prefix. The preview accepts the corresponding unprefixed CLI names. Weights must total 1000. These are calibrated targets before islands/canyons/coastal blending, not exact area guarantees.
+
+A bounded 128-square ocean calibration maps continental distance, convergent trench influence, divergent ridge uplift and transform offsets into depth bands. Shore blending keeps the coastline continuous. Trench influence is narrowed with a fourth power and fades near land; extreme depths remain associated with convergent boundaries. Tapered shelf canyon paths incise the seabed. Transform offsets provide submarine cliffs. Curvature and fine erosion remain subsequent refinements.
+
+Hotspot chains follow local plate motion, with decreasing peak height by age. Oceanic-convergence arcs and divergent-ridge seamount chains are explicit global features. Finite quadratic cones blend into the underlying seabed. Occasional calderas receive a lake level only after center and rim sampling proves an enclosed basin; local lake levels take precedence over the ocean datum. Tests caught and corrected that precedence when crater floors lie below sea level.
+
+The fifteen fields now include ocean depth/region, volcanic feature type, continentalness, trench/ridge/canyon influence and water level. MIN_VALUE means no standing water. Categorical water levels preserve datum rather than interpolate a dry sentinel. Hydrology will refine river/lake representation separately. M1's earlier seven-field counts are historical evidence.
+
+The ocean quality gate checks three full-world 256-block grids, band fractions, convergent association of extreme depths, eight-neighbor trench connectivity/elongation, and occurrence of ridges, seamounts, canyons and cliffs. This is geographic validation, not Minecraft terrain, fluids or gameplay testing. CPU/GPU strict equality, persistence switching, and byte-identical standalone CPU reload exports also pass.

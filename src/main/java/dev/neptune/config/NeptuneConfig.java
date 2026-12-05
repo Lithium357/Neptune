@@ -33,6 +33,15 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
             properties.setProperty("geography.workers", Integer.toString(GenerationSettings.defaults(0).workers()));
             properties.setProperty("geography.storageMiB", "16384");
             properties.setProperty("system.memoryBudgetMiB", "24576");
+            properties.setProperty("ocean.shelfPermille", "200");
+            properties.setProperty("ocean.slopePermille", "350");
+            properties.setProperty("ocean.abyssPermille", "300");
+            properties.setProperty("ocean.basinPermille", "100");
+            properties.setProperty("ocean.deepPermille", "40");
+            properties.setProperty("ocean.trenchPermille", "10");
+            properties.setProperty("ocean.maximumDepth", "1950");
+            properties.setProperty("ocean.hotspotChains", "5");
+            properties.setProperty("ocean.islandScalePermille", "1000");
             try (var writer = Files.newBufferedWriter(file)) {
                 properties.store(writer, "Neptune compute and generation settings. Persisted worlds retain their own geographic settings.");
             }

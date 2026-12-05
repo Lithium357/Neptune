@@ -14,7 +14,7 @@ The project pins Minecraft 1.21.10, Yarn 1.21.10+build.3, Fabric Loader 0.20.1, 
 - `dev.neptune.world`: initial metadata and finite border for Neptune technical worlds.
 - `src/gametest`: real-client/integrated-server height, synchronization, lighting and disk persistence checks.
 
-The compute contract now exposes coordinate hashing and a seven-field geographic grid operation. The latter samples a shared immutable continental/tectonic plan. CPU and OpenCL implementations, compressed tiled persistence, LRU caching, memory reservations and an independent preview are implemented; see GEOGRAPHY.md. Hydrology, detailed erosion, glaciers, new content and the final Minecraft generator remain later work.
+The compute contract now exposes coordinate hashing and a fifteen-field geographic grid operation. The latter samples a shared immutable continental/tectonic plan. CPU and OpenCL implementations, compressed tiled persistence, LRU caching, memory reservations and an independent preview are implemented; see GEOGRAPHY.md. Hydrology, detailed erosion, glaciers, new content and the final Minecraft generator remain later work.
 
 ## Compute
 

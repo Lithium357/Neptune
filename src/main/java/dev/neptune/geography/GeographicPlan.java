@@ -11,8 +11,8 @@ import java.util.ArrayList;
 
 /** Immutable global continental geometry and moving-plate model, shared by every tile and backend. */
 public final class GeographicPlan {
-    public static final int ALGORITHM_VERSION = 2;
-    public static final int HEADER = 9;
+    public static final int ALGORITHM_VERSION = 3;
+    public static final int HEADER = 18;
     private final GenerationSettings settings;
     private final int[] packed;
     private final String fingerprint;
@@ -33,6 +33,7 @@ public final class GeographicPlan {
         packed[4] = settings.maximumY();
         packed[6] = lobes;
         packed[7] = settings.plates();
+        packed[17] = settings.ocean().maximumDepth();
         SeedStream random = new SeedStream(settings.seed());
         double rotation = random.unit() * StrictMath.PI * 2;
         double baseRadiusX = settings.width() * 0.26 / StrictMath.sqrt(settings.continents());
@@ -83,6 +84,56 @@ public final class GeographicPlan {
         int[] complete = Arrays.copyOf(packed, packed.length + edges.size());
         for (int index = 0; index < edges.size(); index++) {
             complete[packed.length + index] = edges.get(index);
+        }
+        complete = OceanFeatureBuilder.append(settings, complete);
+        var calibration = new GeographicPlan(settings, complete);
+        int[] oceanScores = new int[128 * 128];
+        int oceanCount = 0;
+        for (int z = 0; z < 128; z++) {
+            for (int x = 0; x < 128; x++) {
+                int worldX = (int) (-settings.width() / 2L + (2L * x + 1) * settings.width() / 256);
+                int worldZ = (int) (-settings.length() / 2L + (2L * z + 1) * settings.length() / 256);
+                int severity = calibration.sampleInternal(worldX, worldZ, null, 0, true);
+                if (severity >= 0) {
+                    oceanScores[oceanCount++] = severity;
+                }
+            }
+        }
+        if (oceanCount < 100) {
+            throw new IllegalArgumentException("Insufficient ocean samples for depth calibration");
+        }
+        Arrays.sort(oceanScores, 0, oceanCount);
+        int cumulative = 0;
+        int previous = 0;
+        int[] fractions = settings.ocean().packed();
+        for (int band = 0; band < 6; band++) {
+            cumulative += fractions[band];
+            complete[11 + band] = Math.max(previous + 1, oceanScores[Math.min(oceanCount - 1, (int) ((long) oceanCount * cumulative / 1000))]);
+            previous = complete[11 + band];
+        }
+        var relief = new GeographicPlan(settings, complete);
+        int volcanoStart = HEADER + complete[6] * 5 + complete[7] * 5 + complete[8] * 6;
+        int[] point = new int[GeoField.COUNT];
+        for (int volcano = 0; volcano < complete[9]; volcano++) {
+            int offset = volcanoStart + volcano * OceanFeatureBuilder.VOLCANO_STRIDE;
+            int radius = complete[offset + 5];
+            if (radius == 0) {
+                continue;
+            }
+            relief.sample(complete[offset], complete[offset + 1], point, 0);
+            int center = point[GeoField.ELEVATION.ordinal()];
+            int rim = Integer.MAX_VALUE;
+            int samples = Math.max(16, Math.min(256, radius / 8));
+            for (int sample = 0; sample < samples; sample++) {
+                double angle = sample * StrictMath.PI * 2 / samples;
+                int x = complete[offset] + (int) StrictMath.round(StrictMath.cos(angle) * radius);
+                int z = complete[offset + 1] + (int) StrictMath.round(StrictMath.sin(angle) * radius);
+                relief.sample(x, z, point, 0);
+                rim = Math.min(rim, point[GeoField.ELEVATION.ordinal()]);
+            }
+            if (rim > settings.seaLevel() + 8 && center < rim - 8) {
+                complete[offset + 8] = rim - 4;
+            }
         }
         return new GeographicPlan(settings, complete);
     }
@@ -167,7 +218,7 @@ public final class GeographicPlan {
         return fingerprint;
     }
 
-    private static int continentalScore(int[] plan, int x, int z) {
+    static int continentalScore(int[] plan, int x, int z) {
         int score = Integer.MAX_VALUE;
         for (int lobe = 0; lobe < plan[6]; lobe++) {
             int offset = HEADER + lobe * 5;
@@ -180,6 +231,10 @@ public final class GeographicPlan {
     }
 
     public void sample(int x, int z, int[] target, int outputOffset) {
+        sampleInternal(x, z, target, outputOffset, false);
+    }
+
+    private int sampleInternal(int x, int z, int[] target, int outputOffset, boolean calibrating) {
         int nearestLobe = -1;
         int score = Integer.MAX_VALUE;
         for (int lobe = 0; lobe < packed[6]; lobe++) {
@@ -216,6 +271,8 @@ public final class GeographicPlan {
         int trench = 0;
         int ridge = 0;
         int rift = 0;
+        int faultOffset = 0;
+        boolean cliff = false;
         int edgeStart = plateStart + packed[7] * 5;
         for (int edge = 0; edge < packed[8]; edge++) {
             int offset = edgeStart + edge * 6;
@@ -250,31 +307,148 @@ public final class GeographicPlan {
             if (type == 4 || type == 6) {
                 rift = Math.max(rift, influence);
             }
+            if (type == 6) {
+                long crossDistance = (((long) warpedX - packed[offset]) * deltaZ
+                    - ((long) warpedZ - packed[offset + 1]) * deltaX) / length;
+                int side = (int) Math.max(-1000, Math.min(1000, crossDistance * 1000 / 32));
+                int endFade = (int) Math.min(1000, Math.min(along, length - along) * 1000 / 2000);
+                faultOffset += (int) ((long) side * influence * endFade * 128 / 1000000000);
+                cliff |= Math.abs(crossDistance) < 80 && influence > 800 && endFade > 500;
+            }
+        }
+        int coast = Math.max(0, -margin);
+        int narrowTrench = (int) ((long) trench * trench * trench * trench / 1000000000);
+        int offshore = (int) Math.max(0, Math.min(1000, (coast - 60L) * 1000 / 180));
+        int severity = (int) Math.max(1, Math.min(1000000000L, coast * 64L + 4096
+            + FixedMath.noise(x, z, 16384, 53, settings.seed()) / 64
+            + (long) narrowTrench * offshore * 2048 / 1000 - ridge * 32L + faultOffset * 128L));
+        if (calibrating) {
+            return margin > 0 ? -1 : severity;
         }
         if (margin <= 0) {
             mountain = 0;
         }
         int height;
+        int region = 0;
         if (margin > 0) {
-            height = settings.seaLevel() + Math.max(1, 20 + Math.min(400, margin / 3)
+            int upland = 20 + Math.min(400, margin / 3)
                 + FixedMath.noise(x, z, 2048, 29, settings.seed()) / 1024
-                + (int) (mountain * (long) mountain * 1600 / 1000000) - rift / 5);
+                + (int) (mountain * (long) mountain * 1600 / 1000000) - rift / 5;
+            height = settings.seaLevel() + Math.max(1, (int) (upland * (long) Math.min(1000, margin * 20) / 1000));
         } else {
-            int depth = 200 + Math.min(600, -margin / 2) + FixedMath.noise(x, z, 8192, 53, settings.seed()) / 400;
-            if (margin > -100) {
-                depth = 10 + (-margin * depth / 100);
-            }
-            depth += trench * 900 / 1000;
-            depth = Math.max(1, depth - ridge / 5);
+            int depth = calibratedDepth(severity);
+            depth = Math.max(1, (int) (depth * Math.min(1000L, coast * 20L) / 1000));
             height = settings.seaLevel() - Math.max(1, depth);
+            region = depth <= 50 ? 1 : depth <= 200 ? 2 : depth <= 400 ? 3 : depth <= 800 ? 4 : 5;
+            if (ridge > 700 && depth > 50) {
+                region = 6;
+            }
+            if (cliff) {
+                region = 9;
+            }
         }
-        target[outputOffset] = Math.max(settings.minY() + 32, Math.min(settings.maximumY() - 64, height));
+        int canyon = 0;
+        int canyonStart = edgeStart + packed[8] * 6 + packed[9] * OceanFeatureBuilder.VOLCANO_STRIDE;
+        if (margin <= 0) {
+            int cut = 0;
+            for (int channel = 0; channel < packed[10]; channel++) {
+                int offset = canyonStart + channel * OceanFeatureBuilder.CANYON_STRIDE;
+                long dx = (long) packed[offset + 2] - packed[offset];
+                long dz = (long) packed[offset + 3] - packed[offset + 1];
+                long length = packed[offset + 4];
+                long along = (((long) x - packed[offset]) * dx + ((long) z - packed[offset + 1]) * dz) / length;
+                along = Math.max(0, Math.min(length, along));
+                long rx = x - packed[offset] - dx * along / length;
+                long rz = z - packed[offset + 1] - dz * along / length;
+                int distance = (int) FixedMath.squareRoot(rx * rx + rz * rz);
+                int influence = Math.max(0, 1000 - (int) Math.min(1000, distance * 1000L / packed[offset + 5]));
+                int incision = packed[offset + 6] + (int) ((packed[offset + 7] - packed[offset + 6]) * along / length);
+                int localCut = (int) (incision * (long) influence * influence / 1000000);
+                if (localCut > cut) {
+                    cut = localCut;
+                    canyon = influence;
+                }
+            }
+            height -= cut;
+            if (cut > 30) {
+                region = 8;
+            }
+        }
+        int volcanicFeature = 0;
+        int localWaterLevel = Integer.MIN_VALUE;
+        int volcanoStart = edgeStart + packed[8] * 6;
+        for (int volcano = 0; volcano < packed[9]; volcano++) {
+            int offset = volcanoStart + volcano * OceanFeatureBuilder.VOLCANO_STRIDE;
+            long dx = (long) x - packed[offset];
+            long dz = (long) z - packed[offset + 1];
+            int distance = (int) FixedMath.squareRoot(dx * dx + dz * dz);
+            int radius = packed[offset + 2];
+            if (distance >= radius) {
+                continue;
+            }
+            int fraction = (int) ((radius - (long) distance) * 1000 / radius);
+            int weight = fraction * fraction / 1000;
+            int peak = settings.seaLevel() + packed[offset + 3];
+            int candidate = height + (int) ((peak - (long) height) * weight / 1000);
+            int calderaRadius = packed[offset + 5];
+            if (calderaRadius > 0 && distance < calderaRadius) {
+                int depression = Math.max(packed[offset + 6], (peak - height) / 3);
+                candidate -= (int) (depression * (calderaRadius - (long) distance) / calderaRadius);
+                localWaterLevel = Math.max(localWaterLevel, packed[offset + 8]);
+            }
+            if (candidate > height) {
+                height = candidate;
+                volcanic = Math.max(volcanic, fraction);
+                if (weight > 100) {
+                    volcanicFeature = calderaRadius > 0 && distance < calderaRadius ? 4 : packed[offset + 4];
+                    region = height < settings.seaLevel() ? 7 : 0;
+                }
+            }
+        }
+        height = Math.max(Math.max(settings.minY() + 32, settings.seaLevel() - packed[17]), Math.min(settings.maximumY() - 64, height));
+        int depth = Math.max(0, settings.seaLevel() - height);
+        if (depth == 0) {
+            region = 0;
+        }
+        target[outputOffset] = height;
         target[outputOffset + 1] = margin > 0 ? packed[nearestLobe + 4] : -1;
         target[outputOffset + 2] = (first - plateStart) / 5;
         target[outputOffset + 3] = boundaryDistance >= 16000 ? 0 : boundary;
         target[outputOffset + 4] = boundaryDistance;
         target[outputOffset + 5] = mountain;
         target[outputOffset + 6] = volcanic;
+        target[outputOffset + 7] = depth;
+        target[outputOffset + 8] = region;
+        target[outputOffset + 9] = volcanicFeature;
+        target[outputOffset + 10] = margin;
+        target[outputOffset + 11] = trench;
+        target[outputOffset + 12] = ridge;
+        target[outputOffset + 13] = canyon;
+        target[outputOffset + 14] = height < localWaterLevel ? localWaterLevel
+            : height < settings.seaLevel() ? settings.seaLevel() : Integer.MIN_VALUE;
+        return severity;
+    }
+
+    private int calibratedDepth(int severity) {
+        int previousScore = 0;
+        int previousDepth = 0;
+        for (int band = 0; band < 6; band++) {
+            int limit = packed[11 + band];
+            int depth = switch (band) {
+                case 0 -> 50;
+                case 1 -> 200;
+                case 2 -> 400;
+                case 3 -> 800;
+                case 4 -> 1400;
+                default -> packed[17];
+            };
+            if (severity <= limit) {
+                return previousDepth + (int) ((severity - (long) previousScore) * (depth - previousDepth) / Math.max(1, limit - previousScore));
+            }
+            previousScore = limit;
+            previousDepth = depth;
+        }
+        return packed[17];
     }
 
     private static String fingerprint(GenerationSettings settings, int[] packed) {
@@ -288,6 +462,9 @@ public final class GeographicPlan {
                 output.writeInt(settings.oceanPermille());
                 output.writeInt(settings.continents());
                 output.writeInt(settings.plates());
+                for (int value : settings.ocean().packed()) {
+                    output.writeInt(value);
+                }
                 for (int value : packed) {
                     output.writeInt(value);
                 }
@@ -298,20 +475,4 @@ public final class GeographicPlan {
         }
     }
 
-    private static final class SeedStream {
-        private long state;
-
-        private SeedStream(long seed) {
-            state = seed;
-        }
-
-        private double unit() {
-            state += 0x9e3779b97f4a7c15L;
-            long value = state;
-            value = (value ^ value >>> 30) * 0xbf58476d1ce4e5b9L;
-            value = (value ^ value >>> 27) * 0x94d049bb133111ebL;
-            value ^= value >>> 31;
-            return (value >>> 11) * 0x1.0p-53;
-        }
-    }
 }

@@ -4,8 +4,10 @@ import java.util.Properties;
 
 public record GenerationSettings(long seed, int width, int length, int minY, int height, int seaLevel,
                                  int continents, int plates, int oceanPermille, int tileCells,
-                                 int cacheMiB, int workingMiB, int systemBudgetMiB, int workers, long storageBudgetMiB) {
+                                 int cacheMiB, int workingMiB, int systemBudgetMiB, int workers, long storageBudgetMiB,
+                                 OceanProfile ocean) {
     public GenerationSettings {
+        java.util.Objects.requireNonNull(ocean, "Ocean settings");
         if (width < 4096 || length < 4096 || width > 59_999_968 || length > 59_999_968) {
             throw new IllegalArgumentException("World dimensions must be 4096..59999968 blocks");
         }
@@ -29,6 +31,13 @@ public record GenerationSettings(long seed, int width, int length, int minY, int
         }
     }
 
+    public GenerationSettings(long seed, int width, int length, int minY, int height, int seaLevel,
+                              int continents, int plates, int oceanPermille, int tileCells,
+                              int cacheMiB, int workingMiB, int systemBudgetMiB, int workers, long storageBudgetMiB) {
+        this(seed, width, length, minY, height, seaLevel, continents, plates, oceanPermille, tileCells,
+            cacheMiB, workingMiB, systemBudgetMiB, workers, storageBudgetMiB, OceanProfile.defaults());
+    }
+
     public static GenerationSettings defaults(long seed) {
         return new GenerationSettings(seed, 250000, 250000, -2032, 4064, 48, 5, 24, 750, 128,
             256, 256, 24576, Math.max(1, Math.min(6, Runtime.getRuntime().availableProcessors() / 2)), 16384);
@@ -43,12 +52,13 @@ public record GenerationSettings(long seed, int width, int length, int minY, int
             property(properties, "geography.oceanPermille", defaults.oceanPermille()), property(properties, "geography.tileCells", defaults.tileCells()),
             property(properties, "geography.cacheMiB", defaults.cacheMiB()), property(properties, "geography.workingMiB", defaults.workingMiB()),
             property(properties, "system.memoryBudgetMiB", defaults.systemBudgetMiB()), property(properties, "geography.workers", defaults.workers()),
-            Long.parseLong(properties.getProperty("geography.storageMiB", Long.toString(defaults.storageBudgetMiB()))));
+            Long.parseLong(properties.getProperty("geography.storageMiB", Long.toString(defaults.storageBudgetMiB()))),
+            OceanProfile.fromProperties(properties));
     }
 
     public GenerationSettings withSeed(long worldSeed) {
         return new GenerationSettings(worldSeed, width, length, minY, height, seaLevel, continents, plates, oceanPermille,
-            tileCells, cacheMiB, workingMiB, systemBudgetMiB, workers, storageBudgetMiB);
+            tileCells, cacheMiB, workingMiB, systemBudgetMiB, workers, storageBudgetMiB, ocean);
     }
 
     private static int property(Properties properties, String key, int fallback) {

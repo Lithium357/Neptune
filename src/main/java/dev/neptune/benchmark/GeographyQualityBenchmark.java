@@ -56,7 +56,7 @@ public final class GeographyQualityBenchmark {
                     }
                     if (data[offset + GeoField.VOLCANIC_INFLUENCE.ordinal()] > 500) {
                         volcanicSamples++;
-                        if (nearestBoundaryDistance(packed, x, z, false) > 12000) {
+                        if (data[offset + GeoField.VOLCANIC_FEATURE.ordinal()] == 0 && nearestBoundaryDistance(packed, x, z, false) > 12000) {
                             badVolcanism++;
                         }
                     }

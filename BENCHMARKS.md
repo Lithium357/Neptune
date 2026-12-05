@@ -171,3 +171,17 @@ The Java 21 build and 21 unit tests pass. `geographyQuality -PcomputeMode=opencl
 Major landmasses contain over 99.96% of land samples in these initial continental fields. Boundary classes independently match nearest plate-pair motion and continental/oceanic membership at each segment midpoint. High mountains (>1000 blocks above the +48 sea datum) lie within 20 km of convergence segments; volcanic influence >500/1000 lies within 12 km of subduction/divergence segments. Those tolerances include the model's continuous coordinate deformation and influence width. Seed -1 does not contain a continental-divergence segment; feature counts vary by seed.
 
 These are tested framework relationships, not validation of final mountain morphology, realistic erosion, detailed ocean depth distribution, island chains or game performance. Those remain their specified milestones. The coarse maps were visually inspected, including the earlier junction-artifact correction. Evidence and per-type segment counts are retained in `evidence/milestone2-quality.txt`.
+
+## Milestone 3 — ocean and volcanic geographic datasets
+
+Java 21 build, 23 unit tests and strict OpenCL correctness passed. All **1014000 int32 values** across four seeds/four grids match CPU exactly, including all fifteen fields and CPU reload/adjacent-edge switching. Aggregate observed CPU host work was 929.251 ms, GPU host work 28.693 ms and GPU kernel events 13.536 ms. These observations are not a statistical gameplay speed claim. Evidence: evidence/milestone3-ocean-verification-fixed.txt; unit XML under evidence/milestone3. The first lake test failed and led to the retained local-water precedence correction; the failed log is also retained.
+
+| Seed | Ocean % | Depth bands 0–50 / 50–200 / 200–400 / 400–800 / 800–1400 / >1400 (%) | Max depth | Long trench components | Longest deep span |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 1313165396 | 74.0450 | 20.257 / 36.429 / 29.228 / 9.128 / 3.977 / 0.981 | 1950 | 10 | 86784 blocks |
+| 0 | 74.1340 | 20.030 / 35.769 / 29.780 / 9.633 / 3.850 / 0.937 | 1950 | 8 | 51456 blocks |
+| -1 | 73.8097 | 20.268 / 35.709 / 30.409 / 8.815 / 3.841 / 0.958 | 1950 | 10 | 74752 blocks |
+
+All >1400-depth samples have convergent influence >=650/1000. Long components contain 6304/6930, 5816/6632 and 6423/6749 of those samples respectively. The gate requires >=60%, allowing coarse-grid breaks and junction fragments. Volcanic cones total 111/83/122; each seed has 60 canyon segments. Above-ocean crater-lake samples total 97/54/101. Tests check hotspot age trends and outer foundation continuity; three volcanic source kinds occur in the default seed.
+
+An extracted standalone tool generated a fresh default-world ocean atlas under java -Xmx1G: plan 457.8263 ms, 64 geographic tiles initialized in 754.3951 ms, 17 PNGs/HTML/transects exported in 1553.9323 ms. Cache 63901440 B, peak working reservation 24356256 B, files 13132110 B, peak explicit device buffers 1006648 B. Aggregate kernel 74.26468 ms, transfers 16.345 ms, post-run JVM heap 326180720 B. Sampled absolute elevations -1898..1874, ocean 74.0245%. A separate CPU process loaded all 64 tiles, generated zero, and exported all **17 PNGs byte-identically**. These figures exclude later climate, drainage, erosion, glaciation and Minecraft chunks. Managed metrics exclude total driver/process memory. Global elevation/depth/region maps were visually inspected; geometric broad boundaries remain a documented refinement concern.

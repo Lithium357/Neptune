@@ -3,6 +3,7 @@ package dev.neptune.compute;
 import dev.neptune.config.ComputeOptions;
 import dev.neptune.geography.GeographicPlan;
 import dev.neptune.geography.GridRequest;
+import dev.neptune.geography.GeoField;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opencl.CL;
 import org.lwjgl.system.MemoryStack;
@@ -89,7 +90,8 @@ public final class OpenClBackend implements ComputeBackend {
                     if (geographicSource == null) {
                         throw new IllegalStateException("Missing geography.cl resource");
                     }
-                    source += "\n" + new String(geographicSource.readAllBytes(), StandardCharsets.UTF_8);
+                    source += "\n#define GEO_HEADER " + GeographicPlan.HEADER + "\n#define GEO_FIELDS " + GeoField.COUNT
+                        + "\n" + new String(geographicSource.readAllBytes(), StandardCharsets.UTF_8);
                 }
             } catch (IOException exception) {
                 throw new IllegalStateException("Unable to read OpenCL kernel", exception);
@@ -170,7 +172,7 @@ public final class OpenClBackend implements ComputeBackend {
             for (int index = 0; index < arguments.length; index++) {
                 check(clSetKernelArg1i(activeKernel, 2 + index, arguments[index]), "scalar argument");
             }
-            long workItems = activeKernel == geographyKernel ? outputElements / 7 : outputElements;
+            long workItems = activeKernel == geographyKernel ? outputElements / GeoField.COUNT : outputElements;
             check(clEnqueueNDRangeKernel(queue, activeKernel, 1, null, stack.pointers(workItems), null, null, event), "dispatch");
             execution = event.get(0);
             check(clEnqueueReadBuffer(queue, outputBuffer, true, 0, output, null, event), "download");

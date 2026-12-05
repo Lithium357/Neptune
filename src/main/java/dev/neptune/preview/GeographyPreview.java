@@ -6,6 +6,7 @@ import dev.neptune.config.ComputeOptions;
 import dev.neptune.geography.GeoField;
 import dev.neptune.geography.GenerationSettings;
 import dev.neptune.geography.GeographicPlan;
+import dev.neptune.geography.OceanProfile;
 import dev.neptune.storage.GeographicStore;
 
 import javax.imageio.ImageIO;
@@ -33,7 +34,12 @@ public final class GeographyPreview {
             integer(options, "oceanPermille", defaults.oceanPermille()), integer(options, "tileCells", defaults.tileCells()),
             integer(options, "cacheMiB", defaults.cacheMiB()), integer(options, "workingMiB", defaults.workingMiB()),
             integer(options, "systemBudgetMiB", defaults.systemBudgetMiB()), integer(options, "workers", defaults.workers()),
-            Long.parseLong(options.getOrDefault("storageMiB", Long.toString(defaults.storageBudgetMiB()))));
+            Long.parseLong(options.getOrDefault("storageMiB", Long.toString(defaults.storageBudgetMiB()))),
+            new OceanProfile(integer(options, "shelfPermille", defaults.ocean().shelfPermille()),
+                integer(options, "slopePermille", defaults.ocean().slopePermille()), integer(options, "abyssPermille", defaults.ocean().abyssPermille()),
+                integer(options, "basinPermille", defaults.ocean().basinPermille()), integer(options, "deepPermille", defaults.ocean().deepPermille()),
+                integer(options, "trenchPermille", defaults.ocean().trenchPermille()), integer(options, "maximumDepth", defaults.ocean().maximumDepth()),
+                integer(options, "hotspotChains", defaults.ocean().hotspotChains()), integer(options, "islandScalePermille", defaults.ocean().islandScalePermille())));
         int pixels = integer(options, "pixels", 1024);
         if (pixels < 64 || pixels > 2048 || (long) pixels * pixels * 12 > settings.workingMiB() * 1048576L) {
             throw new IllegalArgumentException("Preview pixels must be 64..2048 and fit the working-memory budget");
@@ -164,6 +170,17 @@ public final class GeographyPreview {
             case BOUNDARY_DISTANCE -> blend(0xf8f0da, 0x172b40, Math.min(1, value / 32000.0));
             case MOUNTAIN_INFLUENCE -> blend(0x172b40, 0xf5c16c, value / 1000.0);
             case VOLCANIC_INFLUENCE -> blend(0x172b40, 0xf16d48, value / 1000.0);
+            case OCEAN_DEPTH -> value == 0 ? 0xd9d2bd : blend(0x69c2d1, 0x070f28, Math.min(1, value / 2000.0));
+            case OCEAN_REGION -> new int[]{0xd9d2bd, 0x8bd2d6, 0x4a9ac2, 0x2b5d93, 0x172e65,
+                0x070f28, 0xd8ab6a, 0xb57355, 0x80a3b0, 0xa785ac}[value];
+            case VOLCANIC_FEATURE -> new int[]{0x152e41, 0xe29a50, 0xe15a50, 0x9f8acb, 0xf0d7a0}[value];
+            case CONTINENTALNESS -> value > 0 ? blend(0x9ebc7a, 0x355e4b, Math.min(1, value / 1000.0))
+                : blend(0x79bbd1, 0x0b1a39, Math.min(1, -value / 2000.0));
+            case TRENCH_INFLUENCE -> blend(0x172b40, 0xb165b8, value / 1000.0);
+            case RIDGE_INFLUENCE -> blend(0x172b40, 0x5bc5c1, value / 1000.0);
+            case CANYON_INFLUENCE -> blend(0x172b40, 0xd8bb80, value / 1000.0);
+            case WATER_LEVEL -> value == Integer.MIN_VALUE ? 0xd9d2bd : blend(0x66bacd, 0x254475,
+                Math.min(1, Math.max(0, value - settings.seaLevel()) / 1000.0));
         };
     }
 
@@ -199,8 +216,10 @@ public final class GeographyPreview {
             <main><div class="map" id="viewport"><img id="map" src="elevation.png" draggable="false" alt="Generated geographic dataset"></div>
             <aside><h2>Global geography</h2><p>Wheel to zoom. Drag to pan. Maps are sampled from the same persisted, tiled data intended for chunk generation.</p>
             <p>Region: X %d to %d<br>Z %d to %d<br>Sea datum: %d</p>
-            <p>This checkpoint shows continental and tectonic foundations. Hydrology, refined erosion, glaciers, biomes and Minecraft terrain integration are subsequent work.</p>
+            <p>This checkpoint shows continental, tectonic, bathymetric and volcanic-island fields. Regional hydrology, refined erosion, glaciers, biomes and Minecraft terrain integration are subsequent work.</p>
             <h3>Tectonic boundary key</h3><p>1 continental convergence<br>2 oceanic–continental convergence<br>3 oceanic convergence<br>4 continental rift<br>5 oceanic divergence<br>6 transform</p>
+            <h3>Ocean region key</h3><p>1 shelf · 2 slope · 3 abyssal plain · 4 basin · 5 trench · 6 ridge · 7 seamount · 8 canyon · 9 fault cliff</p>
+            <h3>Volcanic feature key</h3><p>1 hotspot chain · 2 subduction arc · 3 ridge volcano · 4 caldera. Water-level maps include enclosed caldera lakes.</p>
             <h3>Central cross-sections</h3><img src="cross-section-west-east.png" alt="West–east elevation transect">
             <img src="cross-section-north-south.png" alt="North–south elevation transect"><p><a href="benchmark.json">Measured results</a></p></aside></main>
             <script>let zoom=1,dx=0,dy=0,drag=false,lastX=0,lastY=0;const map=document.getElementById('map'),v=document.getElementById('viewport');
@@ -232,7 +251,8 @@ public final class GeographyPreview {
         private static void validate(String[] arguments) {
             var allowed = java.util.Set.of("seed", "width", "length", "minY", "height", "seaLevel", "continents", "plates",
                 "oceanPermille", "tileCells", "cacheMiB", "workingMiB", "systemBudgetMiB", "workers", "storageMiB",
-                "pixels", "spacing", "x", "z", "regionWidth", "regionLength", "output", "dataset", "backend", "deviceIndex", "gpuMiB");
+                "pixels", "spacing", "x", "z", "regionWidth", "regionLength", "output", "dataset", "backend", "deviceIndex", "gpuMiB",
+                "shelfPermille", "slopePermille", "abyssPermille", "basinPermille", "deepPermille", "trenchPermille", "maximumDepth", "hotspotChains", "islandScalePermille");
             if (arguments.length % 2 != 0) {
                 throw new IllegalArgumentException("Preview options require --name value pairs");
             }

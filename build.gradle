@@ -118,6 +118,12 @@ tasks.register('geographyQuality', JavaExec) {
     maxHeapSize = '1G'
     args providers.gradleProperty('computeMode').getOrElse('auto')
 }
+tasks.register('oceanQuality', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.OceanQualityBenchmark'
+    maxHeapSize = '1G'
+    args providers.gradleProperty('computeMode').getOrElse('auto')
+}
 tasks.register('geographyToolsJar', Jar) {
     archiveBaseName = 'neptune-geography-tools'
     from(sourceSets.main.output) {

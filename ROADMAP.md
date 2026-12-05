@@ -36,11 +36,14 @@ Implemented and verified: immutable global seed-derived geographic plans; config
 
 Continental groups, calibrated ocean coverage, moving plates, all six boundary classes, initial elevation/basin/mountain/volcanic fields and continuous boundary segments are implemented. The strict GPU quality gate passes three full-world seeds: five major landmasses each, ocean fractions 75.09–75.14%, intercontinental ocean gaps 95–106 km, motion-consistent boundaries, and zero sampled misplaced high-mountain/strong-volcanic fields. Evidence: evidence/milestone2-quality.txt. This is the tectonic framework; final ocean bathymetry/islands, mountain morphology, climate and erosion remain in M3/M4. No playable geographic generator is shipped yet.
 
-## Later milestones — not started
+## Milestone 3 — complete for sampled geographic datasets on tested seeds
+
+Algorithm 3 implements configurable calibrated shelf/slope/abyss/basin/trench depth bands, continuous convergent trenches, divergent ridges, transform cliffs, tapered submarine canyon paths, and plate-related hotspot/arc/ridge volcanic chains with submerged foundations and occasional enclosed crater lakes. Build and 23 unit tests pass. All 1014000 sampled CPU/GPU values match exactly. Three full-world 256-block quality grids meet depth targets; deepest sampled depth is 1950, every >1400-block sample has convergent influence, and long connected trench components span 51–87 km. Standalone exports and CPU reload are checked separately. Evidence: evidence/milestone3-ocean-verification-fixed.txt. These are geographic datasets; Minecraft integration and natural material placement remain M5/M6, and further terrain morphology remains M4.
+
+## Later milestones — pending
 
 | Milestone | Scope | Acceptance focus |
 | --- | --- | --- |
-| 3 | Shelves, slopes, basins, trenches, ridges, seamounts, archipelagos | Depth distribution, continuous trenches, island foundations, rare extreme depths |
 | 4 | Mountain systems, erosion, climate, rainfall, hydrology, biomes, refinement | Coherent ridges/valleys/drainage, no chunk or tile seams |
 | 5 | Glaciers, snow mechanics, geology, stone families/environment blocks | Plausible glaciers/crevasses, identifiable uncommon powder snow, specified deep snow, complete assets, no new ores/tools |
 | 6 | Custom generator/biome source, geology, caves, ore redistribution, vanilla placement, parallel processing | Playability, exploration-order determinism, persistence, accessible survival, statistical ores |
