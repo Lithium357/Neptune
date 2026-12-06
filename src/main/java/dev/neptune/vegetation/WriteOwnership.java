@@ -8,7 +8,7 @@ public final class WriteOwnership {
     private final Int2ByteOpenHashMap priorities = new Int2ByteOpenHashMap();
     public WriteOwnership() { priorities.defaultReturnValue((byte) -1); }
     public boolean accept(int position, int rank, int owner) {
-        if (position < 0 || position > MAX_POSITION || rank < 0 || rank > 3 || owner < 0 || owner > 8) {
+        if (position < 0 || position > MAX_POSITION || rank < 0 || rank > 4 || owner < 0 || owner > 8) {
             throw new IllegalArgumentException("Invalid vegetation write priority");
         }
         int priority = rank * 9 + owner;
@@ -24,7 +24,7 @@ public final class WriteOwnership {
         var result = new WriteOwnership();
         for (int value : values) {
             int position = value >>> 6, priority = value & 63;
-            if (value < 0 || position > MAX_POSITION || priority > 35 || result.priorities.containsKey(position)) {
+            if (value < 0 || position > MAX_POSITION || priority > 44 || result.priorities.containsKey(position)) {
                 throw new IllegalArgumentException("Invalid persisted vegetation ownership");
             }
             result.priorities.put(position, (byte) priority);

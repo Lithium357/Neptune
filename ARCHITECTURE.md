@@ -1,5 +1,9 @@
 # Neptune architecture
 
+## Revised final architecture — approved December 5
+
+Final target is now exactly Minecraft 1.21.11, following explicit user approval, and independent vertically addressed cubes rather than taller vanilla columns. See REQUIREMENTS_UPDATE.md and the complete preserved amendment. Existing code below describes the current intermediate column engine and tested geography, not completed cubic support. Preserve practical climate/terrain/drainage/erosion work. Before choosing final cube dimensions/height bounds, audit all named vanilla coordinate, storage, lighting, simulation, networking and rendering assumptions, and prove a real cube vertical slice. Required terrain targets are sea+48, peak+9048 and seabed-10952 with additional headroom. Separate horizontal/vertical distance controls and no full-column prerequisite are mandatory. Version persistence and migration explicitly; do not convert existing user saves or claim a dimension-JSON edit provides cubic support.
+
 ## Structure references during vegetation planning
 
 Minecraft 1.21.10 supplies a bounded chunk generation context with a status promise at each distance. A neighbor's structure references can point beyond that context. Calling StructureAccessor.getStructureStarts for every neighbor follows those references and can throw `Requested chunk unavailable during world generation`; the user's launcher log confirmed this path in algorithm3.

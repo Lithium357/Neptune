@@ -32,9 +32,34 @@ final class UndergroundPlacement {
         .map(material -> Registries.BLOCK.get(Identifier.of(material.blockId()))).collect(Collectors.toUnmodifiableSet());
     private UndergroundPlacement() { }
 
+    private interface Voxels {
+        BlockState get(BlockPos position);
+        void set(BlockPos position, BlockState state);
+    }
     static void generate(NeptuneChunkGenerator generator, ChunkRegion region, Chunk chunk) {
-        long seed = region.getSeed();
-        int startX = chunk.getPos().getStartX(), startZ = chunk.getPos().getStartZ();
+        generate(generator, region.getSeed(), chunk.getPos(), new Voxels() {
+            public BlockState get(BlockPos position) { return chunk.getBlockState(position); }
+            public void set(BlockPos position, BlockState state) { chunk.setBlockState(position, state, 0); }
+        });
+    }
+    static java.util.Map<Long, BlockState> reference(NeptuneChunkGenerator generator, int chunkX, int chunkZ) {
+        var changes = new java.util.HashMap<Long, BlockState>();
+        var columns = new java.util.ArrayList<java.util.function.IntFunction<BlockState>>(java.util.Collections.nCopies(256, null));
+        int startX = chunkX * 16, startZ = chunkZ * 16;
+        generate(generator, generator.model().settings.seed(), new net.minecraft.util.math.ChunkPos(chunkX, chunkZ), new Voxels() {
+            public BlockState get(BlockPos position) {
+                var changed = changes.get(position.asLong());
+                if (changed != null) { return changed; }
+                int index = (position.getZ() - startZ) * 16 + position.getX() - startX;
+                if (columns.get(index) == null) { columns.set(index, generator.referenceTerrainColumn(position.getX(), position.getZ())); }
+                return columns.get(index).apply(position.getY());
+            }
+            public void set(BlockPos position, BlockState state) { changes.put(position.asLong(), state); }
+        });
+        return java.util.Map.copyOf(changes);
+    }
+    private static void generate(NeptuneChunkGenerator generator, long seed, net.minecraft.util.math.ChunkPos chunkPos, Voxels voxels) {
+        int startX = chunkPos.getStartX(), startZ = chunkPos.getStartZ();
         var position = new BlockPos.Mutable();
         for (int gz = Math.floorDiv(startZ - 96, 64); gz <= Math.floorDiv(startZ + 96, 64); gz++) {
             for (int gx = Math.floorDiv(startX - 96, 64); gx <= Math.floorDiv(startX + 96, 64); gx++) {
@@ -55,11 +80,11 @@ final class UndergroundPlacement {
                                     int cy = y + dy;
                                     if (dx * dx + dz * dz + dy * dy > radius * radius || cy <= generator.getMinimumY() + 8 || cy > roof) { continue; }
                                     position.set(x + dx, cy, z + dz);
-                                    if (NATURAL.contains(chunk.getBlockState(position).getBlock())) {
+                                    if (NATURAL.contains(voxels.get(position).getBlock())) {
                                         boolean ocean = column.bed() < generator.getSeaLevel();
                                         boolean aquifer = cy < generator.getSeaLevel() - 96
                                             && (FixedMath.hash(Math.floorDiv(x + dx, 128), Math.floorDiv(z + dz, 128), 733, seed) & 7) == 0;
-                                        chunk.setBlockState(position, (ocean || aquifer ? Blocks.WATER : Blocks.CAVE_AIR).getDefaultState(), 0);
+                                        voxels.set(position, (ocean || aquifer ? Blocks.WATER : Blocks.CAVE_AIR).getDefaultState());
                                     }
                                 }
                             }
@@ -89,8 +114,8 @@ final class UndergroundPlacement {
                                     int cy = y + dy;
                                     if (dx * dx + dy * dy + dz * dz > ore.radius() * ore.radius() || cy <= generator.getMinimumY() + 5 || cy > roof) { continue; }
                                     position.set(x + dx, cy, z + dz);
-                                    BlockState existing = chunk.getBlockState(position);
-                                    if (NATURAL.contains(existing.getBlock())) { chunk.setBlockState(position, (existing.isOf(Blocks.DEEPSLATE) ? ore.deep() : ore.normal()).getDefaultState(), 0); }
+                                    BlockState existing = voxels.get(position);
+                                    if (NATURAL.contains(existing.getBlock())) { voxels.set(position, (existing.isOf(Blocks.DEEPSLATE) ? ore.deep() : ore.normal()).getDefaultState()); }
                                 }
                             }
                         }

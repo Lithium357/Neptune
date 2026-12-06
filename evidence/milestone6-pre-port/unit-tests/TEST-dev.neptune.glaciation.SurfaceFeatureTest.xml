@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.glaciation.SurfaceFeatureTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T01:24:04.921Z" hostname="MASONTURLINGTON" time="0.112">
+  <properties/>
+  <testcase name="provisionalCoverDistributionIsConfigurableAndFeatureBased()" classname="dev.neptune.glaciation.SurfaceFeatureTest" time="0.018"/>
+  <testcase name="transverseFracturesRemainConnectedAndBridgesUseDistinctPowderSnow()" classname="dev.neptune.glaciation.SurfaceFeatureTest" time="0.024"/>
+  <testcase name="snowShelterAndMorainesRespectTheSurfaceAndRidgeRules()" classname="dev.neptune.glaciation.SurfaceFeatureTest" time="0.061"/>
+  <testcase name="fastFlowAddsLongitudinalFracturesForSeracs()" classname="dev.neptune.glaciation.SurfaceFeatureTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -129,8 +129,19 @@ final class VegetationPlanWorld extends ChunkRegion {
                 for (var entry : group.entrySet()) {
                     var pos = entry.getKey(); var write = entry.getValue();
                     int position = (pos.getY() - getBottomY()) * 256 + (pos.getZ() & 15) * 16 + (pos.getX() & 15);
-                    if (ownership.accept(position, rank(write.state()), owner)) {
-                        source.setBlockState(pos, write.state(), write.flags(), write.depth());
+                    boolean accepted = ownership.accept(position, rank(write.state()), owner);
+                    var current = chunk.getBlockState(pos);
+                    boolean combineVines = current.isOf(Blocks.VINE) && write.state().isOf(Blocks.VINE);
+                    if (accepted || combineVines) {
+                        var state = write.state();
+                        if (combineVines) {
+                            for (var property : current.getProperties()) {
+                                if (property instanceof net.minecraft.state.property.BooleanProperty face) {
+                                    state = state.with(face, current.get(face) || state.get(face));
+                                }
+                            }
+                        }
+                        source.setBlockState(pos, state, write.flags(), write.depth());
                         var blockEntity = blockEntities.get(pos);
                         if (blockEntity != null) { chunk.setBlockEntity(blockEntity); }
                     }
@@ -141,7 +152,8 @@ final class VegetationPlanWorld extends ChunkRegion {
     }
     private static int rank(BlockState state) {
         if (state.isAir()) { return 0; }
-        if (state.isIn(BlockTags.LOGS) || state.isOf(Blocks.BEE_NEST) || state.isOf(Blocks.MANGROVE_ROOTS) || state.isOf(Blocks.MUDDY_MANGROVE_ROOTS)) { return 3; }
-        return state.isIn(BlockTags.LEAVES) ? 2 : 1;
+        if (state.isIn(BlockTags.LOGS) || state.isOf(Blocks.BEE_NEST) || state.isOf(Blocks.MANGROVE_ROOTS) || state.isOf(Blocks.MUDDY_MANGROVE_ROOTS)) { return 4; }
+        if (state.isIn(BlockTags.LEAVES)) { return 3; }
+        return state.isOf(Blocks.VINE) ? 2 : 1;
     }
 }

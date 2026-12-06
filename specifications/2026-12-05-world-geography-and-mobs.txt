@@ -1,0 +1,196 @@
+NEPTUNE — WORLD ARCHITECTURE AND GEOGRAPHY SPECIFICATION
+Minecraft Java 1.21.10 | Confirmed scope; numerical ecology defaults are provisional.
+
+PRIORITY 0 — ENGINE ARCHITECTURE
+The current approximately 4068-block-thick world is an intermediate milestone, NOT the final target. Stabilize and checkpoint existing generation before undertaking cubic chunking. Preserve the existing climate, terrain, drainage and erosion implementation where practical. Target sea level Y=48, peaks approximately 9000 blocks above sea level (Y=9048), ocean floor reaching approximately 11000 below sea level (Y=-10952). Allow headroom above peaks and below seabed for construction and geology; exact engine bounds and cube dimensions are delegated. Approximately 1:1 horizontal and vertical geographic scale. Do not simply raise the vanilla column height: independently address, generate, load, save, tick and unload vertical cubes. Independent horizontal and vertical render distances and simulation distances are required. No full-height column generation or loading prerequisite. Use sparse storage and compact representations of uniform air/water where compatible with edits. Audit coordinate packing, heightmaps, lighting/skylight, fluids, collision, entities, pathfinding, redstone, scheduled ticks, networking, client meshing, structures, biome lookup, persistence and vanilla assumptions about column height. LOD is optional, not a requirement. Stage migration behind versioned formats; retain backups and do not silently convert existing saves. Validate deterministic generation regardless of cube request order, cross-cube features, save/reload, bounded memory and exploration performance. Existing screenshot reports saving fix checkpoint 16b539f, landscape v3/chunk v4 development, 914688 matching underground samples, and corrected desert coverage; verify actual repository state rather than assuming these remain current. Server catch-up delays were still present. Keep regression tests and benchmark results.
+
+BIOME MODEL AND CALIBRATION
+Use existing climate-driven geography, not independent arbitrary biome noise. All ranges below are suggested starting points, not mandatory hard thresholds. Temperature means annual mean air temperature in Celsius unless explicitly water temperature; precipitation means mm/year; depth is below local sea surface; elevation is above sea level. Calibrate against actual model distributions, latitude, seasonal climate, elevation lapse rate (initially ~6.5 C/km if not already modeled), moisture, potential evapotranspiration, substrate, slope, drainage and exposure. Use soft suitability scores and smooth transitions where appropriate; hard constraints only for defining properties (e.g. submerged habitats). Avoid zero-coverage combinations like the earlier >21 C and <300 mm desert classifier. Prefer aridity (precipitation/PET roughly <0.2 arid, 0.2–0.5 semi-arid) over temperature alone. Do not duplicate existing climate computations. Validate coverage, rarity, adjacency and coherent features across multiple seeds, including rare fixtures, and tune against gameplay. Use volumetric biome assignment for water column and localized seabed habitats; separate regional climate, landform and habitat overlays internally where helpful. Avoid biome-ID proliferation for mere shape variants. No requirement to simulate actual plate tectonics, glacier motion, ocean currents or fluid density; deterministic geological proxies are sufficient. Undersea waterfalls explicitly dropped. Preserve vanilla gameplay and minimize new blocks. Numerical ranges and unconfirmed minor details are adjustable by Codex.
+
+MOUNTAIN BIOMES (confirmed)
+Extreme Peaks: above regional permanent snowline (roughly 3000–6000 m depending on climate), exposed steep rock, permanent snow, virtually no vegetation. Knife-edge ridges, spires, cornices, ledges. Snowline climate-dependent, not universal elevation.
+Alpine Tundra: above climatic treeline and below permanent snowline; approximate growing-season mean 0–10 C; short grasses, flowers, patchy snow, tarns, boulders, stunted spruce at lower edge only.
+Alpine Valleys: sheltered mountain drainage valleys below local treeline; cool to temperate, roughly 400–1500 mm precipitation as a starting range; conifers, meadows, rivers, lakes, braided channels, waterfalls and alluvial fans. Preserve coherent downstream drainage.
+Glacier: actual ice-covered terrain where modeled persistent snow accumulation exceeds melt, with downhill ice tongues; packed/blue ice, crevasses, ice caves, meltwater pools and fractured ice. No live glacier simulation required.
+Glacial Trail: exposed former glacial path, typically downstream of glaciers or in formerly glaciated valleys; gravel, moraines, erratics, striated rock and milky lakes. U-shaped valleys, not random patches. Distinct from ice-covered Glacier.
+
+OCEAN WATER COLUMN (confirmed design direction; depth boundaries provisional)
+Open Ocean / Sunlight: 0–200 m; ordinary marine life and schools, temperature-specific vanilla compatibility.
+Twilight Ocean: 200–1000 m; dim blue atmosphere, scattered fish/jellyfish, occasional Gulpers. Real twilight waters can be biologically rich; use sparse gameplay populations in open water.
+Midnight Ocean: 1000–4000 m; natural darkness, occasional Gulpers, Abyssal Squid and plankton.
+Abyssal Ocean: 4000–6000 m; extremely sparse open-water life.
+Hadal Waters: 6000–11000 m, within trenches; almost empty water column, life near seabed. No generic hostile spawning merely due to darkness. Prefer depth and distance from terrain for population curves. Plankton remains uncommon even at depth, with increasing relative prevalence. Fog and visual tuning delegated; avoid forcing costly full-column light propagation.
+
+OCEAN SEABED AND COASTAL HABITATS (confirmed)
+Continental Escarpment: shelf-to-basin slopes, e.g. 5–35 degrees, rocky/sedimentary mix, nautiluses on suitable warm slopes, caves.
+Ocean Cliffs: steep faces, e.g. >45 degrees, ledges, overhangs, submerged caves, Eels. Distinguish from gentler escarpments.
+Vertical Reef: warm clear sunlit cliff faces, water ~20–30 C, typically 0–100 m; vanilla coral shelves and fans; no new coral blocks.
+Abyssal Plains: broad low-gradient sediment basins, typically 3000–6000 m, vanilla mud replacing much gravel, sparse life, rare whale falls, metal wrecks and basalt fields.
+Ocean Trench: narrow deep tectonic-style depressions, typically >6000 m; muddy floor, Siltlurkers and rare specialized life; not primary vent habitat.
+Hydrothermal Fields: localized geological activity proxy on rocky ridges, seamounts and fractured seabed; preferred 1500–4000 m, secondary 4000–6000 m, exceptionally rare in trenches; mineral chimneys, dark plumes, Ventcrawlers. Depth is a preference, not the cause. Supersedes earlier trench-only vent rule.
+Brine Pools: rare localized dense-brine-like depressions on sedimentary seabed, especially continental margins; pale mineral rims, distinct water appearance and sparse life; avoid new fluid simulation unless necessary. Exact hazard mechanics not specified.
+Seamounts: isolated submerged mountains with depth-dependent habitats, rocky slopes and potential vents. No mandatory volcanic simulation.
+Kelp Forest: cool nutrient-rich sunlit coastal water (~5–20 C, typically 0–40 m), rocky substrate, dense tall vanilla kelp, clearings and outcrops.
+Subglacial Waters: beneath extensive floating ice in cold regions; dark water, ice keels, arches and occasional trapped air pockets; surface access limited but not universally sealed.
+Fjord: glaciated coastal valleys inundated by sea, steep mountains and deep narrow inlets, hanging waterfalls, small beaches and ice where climate permits.
+Cold-Water Reef: cool deep water (~4–12 C, roughly 100–1500 m), rocky substrate, pale coral-like formations without sunlight requirement. Prefer vanilla blocks; do not add coral block families. Avoid live vanilla coral dying due to placement rules.
+Marginal Ice Zone: near-freezing surface ocean at boundary of frozen and open water, scattered floes and navigable channels; climate-dependent.
+Cold Seeps: rare sediment-rich continental margins/deep seabeds, geological seep proxy, localized biological clusters; no hot chimneys; distinct from vents.
+Seagrass Meadows: shallow sunlit sandy/muddy flat seabeds (~0–30 m), dense vanilla seagrass with clearings, passive fish and occasional Burrow Crab colonies.
+Atoll Lagoons: warm tropical shallow sheltered water (~23–30 C, usually 0–50 m), ring reef and sandy islands, clear turquoise appearance, palms, sandbars, narrow reef passages, tropical fish/crabs/turtles; relatively safe from large predators.
+Submarine Canyons: branching winding incisions in continental shelves and slopes, may descend from shallow waters into midnight zone; steep walls, sediment floor, caves, Eels, Echo Fish and occasional Barnacles. Not equivalent to tectonic trenches or vanilla ravines.
+
+TERRESTRIAL BIOMES (confirmed)
+Desert Oasis: arid regional climate plus localized groundwater/spring or freshwater drainage; palm trees, freshwater pools and dense localized vegetation; rare, not arbitrary wet patches.
+White Sand Desert: arid climate, pale mineral-sand-like substrate and dunes; use vanilla pale blocks where practical, sparse vegetation. No mandatory new sand block.
+Salt Flats: arid closed drainage basins with high evaporation and extremely low slope; pale mineral surface, nearly flat, sparse vegetation; vanilla blocks preferred.
+Volcanic Beach: coastal volcanic/basalt substrate, black sand appearance and basalt formations, climate flexible; vanilla dark blocks preferred.
+Moorland: cool exposed humid terrain (roughly 4–12 C, 700–2000 mm/year), low vegetation, rolling treeless hills, pools and rock; avoid overriding all wet forests.
+Rocky Desert: separate from sandy desert; arid, high exposed sandstone bedrock and ruggedness, sandstone arches, bridges, towers, cliffs, layered plateaus, dry channels, sparse cacti/dead bushes/tumbleweeds, occasional sheltered oases. Use existing sandstone variants exclusively for rock. Sandy desert remains predominantly loose sand and dunes.
+Badlands Canyons: confirmed large landform within badlands (separate biome ID optional). Arid/semi-arid sedimentary plateau with coherent major drainage. Grand Canyon style, not vanilla ravines: proposed 200–1800 m depth, 300–5000 m width, kilometers to tens of kilometers long, branching tributaries, broad stepped irregular walls, continuous terracotta/sandstone strata across canyon, winding river floor, terraces, isolated mesas, bridges and tributary waterfalls. Uncommon, giant examples exceptionally rare. Adapt dimensions to terrain and drainage; do not force rivers into every dry tributary.
+
+GEOGRAPHICAL FEATURES AND VANILLA ENHANCEMENTS (confirmed direction)
+Reefs: standard improved vanilla clusters and sandy clearings; uncommon Pinnacle (isolated coral towers, proposed 30–60 blocks) and Labyrinth (connected arches, tunnels, chambers) variants. No new coral blocks or mandatory separate biome IDs. Avoid excessive density and rainbow uniformity.
+Basalt Pillar Fields: rare ancient volcanic rocky seabed clusters, existing basalt columns, no mandatory lava. Blue Holes: large roughly circular submerged sinkholes, favor shallow tropical carbonate-like shelves, visible dark opening; use vanilla geology proxies. Both are features, not necessarily biome IDs.
+Whale Falls: extremely rare natural seabed structures, proposed 15–30 blocks long, vanilla bone-block skeletons, multiple configurations and partial burial, localized scavengers/plankton. No actual whale mob required. Do not turn every abyssal plain into a landmark field.
+Vanilla deserts: larger dunes, dry riverbeds, isolated rocky outcrops and oases; sandstone arches primarily rocky desert. Badlands: hoodoos, slot canyons, natural bridges, mesas, acacia and tumbleweed flats. Savanna: rocky kopjes, watering holes, varied acacia shapes and termite-mound-like terrain formations (no termite mob). Forests: fallen logs, exposed roots, clearings, streams and mossy boulders. Jungles: karst-like towers, sinkholes, river vegetation and canopy waterfalls. Swamps: deeper pools, submerged trees, muddy islands and navigable waterways. Plains: occasional isolated trees, ponds, exposed rocks and wildflower patches; preserve buildable open land. Scale and rarity vary widely, from small common formations to exceptionally rare huge landmarks. Preserve vanilla blocks wherever possible.
+
+SCOPE CONTROL
+Old-growth forest addition rejected (vanilla already covers it). Undersea waterfalls dropped. Guyots, mineral/nodule fields, submarine dunes, sponge gardens, rhodolith beds, additional volcanic seabed biome, iceberg graveyard, glacial flour waters, rocky tidepools, subglacial lakes and polar desert were brainstormed but not approved; do not add by default. Reef variants other than standard/pinnacle/labyrinth not approved. No new coral blocks. Exact climate cutoffs, biome IDs, rarity, terrain algorithms, visual presentation and balancing delegated. Use the existing mob specifications below, updating habitat placement to match this geography; do not blindly apply older conflicting vent constraints. Prioritize meaningful differences and large stretches of empty ocean. Do not count feature variants as mandatory distinct registered biomes.
+
+NEPTUNE — MOB SPECIFICATIONS
+Minecraft Java 1.21.10 | Working design notes
+
+01 — BARNACLE
+Confirmed design:
+- Roaming aquatic predator, approximately Sniffer-sized, slightly larger than a squid.
+- One per large territory, at least 500 blocks across, not necessarily spherical.
+- Swims throughout territory; occasionally perches on terrain.
+- Occasionally hunts passive fish, without exhausting local populations.
+- Two 3D detection zones: outer stalking zone and inner aggressive pursuit zone.
+- Stalks slowly from behind the player. If spotted while stalking, darts away to a distance inside the outer zone but outside the inner zone, waits through a cooldown, then reassesses both zones.
+- Being spotted during aggressive pursuit does not trigger retreat.
+- Tentacle latches onto player, pulls downward and drags them erratically within reason.
+- Escape by sustained sufficiently fast swimming away (Depth Strider, Dolphin's Grace, Riptide, etc.) or sufficient damage to Barnacle.
+- No automatic release timer. Initial latch deals 2–2.5 hearts; subsequent damage comes only from drowning or another successful latch.
+- Health: approximately 38 HP (40 also acceptable).
+- Substantial XP reward; Heart of the Sea as a possible very rare drop.
+- Respawns depending on local difficulty.
+
+Provisional implementation and balancing proposals (not locked):
+- Dimensions: 1.9 blocks wide, 1.75 high; spawn depth 200–5000 m below sea level.
+- Persistent territory anchors separated by at least 500 blocks in 3D; occupancy survives chunk unloading.
+- Roam 2.5 blocks/s; stalk 1.8; pursue 5.5; retreat 7.
+- Outer radius 48 blocks; inner radius 16; retreat target 35–40 blocks; cooldown 5–10 seconds.
+- Observation: unobstructed line of sight, 90-degree viewing cone, 5 consecutive ticks; boundary hysteresis.
+- Fish hunting cooldown 5–15 minutes between successful hunts.
+- Tentacle reach 8 blocks; maximum tether length 12; dragging speed 3.5 blocks/s.
+- Escape threshold 4.5 blocks/s away for 1.5 seconds, or 12 HP cumulative damage during grapple.
+- One victim at a time; release on either entity's death; terrain-aware movement; player retains controls.
+- Latch damage 5 HP; reattachment cooldown 3–5 seconds.
+- Armor 0; XP 25; Heart of the Sea 2% base, +1 percentage point per Looting level, max one; no other drops proposed.
+- Peaceful: disabled; Easy: 10–15 Minecraft days; Normal: 5–10; Hard: 2–5. Higher regional difficulty shortens delay within range. Respect occupancy and player proximity.
+- Boat and ridden-nautilus targeting unresolved.
+
+02 — CRAB
+Confirmed: 2023 mob vote crab; claw obtained by killing crab; claw increases block placement reach.
+Provisional: 8 HP, width 0.65, height 0.4, beaches and mangrove swamps, groups 1–3, sideways walking and swimming, offhand claw adds 6 blocks of placement reach only.
+Confirmed additions: passive normally; retaliates once per hit with 1 HP (half a heart) of damage, no pursuit. Claw is a chance-based death drop; small XP reward and fish filler loot.
+Provisional additions: retaliation requires attacker within pinch range; claw 15% base chance, +5 percentage points per Looting level; raw cod 0–2; XP 1–3 on player kill.
+Confirmed spawning: mangrove swamps primary; beaches also supported but much rarer.
+Provisional spawning: relative weights 10:1 (mangrove:beach); groups 1–3 and 1–2 respectively; mud/sand in mangroves, sand on beaches; shallow water up to 5 blocks deep.
+Confirmed: breeds with seagrass; idle crabs seek seagrass, nibble with a short animation, then move on.
+Provisional: idle grazing is non-destructive.
+Open: bucket transportation and presentation details.
+
+03 — JELLYFISH
+Confirmed: simple mild contact damage, analogous to moving berry bushes.
+Provisional: passive; 6 HP; width 0.6, height 0.8; contact damage 1 HP with 1-second cooldown; movement 0.5–1 blocks/s; depth 0–1500 m; XP 1–2. Gentle pulsing and drifting, terrain avoidance, no targeting or chasing. Translucent bells, animated tentacles, color variants.
+Confirmed additions: translucent, faintly glowing in very dark water. Permanent coloration determined by spawn or breeding depth, never current depth or absolute Y. Breeding color determined by number of water blocks above breeding pair. Ordinary clusters of 3–4; rare blooms of approximately 50.
+Provisional: raw cod breeding food; depth palette 0–50 pale cyan, 50–200 soft blue, 200–500 lavender, 500–1000 soft pink, 1000–1500 muted red; slight individual variation. Persist color through bucket transport if supported. Faint emissive rendering, no block illumination. Spawn events 99% ordinary clusters, 1% blooms of 40–60, distributed across a broad water volume.
+Confirmed: bucket transportation; exact coloration persists.
+Open: drops, exact water-column sampling and spawn conditions.
+
+04 — ECHO FISH
+Confirmed: spawn only near a subset of deep submerged cave entrances, not necessarily trench caves. Roam near entrance without being confined to mouth. Click volume increases with proximity to entrance and decreases with distance.
+Provisional: passive, 4 HP, length 0.5 blocks, swimming speed 2 blocks/s, schools 3–6, 32-block roaming radius, randomized click interval 1–3 seconds, bucketable, ordinary fish drops, 1–2 XP, no breeding. Minimum water column depth 500 blocks, no maximum; 15% of eligible entrances populated, deterministic world-seed selection. Register entrance habitat anchors during generation; normal listener-distance sound attenuation also applies.
+
+05 — BURROW CRAB
+Confirmed: slow copper-golem-like item collection behavior, exclusively underwater; hopper-sized inventory (5 slots); cooldown spent sitting inside its burrow. Collects dropped items and returns them to its burrow.
+Provisional: passive, 10 HP, width 0.8, height 0.5 blocks, speed 0.8 blocks/s, sand/gravel seabeds, depth 5–250 blocks, detection radius 16 blocks, foraging radius 24 blocks, carries one stack, 30–90 second randomized rest cooldown. Stop collecting when storage is full; preserve items without duplication or deletion.
+Confirmed: naturally generated, noncraftable burrow; initial crab supplied using bee-nest-like occupant generation/storage. Silk Touch can relocate burrow with crab inside.
+Provisional: one initial occupant; five-slot burrow inventory accessible by right-click; Silk Touch preserves occupant, inventory and remaining cooldown; ordinary mining releases occupant and drops stored items. Store resting crab as entity data, not an active ticking entity.
+Confirmed: no automatic replacement after death; breedable up to five occupants per burrow; individual collection rate decreases with occupancy; homeless crabs can adopt another burrow with space.
+Provisional: seagrass breeding food; cooldown multiplier 1 + 0.5*(occupants-1); shared five-slot inventory; Silk Touch preserves occupants currently inside.
+Open: drops and behavior out of water.
+
+06 — SUCKERFISH
+Accepted baseline: passive, 4 HP, length 0.6 blocks, warm/lukewarm oceans, depth 0–80 blocks, groups 2–5, detection radius 12 blocks, 10% speed penalty per attachment, max four per host, bucketable, raw fish and 1–2 XP. Attaches to boats and nautiluses only, not dolphins or Barnacles. No damage to host or riders. Remove by attacking, occasional natural detachment, or bringing boat onto land. Exact detachment timing remains provisional.
+
+07 — GLOW SNAIL
+Confirmed: crawls on floors, walls and ceilings; leaves luminous slime along its actual last 20 blocks of travel, following curves like Snake. Glass bottles collect and consume slime; bottled slime is strictly a glow ink sac substitute. Breedable, not with seagrass; not bucketable.
+Provisional: passive, 4 HP, width 0.4, height 0.35, depth 200–8000 blocks, groups 1–3, speed 0.25 blocks/s, XP 1–2; kelp breeding food; rolling surface-position buffer rather than placed blocks; emissive without block light; trail persists when stationary and removed on death.
+
+08 — VENTCRAWLER
+Confirmed: crawls around hydrothermal vents, scratches substrate with animation, occasionally uncovers iron or copper nuggets and rarely gold nuggets. Copper nuggets already exist in target version. Crawls on floors and walls, not ceilings. Breeds with kelp; death drops fish and XP only.
+Provisional: yeti-crab-like crustacean, passive, 8 HP, width 0.7, height 0.4, groups 2–4, speed 0.5 blocks/s, vent roaming radius 12, scratch interval 15–45 seconds; 90% nothing, 5% copper, 4.5% iron, 0.5% gold; ordinary dropped item entities; successful excavation restricted to natural vent regions; not bucketable; XP 1–2.
+
+09 — SILTLURKER
+Confirmed: mud-colored camouflage with subtle texture variation matching trench sediment; eyes remain exposed while buried. Burrowing animation wiggles on seabed before disappearing into sediment. Occasionally ambushes passive fish, not constantly.
+Provisional: hostile, 16 HP, width 1.2, height 0.5, depth 200–11000 blocks, primarily muddy seabeds, detection radius 6, attack damage 6 HP, cooldown 3 seconds, solitary; upward lunge and retreat without prolonged pursuit; occasional relocation; two-second burrow animation, sediment particles, no terrain modification, damageable while concealed, blinking/tracking eyes; passive fish hunt cooldown 10–20 minutes.
+Confirmed: drops fish and XP; when spotted while cruising, flees to a suitable hiding spot and attempts an ambush.
+
+10 — ABYSSAL SQUID
+Confirmed: toxic swimmable ink cloud, damage analogous to powdered snow; glass bottles collect ink as strictly an ordinary ink sac substitute. Releases ink when attacked or when a player remains too close for 2–3 seconds.
+Provisional: neutral, 16 HP, depth 1000–11000 blocks, groups 1–2, speed 1.5 blocks/s; cloud radius 4, lifetime 20 seconds, production cooldown 60–120 seconds, damage 1 HP every 2 seconds; proximity radius 3 blocks and threshold 2.5 seconds; both triggers respect cooldown; squid swims away after release; translucent black expanding/dissipating cloud.
+Confirmed: slightly larger than vanilla squid (proposed scale 1.25x); drops ordinary ink sacs and XP, no fish; not breedable. Provisional: 1–3 ink sacs, 1–3 XP, not bucketable; collecting ink consumes a portion of the cloud.
+
+11 — GULPER
+Provisional: hostile active predator, 24 HP, proposed dimensions 1.8 x 0.85 x 0.85 blocks (length x width x height), depth 500–6000 blocks, solitary, cruising speed 2 blocks/s, pursuit speed 4.5 blocks/s, detection radius 20, bite damage 10 HP, windup 1.25 seconds, lunge 0.4 seconds, recovery 2 seconds; dark elongated fish with oversized mouth and pre-attack mouth-opening animation.
+Confirmed: conventional bite-and-chase predator; large, slow, telegraphed, hard-hitting attacks; no swallowing. Provisional: slows and opens mouth before lunging, locks attack direction during lunge, then recovers.
+Confirmed: exclusively targets players; does not hunt passive fish. Large, approximately Guardian-sized but less cubic, with an elongated organic body.
+Provisional: raw fish drops and 10 XP; exact dimensions and combat balancing remain subject to playtesting.
+
+12 — EEL
+Confirmed: horizontal counterpart to Siltlurker, inhabiting underwater cliffs; visually hides in rock faces, occasionally hunts passive fish, and periodically emerges to cruise before hiding again. Siltlurker also has these occasional cruising phases.
+Provisional: 14 HP, length 1.5 blocks, width 0.3, depth 30–500 blocks, detection radius 5, bite damage 4 HP, attack cooldown 2 seconds; mottled rock camouflage, protruding head, horizontal lunge and retraction, tail-wiggle animation. Both ambush predators: concealed 60–180 seconds, cruising 15–45 seconds within 16 blocks of hiding spot, passive fish hunt cooldown 10–20 minutes; select suitable hiding spot afterward. Siltlurker cruises near seabed; Eel follows cliffs.
+Confirmed: when spotted while cruising, flees and hides to attempt an ambush, like Siltlurker. Provisional: fish and XP drops.
+
+13 — ICEOLOGER
+Confirmed: faithful recreation of Mojang's 2020 mob vote concept, hostile illager on snowy mountains, summoning and dropping ice clouds above players. No additional spells or unnecessary mechanics. Provisional combat: 24 HP, 6 HP ice impact, 1.5 s cast, 1 s impact warning, 5 s cooldown, 16-block targeting range, 10 XP. Lock impact location before falling. Loot delegated to vanilla-consistent balancing. Mountain lodge described below.
+
+14 — MOOBLOOM
+Confirmed: faithful recreation of original Minecraft Earth / 2020 mob vote concept; acts as a mobile flower for bee pollination, with increased honey production from its nectar.
+Provisional: nectar contributes 1.5x normal honey production (use fractional accounting or equivalent); standard cow health, movement, breeding and milking; flower forest and meadow spawning; occasionally leaves buttercups behind.
+
+15 — VULTURE
+Confirmed: scavenges dropped meat (raw or cooked), fish and rotten flesh only; carries food back to nest and consumes it there. If damaged while flying with food, drops the carried item. Occasionally attacks undead mobs strictly below 4 HP, dealing 1 HP per hit, with infrequent attacks. No sustained combat or pursuit; no attacks on players or passive mobs.
+Provisional: passive, 10 HP, wingspan 1.8 blocks, badlands habitat, cruising speed 4 blocks/s, food detection radius 48, nest roaming radius 96, groups 1–3, carries one food item; circles before descending, perches on cliffs, naturally generated nests on elevated terrain, feeding cooldown 3–5 minutes, undead peck cooldown 30–90 seconds, swoop/peck/retreat behavior, immunity to hunger from rotten flesh.
+Confirmed: chicken and rotten flesh drops; two occupants maximum per nest; vulture eggs behave like turtle eggs. Provisional: XP reward; exact breeding food delegated. See Bird Nest below.
+
+16 — PLANKTON
+Confirmed: actual lightweight entities, not merely particles; edible by selected aquatic creatures, otherwise ambient. Teal/blue and black, resembling retextured fireflies. More common with increasing water depth but still uncommon enough to be a surprise. Provisional: minimal movement and consumption logic, no conventional pathfinding or collision physics; species that eat plankton and density curves delegated to implementation/playtesting.
+
+VANILLA NAUTILUS
+Confirmed: preserve vanilla gameplay mechanics. Research-informed proposed habitat: warm/lukewarm oceans, reef slopes and continental cliffs; preferred water depth 100–300 blocks, secondary 300–500, rare 70–100 and 500–700; uncommon groups of 1–2. No pressure-related death mechanic. Real nautiluses favor steep tropical reef slopes; precise spawning weights remain provisional.
+
+REMOVED: Meerkat (explicitly scrapped).
+
+BLOCKS, ITEMS, WEATHER AND VEGETATION
+Confirmed: Deep Snow is uncraftable; forms when snow layers reach a full block during a blizzard, not ordinary snowfall. Slows walking without sinking or freezing; leather boots completely negate penalty. Blizzard is a new weather event with extremely heavy snowfall and accelerated accumulation. Exact slowdown, frequency and duration delegated to balancing.
+Confirmed: use vanilla mud in place of would-be gravel on deeper ocean floors. Hydrothermal vents form a distinct localized deep-ocean biome, using volumetric biome placement analogous to cave biomes; favor geologically active ridges and rocky seabeds, not trenches (see geography specification).
+Confirmed: Crab Claw adds six blocks of placement reach; iron-sword durability (250); one durability per block placed using claw; only Unbreaking and Mending enchantments. Provisional interpretation: consume durability only when placement exceeds ordinary reach. No mining or combat reach bonus.
+Confirmed: Bottle of Glow Slime collected by clicking snail trail with glass bottle; collected segment disappears. Strict glow ink sac substitute. Abyssal ink collection follows dragon's breath mechanics; strict ink sac substitute.
+Confirmed: Crab Burrow is a rare natural full-block container resembling a retextured hopper; five item slots, up to five crabs inside; noncraftable, occupant and contents preserved with Silk Touch as described above.
+Confirmed: generic Bird Nest block for vultures and potential future birds. One or two vultures initially spawn bonded to it. If broken, occupants roam until a replacement nest generates near an unbonded vulture. Two vultures maximum per nest. Vulture eggs use turtle-egg-like placement/hatching. Replacement generation constraints delegated to avoid uncontrolled nest proliferation.
+Confirmed: buttercup flower; palm trees and palm wood for desert oasis biome; badlands reuse acacia trees with retextured grass. Provisional: complete vanilla-style palm wood family.
+Confirmed: tumbleweeds grow like crops on untilled land, randomly detach after maturity, roll up to 150 blocks with slight random lateral drift and spread up to 12 seeds. Provisional: suitable-ground checks and population/germination limits to prevent runaway growth.
+
+STRUCTURES
+Confirmed: small wooden shipwrecks (most common, max 2 chests), medium wooden (less common, max 3), large wooden (rarest wooden, max 5), metal wrecks (extremely rare, deep ocean only, 12+ chests possible, approximately 4–5 vanilla wreck lengths). Provisional: multiple decks, flooded compartments, machinery and cargo spaces for metal wrecks. Exact loot and generation weights delegated.
+Confirmed: classic red-and-white tower lighthouses on islands, optional keeper hut, actual working rotating vanilla redstone light. Four conditions: intact (working), old (vines and minor redstone repair), damaged (major redstone repair, broken windows and structural damage), forgotten (substantial ruin). Exact layouts delegated.
+Confirmed: alpine outposts include single tents, multi-tent camps, huts and cabins; snowy biomes only, most common on mountains above treeline. Larger structures contain more loot; plausible expedition supplies (e.g. food, leather boots, coal, tools, torches).
+Confirmed: mountain-exclusive pillager outpost variant serving as Iceologer lodge, occupied by Iceologers and regular pillagers; distinct shape from normal outposts. Provisional architectural direction: broad fortified alpine lodge, steep roofs, timber framing, stone foundation, optional balconies/lookout.
+
+IMPLEMENTATION SCOPE
+World generation is already being developed by Codex; do not replace that implementation solely on the basis of this design document. Exact generation probabilities, remaining combat/loot balance, model and texture production, environmental presentation (fog, particles, sounds), and playtesting are delegated. All provisional values are starting points, not fixed requirements.

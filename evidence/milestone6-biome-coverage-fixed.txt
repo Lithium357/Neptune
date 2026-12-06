@@ -1,0 +1,180 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.11.8
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava
+> Task :compileTestJava
+> Task :processIncludeJars UP-TO-DATE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+
+> Task :landscapeQuality
+Selected OpenCL: gfx1101
+PASS acyclic drainage, downstream water/accumulation and runoff conservation seed=1313165396
+PASS acyclic drainage, downstream water/accumulation and runoff conservation seed=0
+PASS acyclic drainage, downstream water/accumulation and runoff conservation seed=-1
+[
+  {
+    "seed": 1313165396,
+    "fingerprint": "972c34651d4e8bbdd667e99c629a49dcfe40608a603c4950d14dabfcf78bfd0f",
+    "cells": 956484,
+    "maximumSampledElevation": 1934,
+    "maximumAboveSea": 1886,
+    "wetLandSamplesOver1000mm": 11612,
+    "dryLandSamplesUnder400mm": 109692,
+    "biomeCounts": {
+      "ALPINE": 12316,
+      "BEACH": 14502,
+      "BIRCH_FOREST": 34022,
+      "DEEP_OCEAN": 126485,
+      "DESERT": 3273,
+      "FOREST": 9831,
+      "FROZEN_OCEAN": 330284,
+      "JUNGLE": 3080,
+      "MEADOW": 25537,
+      "OCEAN": 251682,
+      "PLAINS": 51342,
+      "SAVANNA": 11218,
+      "SNOWY_PEAKS": 19397,
+      "SNOWY_PLAINS": 44576,
+      "SWAMP": 437,
+      "TAIGA": 18502
+    },
+    "minimumRainOnLandWarmerThan21C": 388,
+    "maximumTemperatureOnLandDrierThan300mm": 173,
+    "subtropicalDryLandSamples": 11990,
+    "longestConnectedHighMountainSpanBlocks": 69120,
+    "mountainComponentsSpanning20km": 5,
+    "metrics": {
+      "geographyMilliseconds": 82.44059999999999,
+      "climateMilliseconds": 68.0348,
+      "drainageMilliseconds": 443.3823,
+      "kernelMilliseconds": 95.21103999999998,
+      "transferMilliseconds": 9.58859,
+      "peakDeviceBytes": 1885948,
+      "payloadBytes": 38259360,
+      "conservativeWorkingBytes": 139207168,
+      "runoff": 1105799,
+      "outletRunoff": 1105799,
+      "lakeCells": 11479,
+      "riverCells": 24568
+    }
+  },
+  {
+    "seed": 0,
+    "fingerprint": "ade5c52cc6494fba901c161497478d14da1a14cb404e34387684ad54eae824fc",
+    "cells": 956484,
+    "maximumSampledElevation": 1998,
+    "maximumAboveSea": 1950,
+    "wetLandSamplesOver1000mm": 11504,
+    "dryLandSamplesUnder400mm": 118312,
+    "biomeCounts": {
+      "ALPINE": 20927,
+      "BEACH": 17256,
+      "BIRCH_FOREST": 24491,
+      "DEEP_OCEAN": 143508,
+      "DESERT": 945,
+      "FOREST": 6840,
+      "FROZEN_OCEAN": 337460,
+      "JUNGLE": 2004,
+      "MEADOW": 39985,
+      "OCEAN": 227503,
+      "PLAINS": 44333,
+      "SAVANNA": 8589,
+      "SNOWY_PEAKS": 18480,
+      "SNOWY_PLAINS": 47832,
+      "SWAMP": 403,
+      "TAIGA": 15928
+    },
+    "minimumRainOnLandWarmerThan21C": 393,
+    "maximumTemperatureOnLandDrierThan300mm": 188,
+    "subtropicalDryLandSamples": 8183,
+    "longestConnectedHighMountainSpanBlocks": 65024,
+    "mountainComponentsSpanning20km": 6,
+    "metrics": {
+      "geographyMilliseconds": 73.92009999999999,
+      "climateMilliseconds": 47.10429999999999,
+      "drainageMilliseconds": 297.7405,
+      "kernelMilliseconds": 69.22551999999999,
+      "transferMilliseconds": 8.044090000000002,
+      "peakDeviceBytes": 1884940,
+      "payloadBytes": 38259360,
+      "conservativeWorkingBytes": 139207168,
+      "runoff": 1039498,
+      "outletRunoff": 1039498,
+      "lakeCells": 13632,
+      "riverCells": 29002
+    }
+  },
+  {
+    "seed": -1,
+    "fingerprint": "46c8486348020659dbfe3f181075343346ff720d5b2cbaa6d107a9f48fe5eaf3",
+    "cells": 956484,
+    "maximumSampledElevation": 1998,
+    "maximumAboveSea": 1950,
+    "wetLandSamplesOver1000mm": 13540,
+    "dryLandSamplesUnder400mm": 84260,
+    "biomeCounts": {
+      "ALPINE": 23072,
+      "BEACH": 11705,
+      "BIRCH_FOREST": 32625,
+      "DEEP_OCEAN": 87812,
+      "DESERT": 2411,
+      "FOREST": 10321,
+      "FROZEN_OCEAN": 350218,
+      "JUNGLE": 3507,
+      "MEADOW": 30848,
+      "OCEAN": 268081,
+      "PLAINS": 51428,
+      "SAVANNA": 23095,
+      "SNOWY_PEAKS": 6434,
+      "SNOWY_PLAINS": 36212,
+      "SWAMP": 263,
+      "TAIGA": 18452
+    },
+    "minimumRainOnLandWarmerThan21C": 443,
+    "maximumTemperatureOnLandDrierThan300mm": 184,
+    "subtropicalDryLandSamples": 16023,
+    "longestConnectedHighMountainSpanBlocks": 49920,
+    "mountainComponentsSpanning20km": 4,
+    "metrics": {
+      "geographyMilliseconds": 77.55149999999999,
+      "climateMilliseconds": 56.170899999999996,
+      "drainageMilliseconds": 305.1076,
+      "kernelMilliseconds": 88.36436000000003,
+      "transferMilliseconds": 8.946560000000005,
+      "peakDeviceBytes": 1886344,
+      "payloadBytes": 38259360,
+      "conservativeWorkingBytes": 139207168,
+      "runoff": 1239319,
+      "outletRunoff": 1239319,
+      "lakeCells": 10627,
+      "riverCells": 28931
+    }
+  }
+]
+
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 35s
+10 actionable tasks: 7 executed, 3 up-to-date

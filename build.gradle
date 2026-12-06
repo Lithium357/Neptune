@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.11.8'
 }
 
-version = '0.3.0-hang-fix'
+version = '0.3.1-development'
 group = 'dev.neptune'
 base { archivesName = 'neptune' }
 
@@ -96,6 +96,16 @@ if (providers.gradleProperty('largeViewSmoke').isPresent()) {
             }
             if (providers.gradleProperty('asyncStreaming').isPresent()) { vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true' }
         }
+    }
+}
+if (providers.gradleProperty('referenceSmoke').isPresent()) {
+    loom.runs.configureEach {
+        if (name == 'clientGameTest') { vmArg '-Dneptune.test.referenceSmoke=true' }
+    }
+}
+if (providers.gradleProperty('habitatSmoke').isPresent()) {
+    loom.runs.configureEach {
+        if (name == 'clientGameTest') { vmArg '-Dneptune.test.habitatSmoke=true' }
     }
 }
 processResources {

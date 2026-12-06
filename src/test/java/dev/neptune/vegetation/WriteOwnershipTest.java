@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class WriteOwnershipTest {
     @Test void everyScheduleSelectsTheSameMaterialAndCoordinatePriority() {
         var writes = new java.util.ArrayList<Integer>();
-        for (int rank = 0; rank < 4; rank++) {
+        for (int rank = 0; rank < 5; rank++) {
             for (int owner = 0; owner < 9; owner++) { writes.add(rank * 9 + owner); }
         }
         var random = new java.util.Random(177);
@@ -17,8 +17,8 @@ class WriteOwnershipTest {
             for (int write : writes) {
                 if (ownership.accept(717, write / 9, write % 9)) { winner = write; }
             }
-            assertEquals(35, winner);
-            assertEquals(35, ownership.packed()[0] & 63);
+            assertEquals(44, winner);
+            assertEquals(44, ownership.packed()[0] & 63);
         }
     }
     @Test void persistedPrioritiesContinueResolvingAfterReloadWithoutSharingState() {
@@ -36,7 +36,7 @@ class WriteOwnershipTest {
         assertThrows(IllegalArgumentException.class, () -> WriteOwnership.unpack(new int[]{-1}));
         assertThrows(IllegalArgumentException.class, () -> WriteOwnership.unpack(new int[]{63}));
         assertThrows(IllegalArgumentException.class, () -> WriteOwnership.unpack(new int[]{64, 64}));
-        assertThrows(IllegalArgumentException.class, () -> new WriteOwnership().accept(0, 4, 0));
+        assertThrows(IllegalArgumentException.class, () -> new WriteOwnership().accept(0, 5, 0));
         assertThrows(IllegalArgumentException.class, () -> new WriteOwnership().accept(WriteOwnership.MAX_POSITION + 1, 0, 0));
     }
 }

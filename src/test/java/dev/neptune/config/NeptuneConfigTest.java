@@ -50,4 +50,13 @@ class NeptuneConfigTest {
         Files.writeString(path, "vegetation.maximumPlannedWrites=0\n");
         assertThrows(IllegalArgumentException.class, () -> NeptuneConfig.load(path));
     }
+    @Test
+    void undergroundReferenceCacheBudgetIsValidatedAndConfigurable() throws Exception {
+        Path path = directory.resolve("reference.properties");
+        assertEquals(8, NeptuneConfig.load(path).referenceCacheMiB());
+        Files.writeString(path, "vegetation.referenceCacheMiB=1\n");
+        assertEquals(1, NeptuneConfig.load(path).referenceCacheMiB());
+        Files.writeString(path, "vegetation.referenceCacheMiB=0\n");
+        assertThrows(IllegalArgumentException.class, () -> NeptuneConfig.load(path));
+    }
 }

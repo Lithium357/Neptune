@@ -48,10 +48,13 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 public final class NeptuneChunkGenerator extends ChunkGenerator {
-    public static final int DATA_VERSION = 3;
+    public static final int DATA_VERSION = 4;
     public static final MapCodec<NeptuneChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
         .xmap(NeptuneChunkGenerator::new, generator -> generator.biomeSource);
     private volatile CompletableFuture<NeptuneWorldRuntime> runtime;
+    private final UndergroundReferenceCache undergroundReference = new UndergroundReferenceCache();
+    public record ReferenceMetrics(long hits, long misses, long evictions, int entries, long estimatedBytes, long peakEstimatedBytes) { }
+    public ReferenceMetrics undergroundReferenceMetrics() { return undergroundReference.metrics(); }
     private volatile java.util.List<net.minecraft.world.gen.feature.util.PlacedFeatureIndexer.IndexedFeatures> vegetationIndices;
     private record StructureOrigin(net.minecraft.world.gen.structure.Structure structure, long position) { }
     private final java.util.LinkedHashMap<StructureOrigin, net.minecraft.util.math.BlockBox> structureBounds = new java.util.LinkedHashMap<>(128, 0.75f, true);
@@ -369,6 +372,18 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
     }
 
     BlockState referenceBlockState(int x, int y, int z) {
+        var terrain = referenceTerrainState(x, y, z);
+        if (y <= column(x, z).bed() - 4 && y >= getMinimumY()) {
+            return undergroundReference.sample(this, x, y, z, terrain);
+        }
+        return terrain;
+    }
+    java.util.function.IntFunction<BlockState> referenceTerrainColumn(int x, int z) {
+        var model = model(); var column = column(x, z); var surface = surface(x, z);
+        var geology = geologyAt(model, column, x, z);
+        return y -> state(model, column, surface, x, y, z, ROCKS[geology.at(x, y, z, getSeaLevel(), model.settings.seed()).ordinal()]);
+    }
+    private BlockState referenceTerrainState(int x, int y, int z) {
         if (y < getMinimumY() || y >= getMinimumY() + getWorldHeight()) { return Blocks.VOID_AIR.getDefaultState(); }
         var model = model(); var column = column(x, z); var surface = surface(x, z);
         BlockState rock = Blocks.STONE.getDefaultState();

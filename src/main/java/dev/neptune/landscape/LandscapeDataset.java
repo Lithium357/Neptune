@@ -16,7 +16,7 @@ import java.util.Arrays;
 
 /** Immutable bounded global drainage/climate lattice, independent of Minecraft chunk order. */
 public final class LandscapeDataset {
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
     private final GeographicPlan plan;
     private final int spacing;
     private final int width;

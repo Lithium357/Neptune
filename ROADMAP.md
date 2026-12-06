@@ -1,6 +1,10 @@
 # Neptune roadmap
 
-December5 compatible saving-hang repair is prioritized before further content. Chunk algorithm3 remains unchanged so TestWorld1 can reopen. The user log identifies an unavailable structure request during native vegetation planning; the repair respects generation dependency bounds and calculates absent protection boundaries without requesting those chunks. Existing-world-copy and shutdown tests are recorded in BENCHMARKS.md. This is a scoped stability checkpoint; M5/M6 and all M7–M9 work remain active.
+## Governing revision — December 5
+
+The user supplied the full world/geography/mob amendment and explicitly approved Minecraft 1.21.11. See REQUIREMENTS_UPDATE.md for all revised scope and migration gates. Historical milestone passes below apply to the tested1.21.10/4064-column intermediate engine only; they do not prove the new final cubic engine or expanded roster. Current development must stabilize/checkpoint terrain, port/verify1.21.11, implement audited independent cubes and rescaled geography, then complete all confirmed revised content and release gates. The old four-mob limit, particle-only plankton and final4064-column target are superseded. No automatic save migration is authorized. Keep the tested1.21.10 saving-fix release separate.
+
+December 5 compatible saving-hang repair is prioritized before further content. Chunk algorithm3 remains unchanged so TestWorld1 can reopen. The user log identifies an unavailable structure request during native vegetation planning; the repair respects generation dependency bounds and calculates absent protection boundaries without requesting those chunks. Existing-world-copy and shutdown tests are recorded in BENCHMARKS.md. This is a scoped stability checkpoint; M5/M6 and all M7–M9 work remain active.
 
 Authoritative scope and complete acceptance criteria: SPECIFICATION.md, section 23, including the December 4 amendment setting sea level +48 with unchanged centered vertical bounds. The user has authorized the full V1 product. All milestones and prohibitions remain in scope, and the persistent goal stays active until V1 is complete.
 

@@ -24,7 +24,7 @@ public enum LandscapeBiome {
         if (temperature < 70) {
             return rain > 400 ? TAIGA : MEADOW;
         }
-        if (temperature > 210 && rain < 300) {
+        if (temperature > 120 && rain < 300) {
             return DESERT;
         }
         if (temperature > 190 && rain < 650) {

@@ -21,6 +21,16 @@ class LandscapeTest {
     }
 
     @Test
+    void drySubtropicalClimateProducesDesertWithoutOverridingColdWetOrAlpineRegions() {
+        assertEquals(LandscapeBiome.DESERT, LandscapeBiome.classify(150, 48, 180, 250, 50));
+        assertEquals(LandscapeBiome.DESERT, LandscapeBiome.classify(150, 48, 121, 299, 50));
+        assertEquals(LandscapeBiome.PLAINS, LandscapeBiome.classify(150, 48, 120, 250, 50));
+        assertEquals(LandscapeBiome.FOREST, LandscapeBiome.classify(150, 48, 180, 1000, 50));
+        assertEquals(LandscapeBiome.MEADOW, LandscapeBiome.classify(150, 48, 50, 250, 50));
+        assertEquals(LandscapeBiome.ALPINE, LandscapeBiome.classify(1100, 48, 180, 250, 50));
+    }
+
+    @Test
     void persistedLandscapeReproducesEveryFieldAndExplorationOrder() throws Exception {
         var plan = smallPlan(1313165396);
         Path file = temporary.resolve("landscape.gz");

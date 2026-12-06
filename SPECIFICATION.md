@@ -1,5 +1,17 @@
 # NEPTUNE FOR MINECRAFT
 
+## Governing amendments — December 5, 2026
+
+The original V1.0 text below remains the baseline requirements and historical record. The user supplied the complete [world architecture, geography and mob amendment](specifications/2026-12-05-world-geography-and-mobs.txt), which is incorporated in full and supersedes conflicting baseline requirements. Confirmed requirements and accepted baselines in that file are binding; provisional numbers remain tuning inputs rather than fixed acceptance thresholds. Do not discard unmodified baseline requirements.
+
+After the attachment was reviewed, the user explicitly selected **“Explicitly change Neptune’s target to Minecraft 1.21.11.”** This later instruction supersedes every1.21.10 target in both the baseline and the attachment. Target Minecraft Java Edition exactly 1.21.11, Fabric and Java 21. Nautiluses are native in1.21.11; do not add a duplicate Neptune nautilus. Preserve the historical1.21.10 saving-fix release separately; no automatic save conversion is authorized.
+
+The final engine must independently address, generate, store, load, tick, render and unload vertical cubes, with independent horizontal/vertical render and simulation distances, sparse storage and no full-height-column prerequisite. The tested4064-block column world is an intermediate checkpoint. Final terrain targets are sea Y +48, peaks nearY+9048 and deepest seabed nearY-10952, with additional construction/geology headroom; exact engine limits and cube dimensions are delegated. Preserve the geographic implementation where practical and stabilize/checkpoint generation before undertaking the cubic engine. Audit all subsystems listed in the full amendment, version formats, preserve backups, and prove cube-order determinism, cross-cube features, persistence, bounded memory and exploration behavior. A taller vanilla column does not satisfy this requirement.
+
+The former four-mob limit and particle-only plankton requirement are superseded: implement the16 named additions (15 full mobs plus lightweight plankton entities), their confirmed mechanics, spawning and habitat rules. The full amendment also governs climate/PET calibration, volumetric water/seabed habitats, named terrestrial/mountain/ocean environments, feature variants, blizzards, deep-snow formation, claw behavior, burrows/nests, palms/buttercups/tumbleweeds, revised wreck/lighthouse/alpine structures and Iceologer lodges. Preserve the named rejections and dropped features; numerical ecology defaults remain provisional. No unapproved brainstormed biomes, coral families, whales, meerkats, cloud infrastructure or paid services are authorized.
+
+See [REQUIREMENTS_UPDATE.md](REQUIREMENTS_UPDATE.md) for the implementation gates, supersession map and exact attachment provenance. Historical passing benchmarks establish only the version and engine they actually tested; they do not prove1.21.11 or cubic compatibility.
+
 Master Project Specification — V1.0
 
 ## 1. Project Objective

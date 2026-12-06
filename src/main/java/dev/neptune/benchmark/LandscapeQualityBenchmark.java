@@ -33,11 +33,18 @@ public final class LandscapeQualityBenchmark {
                 int maximumHeight = Integer.MIN_VALUE;
                 int wetLand = 0;
                 int dryLand = 0;
+                var biomeCounts = new java.util.TreeMap<String, Integer>();
+                int minimumWarmLandRain = Integer.MAX_VALUE;
+                int maximumDryLandTemperature = Integer.MIN_VALUE;
+                int subtropicalDryLand = 0;
                 long runoff = 0;
                 for (int cell = 0; cell < count; cell++) {
                     int receiver = dataset.value(LandscapeField.RECEIVER, cell);
                     int elevation = dataset.value(LandscapeField.BASE_ELEVATION, cell) + dataset.value(LandscapeField.THERMAL_DELTA, cell);
                     int rain = dataset.value(LandscapeField.PRECIPITATION, cell);
+                    int temperature = dataset.value(LandscapeField.TEMPERATURE, cell);
+                    var biome = dev.neptune.landscape.LandscapeBiome.values()[dataset.value(LandscapeField.BIOME, cell)];
+                    biomeCounts.merge(biome.name(), 1, Integer::sum);
                     maximumHeight = Math.max(maximumHeight, elevation);
                     if (rain < 30 || rain > 5000 || dataset.value(LandscapeField.SPILL_HEIGHT, cell) < elevation) {
                         throw new IllegalStateException("Invalid climate/spill height");
@@ -46,6 +53,10 @@ public final class LandscapeQualityBenchmark {
                         runoff += Math.max(1, rain / 100);
                         if (rain > 1000) { wetLand++; }
                         if (rain < 400) { dryLand++; }
+                        if (temperature > 210) { minimumWarmLandRain = Math.min(minimumWarmLandRain, rain); }
+                        if (rain < 300) { maximumDryLandTemperature = Math.max(maximumDryLandTemperature, temperature); }
+                        if (temperature > 120 && rain < 400 && elevation < plan.settings().seaLevel() + 900
+                            && dataset.value(LandscapeField.ROUGHNESS, cell) < 400) { subtropicalDryLand++; }
                     }
                     if (receiver >= 0) {
                         if (Math.abs(receiver % dataset.width() - cell % dataset.width()) > 1
@@ -116,6 +127,11 @@ public final class LandscapeQualityBenchmark {
                 if (longestMountainSpan < 20000 || maximumHeight < plan.settings().seaLevel() + 1850) {
                     throw new IllegalStateException("Mountain belts lack required scale/height on benchmark seed");
                 }
+                for (var habitat : new String[]{"DESERT", "JUNGLE", "TAIGA", "DEEP_OCEAN"}) {
+                    if (biomeCounts.getOrDefault(habitat, 0) < 100) {
+                        throw new IllegalStateException("Required habitat lacks coverage on benchmark seed: " + habitat);
+                    }
+                }
                 var report = new LinkedHashMap<String, Object>();
                 report.put("seed", seed);
                 report.put("fingerprint", plan.fingerprint());
@@ -124,6 +140,10 @@ public final class LandscapeQualityBenchmark {
                 report.put("maximumAboveSea", maximumHeight - plan.settings().seaLevel());
                 report.put("wetLandSamplesOver1000mm", wetLand);
                 report.put("dryLandSamplesUnder400mm", dryLand);
+                report.put("biomeCounts", biomeCounts);
+                report.put("minimumRainOnLandWarmerThan21C", minimumWarmLandRain == Integer.MAX_VALUE ? null : minimumWarmLandRain);
+                report.put("maximumTemperatureOnLandDrierThan300mm", maximumDryLandTemperature == Integer.MIN_VALUE ? null : maximumDryLandTemperature);
+                report.put("subtropicalDryLandSamples", subtropicalDryLand);
                 report.put("longestConnectedHighMountainSpanBlocks", longestMountainSpan);
                 report.put("mountainComponentsSpanning20km", majorMountainComponents);
                 report.put("metrics", dataset.metrics());

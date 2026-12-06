@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.climate.ClimateTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T01:23:58.059Z" hostname="MASONTURLINGTON" time="0.011">
+  <properties/>
+  <testcase name="latitudeCoolsPolesAndRowBatchingPreservesTransport()" classname="dev.neptune.climate.ClimateTest" time="0.004"/>
+  <testcase name="windRegimesBlendAcrossLatitudesWithoutAbruptRainfallBoundary()" classname="dev.neptune.climate.ClimateTest" time="0.001"/>
+  <testcase name="prevailingWindCreatesWindwardRainAndLeewardShadow()" classname="dev.neptune.climate.ClimateTest" time="0.001"/>
+  <testcase name="unsupportedClimateDispatchRetriesActualClimateOnCpu()" classname="dev.neptune.climate.ClimateTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
