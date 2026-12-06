@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.landscape.LandscapeTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T00:56:54.160Z" hostname="MASONTURLINGTON" time="0.542">
+  <properties/>
+  <testcase name="persistedLandscapeReproducesEveryFieldAndExplorationOrder()" classname="dev.neptune.landscape.LandscapeTest" time="0.163"/>
+  <testcase name="fineRefinementRespectsPrimaryAndDebugProfileBounds()" classname="dev.neptune.landscape.LandscapeTest" time="0.002"/>
+  <testcase name="unbudgetedWorldScaleFineGridFailsBeforeAllocation()" classname="dev.neptune.landscape.LandscapeTest" time="0.363"/>
+  <testcase name="dryLakeBankRetainsFillDatumWhenErosionSubmergesIt()" classname="dev.neptune.landscape.LandscapeTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

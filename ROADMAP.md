@@ -1,5 +1,7 @@
 # Neptune roadmap
 
+December5 compatible saving-hang repair is prioritized before further content. Chunk algorithm3 remains unchanged so TestWorld1 can reopen. The user log identifies an unavailable structure request during native vegetation planning; the repair respects generation dependency bounds and calculates absent protection boundaries without requesting those chunks. Existing-world-copy and shutdown tests are recorded in BENCHMARKS.md. This is a scoped stability checkpoint; M5/M6 and all M7–M9 work remain active.
+
 Authoritative scope and complete acceptance criteria: SPECIFICATION.md, section 23, including the December 4 amendment setting sea level +48 with unchanged centered vertical bounds. The user has authorized the full V1 product. All milestones and prohibitions remain in scope, and the persistent goal stays active until V1 is complete.
 
 ## Milestone 0 — complete on the tested Windows/RDNA3 environment
@@ -89,3 +91,5 @@ A new engine-level forward/reverse exploration test confirms a vegetation/surfac
 ## Native vegetation determinism checkpoint
 
 The recorded forest failure is corrected on the tested seed/region. Forward and reverse 5x5 requests now produce identical hashes across nine full-height inner chunks (9363456 states per world) and362 natural log blocks. An interrupted variant saves after12 requests, reloads23chunks with exact packed overlap priorities, finishes generation and matches uninterrupted reverse order; plant support checks pass. Native placed features and configured generators remain in use; vegetation is not removed or clipped at chunk edges. New chunk algorithm3 isolates this incompatible placement revision. Normal full-height/surface/resource/save/reload and packaged entrypoint regressions pass. M6 remains in progress: other seeds/biomes, native feature/cave/structure interactions, entity/block-entity lifecycle, ore statistics and exploration performance still need acceptance evidence. M5 morphology and all M7–M9 scope remain active.
+
+Compatible saving-hang checkpoint verified: build/71unit tests, packaged startup to unaccepted EULA, copied TestWorld1 hold/save/close with eight native protection masks, standard full-height/geographic regression and interrupted forest-order regression pass. Replacement is releases/saving-fix/neptune-0.3.0-development-all-in-one.jar. Full V1 and later acceptance gates remain active; performance catch-up warnings are documented.

@@ -1,0 +1,18 @@
+{
+  "version": "0.3.0-hang-fix",
+  "minecraft": "1.21.10",
+  "chunkAlgorithm": 3,
+  "settingsFormat": 2,
+  "artifact": "releases/saving-fix/neptune-0.3.0-development-all-in-one.jar",
+  "bytes": 4133622,
+  "sha256": "8661a2cd61fb58555008f07546892ef4b9fa13e09a2319228ac2c1d6bbc336bf",
+  "nestedDependencyJars": 5,
+  "testClasses": 0,
+  "unitTests": 71,
+  "unitFailures": 0,
+  "unitErrors": 0,
+  "copiedSaveTest": "PASS",
+  "nativeStructureMasksCompared": 8,
+  "normalClientRegression": "PASS",
+  "interruptedForestOrderRegression": "PASS"
+}

@@ -1,6 +1,7 @@
 package dev.neptune.world;
 
 import dev.neptune.vegetation.WriteOwnership;
+import dev.neptune.mixin.RegionContextAccess;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.Blocks;
@@ -32,14 +33,34 @@ final class VegetationPlanWorld extends ChunkRegion {
     private final Random random;
     private final java.util.Set<net.minecraft.util.math.BlockBox> structures = new java.util.HashSet<>();
 
-    VegetationPlanWorld(ChunkRegion source, NeptuneChunkGenerator generator, Chunk center, net.minecraft.world.gen.StructureAccessor accessor) {
-        super(source.toServerWorld(), null, null, center);
+    VegetationPlanWorld(ChunkRegion source, NeptuneChunkGenerator generator, Chunk center) {
+        super(source.toServerWorld(), ((RegionContextAccess) source).neptune$getChunks(),
+            ((RegionContextAccess) source).neptune$getGenerationStep(), center);
         this.source = source; this.generator = generator;
         random = Random.create(source.getSeed() ^ center.getPos().toLong());
         for (int dz = -1; dz <= 1; dz++) {
             for (int dx = -1; dx <= 1; dx++) {
-                accessor.getStructureStarts(new ChunkPos(center.getPos().x + dx, center.getPos().z + dz), ignored -> true)
-                    .forEach(start -> structures.add(start.getBoundingBox()));
+                var target = source.getChunk(center.getPos().x + dx, center.getPos().z + dz);
+                target.getStructureReferences().forEach((structure, references) -> {
+                    for (long reference : references) {
+                        var origin = new ChunkPos(reference);
+                        var context = (RegionContextAccess) source;
+                        var dependencies = context.neptune$getGenerationStep().directDependencies();
+                        int distance = center.getPos().getChebyshevDistance(origin.x, origin.z);
+                        Chunk startChunk = null;
+                        if (context.neptune$getChunks().isWithinBounds(origin.x, origin.z)
+                            && distance < dependencies.size()
+                            && ChunkStatus.STRUCTURE_STARTS.isAtMost(dependencies.get(distance))) {
+                            startChunk = context.neptune$getChunks().get(origin.x, origin.z).getUncheckedOrNull(ChunkStatus.STRUCTURE_STARTS);
+                        }
+                        if (startChunk != null) {
+                            var start = startChunk.getStructureStart(structure);
+                            if (start != null && start.hasChildren()) { structures.add(NeptuneChunkGenerator.structureProtectionBounds(start, source)); }
+                        } else {
+                            structures.add(generator.structureBounds(source.toServerWorld(), structure, origin));
+                        }
+                    }
+                });
             }
         }
     }

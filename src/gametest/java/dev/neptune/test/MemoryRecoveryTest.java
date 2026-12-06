@@ -78,7 +78,7 @@ public final class MemoryRecoveryTest implements FabricClientGameTest {
             : "MEMORY COPY RECOVERY PASS: copied existing world, 2 GiB heap, original generation version, save and preference restoration");
     }
 
-    private static void copyWorkspaceSnapshot(java.nio.file.Path source, java.nio.file.Path destination) {
+    static void copyWorkspaceSnapshot(java.nio.file.Path source, java.nio.file.Path destination) {
         try {
             var project = java.nio.file.Path.of(System.getProperty("neptune.test.project")).toRealPath();
             var allowedSource = project.getParent().getParent().resolve("work").toRealPath();
@@ -86,7 +86,8 @@ public final class MemoryRecoveryTest implements FabricClientGameTest {
             var from = source.toRealPath(); var to = destination.toRealPath();
             require(from.startsWith(allowedSource), "Crash reproduction source must be a workspace copy");
             require(to.startsWith(allowedTarget) && !to.equals(allowedTarget)
-                && to.getFileName().toString().startsWith("Neptune User Memory Recovery"), "Only the generated test world may be replaced");
+                && (to.getFileName().toString().startsWith("Neptune User Memory Recovery")
+                    || to.getFileName().toString().startsWith("Neptune Saving Hang Reproduction")), "Only the generated test world may be replaced");
             try (var paths = java.nio.file.Files.walk(to)) {
                 for (var path : paths.sorted(java.util.Comparator.reverseOrder()).toList()) {
                     if (!path.equals(to)) { java.nio.file.Files.delete(path); }

@@ -53,6 +53,43 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
         .xmap(NeptuneChunkGenerator::new, generator -> generator.biomeSource);
     private volatile CompletableFuture<NeptuneWorldRuntime> runtime;
     private volatile java.util.List<net.minecraft.world.gen.feature.util.PlacedFeatureIndexer.IndexedFeatures> vegetationIndices;
+    private record StructureOrigin(net.minecraft.world.gen.structure.Structure structure, long position) { }
+    private final java.util.LinkedHashMap<StructureOrigin, net.minecraft.util.math.BlockBox> structureBounds = new java.util.LinkedHashMap<>(128, 0.75f, true);
+    private final java.util.concurrent.atomic.LongAdder reconstructedStructureBounds = new java.util.concurrent.atomic.LongAdder();
+
+    public long reconstructedStructureBounds() { return reconstructedStructureBounds.sum(); }
+
+    public synchronized net.minecraft.util.math.BlockBox structureBounds(net.minecraft.server.world.ServerWorld world, net.minecraft.world.gen.structure.Structure structure, ChunkPos origin) {
+        var key = new StructureOrigin(structure, origin.toLong());
+        var existing = structureBounds.get(key);
+        if (existing != null) { return existing; }
+        var registry = world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE);
+        var start = structure.createStructureStart(registry.getEntry(structure), world.getRegistryKey(), world.getRegistryManager(),
+            this, getBiomeSource(), world.getChunkManager().getNoiseConfig(), world.getStructureTemplateManager(), world.getSeed(),
+            origin, 0, world, structure.getValidBiomes()::contains);
+        if (!start.hasChildren()) { throw new IllegalStateException("Unable to reconstruct referenced structure bounds at " + origin); }
+        var bounds = structureProtectionBounds(start, world);
+        structureBounds.put(key, bounds);
+        if (structureBounds.size() > 128) { structureBounds.remove(structureBounds.keySet().iterator().next()); }
+        reconstructedStructureBounds.increment();
+        return bounds;
+    }
+
+    public static net.minecraft.util.math.BlockBox structureProtectionBounds(net.minecraft.structure.StructureStart start, HeightLimitView height) {
+        var bounds = start.getBoundingBox();
+        boolean shiftsDuringPlacement = start.getChildren().stream().anyMatch(piece ->
+            piece instanceof net.minecraft.structure.ShiftableStructurePiece
+                || piece instanceof net.minecraft.structure.ShipwreckGenerator.Piece
+                || piece instanceof net.minecraft.structure.OceanRuinGenerator.Piece
+                || piece instanceof net.minecraft.structure.BuriedTreasureGenerator.Piece
+                || piece instanceof net.minecraft.structure.IglooGenerator.Piece);
+        if (shiftsDuringPlacement) {
+            return new net.minecraft.util.math.BlockBox(bounds.getMinX(), height.getBottomY(), bounds.getMinZ(),
+                bounds.getMaxX(), height.getTopYInclusive(), bounds.getMaxZ());
+        }
+        return new net.minecraft.util.math.BlockBox(bounds.getMinX(), bounds.getMinY(), bounds.getMinZ(),
+            bounds.getMaxX(), bounds.getMaxY(), bounds.getMaxZ());
+    }
     private final java.util.concurrent.atomic.LongAdder assembledChunks = new java.util.concurrent.atomic.LongAdder();
     private final java.util.concurrent.atomic.LongAdder geologyVoxels = new java.util.concurrent.atomic.LongAdder();
     private final java.util.concurrent.atomic.LongAdder visitedVoxels = new java.util.concurrent.atomic.LongAdder();
@@ -320,7 +357,7 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
                 features.get(stage).forEach(entry -> selected.add(indexed.indexMapping().applyAsInt(entry.value())));
             }
         }
-        var plan = new VegetationPlanWorld(region, this, chunk, structures);
+        var plan = new VegetationPlanWorld(region, this, chunk);
         var random = new ChunkRandom(new net.minecraft.util.math.random.Xoroshiro128PlusPlusRandom(world.getSeed()));
         var origin = owner.getStartPos().withY(getMinimumY());
         long seed = random.setPopulationSeed(world.getSeed(), origin.getX(), origin.getZ());

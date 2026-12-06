@@ -1,5 +1,15 @@
 # Neptune architecture
 
+## Structure references during vegetation planning
+
+Minecraft 1.21.10 supplies a bounded chunk generation context with a status promise at each distance. A neighbor's structure references can point beyond that context. Calling StructureAccessor.getStructureStarts for every neighbor follows those references and can throw `Requested chunk unavailable during world generation`; the user's launcher log confirmed this path in algorithm3.
+
+The compatible 0.3.0-hang-fix reads neighbor reference IDs directly, checks both context bounds and promised STRUCTURE_STARTS status, and reads only already available holders. For an unavailable origin it uses the exact pinned native Structure.createStructureStart with the saved seed, structure registry entry, original chunk coordinate, biome predicate, generator and world height to recover its protection box. This calculation does not request a world chunk, place pieces, or retain generated starts. Only 128 bounding boxes are retained in an access-ordered cache. A failed reconstruction is explicit; no reference is silently dropped and no entire chunk is cleared of vegetation. The private vegetation region also receives the real context instead of null dependency fields.
+
+Native scattered temples/huts, wrecks, ocean ruins, buried treasure and igloos can move vertically during piece placement. A copied-world comparison caught this for a jungle temple at chunk[-681,1102]: its saved base was190, while its initial layout starts elsewhere. For these explicitly identified movable piece classes the protection mask spans the world's height over the native horizontal footprint. Both cached native starts and reconstructed starts use the same mask. Fixed structures retain their bounded3D boxes; underground mineshafts do not suppress an entire column. This keeps the mask independent of placement/reload timing and avoids growing a tree through a relocated structure. It can omit vegetation above a movable structure's footprint; this conservative behavior is intentional and documented.
+
+The chunk/settings algorithms remain3/2. Existing algorithm3 worlds can reopen. This compatibility repair can change newly generated vegetation near those structure footprints; it does not rewrite existing chunks or alter geography. Integration checks compare reconstructed protection masks against actual saved native starts, including shifted structures. Wider structure and exploration coverage remains necessary.
+
 Current Minecraft integration: normal new worlds now use NeptuneChunkGenerator and NeptuneBiomeSource. M5 surface-feature work and full M6 acceptance remain open; the first terrain build does not complete V1.
 
 SPECIFICATION.md is authoritative, including sea level +48 and the unchanged centered 4064-block vertical span. M0–M4 implement the tested engine foundation and independent geographic pipeline. Glaciers/content, geographic Minecraft chunk integration, aquatic mobs, structures, atmosphere and release profiling remain M5–M9. The existing flat technical preset is diagnostic.

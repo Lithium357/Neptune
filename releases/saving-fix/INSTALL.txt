@@ -1,0 +1,13 @@
+Neptune 0.3.0 compatible saving-game hang fix
+Minecraft Java 1.21.10 / Fabric Loader 0.20.1 / Java 21
+
+Close Minecraft. Replace the old neptune-0.3.0-development-all-in-one.jar in your mods folder with the file in this folder. Keep only ONE Neptune JAR installed.
+Fabric API and the required Java compute/native libraries are included. Loader, Java and the GPU driver remain launcher/system prerequisites.
+
+Internal version:0.3.0-hang-fix. Chunk algorithm:3. World settings format:2.
+Existing 0.3.0 worlds, including TestWorld1, can reopen without a reset. This does not convert older algorithm 1/2 saves.
+Sea level+48; vertical bounds-2032 through+2031; full 4064-block profile unchanged.
+
+The original 0.3.0 could request an unavailable structure chunk while planning vegetation. That generation exception can leave the client hanging during shutdown on Saving game. More heap does not fix the invalid request. This build respects available generation dependencies and recovers the required protection bounds without loading unavailable chunks.
+
+A 24 GiB Java heap is a maximum heap, not a limit on Minecraft's total RAM or the computer's total RAM. Java native allocations, graphics and Windows require additional memory. The copied-save stress test uses 16 GiB heap, actual render 16/simulation 8; no launcher settings were changed. Smooth exploration,20 TPS and 60 FPS are still unverified. This remains a development build, not finished V 1; see BENCHMARKS.md and KNOWN_ISSUES.md.
