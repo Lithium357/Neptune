@@ -32,6 +32,12 @@ import java.util.function.LongFunction;
 
 /** Owning-server-thread control with bounded background encoding and application receipts. */
 public final class ServerCubeStreams {
+    public static final class CapacityException extends IOException {
+        public CapacityException(String message) { super(message); }
+    }
+    public static final class LifecycleException extends IOException {
+        public LifecycleException(String message) { super(message); }
+    }
     private record Connection(CubeReadyPayload ready) { }
     private static final class Charge {
         private final long bytes;
@@ -73,9 +79,16 @@ public final class ServerCubeStreams {
         PayloadTypeRegistry.playC2S().register(CubeReadyPayload.ID, CubeReadyPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CubeReceiptPayload.ID, CubeReceiptPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(CubeReadyPayload.ID, (payload, context) -> {
-            if (payload.protocol() == CubeStreamPayload.PROTOCOL) { connections.put(context.player(), new Connection(payload)); }
+            if (payload.protocol() == CubeStreamPayload.PROTOCOL) {
+                var previous = connections.get(context.player());
+                var current = sessions.get(context.player());
+                if (current != null && previous != null && !previous.ready().equals(payload)) {
+                    current.fail(new IOException("Client changed cube capabilities during an active session"));
+                }
+                connections.put(context.player(), new Connection(payload));
+            }
             else {
-                drop(context.player(), "Cube stream protocol mismatch");
+                drop(context.player(), new IOException("Cube stream protocol mismatch"));
                 NeptuneMod.LOGGER.warn("Cube stream protocol mismatch: client={}, server={}", payload.protocol(), CubeStreamPayload.PROTOCOL);
             }
         });
@@ -113,7 +126,7 @@ public final class ServerCubeStreams {
                 task -> { var thread = new Thread(task, "neptune-cube-encode"); thread.setDaemon(true); return thread; }, new ThreadPoolExecutor.AbortPolicy());
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            for (var session : java.util.List.copyOf(sessions.values())) { session.fail(new IOException("Cube stream server stopped")); }
+            for (var session : java.util.List.copyOf(sessions.values())) { session.fail(new LifecycleException("Cube stream server stopped")); }
             connections.clear();
             if (encoder != null) {
                 for (var task : encoder.shutdownNow()) { ((EncodeTask) task).cancel(); }
@@ -124,9 +137,12 @@ public final class ServerCubeStreams {
         });
     }
     private static void drop(ServerPlayerEntity player, String reason) {
+        drop(player, new LifecycleException(reason));
+    }
+    private static void drop(ServerPlayerEntity player, Throwable reason) {
         connections.remove(player);
         var session = sessions.get(player);
-        if (session != null) { session.fail(new IOException(reason)); }
+        if (session != null) { session.fail(reason); }
     }
     public static boolean ready(ServerPlayerEntity player) {
         return connections.containsKey(player) && ServerPlayNetworking.canSend(player, CubeStreamPayload.ID);
@@ -139,7 +155,7 @@ public final class ServerCubeStreams {
         }
         if (!ready(player) || encoder == null || encoder.isShutdown()) { throw new IllegalStateException("Client has not negotiated cube stream support"); }
         var old = sessions.get(player);
-        if (old != null) { old.fail(new IOException("Cube stream replaced by a new session")); }
+        if (old != null) { old.fail(new LifecycleException("Cube stream replaced by a new session")); }
         long id = identifiers.incrementAndGet();
         if (id <= 0) { throw new IllegalStateException("Cube stream session IDs exhausted"); }
         var session = new Session(server, player, dimension, definition, id);
@@ -252,11 +268,21 @@ public final class ServerCubeStreams {
         private long nextSequence;
         private volatile boolean closed;
         private boolean ending;
+        private Throwable failure;
         private Session(MinecraftServer server, ServerPlayerEntity player, Identifier dimension, CubeWorldDefinition definition, long id) {
             this.server = server; this.player = player; this.dimension = dimension; this.definition = definition; this.id = id;
         }
         public long id() { return id; }
         public CompletableFuture<Void> opened() { return opened; }
+        public ServerPlayerEntity player() { requireThread(server); return player; }
+        public CubeReadyPayload clientCapabilities() {
+            requireThread(server);
+            var connection = connections.get(player);
+            if (connection == null) { throw new IllegalStateException("Cube stream connection is no longer ready"); }
+            return connection.ready();
+        }
+        public java.util.Optional<Throwable> failure() { requireThread(server); return java.util.Optional.ofNullable(failure); }
+        public void abort(Throwable reason) { fail(java.util.Objects.requireNonNull(reason)); }
         public CompletableFuture<Void> send(NativeCubeSnapshot snapshot, PalettesFactory palettes) {
             requireThread(server);
             if (!definition.contains(snapshot.position())) { throw new IllegalArgumentException("Streamed cube is outside session bounds"); }
@@ -284,7 +310,7 @@ public final class ServerCubeStreams {
             if (connection == null) { return CompletableFuture.failedFuture(new IOException("Cube stream connection is not ready")); }
             if (pending.size() >= Math.min(limits.maximumInFlight(), connection.ready().maximumPendingMessages())
                 || charge > limits.maximumPendingBytes() - pendingBytes.get()) {
-                return CompletableFuture.failedFuture(new IOException("Cube stream outstanding delivery budget is full"));
+                return CompletableFuture.failedFuture(new CapacityException("Cube stream outstanding delivery budget is full"));
             }
             long sequence = initialSequence == 0 ? 0 : nextSequence;
             if (sequence == Long.MAX_VALUE) { return CompletableFuture.failedFuture(new IOException("Cube stream sequence exhausted")); }
@@ -298,6 +324,10 @@ public final class ServerCubeStreams {
                 encoder.execute(task);
             } catch (RuntimeException rejected) {
                 pending.remove(sequence); task.cancel(); delivery.charge.releaseDelivery();
+                if (rejected instanceof java.util.concurrent.RejectedExecutionException && !encoder.isShutdown()) {
+                    var capacity = new CapacityException("Cube encoder queue is full"); capacity.initCause(rejected);
+                    return CompletableFuture.failedFuture(capacity);
+                }
                 return CompletableFuture.failedFuture(rejected);
             }
             nextSequence = sequence + 1;
@@ -320,6 +350,7 @@ public final class ServerCubeStreams {
         private void fail(Throwable reason) {
             requireThread(server);
             if (closed) { return; }
+            failure = reason;
             closed = true;
             sessions.remove(player, this);
             var abandoned = java.util.List.copyOf(pending.values()); pending.clear();

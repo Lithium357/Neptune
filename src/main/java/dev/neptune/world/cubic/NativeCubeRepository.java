@@ -67,6 +67,7 @@ public final class NativeCubeRepository implements AutoCloseable {
         } catch (RuntimeException failure) { store.close(); throw failure; }
     }
     public CompletableFuture<CubeResidency.Lease<NativeCubeSnapshot>> acquire(CubePosition position) { return residency.acquire(position); }
+    public CubeWorldDefinition definition() { return definition; }
     public CompletableFuture<NativeCubeSnapshot> setBlock(CubeResidency.Lease<NativeCubeSnapshot> lease, BlockPos position, BlockState state) {
         if (!definition.containsBlock(position.getX(), position.getY(), position.getZ())
             || !lease.position().equals(CubePosition.fromBlock(position.getX(), position.getY(), position.getZ()))) {

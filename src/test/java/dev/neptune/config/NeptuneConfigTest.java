@@ -65,6 +65,8 @@ class NeptuneConfigTest {
         Path path = directory.resolve("streams.properties");
         assertEquals(dev.neptune.network.cubic.CubeStreamLimits.defaults(), NeptuneConfig.load(path).cubeStreams());
         assertTrue(Files.readString(path).contains("cubes.stream.residentBytes=134217728"));
+        assertEquals(CubeInterestSettings.defaults(), NeptuneConfig.load(path).cubeInterest());
+        assertTrue(Files.readString(path).contains("cubes.interest.verticalDistance=2"));
         Files.writeString(path, "cubes.stream.maximumResidentCubes=4096\ncubes.stream.residentBytes=8388608\n");
         assertEquals(4096, NeptuneConfig.load(path).cubeStreams().maximumResidentCubes());
         assertEquals(8388608, NeptuneConfig.load(path).cubeStreams().maximumResidentBytes());

@@ -10,7 +10,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites, int referenceCacheMiB, CubeStreamLimits cubeStreams) {
+public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites, int referenceCacheMiB, CubeStreamLimits cubeStreams, CubeInterestSettings cubeInterest) {
+    public NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites, int referenceCacheMiB, CubeStreamLimits cubeStreams) {
+        this(compute, generation, regional, surface, clientMemory, maximumVegetationWrites, referenceCacheMiB, cubeStreams, CubeInterestSettings.defaults());
+    }
     public NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites, int referenceCacheMiB) {
         this(compute, generation, regional, surface, clientMemory, maximumVegetationWrites, referenceCacheMiB, CubeStreamLimits.defaults());
     }
@@ -19,6 +22,7 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
     }
     public NeptuneConfig {
         java.util.Objects.requireNonNull(cubeStreams);
+        java.util.Objects.requireNonNull(cubeInterest);
         if (Math.addExact(cubeStreams.maximumResidentBytes(), cubeStreams.maximumPendingBytes()) > generation.systemBudgetMiB() * 1048576L) {
             throw new IllegalArgumentException("Cube stream caches exceed the configured system memory budget");
         }
@@ -78,6 +82,7 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
             SurfaceSettings.defaults().write(properties);
             ClientMemorySettings.defaults().write(properties);
             CubeStreamLimits.defaults().write(properties);
+            CubeInterestSettings.defaults().write(properties);
             properties.setProperty("vegetation.maximumPlannedWrites", "65536");
             properties.setProperty("vegetation.referenceCacheMiB", "8");
             try (var writer = Files.newBufferedWriter(file)) {
@@ -89,6 +94,6 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
             Math.multiplyExact(Long.parseLong(properties.getProperty("compute.memoryBudgetMiB", "64")), 1024 * 1024)),
             GenerationSettings.fromProperties(properties, 0), RegionalSettings.fromProperties(properties), SurfaceSettings.fromProperties(properties), ClientMemorySettings.fromProperties(properties),
             Integer.parseInt(properties.getProperty("vegetation.maximumPlannedWrites", "65536")),
-            Integer.parseInt(properties.getProperty("vegetation.referenceCacheMiB", "8")), CubeStreamLimits.fromProperties(properties));
+            Integer.parseInt(properties.getProperty("vegetation.referenceCacheMiB", "8")), CubeStreamLimits.fromProperties(properties), CubeInterestSettings.fromProperties(properties));
     }
 }
