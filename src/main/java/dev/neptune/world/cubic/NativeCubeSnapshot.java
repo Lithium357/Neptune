@@ -54,6 +54,9 @@ public final class NativeCubeSnapshot {
 
     public ChunkSection copySection() { return section.copy(); }
 
+    /** Conservative cache charge derived from native palette/storage size, not measured JVM heap. */
+    public long estimatedResidentBytes() { return Math.addExact(4096L, Math.multiplyExact(16L, section.getPacketSize())); }
+
     public byte[] encode(PalettesFactory palettes) throws IOException {
         Objects.requireNonNull(palettes, "Native palettes");
         var saved = new Saved(FORMAT, position.x(), position.y(), position.z(),

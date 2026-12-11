@@ -22,8 +22,13 @@ public final class CubeStorageGameTest implements FabricClientGameTest {
             creator.setWorldType(creator.getNormalWorldTypes().stream().filter(type -> type.preset().getKey().orElseThrow()
                 .getValue().equals(Identifier.of("neptune", "technical_foundation"))).findFirst().orElseThrow());
         }).create()) {
-            game.getServer().runOnServer(server -> CubeStorageChecks.verify(server.getOverworld(),
-                Path.of(System.getProperty("neptune.test.project"), "build", "cube-storage-diagnostics")));
+            game.getServer().runOnServer(server -> {
+                var output = Path.of(System.getProperty("neptune.test.project"), "build", "cube-storage-diagnostics");
+                var palettes = net.minecraft.world.chunk.PalettesFactory.fromRegistryManager(server.getOverworld().getRegistryManager());
+                CubeStorageChecks.verify(server.getOverworld(), output);
+                CubeViewChecks.verify(palettes);
+                CubeRepositoryChecks.verify(palettes, output);
+            });
         }
     }
 }
