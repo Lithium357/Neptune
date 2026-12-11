@@ -1,0 +1,9 @@
+x=27560 z=44456 sample=Sample[elevation=856, waterLevel=-2147483648, temperature=68, precipitation=636, accumulation=0, roughness=329, biome=TAIGA, potentialWaterLevel=-2147483648] bed=856 ice=-2147483648
+x=27576 z=44456 sample=Sample[elevation=862, waterLevel=-2147483648, temperature=67, precipitation=633, accumulation=0, roughness=327, biome=TAIGA, potentialWaterLevel=-2147483648] bed=862 ice=-2147483648
+x=27592 z=44456 sample=Sample[elevation=869, waterLevel=-2147483648, temperature=67, precipitation=629, accumulation=0, roughness=327, biome=TAIGA, potentialWaterLevel=-2147483648] bed=869 ice=-2147483648
+x=27560 z=44472 sample=Sample[elevation=863, waterLevel=-2147483648, temperature=67, precipitation=634, accumulation=0, roughness=320, biome=TAIGA, potentialWaterLevel=-2147483648] bed=863 ice=-2147483648
+x=27576 z=44472 sample=Sample[elevation=869, waterLevel=-2147483648, temperature=67, precipitation=631, accumulation=0, roughness=318, biome=TAIGA, potentialWaterLevel=-2147483648] bed=869 ice=-2147483648
+x=27592 z=44472 sample=Sample[elevation=877, waterLevel=-2147483648, temperature=66, precipitation=627, accumulation=0, roughness=318, biome=TAIGA, potentialWaterLevel=-2147483648] bed=877 ice=-2147483648
+x=27560 z=44488 sample=Sample[elevation=873, waterLevel=-2147483648, temperature=67, precipitation=620, accumulation=0, roughness=313, biome=TAIGA, potentialWaterLevel=-2147483648] bed=873 ice=-2147483648
+x=27576 z=44488 sample=Sample[elevation=880, waterLevel=-2147483648, temperature=67, precipitation=617, accumulation=0, roughness=310, biome=TAIGA, potentialWaterLevel=-2147483648] bed=880 ice=-2147483648
+x=27592 z=44488 sample=Sample[elevation=891, waterLevel=-2147483648, temperature=66, precipitation=614, accumulation=0, roughness=310, biome=TAIGA, potentialWaterLevel=-2147483648] bed=891 ice=-2147483648

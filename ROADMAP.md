@@ -1,5 +1,8 @@
 # Neptune roadmap
 
+Tested stabilization checkpoint: source0.4.1/chunk9 retains atomic two-block native plant proposals, repairs jungle vine connectivity and samples actual canopy skylight. Build/86 unit tests and expanded native lighting at Y2031 before/after disk reload pass. The full four-habitat opposite-order gate passes for its named seed/fixtures; interrupted candidate save/reload also passes for24 chunks/7952 proposals, followed by exact resumed/reverse equality. Keep the released0.4.0 checkpoint immutable and preserve all later cube/content requirements.
+
+
 ## Governing revision — December 5
 
 The user supplied the full world/geography/mob amendment and explicitly approved Minecraft 1.21.11. See REQUIREMENTS_UPDATE.md for all revised scope and migration gates. Historical milestone passes below apply to the tested1.21.10/4064-column intermediate engine only; they do not prove the new final cubic engine or expanded roster. Current development must stabilize/checkpoint terrain, port/verify1.21.11, implement audited independent cubes and rescaled geography, then complete all confirmed revised content and release gates. The old four-mob limit, particle-only plankton and final4064-column target are superseded. No automatic save migration is authorized. Keep the tested1.21.10 saving-fix release separate.
@@ -106,3 +109,5 @@ Current intermediate engine uses geography algorithm11, landscape4 and chunk8/se
 
 
 The1.21.11 intermediate-column M0 checks are revalidated by the actual client runtime: ten codec boundaries, extreme block/entity/fluid/network/save/reload and native nautilus presence pass. Focused terrain/native-structure and full normal-world regressions pass; five natural surface features have current-version recorded sites and disk reload checks. The0.4.0 development checkpoint is packaged as one JAR with dependencies under releases/1.21.11. M5/M6 and all revised cube/content/performance gates stay open. Next stabilization gate is the broader jungle/desert/taiga/deep-ocean opposite-order/support test; its earlier failing vine evidence is retained.
+
+December11:0.4.1 stabilization artifact is published with its exact hash and measured evidence.92 unit tests, four habitat opposite-order/support/catalog gates, interrupted disk persistence/resume, native structures/coasts/client updates and packaged entrypoint smoke pass. This checkpoint does not complete fullM5/M6, cubic migration or any revised later milestone. Continue the full approved specification.

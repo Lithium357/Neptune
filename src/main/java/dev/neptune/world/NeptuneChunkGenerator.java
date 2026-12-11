@@ -48,7 +48,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 public final class NeptuneChunkGenerator extends ChunkGenerator {
-    public static final int DATA_VERSION = 8;
+    public static final int DATA_VERSION = 9;
     public static final MapCodec<NeptuneChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
         .xmap(NeptuneChunkGenerator::new, generator -> generator.biomeSource);
     private volatile CompletableFuture<NeptuneWorldRuntime> runtime;
@@ -375,6 +375,7 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
         long seed = random.setPopulationSeed(world.getSeed(), origin.getX(), origin.getZ());
         for (int index : selected) {
             random.setDecoratorSeed(seed, index, stage);
+            plan.beginFeature(indexed.features().get(index));
             indexed.features().get(index).generate(plan, this, random, origin);
         }
         plan.commit();

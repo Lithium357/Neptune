@@ -8,9 +8,13 @@ M0â€“M4 passed their documented historical foundation/geographic gates on the Wi
 
 ## Current Minecraft1.21.11 development checkpoint
 
-[Single drop-in JAR](releases/1.21.11/neptune-0.4.0-development-all-in-one.jar) Â· [installation and limits](releases/1.21.11/README.md) Â· [SHA-256](releases/1.21.11/SHA256.txt)
+[Single drop-in0.4.1 JAR](releases/1.21.11/neptune-0.4.1-development-all-in-one.jar) · [installation and limits](releases/1.21.11/README.md) · [SHA-256](releases/1.21.11/SHA256.txt)
 
-Use a Minecraft1.21.11/Fabric Loader0.20.1/Java21 profile and a **new Normal world**. Fabric API and required compute libraries are bundled. Existing1.21.10 worlds require their matching older build; current geography11/landscape4/chunk8/settings2 rejects them. This checkpoint fixes underground structure grounding, full-height vegetation exclusion, late client block/light updates and terrain precision/local relief. Build,74 unit tests, actual full-height/normal-world/save/reload, native structures, five natural surface features and strict GPU/CPU comparisons pass. Full V1, independent cubes and wider habitat/order/performance acceptance remain unfinished. See the linked limitations and measured evidence.
+Use Minecraft1.21.11/Fabric Loader0.20.1/Java21 and a **new Normal world**. Fabric API and required compute libraries are bundled. This checkpoint uses geography11/landscape4/chunk9/settings2; older worlds explicitly require their matching earlier builds. The0.4.0 artifact remains available for chunk8 worlds. No automatic conversion is provided.
+
+The0.4.1 checkpoint repairs jungle vine connections, split two-block plants, clipped kelp columns and static vegetation skylight queries. Build/92 unit tests, full four-habitat block/candidate/support comparison across opposite orders, interrupted disk reload, native structures/coastal/client-update checks and packaged entrypoint initialization pass. The full-height/normal-world/synthetic-lighting regression is recorded separately in BENCHMARKS.md.
+
+The engine remains the intermediate4064-block span, sea+48. FullV1, independent cubes, revised extreme geography and later content remain required. Broad terrain aesthetics, all-seed/biome determinism, ordinary-distance TPS/FPS, long exploration and Linux gameplay remain unverified.
 
 ## Historical Minecraft 1.21.10 glacier/snow development revision
 

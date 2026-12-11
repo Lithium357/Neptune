@@ -1,1 +1,2 @@
 8a5cbd054d7b581cab3d952b64676869c8c44b9b93ecb69a7461b5c313447cd5  neptune-0.4.0-development-all-in-one.jar
+7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a  neptune-0.4.1-development-all-in-one.jar

@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.neptune.test.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["NetworkSynchronizerWaitMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

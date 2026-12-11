@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "name": "Neptune integration tests",
   "environment": "client",
+  "mixins": ["neptune-test.mixins.json"],
   "entrypoints": {
     "fabric-client-gametest": ["dev.neptune.test.ExtremeHeightTest", "dev.neptune.test.GeographicWorldTest", "dev.neptune.test.MemoryRecoveryTest", "dev.neptune.test.GenerationOrderTest", "dev.neptune.test.LargeViewShutdownTest", "dev.neptune.world.UndergroundReferenceGameTest", "dev.neptune.test.HabitatOrderTest", "dev.neptune.world.StructurePlacementGameTest"]
   }

@@ -79,6 +79,7 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
                 require(world.getBlockState(new BlockPos(1, 47, 1)).isOf(Blocks.GRASS_BLOCK), "Generated surface below sea datum +48");
                 require(world.getBlockState(new BlockPos(1, 48, 1)).isAir(), "Generated air at sea datum +48");
                 initializeBuildingBlocks(server);
+                GenerationLightingChecks.place(world);
                 for (BlockPos position : BlockPos.iterate(4, -2031, 4, 13, -2027, 13)) {
                     world.setBlockState(position, Blocks.AIR.getDefaultState());
                 }
@@ -123,6 +124,7 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
                 require(server.getOverworld().getLightLevel(LightType.BLOCK, HIGH) == 15, "Upper block lighting");
                 require(server.getOverworld().getLightLevel(LightType.BLOCK, LOW) == 15, "Lower block lighting");
                 require(server.getOverworld().getLightLevel(LightType.BLOCK, LOW.up()) >= 14, "Lower light propagates into chamber");
+                GenerationLightingChecks.verify(server.getOverworld());
                 verifySubsystems(server.getOverworld());
                 server.getOverworld().save(null, true, false);
             });
@@ -139,6 +141,7 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
                 require(world.getWorldBorder().getSize() == 250000, "Finite border survives reload");
                 verifySubsystems(world);
                 verifyBuildingBlocks(world);
+                GenerationLightingChecks.verify(world);
                 require(Files.isRegularFile(save.getSaveDirectory().resolve("neptune/foundation.json")), "Seed/settings metadata persisted");
                 NeptuneMod.LOGGER.info("M0 PASS: close/reopen, actual region storage, extreme markers, heightmap, finite border");
             });

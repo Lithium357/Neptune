@@ -1,0 +1,11 @@
+# Fabric client-test packet barrier race
+
+Pinned module: fabric-client-gametest-api-v1 4.3.5+bfe9fcf43e, included by Fabric API0.141.7+1.21.11. This affects the automated test harness. Neptune production sources do not alter Netty pipelines.
+
+The dependency source checks `inFlightPackets > 0 && mainThreadPacketHandlers.isEmpty()` before acquiring `morePacketsLock`, then calls Condition.await without rechecking under the lock. A receiver can decrement the last in-flight packet and signal before the waiter acquires the lock. The signal has no waiter, and the native ten-second timeout subsequently marks the barrier invalid even though its predicate is already false. The observed second-world login failure reports NetworkSynchronizer.java:138, the await timeout path.
+
+The controlled native regression creates an isolated synchronizer, holds its actual private ReentrantLock, queues the waiting thread at that lock, drains/signals the single packet while still holding it, then releases the lock. It never modifies live/global counters. With -PhabitatSmoke -PnetworkRaceBaseline, the targeted correction is bypassed and the already-drained waiter fails the two-second completion gate before any world is created. Actual result: expected gate failure, Gradle34s including startup; evidence/minecraft-1.21.11-network-race-baseline.txt. Cleanup interrupts/joins only that owned daemon waiter.
+
+The gametest-only mixin wraps precisely Condition.await. It rechecks the predicate under the existing lock before waiting and after a false timeout. Genuinely pending work still calls the native ten-second wait and still allows native failure. Timeout diagnostics retain in-flight and queued-handler counts. It never resets counters or disables packet synchronization. The patch/config/regression live exclusively under src/gametest and must not appear in the distributable mod.
+
+Positive result: the same forced native race completed in0.7052ms. The full four-habitat forward/reverse test also passed in2m41s with synchronization enabled and the correction active. Results are recorded in minecraft-1.21.11-network-race-fixed-habitats.txt. The prior unchanged habitat recheck already passed all block/catalog comparisons with the original barrier enabled, independently of this harness correction.

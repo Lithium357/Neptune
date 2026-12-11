@@ -8,6 +8,11 @@ public final class WriteOwnership {
     private final Int2ByteOpenHashMap priorities = new Int2ByteOpenHashMap();
     public WriteOwnership() { priorities.defaultReturnValue((byte) -1); }
     public int priorityAt(int position) { return priorities.get(position); }
+    public int[] positionsAtRank(int rank) {
+        if (rank < 0 || rank > 4) { throw new IllegalArgumentException("Invalid vegetation rank"); }
+        return priorities.int2ByteEntrySet().stream().filter(entry -> entry.getByteValue() / 9 == rank)
+            .mapToInt(entry -> entry.getIntKey()).sorted().toArray();
+    }
     public boolean accept(int position, int rank, int owner) {
         if (position < 0 || position > MAX_POSITION || rank < 0 || rank > 4 || owner < 0 || owner > 8) {
             throw new IllegalArgumentException("Invalid vegetation write priority");

@@ -1,0 +1,17 @@
+{"rootKeys":["Status","zPos","block_entities","yPos","fabric:attachments","LastUpdate","structures","InhabitedTime","xPos","Heightmaps","sections","isLightOn","block_ticks","PostProcessing","DataVersion","fluid_ticks"],"attachmentKeys":["neptune:vegetation_ownership","neptune:vegetation_candidates"]}
+{"catalogMeta":{"candidates":[{"owner":4,"rank":1,"position":455120,"write":{"depth":512,"flags":2,"state":{"Name":"minecraft:kelp_plant"}}},{"owner":7,"rank":1,"position":455120,"write":{"depth":512,"flags":2,"state":{"Name":"minecraft:seagrass"}}},{"owner":4,"rank":1,"position":455376,"write":{"depth":512,"flags":2,"state":{"Name":"minecraft:kelp_plant"}}},{"owner":4,"rank":1,"position":455632,"write":{"depth":512,"flags":2,"state":{"Properties":{"age":"20"},"Name":"minecraft:kelp"}}}],"maximum_owner_writes":65536,"format":1}}
+{"type":"object","array":true,"length":223}
+{"x":-96,"y":-258,"z":-51,"state":{"Name":"minecraft:gravel"},"priority":[]}
+{"x":-96,"y":-257,"z":-51,"state":{"Name":"minecraft:gravel"},"priority":[]}
+{"x":-96,"y":-256,"z":-51,"state":{"Name":"minecraft:gravel"},"priority":[]}
+{"x":-96,"y":-255,"z":-51,"state":{"Name":"minecraft:seagrass"},"priority":[16]}
+{"x":-96,"y":-254,"z":-51,"state":{"Name":"minecraft:kelp_plant"},"priority":[13]}
+{"x":-96,"y":-253,"z":-51,"state":{"Properties":{"age":"20"},"Name":"minecraft:kelp"},"priority":[13]}
+{"x":-96,"y":-252,"z":-51,"state":{"Properties":{"level":"0"},"Name":"minecraft:water"},"priority":[]}
+{"x":-96,"y":-251,"z":-51,"state":{"Properties":{"level":"0"},"Name":"minecraft:water"},"priority":[]}
+{"x":-96,"y":-250,"z":-51,"state":{"Properties":{"level":"0"},"Name":"minecraft:water"},"priority":[]}
+{"x":-96,"y":-249,"z":-51,"state":{"Properties":{"level":"0"},"Name":"minecraft:water"},"priority":[]}
+{"x":-96,"y":-248,"z":-51,"state":{"Properties":{"level":"0"},"Name":"minecraft:water"},"priority":[]}
+{"x":-96,"y":-247,"z":-51,"state":{"Properties":{"level":"0"},"Name":"minecraft:water"},"priority":[]}
+{"x":-96,"y":-246,"z":-51,"state":{"Properties":{"level":"0"},"Name":"minecraft:water"},"priority":[]}
+{"x":-96,"y":-245,"z":-51,"state":{"Properties":{"level":"0"},"Name":"minecraft:water"},"priority":[]}

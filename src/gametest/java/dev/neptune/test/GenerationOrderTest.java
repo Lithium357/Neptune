@@ -2,6 +2,8 @@ package dev.neptune.test;
 
 import dev.neptune.NeptuneMod;
 import dev.neptune.world.NeptuneChunkGenerator;
+import dev.neptune.world.NativeVegetationCandidates;
+import dev.neptune.vegetation.AtomicVegetationCandidates;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.block.Block;
@@ -14,10 +16,12 @@ import net.minecraft.world.rule.GameRules;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.List;
 
 public final class GenerationOrderTest implements FabricClientGameTest {
     private int[] referenceStates;
     private String referenceFeatureOrder;
+    private final Map<String, List<AtomicVegetationCandidates.Candidate<NativeVegetationCandidates.NativeWrite>>> referenceCatalogs = new LinkedHashMap<>();
     @Override public void runTest(ClientGameTestContext context) {
         if (!Boolean.getBoolean("neptune.test.orderSmoke")) { return; }
         context.runOnClient(client -> {
@@ -30,6 +34,7 @@ public final class GenerationOrderTest implements FabricClientGameTest {
             boolean reverse = pass == 1;
             net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
             var persisted = new LinkedHashMap<String, int[]>();
+            var persistedCandidates = new LinkedHashMap<String, List<AtomicVegetationCandidates.Candidate<NativeVegetationCandidates.NativeWrite>>>();
             Map<String, String> hashes = null;
             try (var game = context.worldBuilder().adjustSettings(creator -> {
                 creator.setWorldName("Neptune Generation Order " + (reverse ? "Reverse" : "Forward"));
@@ -52,10 +57,19 @@ public final class GenerationOrderTest implements FabricClientGameTest {
                                 if (chunk != null) {
                                     var ownership = chunk.getAttached(dev.neptune.world.VegetationOwnership.TYPE);
                                     if (ownership != null) { persisted.put((cx + dx) + "," + (cz + dz), ownership.packed()); }
+                                    var catalog = chunk.getAttached(dev.neptune.world.VegetationOwnership.CANDIDATES);
+                                    if (catalog != null && !catalog.snapshot().isEmpty()) {
+                                        String key = (cx + dx) + "," + (cz + dz);
+                                        persistedCandidates.put(key, catalog.snapshot());
+                                        var bytes = verifyCandidateCodec(catalog, "interrupted " + key);
+                                        NeptuneMod.LOGGER.info("ORDER CATALOG BEFORE SAVE: chunk={}, candidates={}, nbtBytes={}, gzipBytes={}",
+                                            key, catalog.snapshot().size(), bytes.nbtBytes(), bytes.gzipBytes());
+                                    }
                                 }
                             }
                         }
                         require(!persisted.isEmpty(), "Real ownership data exists before the interrupted save");
+                        require(!persistedCandidates.isEmpty(), "Real retained candidates exist before the interrupted save");
                     });
                 } else { hashes = snapshot(context, game, reverse); }
                 game.getServer().runOnServer(server -> server.getOverworld().save(null, true, false));
@@ -72,6 +86,18 @@ public final class GenerationOrderTest implements FabricClientGameTest {
                             require(ownership != null && java.util.Arrays.equals(packed, ownership.packed()), "Ownership persisted exactly for " + key);
                         });
                         NeptuneMod.LOGGER.info("ORDER OWNERSHIP RELOAD PASS: {} real chunks retain exact packed priorities before resumed generation", persisted.size());
+                        int candidateCount = 0;
+                        for (var entry : persistedCandidates.entrySet()) {
+                            String[] parts = entry.getKey().split(",");
+                            var chunk = world.getChunkManager().getChunk(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]),
+                                net.minecraft.world.chunk.ChunkStatus.EMPTY, true);
+                            var catalog = chunk.getAttached(dev.neptune.world.VegetationOwnership.CANDIDATES);
+                            require(catalog != null && entry.getValue().equals(catalog.snapshot()),
+                                "Retained candidate states/flags/depth/rank/owner persisted exactly for " + entry.getKey());
+                            candidateCount += entry.getValue().size();
+                        }
+                        NeptuneMod.LOGGER.info("ORDER CATALOG RELOAD PASS: {} real chunks retain {} exact candidates before resumed generation",
+                            persistedCandidates.size(), candidateCount);
                     });
                     generate(reopened, false, 12, 25);
                     hashes = snapshot(context, reopened, false);
@@ -82,6 +108,29 @@ public final class GenerationOrderTest implements FabricClientGameTest {
             else { require(reference.equals(hashes), "Exploration-order block states differ: forward=" + reference + ", reverse=" + hashes); }
         }
         NeptuneMod.LOGGER.info("GENERATION ORDER PASS: interruptedReload={}, forward/reverse completed halo, nine full-height inner chunks, exact block-state hashes={}", resume, reference);
+    }
+
+    record CatalogBytes(int nbtBytes, int gzipBytes) { }
+
+    /** Native named-state codec plus compressed NBT roundtrip, measured without writing another world/file. */
+    static CatalogBytes verifyCandidateCodec(NativeVegetationCandidates catalog, String label) {
+        var encoded = NativeVegetationCandidates.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, catalog).getOrThrow();
+        var decoded = NativeVegetationCandidates.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, encoded).getOrThrow();
+        require(catalog.snapshot().equals(decoded.snapshot()), "Native candidate codec roundtrip for " + label);
+        require(encoded instanceof net.minecraft.nbt.NbtCompound, "Native candidate codec has compound root for " + label);
+        try {
+            var raw = new java.io.ByteArrayOutputStream();
+            net.minecraft.nbt.NbtIo.write(encoded, new java.io.DataOutputStream(raw));
+            var compressed = new java.io.ByteArrayOutputStream();
+            net.minecraft.nbt.NbtIo.writeCompressed((net.minecraft.nbt.NbtCompound) encoded, compressed);
+            var restoredNbt = net.minecraft.nbt.NbtIo.readCompressed(new java.io.ByteArrayInputStream(compressed.toByteArray()),
+                net.minecraft.nbt.NbtSizeTracker.of(256L * 1024 * 1024));
+            var restored = NativeVegetationCandidates.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, restoredNbt).getOrThrow();
+            require(catalog.snapshot().equals(restored.snapshot()), "Compressed native candidate NBT roundtrip for " + label);
+            return new CatalogBytes(raw.size(), compressed.size());
+        } catch (java.io.IOException failure) {
+            throw new AssertionError("Native candidate NBT serialization for " + label, failure);
+        }
     }
 
     private void generate(net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext game, boolean reverse, int startAt, int endAt) {
@@ -115,13 +164,21 @@ public final class GenerationOrderTest implements FabricClientGameTest {
         return hashes;
     }
     private void fingerprint(ServerWorld world, int cx, int cz, Map<String, String> output, boolean compare) {
-        int logs = 0, index = 0, differences = 0, undergroundDifferences = 0, invalidPlants = 0;
+        int logs = 0, index = 0, differences = 0, undergroundDifferences = 0, invalidPlants = 0, candidateCount = 0;
         var histogram = new java.util.TreeMap<String, Integer>();
         if (!compare) { referenceStates = new int[9 * 256 * world.getHeight()]; }
         var pos = new BlockPos.Mutable();
         for (int dz = -1; dz <= 1; dz++) {
             for (int dx = -1; dx <= 1; dx++) {
                 var chunk = world.getChunk(cx + dx, cz + dz);
+                String chunkKey = (cx + dx) + "," + (cz + dz);
+                var catalog = chunk.getAttached(dev.neptune.world.VegetationOwnership.CANDIDATES);
+                List<AtomicVegetationCandidates.Candidate<NativeVegetationCandidates.NativeWrite>> candidateSnapshot =
+                    catalog == null ? List.of() : catalog.snapshot();
+                candidateCount += candidateSnapshot.size();
+                if (compare) {
+                    require(candidateSnapshot.equals(referenceCatalogs.get(chunkKey)), "Completed inner catalog differs across request orders for " + chunkKey);
+                } else { referenceCatalogs.put(chunkKey, candidateSnapshot); }
                 java.security.MessageDigest hash;
                 try { hash = java.security.MessageDigest.getInstance("SHA-256"); }
                 catch (java.security.NoSuchAlgorithmException failure) { throw new IllegalStateException(failure); }
@@ -154,6 +211,8 @@ public final class GenerationOrderTest implements FabricClientGameTest {
         NeptuneMod.LOGGER.info("ORDER DIFFERENCES: total={}, below-surface-minus-five={}, histogram={}", differences, undergroundDifferences, histogram);
         require(invalidPlants == 0, "Natural plants retain valid support, invalid=" + invalidPlants);
         require(logs > 0, "Comparison includes naturally generated trees");
+        require(candidateCount > 0, "Comparison includes retained native vegetation proposals");
+        NeptuneMod.LOGGER.info("ORDER INNER CATALOGS: reverse={}, chunks=9, exactCandidates={}", compare, candidateCount);
         NeptuneMod.LOGGER.info("ORDER FINGERPRINT: chunks={}, full-height blocks={}, natural log blocks={}, hashes={}", output.size(), 9L * 256 * world.getHeight(), logs, output);
     }
 

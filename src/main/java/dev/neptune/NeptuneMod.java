@@ -42,6 +42,8 @@ public final class NeptuneMod implements ModInitializer {
         }
         NeptuneBlocks.initialize();
         dev.neptune.world.VegetationOwnership.initialize();
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register((world, chunk) ->
+            dev.neptune.world.VineConnections.schedule(world, chunk.getPos()));
         currentConfig = config;
         Registry.register(Registries.BIOME_SOURCE, Identifier.of(ID, "geographic"), NeptuneBiomeSource.CODEC);
         Registry.register(Registries.CHUNK_GENERATOR, Identifier.of(ID, "geographic"), NeptuneChunkGenerator.CODEC);

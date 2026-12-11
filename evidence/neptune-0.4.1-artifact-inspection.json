@@ -1,0 +1,34 @@
+{
+  "artifact": "neptune-0.4.1-development-all-in-one.jar",
+  "bytes": 4232877,
+  "sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a",
+  "minecraft": "=1.21.11",
+  "version": "0.4.1-development",
+  "nested_jars": [
+    {
+      "file": "META-INF/jars/fabric-api-0.141.7+1.21.11.jar"
+    },
+    {
+      "file": "META-INF/jars/lwjgl-3.3.3-natives-linux.jar"
+    },
+    {
+      "file": "META-INF/jars/lwjgl-3.3.3-natives-windows.jar"
+    },
+    {
+      "file": "META-INF/jars/lwjgl-3.3.3.jar"
+    },
+    {
+      "file": "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+    }
+  ],
+  "entrypoints": {
+    "main": [
+      "dev.neptune.NeptuneMod"
+    ],
+    "client": [
+      "dev.neptune.client.NeptuneClient"
+    ]
+  },
+  "own_gametest_classes": false,
+  "gametest_mixin_config": false
+}
