@@ -83,6 +83,14 @@ if (providers.gradleProperty('cubeInterestSmoke').isPresent()) {
         }
     }
 }
+if (providers.gradleProperty('cubeRenderSmoke').isPresent()) {
+    loom.runs.configureEach {
+        if (name == 'clientGameTest') {
+            vmArg '-Dneptune.test.cubeRenderSmoke=true'
+            vmArg('-Dneptune.test.project=' + project.projectDir.absolutePath)
+        }
+    }
+}
 if (providers.gradleProperty('memorySmoke').isPresent()) {
     loom.runs.configureEach {
         if (name == 'clientGameTest') {

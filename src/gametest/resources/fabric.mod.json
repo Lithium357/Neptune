@@ -19,7 +19,8 @@
       "dev.neptune.world.StructurePlacementGameTest",
       "dev.neptune.test.CubeStorageGameTest",
       "dev.neptune.test.CubeNetworkGameTest",
-      "dev.neptune.test.CubeInterestGameTest"
+      "dev.neptune.test.CubeInterestGameTest",
+      "dev.neptune.client.cubic.CubeMeshGameTest"
     ]
   }
 }

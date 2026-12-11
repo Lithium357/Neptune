@@ -54,6 +54,11 @@ public final class NativeCubeSnapshot {
 
     public ChunkSection copySection() { return section.copy(); }
 
+    public RegistryEntry<Biome> biome(int x, int y, int z) {
+        if (x < 0 || x > 3 || y < 0 || y > 3 || z < 0 || z > 3) { throw new IllegalArgumentException("Biome outside local cube"); }
+        return section.getBiome(x, y, z);
+    }
+
     /** Conservative cache charge derived from native palette/storage size, not measured JVM heap. */
     public long estimatedResidentBytes() { return Math.addExact(4096L, Math.multiplyExact(16L, section.getPacketSize())); }
 

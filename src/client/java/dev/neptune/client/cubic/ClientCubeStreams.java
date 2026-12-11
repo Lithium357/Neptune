@@ -46,6 +46,7 @@ public final class ClientCubeStreams {
 
     /** Called only from owning-client-thread lifecycle hooks or its controller. */
     public static void reset() {
+        CubeSceneRenderer.clear();
         queue.clear(); queuedBytes = 0; ready = false; failed = false;
         lifecycle++;
         if (state != null) { state.reset(); }
@@ -106,6 +107,7 @@ public final class ClientCubeStreams {
                 throw new IllegalArgumentException("Cube session must begin at sequence zero in the current Overworld");
             }
             boolean applied = state.begin(begin.dimension().toString(), begin.session(), begin.definition());
+            if (applied) { CubeSceneRenderer.clear(); }
             receipt(payload, applied || duplicate(payload), applied ? "Session opened" : "Stale or duplicate session");
         } else {
             if (payload.session() != state.session()) { receipt(payload, false, "Stale cube session"); return; }
@@ -121,10 +123,13 @@ public final class ClientCubeStreams {
                 var palettes = PalettesFactory.fromRegistryManager(client.getNetworkHandler().getRegistryManager());
                 var snapshot = CubeTransferCodec.decode(data, palettes);
                 applied = state.put(data.session(), data.sequence(), data.position(), snapshot);
+                if (applied) { CubeSceneRenderer.invalidate(data.position()); }
             } else if (payload instanceof CubeStreamPayload.Forget forget) {
                 applied = state.forget(forget.session(), forget.sequence(), forget.position());
+                if (applied) { CubeSceneRenderer.invalidate(forget.position()); }
             } else if (payload instanceof CubeStreamPayload.End end) {
                 applied = state.end(end.session(), end.sequence());
+                if (applied) { CubeSceneRenderer.clear(); }
             } else { throw new IllegalArgumentException("Unknown cube stream operation"); }
             receipt(payload, applied, applied ? "Applied" : "Stale cube operation");
         }
@@ -136,6 +141,7 @@ public final class ClientCubeStreams {
 
     private static void failClosed(CubeStreamPayload rejected, String reason) {
         failed = true;
+        CubeSceneRenderer.clear();
         state.reset();
         receipt(rejected, false, reason);
         while (!queue.isEmpty()) { receipt(queue.removeFirst().payload(), false, "Cube scene closed after stream failure"); }
