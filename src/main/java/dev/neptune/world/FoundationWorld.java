@@ -43,7 +43,7 @@ public final class FoundationWorld {
             }
             JsonObject settings = new JsonObject();
             settings.addProperty("formatVersion", 2);
-            settings.addProperty("minecraft", "1.21.10");
+            settings.addProperty("minecraft", "1.21.11");
             settings.addProperty("seed", world.getSeed());
             settings.addProperty("minY", world.getBottomY());
             settings.addProperty("height", world.getHeight());

@@ -1,0 +1,17 @@
+{
+  "file": "build/libs/neptune-0.4.0-development.jar",
+  "bytes": 4199949,
+  "sha256": "8a5cbd054d7b581cab3d952b64676869c8c44b9b93ecb69a7461b5c313447cd5",
+  "version": "0.4.0-development",
+  "minecraft": "=1.21.11",
+  "fabricApi": "=0.141.7+1.21.11",
+  "nested": [
+    "META-INF/jars/fabric-api-0.141.7+1.21.11.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-linux.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-windows.jar",
+    "META-INF/jars/lwjgl-3.3.3.jar",
+    "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+  ],
+  "ownTestClasses": [],
+  "clientEntrypoint": true
+}

@@ -16,6 +16,22 @@ class RegionalTerrainTest {
     @TempDir Path temporary;
 
     @Test
+    void lowAmplitudePlaneDoesNotRoundEachAxisIntoRectangularTerraces() {
+        var settings = new RegionalSettings(32, 16, 0, 1);
+        int[] heights = new int[17 * 17];
+        heights[1] = 2;
+        heights[17] = 2;
+        heights[18] = 4;
+        var tile = new RegionalTerrainTile(0, 0, settings, heights);
+        assertEquals(1, tile.interpolate(12, 12), "The analytic plane is 1.5 blocks high here");
+        for (int x = 0; x <= 32; x++) {
+            for (int z = 0; z <= 32; z++) {
+                assertEquals((x + z) / 16, tile.interpolate(x, z));
+            }
+        }
+    }
+
+    @Test
     void regionalCacheEvictsAndReloadsInsideItsConfiguredBudget() throws Exception {
         var plan = GeographicPlan.create(new GenerationSettings(17, 8192, 8192, -2032, 4064, 48,
             2, 12, 750, 64, 64, 64, 1024, 2, 64));

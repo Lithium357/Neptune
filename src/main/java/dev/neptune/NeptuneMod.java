@@ -45,7 +45,7 @@ public final class NeptuneMod implements ModInitializer {
         currentConfig = config;
         Registry.register(Registries.BIOME_SOURCE, Identifier.of(ID, "geographic"), NeptuneBiomeSource.CODEC);
         Registry.register(Registries.CHUNK_GENERATOR, Identifier.of(ID, "geographic"), NeptuneChunkGenerator.CODEC);
-        LOGGER.info("Neptune development initialized on Minecraft 1.21.10; {} blocks registered; geographic terrain integration is in progress", NeptuneBlocks.all().size());
+        LOGGER.info("Neptune development initialized on Minecraft 1.21.11; {} blocks registered; geographic terrain integration is in progress", NeptuneBlocks.all().size());
         ServerLifecycleEvents.SERVER_STARTING.register(server -> NeptuneWorldRuntime.start(server, config));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> NeptuneWorldRuntime.stop());
         ServerLifecycleEvents.SERVER_STARTING.register(server -> worker = new ThreadPoolExecutor(1, 1,
@@ -93,7 +93,8 @@ public final class NeptuneMod implements ModInitializer {
                         + "; deep ocean /tp @s " + ox + " " + (model.settings.seaLevel() + 12) + " " + oz), false);
                     return 1;
                 }))
-                .then(CommandManager.literal("benchmark").requires(source -> source.hasPermissionLevel(2)).executes(context -> {
+                .then(CommandManager.literal("benchmark").requires(source -> source.getPermissions().hasPermission(
+                    new net.minecraft.command.permission.Permission.Level(net.minecraft.command.permission.PermissionLevel.GAMEMASTERS))).executes(context -> {
                     var source = context.getSource();
                     if (worker == null || worker.isShutdown()) {
                         source.sendError(Text.literal("Neptune compute worker is unavailable"));

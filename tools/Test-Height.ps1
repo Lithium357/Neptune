@@ -1,3 +1,4 @@
+# Historical Minecraft 1.21.10 probe. The current 1.21.11 codec is tested by runClientGameTest / DimensionHeightChecks.
 param(
     [Parameter(Mandatory=$true)][string]$JavaHome,
     [Parameter(Mandatory=$true)][string]$CachePath

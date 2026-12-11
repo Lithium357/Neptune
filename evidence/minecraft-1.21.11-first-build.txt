@@ -1,0 +1,57 @@
+Downloading https://services.gradle.org/distributions/gradle-9.2.1-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
+
+Welcome to Gradle 9.2.1!
+
+Here are the highlights of this release:
+ - Windows ARM support
+ - Improved publishing APIs
+ - Better guidance for dependency verification failures
+
+For more details see https://docs.gradle.org/9.2.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+Cannot remap modifiers because it does not exists in any of the targets [] or their parents.
+
+> Configure project :
+:remapping sources
+
+> Task :compileJava
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\main\java\dev\neptune\NeptuneMod.java:96: error: cannot find symbol
+                .then(CommandManager.literal("benchmark").requires(source -> source.hasPermissionLevel(2)).executes(context -> {
+                                                                                   ^
+  symbol:   method hasPermissionLevel(int)
+  location: variable source of type ServerCommandSource
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error
+
+> Task :compileJava FAILED
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  Note: Recompile with -Xlint:deprecation for details.
+  Note: Some input files use or override a deprecated API.
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\main\java\dev\neptune\NeptuneMod.java:96: error: cannot find symbol
+                  .then(CommandManager.literal("benchmark").requires(source -> source.hasPermissionLevel(2)).executes(context -> {
+                                                                                     ^
+    symbol:   method hasPermissionLevel(int)
+    location: variable source of type ServerCommandSource
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 4m 43s
+1 actionable task: 1 executed

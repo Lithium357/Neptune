@@ -30,14 +30,14 @@ public final class GeographyCorrectnessBenchmark {
             if (mode.equals("opencl") && !selected.name().startsWith("OpenCL:")) {
                 throw new IllegalStateException("OpenCL correctness run requires an actual GPU backend");
             }
-            for (long seed : new long[]{1313165396L, 0, -1, Long.MIN_VALUE + 57}) {
+            for (long seed : new long[]{1313165396L, 0, -1, Long.MIN_VALUE + 57, -8475683815244478873L}) {
                 var plan = GeographicPlan.create(GenerationSettings.defaults(seed));
                 var repeat = GeographicPlan.create(GenerationSettings.defaults(seed));
                 if (!Arrays.equals(plan.packed(), repeat.packed()) || !plan.fingerprint().equals(repeat.fingerprint())) {
                     throw new AssertionError("Global geographic plan is not reproducible");
                 }
                 for (GridRequest request : new GridRequest[]{new GridRequest(-32768, -16384, 256, 65, 65),
-                    new GridRequest(-1, -1, 16, 65, 65), new GridRequest(0, 0, 64, 65, 65),
+                    new GridRequest(-1, -1, 16, 65, 65), new GridRequest(-9856, 18048, 1, 129, 129), new GridRequest(0, 0, 64, 65, 65),
                     new GridRequest(32768, 16384, 256, 65, 65)}) {
                     var expected = cpu.geography(plan, request);
                     var actual = selected.geography(plan, request);

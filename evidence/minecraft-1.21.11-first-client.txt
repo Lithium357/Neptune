@@ -1,0 +1,434 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :generateLog4jConfig
+> Task :generateRemapClasspath
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :downloadAssets
+> Task :configureClientLaunch
+> Task :deleteGameTestRunDir
+> Task :processGametestResources
+> Task :gametestClasses
+> Task :runClientGameTest FAILED
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':runClientGameTest'.
+> Could not resolve all files for configuration ':gametestRuntimeClasspath'.
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-renderer-indigo-1312b3c0-client:4.1.4+9be2a36e6f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-crash-report-info-v1-1312b3c0-common:0.3.18+33df5e6e6f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-api-base-1312b3c0-common:1.0.0+14b92d896f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-tag-api-v1-1312b3c0-common:1.2.13+2fa446b26f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-events-interaction-v0-16c8840d-common:4.1.1+3b89ecf63e' which is not part of the dependency lock state
+   > Resolved 'io.netty:netty-transport-native-kqueue:4.2.7.Final' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-block-view-api-v2-16c8840d-common:1.0.39+4ebb5c083e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-key-binding-api-v1-16c8840d-client:1.1.7+4fc5413f3e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-serialization-api-v1-16c8840d-common:1.0.5+4ebb5c083e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-command-api-v2-16c8840d-common:2.4.7+6b42a6003e' which is not part of the dependency lock state
+   > Resolved 'net.minecraft:minecraft-common-2ae02fda0f:1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-transfer-api-v1-1312b3c0-client:6.0.15+79ec2c126f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-data-generation-api-v1-1312b3c0-client:23.2.27+d8b85ef16f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-transitive-access-wideners-v1-16c8840d-common:7.1.0+014c8cec3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-model-loading-api-v1-1312b3c0-client:6.0.5+3ffd6ef06f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-dimensions-v1-16c8840d-common:4.0.28+4fc5413f3e' which is not part of the dependency lock state
+   > Did not resolve 'org.jline:jline-terminal:3.20.0' which is part of the dependency lock state
+   > Did not resolve 'com.fasterxml.jackson.core:jackson-annotations:2.13.4' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-api-16c8840d-common:0.141.7+1.21.11' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-registry-sync-v0-16c8840d-client:6.2.6+1718722b3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-renderer-api-v1-1312b3c0-client:7.2.3+9be2a36e6f' which is part of the dependency lock state
+   > Did not resolve 'commons-logging:commons-logging:1.3.4' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-loot-api-v3-16c8840d-common:2.0.21+78c8b4663e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-screen-api-v1-1312b3c0-client:3.1.0+9c82a7986f' which is part of the dependency lock state
+   > Did not resolve 'net.minecraft:minecraft-clientOnly-6227aad8ee:1.21.10-net.fabricmc.yarn.1_21_10.1.21.10+build.3-v2' which is part of the dependency lock state
+   > Did not resolve 'net.minecraft:minecraft-common-6227aad8ee:1.21.10-net.fabricmc.yarn.1_21_10.1.21.10+build.3-v2' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-registry-sync-v0-1312b3c0-common:6.1.42+679c8c5c6f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-events-interaction-v0-1312b3c0-client:4.0.36+5ba217126f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-convention-tags-v1-1312b3c0-common:2.1.49+7f945d5b6f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-rendering-fluids-v1-16c8840d-client:3.1.43+4ebb5c083e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-screen-handler-api-v1-16c8840d-common:1.3.162+4fc5413f3e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-resource-conditions-api-v1-16c8840d-common:5.0.35+4fc5413f3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-screen-handler-api-v1-1312b3c0-client:1.3.151+d17682156f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-game-rule-api-v1-16c8840d-common:2.0.3+4fc5413f3e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-client-gametest-api-v1-16c8840d-client:4.3.5+bfe9fcf43e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-message-api-v1-1312b3c0-common:6.1.7+3154c1c86f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-screen-api-v1-16c8840d-client:3.1.7+4ebb5c083e' which is not part of the dependency lock state
+   > Resolved 'net.fabricmc:fabric-log4j-util:1.0.2' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-rendering-fluids-v1-1312b3c0-client:3.1.38+86b3ae576f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-item-api-v1-1312b3c0-common:11.5.11+9bce411b6f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-recipe-api-v1-16c8840d-client:8.2.4+4ebb5c083e' which is not part of the dependency lock state
+   > Did not resolve 'net.minidev:accessors-smart:2.5.1' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-message-api-v1-16c8840d-client:6.1.12+4ebb5c083e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-block-view-api-v2-1312b3c0-common:1.0.34+e4fd1b926f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-transfer-api-v1-16c8840d-common:6.0.25+4fc5413f3e' which is not part of the dependency lock state
+   > Did not resolve 'com.nimbusds:lang-tag:1.7' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-object-builder-api-v1-16c8840d-common:21.1.41+4fc5413f3e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-block-api-v1-16c8840d-common:1.1.10+4ebb5c083e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-rendering-v1-16c8840d-client:16.2.10+0290ad933e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-loot-api-v3-1312b3c0-common:2.0.14+d17682156f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-transfer-api-v1-16c8840d-client:6.0.25+4fc5413f3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-particles-v1-1312b3c0-common:4.2.3+a0ee59a46f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-resource-loader-v0-1312b3c0-client:3.3.1+d4d4122a6f' which is part of the dependency lock state
+   > Resolved 'com.azure:azure-json:1.4.0' which is not part of the dependency lock state
+   > Did not resolve 'com.fasterxml.jackson.core:jackson-databind:2.13.4.2' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-item-group-api-v1-16c8840d-client:4.2.37+4fc5413f3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-rendering-fluids-v1-1312b3c0-common:3.1.38+86b3ae576f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-message-api-v1-1312b3c0-client:6.1.7+3154c1c86f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-object-builder-api-v1-1312b3c0-client:21.1.28+9bce411b6f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-convention-tags-v2-1312b3c0-common:2.17.0+ff7bc77d6f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-data-attachment-api-v1-1312b3c0-common:1.8.33+cd3b9e596f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-particles-v1-16c8840d-common:4.2.12+4fc5413f3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-block-api-v1-1312b3c0-common:1.1.5+d17682156f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-data-attachment-api-v1-1312b3c0-client:1.8.33+cd3b9e596f' which is part of the dependency lock state
+   > Resolved 'io.netty:netty-codec-base:4.2.7.Final' which is not part of the dependency lock state
+   > Did not resolve 'org.apache.httpcomponents:httpclient:4.5.14' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-resource-loader-v1-1312b3c0-common:1.0.4+14959b836f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-lifecycle-events-v1-1312b3c0-client:2.6.9+33df5e6e6f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-api-base-16c8840d-common:1.0.5+4ebb5c083e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-particles-v1-16c8840d-client:4.2.12+4fc5413f3e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-networking-api-v1-16c8840d-client:5.1.6+6b6d71a53e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-tag-api-v1-1312b3c0-client:1.2.13+2fa446b26f' which is part of the dependency lock state
+   > Did not resolve 'com.github.stephenc.jcip:jcip-annotations:1.0-1' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-entity-events-v1-16c8840d-common:3.1.1+1d0ab4303e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-renderer-indigo-16c8840d-client:5.0.3+f4ffd2e53e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-networking-api-v1-1312b3c0-client:5.1.0+b095d8db6f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-convention-tags-v2-16c8840d-common:2.17.3+8ef948ba3e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-loot-api-v2-16c8840d-common:3.0.74+3f89f5a53e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-command-api-v2-16c8840d-client:2.4.7+6b42a6003e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-networking-api-v1-1312b3c0-common:5.1.0+b095d8db6f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-item-api-v1-16c8840d-client:11.6.1+67f17bb43e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-item-api-v1-16c8840d-common:11.6.1+67f17bb43e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-entity-events-v1-1312b3c0-common:2.1.13+fde3702c6f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-data-generation-api-v1-16c8840d-client:23.5.1+88d7da613e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-events-interaction-v0-16c8840d-client:4.1.1+3b89ecf63e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-content-registries-v0-1312b3c0-common:10.2.6+b6a242646f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-biome-api-v1-16c8840d-common:17.1.1+4fc5413f3e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-resource-loader-v1-16c8840d-client:1.0.11+41ac47f03e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-object-builder-api-v1-16c8840d-client:21.1.41+4fc5413f3e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-registry-sync-v0-16c8840d-common:6.2.6+1718722b3e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-content-registries-v0-16c8840d-common:10.2.15+4fc5413f3e' which is not part of the dependency lock state
+   > Resolved 'io.netty:netty-codec-compression:4.2.7.Final' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-recipe-api-v1-1312b3c0-common:8.2.0+39709ef06f' which is part of the dependency lock state
+   > Did not resolve 'com.nimbusds:nimbus-jose-jwt:9.40' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-resource-loader-v0-16c8840d-common:3.3.5+4fc5413f3e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-crash-report-info-v1-16c8840d-common:0.3.23+4ebb5c083e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-convention-tags-v1-16c8840d-common:2.1.55+7f945d5b3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-events-interaction-v0-1312b3c0-common:4.0.36+5ba217126f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-resource-loader-v0-1312b3c0-common:3.3.1+d4d4122a6f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-resource-conditions-api-v1-1312b3c0-common:5.0.28+33df5e6e6f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-dimensions-v1-1312b3c0-common:4.0.22+38b9cc196f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-screen-handler-api-v1-1312b3c0-common:1.3.151+d17682156f' which is part of the dependency lock state
+   > Did not resolve 'com.nimbusds:oauth2-oidc-sdk:11.18' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-loot-api-v2-1312b3c0-common:3.0.67+3f89f5a56f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-message-api-v1-16c8840d-common:6.1.12+4ebb5c083e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-transfer-api-v1-1312b3c0-common:6.0.15+79ec2c126f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-api-1312b3c0-common:0.138.4+1.21.10' which is part of the dependency lock state
+   > Resolved 'at.yawk.lz4:lz4-java:1.8.1' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-item-api-v1-1312b3c0-client:11.5.11+9bce411b6f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-data-generation-api-v1-1312b3c0-common:23.2.27+d8b85ef16f' which is part of the dependency lock state
+   > Resolved 'io.netty:netty-transport-classes-kqueue:4.2.7.Final' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-block-view-api-v2-16c8840d-client:1.0.39+4ebb5c083e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-rendering-fluids-v1-16c8840d-common:3.1.43+4ebb5c083e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-api-lookup-api-v1-1312b3c0-common:1.6.106+d17682156f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-renderer-api-v1-16c8840d-client:8.0.3+f4ffd2e53e' which is not part of the dependency lock state
+   > Did not resolve 'io.netty:netty-codec:4.1.118.Final' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-game-rule-api-v1-16c8840d-client:2.0.3+4fc5413f3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-command-api-v2-1312b3c0-client:2.4.0+c0ab2d5d6f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-sound-api-v1-1312b3c0-client:1.0.45+328a75ba6f' which is part of the dependency lock state
+   > Did not resolve 'org.lz4:lz4-java:1.8.0' which is part of the dependency lock state
+   > Did not resolve 'net.minidev:json-smart:2.5.1' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-registry-sync-v0-1312b3c0-client:6.1.42+679c8c5c6f' which is part of the dependency lock state
+   > Did not resolve 'net.minecrell:terminalconsoleappender:1.3.0' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-particles-v1-1312b3c0-client:4.2.3+a0ee59a46f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-recipe-api-v1-16c8840d-common:8.2.4+4ebb5c083e' which is not part of the dependency lock state
+   > Did not resolve 'com.nimbusds:content-type:2.3' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-key-binding-api-v1-1312b3c0-client:1.1.1+b3ba9c486f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-screen-handler-api-v1-16c8840d-client:1.3.162+4fc5413f3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-rendering-v1-1312b3c0-client:16.2.0+bee81f016f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-lifecycle-events-v1-16c8840d-client:2.6.15+4ebb5c083e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-resource-loader-v1-16c8840d-common:1.0.11+41ac47f03e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-lifecycle-events-v1-1312b3c0-common:2.6.9+33df5e6e6f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-object-builder-api-v1-1312b3c0-common:21.1.28+9bce411b6f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-api-lookup-api-v1-16c8840d-common:1.6.114+20dc27073e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-block-view-api-v2-1312b3c0-client:1.0.34+e4fd1b926f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-tag-api-v1-16c8840d-common:1.3.1+88d7da613e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-model-loading-api-v1-16c8840d-client:6.0.15+4fc5413f3e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-data-attachment-api-v1-16c8840d-common:1.8.49+eed0806f3e' which is not part of the dependency lock state
+   > Did not resolve 'com.fasterxml.jackson.core:jackson-core:2.13.4' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-tag-api-v1-16c8840d-client:1.3.1+88d7da613e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-gametest-api-v1-16c8840d-common:3.1.28+4fc5413f3e' which is not part of the dependency lock state
+   > Did not resolve 'org.apache.httpcomponents:httpcore:4.4.16' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-biome-api-v1-1312b3c0-common:16.1.0+c2417d4f6f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-recipe-api-v1-1312b3c0-client:8.2.0+39709ef06f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-networking-api-v1-16c8840d-common:5.1.6+6b6d71a53e' which is not part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-item-group-api-v1-16c8840d-common:4.2.37+4fc5413f3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-command-api-v2-1312b3c0-common:2.4.0+c0ab2d5d6f' which is part of the dependency lock state
+   > Resolved 'net.minecraft:minecraft-clientOnly-2ae02fda0f:1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-serialization-api-v1-1312b3c0-common:1.0.0+d857c9766f' which is part of the dependency lock state
+   > Did not resolve 'org.jline:jline-reader:3.20.0' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-data-attachment-api-v1-16c8840d-client:1.8.49+eed0806f3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-client-gametest-api-v1-1312b3c0-client:4.2.13+14b92d896f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-transitive-access-wideners-v1-1312b3c0-common:6.5.3+41eb43436f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-resource-loader-v1-1312b3c0-client:1.0.4+14959b836f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-sound-api-v1-16c8840d-client:1.0.51+4fc5413f3e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-game-rule-api-v1-1312b3c0-common:1.1.1+e47eaae56f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-game-rule-api-v1-1312b3c0-client:1.1.1+e47eaae56f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-data-generation-api-v1-16c8840d-common:23.5.1+88d7da613e' which is not part of the dependency lock state
+   > Resolved 'org.jspecify:jspecify:1.0.0' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-gametest-api-v1-1312b3c0-common:3.1.21+33df5e6e6f' which is part of the dependency lock state
+   > Resolved 'remapped.net.fabricmc.fabric-api:fabric-lifecycle-events-v1-16c8840d-common:2.6.15+4ebb5c083e' which is not part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-item-group-api-v1-1312b3c0-client:4.2.27+86b3ae576f' which is part of the dependency lock state
+   > Did not resolve 'remapped.net.fabricmc.fabric-api:fabric-item-group-api-v1-1312b3c0-common:4.2.27+86b3ae576f' which is part of the dependency lock state
+   > Could not resolve com.github.oshi:oshi-core:6.9.0.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'com.github.oshi:oshi-core' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.github.oshi:oshi-core:6.9.0'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.github.oshi:oshi-core:6.9.0'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'com.github.oshi:oshi-core:{strictly 6.6.5}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve com.google.code.gson:gson:2.13.2.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'com.google.code.gson:gson' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.google.code.gson:gson:2.13.2'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.google.code.gson:gson:2.13.2'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'com.google.code.gson:gson:{strictly 2.11.0}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve com.google.guava:failureaccess:1.0.3.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'com.google.guava:failureaccess' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.google.guava:failureaccess:1.0.3'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.google.guava:failureaccess:1.0.3'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'com.google.guava:failureaccess:{strictly 1.0.2}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve com.google.guava:guava:33.5.0-jre.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'com.google.guava:guava' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.google.guava:guava:33.5.0-jre'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.google.guava:guava:33.5.0-jre'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'com.google.guava:guava:{strictly 33.3.1-jre}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve com.ibm.icu:icu4j:77.1.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'com.ibm.icu:icu4j' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.ibm.icu:icu4j:77.1'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'com.ibm.icu:icu4j:{strictly 76.1}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve com.microsoft.azure:msal4j:1.23.1.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'com.microsoft.azure:msal4j' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.microsoft.azure:msal4j:1.23.1'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.microsoft.azure:msal4j:1.23.1'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'com.microsoft.azure:msal4j:{strictly 1.17.2}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve com.mojang:datafixerupper:9.0.19.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'com.mojang:datafixerupper' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.mojang:datafixerupper:9.0.19'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.mojang:datafixerupper:9.0.19'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'com.mojang:datafixerupper:{strictly 8.0.16}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve com.mojang:jtracy:1.0.37.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'com.mojang:jtracy' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.mojang:jtracy:1.0.37'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.mojang:jtracy:1.0.37'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.mojang:jtracy:1.0.37'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'com.mojang:jtracy:{strictly 1.0.36}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve com.mojang:logging:1.6.11.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'com.mojang:logging' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.mojang:logging:1.6.11'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'com.mojang:logging:1.6.11'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'com.mojang:logging:{strictly 1.5.10}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve commons-codec:commons-codec:1.19.0.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'commons-codec:commons-codec' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'commons-codec:commons-codec:1.19.0'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'commons-codec:commons-codec:{strictly 1.17.1}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve commons-io:commons-io:2.20.0.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'commons-io:commons-io' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'commons-io:commons-io:2.20.0'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'commons-io:commons-io:2.20.0'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'commons-io:commons-io:{strictly 2.17.0}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve io.netty:netty-buffer:4.2.7.Final.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'io.netty:netty-buffer' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-buffer:4.2.7.Final'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-buffer:4.2.7.Final'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-buffer:{strictly 4.1.118.Final}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve io.netty:netty-codec-http:4.2.7.Final.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'io.netty:netty-codec-http' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-codec-http:4.2.7.Final'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-codec-http:4.2.7.Final'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-codec-http:{strictly 4.1.118.Final}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve io.netty:netty-common:4.2.7.Final.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'io.netty:netty-common' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-common:4.2.7.Final'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-common:4.2.7.Final'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-common:{strictly 4.1.118.Final}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve io.netty:netty-handler:4.2.7.Final.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'io.netty:netty-handler' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-handler:4.2.7.Final'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-handler:4.2.7.Final'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-handler:{strictly 4.1.118.Final}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve io.netty:netty-resolver:4.2.7.Final.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'io.netty:netty-resolver' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-resolver:4.2.7.Final'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-resolver:4.2.7.Final'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-resolver:{strictly 4.1.118.Final}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve io.netty:netty-transport-classes-epoll:4.2.7.Final.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'io.netty:netty-transport-classes-epoll' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport-classes-epoll:4.2.7.Final'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport-classes-epoll:4.2.7.Final'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport-classes-epoll:{strictly 4.1.118.Final}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve io.netty:netty-transport-native-unix-common:4.2.7.Final.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'io.netty:netty-transport-native-unix-common' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport-native-unix-common:4.2.7.Final'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport-native-unix-common:4.2.7.Final'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport-native-unix-common:{strictly 4.1.118.Final}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve io.netty:netty-transport:4.2.7.Final.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'io.netty:netty-transport' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport:4.2.7.Final'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport:4.2.7.Final'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport:{strictly 4.1.118.Final}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve it.unimi.dsi:fastutil:8.5.18.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'it.unimi.dsi:fastutil' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'it.unimi.dsi:fastutil:8.5.18'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'it.unimi.dsi:fastutil:8.5.18'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'it.unimi.dsi:fastutil:{strictly 8.5.15}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve net.java.dev.jna:jna-platform:5.17.0.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'net.java.dev.jna:jna-platform' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'net.java.dev.jna:jna-platform:5.17.0'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'net.java.dev.jna:jna-platform:5.17.0'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'net.java.dev.jna:jna-platform:{strictly 5.15.0}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve net.java.dev.jna:jna:5.17.0.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'net.java.dev.jna:jna' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'net.java.dev.jna:jna:5.17.0'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'net.java.dev.jna:jna:5.17.0'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'net.java.dev.jna:jna:{strictly 5.15.0}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve org.apache.commons:commons-compress:1.28.0.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'org.apache.commons:commons-compress' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.commons:commons-compress:1.28.0'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.commons:commons-compress:{strictly 1.27.1}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve org.apache.commons:commons-lang3:3.19.0.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'org.apache.commons:commons-lang3' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.commons:commons-lang3:3.19.0'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.commons:commons-lang3:3.19.0'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.commons:commons-lang3:{strictly 3.17.0}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve org.apache.logging.log4j:log4j-api:2.25.2.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'org.apache.logging.log4j:log4j-api' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.logging.log4j:log4j-api:2.25.2'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.logging.log4j:log4j-api:2.25.2'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.logging.log4j:log4j-api:{strictly 2.24.1}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve org.apache.logging.log4j:log4j-core:2.25.2.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'org.apache.logging.log4j:log4j-core' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.logging.log4j:log4j-core:2.25.2'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.logging.log4j:log4j-core:2.25.2'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.logging.log4j:log4j-core:{strictly 2.24.1}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve org.apache.logging.log4j:log4j-slf4j2-impl:2.25.2.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'org.apache.logging.log4j:log4j-slf4j2-impl' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.logging.log4j:log4j-slf4j2-impl:2.25.2'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.logging.log4j:log4j-slf4j2-impl:2.25.2'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'org.apache.logging.log4j:log4j-slf4j2-impl:{strictly 2.24.1}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve org.slf4j:slf4j-api:2.0.17.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'org.slf4j:slf4j-api' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'org.slf4j:slf4j-api:2.0.17'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'org.slf4j:slf4j-api:2.0.17'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'org.slf4j:slf4j-api:{strictly 2.0.16}' because of the following reason: Dependency version enforced by Dependency Locking
+
+   > Could not resolve io.netty:netty-transport-native-epoll:4.2.7.Final.
+     Required by:
+         root project 'neptune'
+      > Cannot find a version of 'io.netty:netty-transport-native-epoll' that satisfies the version constraints:
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport-native-epoll:4.2.7.Final'
+           Dependency path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport-native-epoll:4.2.7.Final'
+           Constraint path: 'root project :' (gametestRuntimeClasspath) --> 'io.netty:netty-transport-native-epoll:{strictly 4.1.118.Final}' because of the following reason: Dependency version enforced by Dependency Locking
+
+> There are 29 more failures with identical causes.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+11 actionable tasks: 8 executed, 3 up-to-date
+> Run with --scan to generate a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 37s

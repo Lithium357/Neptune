@@ -55,7 +55,7 @@ final class VegetationPlanWorld extends ChunkRegion {
                         }
                         if (startChunk != null) {
                             var start = startChunk.getStructureStart(structure);
-                            if (start != null && start.hasChildren()) { structures.add(NeptuneChunkGenerator.structureProtectionBounds(start, source)); }
+                            if (start != null && start.hasChildren()) { structures.add(NeptuneChunkGenerator.structureProtectionBounds(start, source.toServerWorld())); }
                         } else {
                             structures.add(generator.structureBounds(source.toServerWorld(), structure, origin));
                         }
@@ -70,7 +70,7 @@ final class VegetationPlanWorld extends ChunkRegion {
     @Override public boolean isValidForSetBlock(BlockPos pos) { return source.isValidForSetBlock(pos); }
     @Override public Random getRandom() { return random; }
     @Override public BlockState getBlockState(BlockPos pos) {
-        if (protectedStructure(pos)) { return Blocks.BARRIER.getDefaultState(); }
+        if (protectedStructure(pos)) { return Blocks.STRUCTURE_VOID.getDefaultState(); }
         var write = writes.get(pos);
         return write == null ? generator.referenceBlockState(pos.getX(), pos.getY(), pos.getZ()) : write.state();
     }
@@ -121,6 +121,7 @@ final class VegetationPlanWorld extends ChunkRegion {
         for (var group : groups.values()) {
             var first = group.keySet().iterator().next();
             var chunk = source.getChunk(first.getX() >> 4, first.getZ() >> 4);
+            var changed = new java.util.ArrayList<BlockPos>();
             synchronized (chunk) {
                 var ownership = chunk.getAttachedOrCreate(VegetationOwnership.TYPE, WriteOwnership::new);
                 int dx = getCenterPos().x - chunk.getPos().x, dz = getCenterPos().z - chunk.getPos().z;
@@ -144,10 +145,12 @@ final class VegetationPlanWorld extends ChunkRegion {
                         source.setBlockState(pos, state, write.flags(), write.depth());
                         var blockEntity = blockEntities.get(pos);
                         if (blockEntity != null) { chunk.setBlockEntity(blockEntity); }
+                        if (!current.equals(state) || blockEntity != null) { changed.add(pos); }
                     }
                 }
                 chunk.markNeedsSaving();
             }
+            LoadedChunkUpdates.publish(source.toServerWorld(), chunk, changed);
         }
     }
     private static int rank(BlockState state) {

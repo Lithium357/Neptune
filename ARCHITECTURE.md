@@ -4,7 +4,13 @@
 
 Final target is now exactly Minecraft 1.21.11, following explicit user approval, and independent vertically addressed cubes rather than taller vanilla columns. See REQUIREMENTS_UPDATE.md and the complete preserved amendment. Existing code below describes the current intermediate column engine and tested geography, not completed cubic support. Preserve practical climate/terrain/drainage/erosion work. Before choosing final cube dimensions/height bounds, audit all named vanilla coordinate, storage, lighting, simulation, networking and rendering assumptions, and prove a real cube vertical slice. Required terrain targets are sea+48, peak+9048 and seabed-10952 with additional headroom. Separate horizontal/vertical distance controls and no full-column prerequisite are mandatory. Version persistence and migration explicitly; do not convert existing user saves or claim a dimension-JSON edit provides cubic support.
 
-## Structure references during vegetation planning
+## Current Minecraft 1.21.11 structure and client integration
+
+Underground trial chambers, ancient cities, mineshafts and strongholds retain native pieces, loot and spawners. Their complete bounding footprints are sampled against immutable terrain and translated beneath the lowest rock bed with 24 blocks of cover and 16 blocks of bottom clearance; impossible layouts are rejected. Native StructureStart is reconstructed after translation to avoid stale cached bounds. Shiftable temples/huts receive deterministic finite terrain-relative placement before reference generation. Other known movable surface pieces use bounded conservative terrain envelopes. Nether and End are unaffected.
+
+Vegetation protection reads use STRUCTURE_VOID, avoiding artificial solid attachment surfaces. Late vegetation writes into already loaded chunks queue block notifications and lighting checks on the server thread without loading neighbors. An actual client test proves both block and light delivery, with an intentionally omitted-notification control that fails.
+
+## Historical Minecraft 1.21.10 structure references
 
 Minecraft 1.21.10 supplies a bounded chunk generation context with a status promise at each distance. A neighbor's structure references can point beyond that context. Calling StructureAccessor.getStructureStarts for every neighbor follows those references and can throw `Requested chunk unavailable during world generation`; the user's launcher log confirmed this path in algorithm3.
 
@@ -16,11 +22,11 @@ The chunk/settings algorithms remain3/2. Existing algorithm3 worlds can reopen. 
 
 Current Minecraft integration: normal new worlds now use NeptuneChunkGenerator and NeptuneBiomeSource. M5 surface-feature work and full M6 acceptance remain open; the first terrain build does not complete V1.
 
-SPECIFICATION.md is authoritative, including sea level +48 and the unchanged centered 4064-block vertical span. M0–M4 implement the tested engine foundation and independent geographic pipeline. Glaciers/content, geographic Minecraft chunk integration, aquatic mobs, structures, atmosphere and release profiling remain M5–M9. The existing flat technical preset is diagnostic.
+SPECIFICATION.md and its governing amendments are authoritative. Sea level is+48; the existing centered4064-block column span is intermediate and must be replaced by the approved independent cube engine. M0–M4 implement the tested engine foundation and independent geographic pipeline. Glaciers/content, geographic Minecraft chunk integration, aquatic mobs, structures, atmosphere and release profiling remain M5–M9. The existing flat technical preset is diagnostic.
 
 ## Project and boundaries
 
-Pinned: Minecraft 1.21.10, Yarn 1.21.10+build.3, Fabric Loader 0.20.1, Fabric API 0.138.4+1.21.10, Loom 1.11.8, Gradle 8.14.3, Java 21, LWJGL 3.3.3 and JUnit 5.11.4. Dependencies are locked and the wrapper checksum is pinned. Loom splits common/client source sets. A separate excluded test mod drives actual client/world tests.
+Pinned: Minecraft 1.21.11, Yarn 1.21.11+build.6, Fabric Loader 0.20.1, Fabric API 0.141.7+1.21.11, Loom 1.14.10, Gradle 9.2.1, Java 21, LWJGL 3.3.3 and JUnit 5.11.4. Dependencies are locked and the wrapper checksum is pinned. Loom splits common/client source sets. A separate excluded test mod drives actual client/world tests.
 
 Implemented packages have concrete responsibilities:
 
@@ -38,9 +44,15 @@ Implemented packages have concrete responsibilities:
 
 The standalone distribution contains independent packages, kernels, Gson and LWJGL, and runs with Java without Minecraft. The mod JAR nests Fabric API and LWJGL core/OpenCL/Windows/Linux native dependencies. Fabric Loader remains a launcher prerequisite; the graphics driver supplies OpenCL. No driver, legal agreement, paid resource or cloud service is installed or accepted automatically.
 
+## Terrain precision and format boundaries
+
+All general geography noise uses the same Q16 integer interpolation on CPU and OpenCL. Previous Q10 coordinate fractions changed only every16 blocks at scale16384, introducing axis-aligned steps before block rounding. Regional erosion, landscape fields and glacial background interpolation now combine both axes in64-bit numerators before a single final integer division. The analytic plane regression catches the old premature-rounding failure. Geography algorithm11, landscape4 and chunk7 pin this incompatible numerical change; settings format2 rejects prior versions rather than blending old/new terrain. Native block stair-steps remain expected; grid-shaped plateaus are a separate visual acceptance concern.
+
+Minecraft1.21.11's Overworld dimension uses its native attributes and timelines schema, with only intermediate minY/height/logical height changed. Copying obsolete1.21.10 effects/cloud fields left a dark sky despite a valid dimension codec. Actual daylight screenshots validate the new schema.
+
 ## Geographic pipeline
 
-Algorithm 7 establishes continent groups and moving-plate relationships before local sampling. Coast/ocean calibration establishes coverage and depth bands. Shared smooth coordinate deformation curves plate membership, mountain/trench/ridge fields and volcanic arcs together; inverse placement keeps arc/ridge islands on that framework. One-time StrictMath geometry is quantized; samplers use integer operations.
+Algorithm 11 establishes continent groups and moving-plate relationships before local sampling. Coast/ocean calibration establishes coverage and depth bands. Shared smooth coordinate deformation curves plate membership, mountain/trench/ridge fields and volcanic arcs together; inverse placement keeps arc/ridge islands on that framework. One-time StrictMath geometry is quantized; samplers use integer operations.
 
 Landscape format 2 stores raw elevation, thermal correction, climate, receivers, runoff, spill/channel levels, initial biomes and roughness on a configurable coarse lattice. Complete-row climate batches preserve moisture history. CPU priority flood finds spill levels, steepest-downhill routing and stable flat parents produce an acyclic graph, and reverse accumulation conserves runoff. Receiver water levels never rise downstream.
 
@@ -145,3 +157,6 @@ At overlaps, logs/roots/nests outrank leaves, which outrank smaller vegetation; 
 The per-pass sparse-write budget is configurable with vegetation.maximumPlannedWrites (default 65536). Exceeding it fails explicitly. It affects resource admission rather than silently omitting vegetation. The maximum positional encoding is the physical chunk volume, not a dense allocation. New source uses chunk algorithm3 / mod0.3.0; older algorithms are rejected, with their existing release artifacts retained separately.
 
 The canonical terrain view does not currently model every non-vegetation feature's mutations or every underground vegetation interaction. Wider biome, cave, feature-interaction, structure and long-exploration checks remain mandatory before full M6 acceptance. Beehive block-entity data is retained by the implementation, but dedicated natural-bee lifecycle validation is not yet complete. The forest block-state and interrupted-save results do not prove all-biome/entity/NBT determinism.
+
+
+The current terrain revision retains Q16 precision through the upland/coastal calculation and combines local detail before the final floor operation. Rounding broad elevation and local detail independently produced intersecting step contours even after noise-coordinate precision improved. Fine relief uses amplitudes8/5/3 at64/192/512-block scales, bounded to16 blocks, with smooth256-block coordinate deformation. It is part of the deterministic geographic field before climate/drainage/erosion, not a per-chunk random overlay. Ocean/land placement, climate sampling and native structure grounding all sample the same versioned terrain. The focused engine test compares16384 real coastal solid surfaces against independent reference samples, excluding native wood/leaves from the terrain-height measurement.

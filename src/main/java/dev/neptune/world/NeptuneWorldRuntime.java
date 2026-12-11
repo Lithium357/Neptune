@@ -96,12 +96,12 @@ public final class NeptuneWorldRuntime implements AutoCloseable {
         SavedSettings saved;
         if (Files.exists(manifest)) {
             try (var reader = Files.newBufferedReader(manifest)) { saved = JSON.fromJson(reader, SavedSettings.class); }
-            if (saved == null || saved.format() != 2 || !"1.21.10".equals(saved.minecraft()) || saved.chunkVersion() != NeptuneChunkGenerator.DATA_VERSION
+            if (saved == null || saved.format() != 2 || !"1.21.11".equals(saved.minecraft()) || saved.chunkVersion() != NeptuneChunkGenerator.DATA_VERSION
                 || saved.generation() == null || saved.regional() == null || saved.surface() == null || saved.generation().seed() != seed) {
                 throw new IOException("Invalid or incompatible Neptune world settings");
             }
         } else {
-            saved = new SavedSettings(2, "1.21.10", NeptuneChunkGenerator.DATA_VERSION, config.generation().withSeed(seed), config.regional(), config.surface());
+            saved = new SavedSettings(2, "1.21.11", NeptuneChunkGenerator.DATA_VERSION, config.generation().withSeed(seed), config.regional(), config.surface());
             Path temporary = manifest.resolveSibling("world-settings.pending");
             try {
                 try (var writer = Files.newBufferedWriter(temporary)) { JSON.toJson(saved, writer); }

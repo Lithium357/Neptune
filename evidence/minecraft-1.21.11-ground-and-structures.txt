@@ -1,0 +1,606 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+Note: C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\main\java\dev\neptune\world\VegetationPlanWorld.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources NO-SOURCE
+> Task :jar
+> Task :processIncludeJars UP-TO-DATE
+> Task :clientClasses UP-TO-DATE
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :remapJar
+> Task :test
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+> Task :build
+> Task :compileGametestJava
+> Task :generateLog4jConfig UP-TO-DATE
+> Task :generateRemapClasspath UP-TO-DATE
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :downloadAssets
+> Task :configureClientLaunch
+> Task :deleteGameTestRunDir
+> Task :processGametestResources UP-TO-DATE
+> Task :gametestClasses
+
+> Task :runClientGameTest
+[19:31:45] [main/WARN] (FabricLoader/Knot) Class path entries reference missing files: C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\build\resources\client - the game may not load properly!
+[19:31:45] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
+[19:31:45] [main/INFO] (FabricLoader) Loading 52 mods:
+	- fabric-api 0.141.7+1.21.11
+	- fabric-api-base 1.0.5+4ebb5c083e
+	- fabric-api-lookup-api-v1 1.6.114+20dc27073e
+	- fabric-biome-api-v1 17.1.1+4fc5413f3e
+	- fabric-block-api-v1 1.1.10+4ebb5c083e
+	- fabric-block-view-api-v2 1.0.39+4ebb5c083e
+	- fabric-client-gametest-api-v1 4.3.5+bfe9fcf43e
+	- fabric-command-api-v2 2.4.7+6b42a6003e
+	- fabric-content-registries-v0 10.2.15+4fc5413f3e
+	- fabric-convention-tags-v1 2.1.55+7f945d5b3e
+	- fabric-convention-tags-v2 2.17.3+8ef948ba3e
+	- fabric-crash-report-info-v1 0.3.23+4ebb5c083e
+	- fabric-data-attachment-api-v1 1.8.49+eed0806f3e
+	- fabric-data-generation-api-v1 23.5.1+88d7da613e
+	- fabric-dimensions-v1 4.0.28+4fc5413f3e
+	- fabric-entity-events-v1 3.1.1+1d0ab4303e
+	- fabric-events-interaction-v0 4.1.1+3b89ecf63e
+	- fabric-game-rule-api-v1 2.0.3+4fc5413f3e
+	- fabric-gametest-api-v1 3.1.28+4fc5413f3e
+	- fabric-item-api-v1 11.6.1+67f17bb43e
+	- fabric-item-group-api-v1 4.2.37+4fc5413f3e
+	- fabric-key-binding-api-v1 1.1.7+4fc5413f3e
+	- fabric-lifecycle-events-v1 2.6.15+4ebb5c083e
+	- fabric-loot-api-v2 3.0.74+3f89f5a53e
+	- fabric-loot-api-v3 2.0.21+78c8b4663e
+	- fabric-message-api-v1 6.1.12+4ebb5c083e
+	- fabric-model-loading-api-v1 6.0.15+4fc5413f3e
+	- fabric-networking-api-v1 5.1.6+6b6d71a53e
+	- fabric-object-builder-api-v1 21.1.41+4fc5413f3e
+	- fabric-particles-v1 4.2.12+4fc5413f3e
+	- fabric-recipe-api-v1 8.2.4+4ebb5c083e
+	- fabric-registry-sync-v0 6.2.6+1718722b3e
+	- fabric-renderer-api-v1 8.0.3+f4ffd2e53e
+	- fabric-renderer-indigo 5.0.3+f4ffd2e53e
+	- fabric-rendering-fluids-v1 3.1.43+4ebb5c083e
+	- fabric-rendering-v1 16.2.10+0290ad933e
+	- fabric-resource-conditions-api-v1 5.0.35+4fc5413f3e
+	- fabric-resource-loader-v0 3.3.5+4fc5413f3e
+	- fabric-resource-loader-v1 1.0.11+41ac47f03e
+	- fabric-screen-api-v1 3.1.7+4ebb5c083e
+	- fabric-screen-handler-api-v1 1.3.162+4fc5413f3e
+	- fabric-serialization-api-v1 1.0.5+4ebb5c083e
+	- fabric-sound-api-v1 1.0.51+4fc5413f3e
+	- fabric-tag-api-v1 1.3.1+88d7da613e
+	- fabric-transfer-api-v1 6.0.25+4fc5413f3e
+	- fabric-transitive-access-wideners-v1 7.1.0+014c8cec3e
+	- fabricloader 0.20.1
+	- java 21
+	- minecraft 1.21.11
+	- mixinextras 0.5.5
+	- neptune 0.4.0-development
+	- neptune-test 1.0.0
+[19:31:45] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/work/verification/gradle-cache/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[19:31:45] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[19:31:47] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[19:31:48] [Datafixer Bootstrap/INFO] (Minecraft) 287 Datafixer optimizations took 424 milliseconds
+[19:31:48] [main/WARN] (PerfmonDisabled) Invalid registry value type detected for PerfOS counters. Should be REG_DWORD. Ignoring: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PerfOS\Performance\Disable Performance Counters.
+[19:31:54] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[19:31:54] [Render thread/INFO] (Minecraft) Setting user: Player0
+[19:31:55] [Render thread/INFO] (neptune) Neptune development initialized on Minecraft 1.21.11; 53 blocks registered; geographic terrain integration is in progress
+[19:31:55] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[19:31:55] [Render thread/INFO] (neptune) Neptune client initialized; normal new worlds use geographic generation; the Technical Foundation preset is diagnostic
+[19:31:56] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[19:31:56] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+[19:31:56] [Render thread/INFO] (Minecraft) Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[19:31:57] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, neptune
+[19:31:58] [Worker-Main-7/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[19:31:58] [Worker-Main-8/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[19:31:58] [Worker-Main-8/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[19:31:59] [Render thread/INFO] (Minecraft) OpenAL initialized on device OpenAL Soft on Receiver (High Definition Audio Device)
+[19:31:59] [Render thread/INFO] (Minecraft) Sound engine started
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[19:31:59] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[19:32:00] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[19:32:00] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[19:32:03] [Render thread/INFO] (Minecraft) Loaded 1554 recipes
+[19:32:03] [Render thread/INFO] (Minecraft) Loaded 1668 advancements
+[19:32:04] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.MessageScreen@15afacf2
+[19:32:04] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 1.265 ms
+[19:32:04] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[19:32:04] [Server thread/INFO] (Minecraft) Generating keypair
+[19:32:05] [neptune-geography-init/INFO] (neptune) Selected OpenCL: gfx1101
+[19:32:08] [neptune-geography-init/INFO] (neptune) Neptune geographic Overworld initialized: seed -8475683815244478873, sea 48, Y -2032..2031, backend OpenCL: gfx1101, spawn BlockPos{x=-10824, y=186, z=17848}, initialization 4270.4477 ms
+[19:32:08] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[19:32:45] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[19:32:45] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:45] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[19:32:45] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:45] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:45] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 27%
+[19:32:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:47] [Server thread/INFO] (Minecraft) Preparing spawn area: 27%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 46%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 67%
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 100%
+[19:32:49] [Server thread/INFO] (Minecraft) Time elapsed: 40956 ms
+[19:32:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:49] [Server thread/INFO] (Minecraft) Player0[local:E:e0322da6] logged in with entity id 7 at (-10829.5, 194.0, 17845.5)
+[19:32:50] [Server thread/INFO] (Minecraft) Player0 joined the game
+[19:32:50] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[19:32:50] [Server thread/INFO] (Minecraft) Changing simulation distance to 5, from 0
+[19:32:50] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[19:32:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:50] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[19:32:50] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[19:32:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:50] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[19:32:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:50] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[19:32:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:50] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[19:32:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:51] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[19:32:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@349f9eb3
+[19:32:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[19:32:51] [Server thread/INFO] (Minecraft) Gamerule random_tick_speed is now set to: 0
+[19:33:03] [Server thread/INFO] (neptune) UNDERGROUND STRUCTURE PASS: origin=[-463, 1159], bounds=BlockBox{minX=-7468, minY=-185, minZ=18526, maxX=-7350, maxY=-84, maxZ=18636}, lowestRockBed=-60, nativeSpawners=17
+[19:33:05] [Server thread/INFO] (neptune) FINITE STRUCTURE CANOPY PASS: actualBounds=BlockBox{minX=-10896, minY=192, minZ=17632, maxX=-10885, maxY=201, maxZ=17646}, mask=BlockBox{minX=-10896, minY=192, minZ=17632, maxX=-10885, maxY=201, maxZ=17646}, leavesAboveFootprint=30
+[19:33:05] [Server thread/INFO] (Minecraft) Set Player0's game mode to Spectator Mode
+[19:33:05] [Server thread/INFO] (Minecraft) Set the time to 6000
+[19:33:05] [Server thread/INFO] (Minecraft) Set the weather to clear
+[19:33:05] [Server thread/INFO] (Minecraft) Teleported Player0 to -10889.500000, 240.000000, 17604.500000
+[19:33:05] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 15639ms or 312 ticks behind
+[19:33:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule random_tick_speed is now set to: 0]
+[19:33:05] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[19:33:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Spectator Mode]
+[19:33:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 6000]
+[19:33:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the weather to clear]
+[19:33:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -10889.500000, 240.000000, 17604.500000]
+[19:33:08] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[19:33:10] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[19:33:13] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[19:33:14] [Render thread/INFO] (neptune) CLIENT SURFACE PARITY PASS: 294912 terrain/vegetation states across nine loaded chunks
+[19:33:14] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[19:33:14] [Test thread/INFO] (neptune) LATE CHUNK DELIVERY PASS: already received chunk updates both block state and lighting; fixture restored
+[19:33:14] [Server thread/INFO] (neptune) NATURAL COAST VIEW: shore=BlockPos{x=-9544, y=51, z=17592}, camera=-9475.359352701636,111,17578.271870540328, yaw=78.69006752597979
+[19:33:14] [Server thread/INFO] (Minecraft) Teleported Player0 to -9475.359353, 111.000000, 17578.271871
+[19:33:14] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -9475.359353, 111.000000, 17578.271871]
+[19:33:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3820ms or 76 ticks behind
+[19:33:26] [Server thread/INFO] (Minecraft) Teleported Player0 to -9733.592169, 111.000000, 18126.135944
+[19:33:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to -9733.592169, 111.000000, 18126.135944]
+[19:33:37] [Server thread/INFO] (neptune) COAST BED PARITY PASS: 16384 actual solid surfaces match independent geographic samples across 64 chunks; 6 recorded native tree-foundation blocks above ground
+[19:33:43] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[19:33:43] [Server thread/INFO] (Minecraft) Player0 left the game
+[19:33:43] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[19:33:43] [Server thread/INFO] (Minecraft) Stopping server
+[19:33:43] [Server thread/INFO] (Minecraft) Saving players
+[19:33:43] [Server thread/INFO] (Minecraft) Saving worlds
+[19:33:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Structure Geography]'/minecraft:overworld
+[19:33:45] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Structure Geography]'/minecraft:the_end
+[19:33:45] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Structure Geography]'/minecraft:the_nether
+[19:33:45] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (Neptune Structure Geography): All chunks are saved
+[19:33:45] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19:33:45] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19:33:45] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[19:33:47] [Render thread/INFO] (Minecraft) Loaded 1554 recipes
+[19:33:47] [Render thread/INFO] (Minecraft) Loaded 1668 advancements
+[19:33:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.BackupPromptScreen@2857d9a
+[19:33:47] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 230.0 μs
+[19:33:47] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[19:33:47] [Server thread/INFO] (Minecraft) Generating keypair
+[19:33:47] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[19:33:47] [neptune-geography-init/INFO] (neptune) Selected OpenCL: gfx1101
+[19:33:48] [neptune-geography-init/INFO] (neptune) Neptune geographic Overworld initialized: seed -8475683815244478873, sea 48, Y -2032..2031, backend OpenCL: gfx1101, spawn BlockPos{x=-10824, y=186, z=17848}, initialization 1129.2195 ms
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Server thread/INFO] (Minecraft) Loading 49 chunks for player spawn...
+[19:33:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:51] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:55] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[19:33:56] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:56] [Server thread/INFO] (Minecraft) Time elapsed: 9568 ms
+[19:33:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:57] [Server thread/INFO] (Minecraft) Player0[local:E:e9b7e86e] logged in with entity id 153 at (-9733.592169, 111.0, 18126.135944)
+[19:33:57] [Server thread/INFO] (Minecraft) Player0 joined the game
+[19:33:57] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[19:33:57] [Server thread/INFO] (Minecraft) Changing simulation distance to 5, from 0
+[19:33:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:57] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[19:33:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@44f1b85c
+[19:33:57] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[19:33:58] [Server thread/INFO] (neptune) FINITE STRUCTURE CANOPY PASS: actualBounds=BlockBox{minX=-10896, minY=192, minZ=17632, maxX=-10885, maxY=201, maxZ=17646}, mask=BlockBox{minX=-10896, minY=192, minZ=17632, maxX=-10885, maxY=201, maxZ=17646}, leavesAboveFootprint=30
+[19:33:58] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2638ms or 52 ticks behind
+[19:33:58] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[19:33:58] [Server thread/INFO] (Minecraft) Player0 left the game
+[19:33:58] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[19:33:58] [Server thread/INFO] (Minecraft) Stopping server
+[19:33:58] [Server thread/INFO] (Minecraft) Saving players
+[19:33:58] [Server thread/INFO] (Minecraft) Saving worlds
+[19:33:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Structure Geography]'/minecraft:overworld
+[19:34:00] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Structure Geography]'/minecraft:the_end
+[19:34:00] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Structure Geography]'/minecraft:the_nether
+[19:34:00] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (Neptune Structure Geography): All chunks are saved
+[19:34:00] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19:34:00] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19:34:00] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[19:34:00] [Test thread/INFO] (neptune) STRUCTURE GEOGRAPHY PASS: natural trial chamber buried below seabed; finite native temple mask; canopy=30 blocks; save/reload
+[19:34:00] [Render thread/INFO] (Minecraft) Stopping!
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 7m 57s
+16 actionable tasks: 10 executed, 6 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html

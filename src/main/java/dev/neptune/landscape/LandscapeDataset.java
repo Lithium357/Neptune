@@ -16,7 +16,7 @@ import java.util.Arrays;
 
 /** Immutable bounded global drainage/climate lattice, independent of Minecraft chunk order. */
 public final class LandscapeDataset {
-    public static final int VERSION = 3;
+    public static final int VERSION = 4;
     private final GeographicPlan plan;
     private final int spacing;
     private final int width;
@@ -318,9 +318,8 @@ public final class LandscapeDataset {
         int fx = Math.max(0, Math.min(spacing, relativeX - gx * spacing));
         int fz = Math.max(0, Math.min(spacing, relativeZ - gz * spacing));
         int[] values = fields[field.ordinal()];
-        long north = values[gz * width + gx] + ((long) values[gz * width + gx + 1] - values[gz * width + gx]) * fx / spacing;
-        long south = values[(gz + 1) * width + gx] + ((long) values[(gz + 1) * width + gx + 1] - values[(gz + 1) * width + gx]) * fx / spacing;
-        return (int) (north + (south - north) * fz / spacing);
+        return FixedMath.bilinear(values[gz * width + gx], values[gz * width + gx + 1],
+            values[(gz + 1) * width + gx], values[(gz + 1) * width + gx + 1], fx, fz, spacing);
     }
 
     public GeographicPlan plan() { return plan; }

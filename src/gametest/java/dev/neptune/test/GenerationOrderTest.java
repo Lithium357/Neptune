@@ -10,7 +10,7 @@ import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -39,7 +39,7 @@ public final class GenerationOrderTest implements FabricClientGameTest {
                     .equals(Identifier.ofVanilla("normal"))).findFirst().orElseThrow());
             }).create()) {
                 save = game.getWorldSave();
-                game.getServer().runCommand("gamerule randomTickSpeed 0");
+                game.getServer().runCommand("gamerule minecraft:random_tick_speed 0");
                 generate(game, reverse, 0, resume && !reverse ? 12 : 25);
                 if (resume && !reverse) {
                     game.getServer().runOnServer(server -> {
@@ -87,7 +87,7 @@ public final class GenerationOrderTest implements FabricClientGameTest {
     private void generate(net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext game, boolean reverse, int startAt, int endAt) {
         game.getServer().runOnServer(server -> {
             var world = server.getOverworld();
-            require(world.getGameRules().getInt(GameRules.RANDOM_TICK_SPEED) == 0, "Random growth disabled for generation comparison");
+            require(world.getGameRules().getValue(GameRules.RANDOM_TICK_SPEED) == 0, "Random growth disabled for generation comparison");
             var generator = (NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator();
             String features = featureOrder(world, generator);
             if (referenceFeatureOrder == null) { referenceFeatureOrder = features; }

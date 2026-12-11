@@ -1,8 +1,8 @@
 plugins {
-    id 'fabric-loom' version '1.11.8'
+    id 'fabric-loom' version '1.14.10'
 }
 
-version = '0.3.1-development'
+version = '0.4.0-development'
 group = 'dev.neptune'
 base { archivesName = 'neptune' }
 
@@ -17,10 +17,10 @@ configurations {
 }
 
 dependencies {
-    minecraft 'com.mojang:minecraft:1.21.10'
-    mappings 'net.fabricmc:yarn:1.21.10+build.3:v2'
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings 'net.fabricmc:yarn:1.21.11+build.6:v2'
     modImplementation 'net.fabricmc:fabric-loader:0.20.1'
-    modImplementation include('net.fabricmc.fabric-api:fabric-api:0.138.4+1.21.10')
+    modImplementation include('net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11')
     implementation include('org.lwjgl:lwjgl:3.3.3')
     implementation include('org.lwjgl:lwjgl-opencl:3.3.3')
     runtimeOnly include('org.lwjgl:lwjgl:3.3.3:natives-windows')
@@ -106,6 +106,14 @@ if (providers.gradleProperty('referenceSmoke').isPresent()) {
 if (providers.gradleProperty('habitatSmoke').isPresent()) {
     loom.runs.configureEach {
         if (name == 'clientGameTest') { vmArg '-Dneptune.test.habitatSmoke=true' }
+    }
+}
+if (providers.gradleProperty('placementSmoke').isPresent()) {
+    loom.runs.configureEach {
+        if (name == 'clientGameTest') {
+            vmArg '-Dneptune.test.placementSmoke=true'
+            if (providers.gradleProperty('missingUpdateBaseline').isPresent()) { vmArg '-Dneptune.test.missingUpdateBaseline=true' }
+        }
     }
 }
 processResources {

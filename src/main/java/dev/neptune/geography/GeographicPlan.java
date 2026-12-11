@@ -11,7 +11,7 @@ import java.util.ArrayList;
 
 /** Immutable global continental geometry and moving-plate model, shared by every tile and backend. */
 public final class GeographicPlan {
-    public static final int ALGORITHM_VERSION = 7;
+    public static final int ALGORITHM_VERSION = 11;
     public static final int HEADER = 18;
     private final GenerationSettings settings;
     private final int[] packed;
@@ -347,22 +347,28 @@ public final class GeographicPlan {
         if (fineMargin <= 0) {
             mountain = 0;
         }
+        int detailX = x + FixedMath.noise(x, z, 256, 1013, settings.seed()) / 512;
+        int detailZ = z + FixedMath.noise(x, z, 256, 1019, settings.seed()) / 512;
+        long detail = (FixedMath.noise(detailX, detailZ, 64, 991, settings.seed()) * 8L
+            + FixedMath.noise(detailX, detailZ, 192, 997, settings.seed()) * 5L
+            + FixedMath.noise(detailX, detailZ, 512, 1009, settings.seed()) * 3L) * 2;
         int height;
         int region = 0;
         if (fineMargin > 0) {
-            int upland = 20 + Math.min(400, margin / 3)
-                + FixedMath.noise(x, z, 2048, 29, settings.seed()) / 1024
-                + (int) (mountain * (long) mountain * 1600 / 1000000) - rift / 5;
+            long upland = 20 * 65536L + Math.min(400 * 65536L, fineMargin * 1024L / 3)
+                + FixedMath.noise(x, z, 2048, 29, settings.seed()) * 64L
+                + mountain * (long) mountain * (1600 * 65536L) / 1000000 - rift * 65536L / 5;
             int foldX = x + FixedMath.noise(x, z, 8192, 157, settings.seed()) / 64;
             int ridges = 32768 - Math.abs(FixedMath.noise(foldX, z, 1024, 163, settings.seed()));
-            int relief = ridges * 320 / 32768 - 240 + FixedMath.noise(x, z, 8192, 167, settings.seed()) / 256
-                + FixedMath.noise(x, z, 128, 173, settings.seed()) / 2048;
-            upland += (int) (relief * (long) mountain * mountain / 1000000);
-            height = settings.seaLevel() + Math.max(1, (int) (upland * Math.min(1000L, fineMargin * 20L / 64) / 1000));
+            long relief = ridges * 640L - 240 * 65536L + FixedMath.noise(x, z, 8192, 167, settings.seed()) * 256L
+                + FixedMath.noise(x, z, 128, 173, settings.seed()) * 32L;
+            upland += relief * mountain * mountain / 1000000;
+            height = settings.seaLevel() + (int) Math.floorDiv(Math.max(65536L, upland * Math.min(3200L, fineMargin) / 3200) + detail, 65536L);
         } else {
             int depth = calibratedDepth(severity);
-            depth = Math.max(1, (int) (depth * Math.min(1000L, -fineMargin * 20L / 64) / 1000));
-            height = settings.seaLevel() - Math.max(1, depth);
+            long oceanHeight = -Math.max(65536L, depth * Math.min(3200L, -(long) fineMargin) * 65536 / 3200) + detail;
+            height = settings.seaLevel() + (int) Math.floorDiv(oceanHeight, 65536L);
+            depth = Math.max(0, settings.seaLevel() - height);
             region = depth <= 50 ? 1 : depth <= 200 ? 2 : depth <= 400 ? 3 : depth <= 800 ? 4 : 5;
             if (ridge > 700 && depth > 50) {
                 region = 6;

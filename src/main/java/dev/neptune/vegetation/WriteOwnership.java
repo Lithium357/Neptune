@@ -7,6 +7,7 @@ public final class WriteOwnership {
     public static final int MAX_POSITION = 4064 * 256 - 1;
     private final Int2ByteOpenHashMap priorities = new Int2ByteOpenHashMap();
     public WriteOwnership() { priorities.defaultReturnValue((byte) -1); }
+    public int priorityAt(int position) { return priorities.get(position); }
     public boolean accept(int position, int rank, int owner) {
         if (position < 0 || position > MAX_POSITION || rank < 0 || rank > 4 || owner < 0 || owner > 8) {
             throw new IllegalArgumentException("Invalid vegetation write priority");

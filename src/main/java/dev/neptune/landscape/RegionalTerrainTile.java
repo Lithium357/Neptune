@@ -33,9 +33,8 @@ public final class RegionalTerrainTile {
         int gz = Math.min(settings.tileCells() - 1, localZ / settings.spacing());
         int fx = localX - gx * settings.spacing();
         int fz = localZ - gz * settings.spacing();
-        long north = value(gx, gz) + (value(gx + 1, gz) - (long) value(gx, gz)) * fx / settings.spacing();
-        long south = value(gx, gz + 1) + (value(gx + 1, gz + 1) - (long) value(gx, gz + 1)) * fx / settings.spacing();
-        return (int) (north + (south - north) * fz / settings.spacing());
+        return dev.neptune.geography.FixedMath.bilinear(value(gx, gz), value(gx + 1, gz),
+            value(gx, gz + 1), value(gx + 1, gz + 1), fx, fz, settings.spacing());
     }
 
     public long bytes() { return delta.length * 4L; }

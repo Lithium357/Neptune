@@ -48,7 +48,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 public final class NeptuneChunkGenerator extends ChunkGenerator {
-    public static final int DATA_VERSION = 4;
+    public static final int DATA_VERSION = 8;
     public static final MapCodec<NeptuneChunkGenerator> CODEC = BiomeSource.CODEC.fieldOf("biome_source")
         .xmap(NeptuneChunkGenerator::new, generator -> generator.biomeSource);
     private volatile CompletableFuture<NeptuneWorldRuntime> runtime;
@@ -81,14 +81,23 @@ public final class NeptuneChunkGenerator extends ChunkGenerator {
     public static net.minecraft.util.math.BlockBox structureProtectionBounds(net.minecraft.structure.StructureStart start, HeightLimitView height) {
         var bounds = start.getBoundingBox();
         boolean shiftsDuringPlacement = start.getChildren().stream().anyMatch(piece ->
-            piece instanceof net.minecraft.structure.ShiftableStructurePiece
-                || piece instanceof net.minecraft.structure.ShipwreckGenerator.Piece
+            piece instanceof net.minecraft.structure.ShipwreckGenerator.Piece
                 || piece instanceof net.minecraft.structure.OceanRuinGenerator.Piece
                 || piece instanceof net.minecraft.structure.BuriedTreasureGenerator.Piece
                 || piece instanceof net.minecraft.structure.IglooGenerator.Piece);
         if (shiftsDuringPlacement) {
-            return new net.minecraft.util.math.BlockBox(bounds.getMinX(), height.getBottomY(), bounds.getMinZ(),
-                bounds.getMaxX(), height.getTopYInclusive(), bounds.getMaxZ());
+            var world = (net.minecraft.server.world.ServerWorld) height;
+            var generator = (NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator();
+            int minimum = Integer.MAX_VALUE, maximum = Integer.MIN_VALUE;
+            for (int z = bounds.getMinZ(); z <= bounds.getMaxZ(); z++) {
+                for (int x = bounds.getMinX(); x <= bounds.getMaxX(); x++) {
+                    int ground = generator.column(x, z).ground();
+                    minimum = Math.min(minimum, ground); maximum = Math.max(maximum, ground);
+                }
+            }
+            boolean igloo = start.getChildren().stream().anyMatch(piece -> piece instanceof net.minecraft.structure.IglooGenerator.Piece);
+            return new net.minecraft.util.math.BlockBox(bounds.getMinX(), Math.max(height.getBottomY(), minimum - (igloo ? 128 : 32)), bounds.getMinZ(),
+                bounds.getMaxX(), Math.min(height.getTopYInclusive(), maximum + 48), bounds.getMaxZ());
         }
         return new net.minecraft.util.math.BlockBox(bounds.getMinX(), bounds.getMinY(), bounds.getMinZ(),
             bounds.getMaxX(), bounds.getMaxY(), bounds.getMaxZ());

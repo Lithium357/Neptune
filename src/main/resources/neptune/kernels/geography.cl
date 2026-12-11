@@ -31,26 +31,6 @@ int geo_floor(int value, int divisor) {
     return value % divisor < 0 ? quotient - 1 : quotient;
 }
 
-int geo_lerp(int first, int second, int fraction) {
-    return first + (int)(((long)second - first) * fraction / 1024);
-}
-
-int geo_fade(long value) {
-    return (int)(value * value * (3072 - 2 * value) / 1048576);
-}
-
-int geo_noise(int x, int z, int scale, uint salt, uint low, uint high) {
-    int grid_x = geo_floor(x, scale);
-    int grid_z = geo_floor(z, scale);
-    int fraction_x = geo_fade(((long)x - (long)grid_x * scale) * 1024 / scale);
-    int fraction_z = geo_fade(((long)z - (long)grid_z * scale) * 1024 / scale);
-    int north = geo_lerp((int)(geo_hash(grid_x, grid_z, salt, low, high) >> 16) - 32768,
-        (int)(geo_hash(grid_x + 1, grid_z, salt, low, high) >> 16) - 32768, fraction_x);
-    int south = geo_lerp((int)(geo_hash(grid_x, grid_z + 1, salt, low, high) >> 16) - 32768,
-        (int)(geo_hash(grid_x + 1, grid_z + 1, salt, low, high) >> 16) - 32768, fraction_x);
-    return geo_lerp(north, south, fraction_z);
-}
-
 int geo_precise_fade(long value) {
     return (int)(value * value * (196608 - 2 * value) / 4294967296L);
 }
@@ -69,6 +49,10 @@ int geo_precise_noise(int x, int z, int scale, uint salt, uint low, uint high) {
     int south = geo_precise_lerp((int)(geo_hash(gx, gz + 1, salt, low, high) >> 16) - 32768,
         (int)(geo_hash(gx + 1, gz + 1, salt, low, high) >> 16) - 32768, fx);
     return geo_precise_lerp(north, south, fz);
+}
+
+int geo_noise(int x, int z, int scale, uint salt, uint low, uint high) {
+    return geo_precise_noise(x, z, scale, salt, low, high);
 }
 
 int geo_depth(int severity, __global const int *plan) {
@@ -183,22 +167,29 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
     if (fine_margin <= 0) {
         mountain = 0;
     }
+    int detail_x = x + geo_noise(x, z, 256, 1013, (uint)plan[0], (uint)plan[1]) / 512;
+    int detail_z = z + geo_noise(x, z, 256, 1019, (uint)plan[0], (uint)plan[1]) / 512;
+    long detail = ((long)geo_noise(detail_x, detail_z, 64, 991, (uint)plan[0], (uint)plan[1]) * 8
+        + (long)geo_noise(detail_x, detail_z, 192, 997, (uint)plan[0], (uint)plan[1]) * 5
+        + (long)geo_noise(detail_x, detail_z, 512, 1009, (uint)plan[0], (uint)plan[1]) * 3) * 2;
     int height;
     int region = 0;
     if (fine_margin > 0) {
-        int upland = 20 + min(400, margin / 3)
-            + geo_noise(x, z, 2048, 29u, (uint)plan[0], (uint)plan[1]) / 1024
-            + (int)((long)mountain * mountain * 1600 / 1000000) - rift / 5;
+        long upland = 20 * 65536L + min(400 * 65536L, (long)fine_margin * 1024 / 3)
+            + (long)geo_noise(x, z, 2048, 29, (uint)plan[0], (uint)plan[1]) * 64
+            + (long)mountain * mountain * (1600 * 65536L) / 1000000 - (long)rift * 65536 / 5;
         int fold_x = x + geo_noise(x, z, 8192, 157, (uint)plan[0], (uint)plan[1]) / 64;
         int ridges = 32768 - abs(geo_noise(fold_x, z, 1024, 163, (uint)plan[0], (uint)plan[1]));
-        int relief = ridges * 320 / 32768 - 240 + geo_noise(x, z, 8192, 167, (uint)plan[0], (uint)plan[1]) / 256
-            + geo_noise(x, z, 128, 173, (uint)plan[0], (uint)plan[1]) / 2048;
-        upland += (int)((long)relief * mountain * mountain / 1000000);
-        height = plan[2] + max(1, (int)((long)upland * min((long)1000, (long)fine_margin * 20 / 64) / 1000));
+        long relief = (long)ridges * 640 - 240 * 65536L + (long)geo_noise(x, z, 8192, 167, (uint)plan[0], (uint)plan[1]) * 256
+            + (long)geo_noise(x, z, 128, 173, (uint)plan[0], (uint)plan[1]) * 32;
+        upland += relief * mountain * mountain / 1000000;
+        long land_height = max(65536L, upland * min(3200L, (long)fine_margin) / 3200) + detail;
+        height = plan[2] + (int)(land_height / 65536 - (land_height % 65536 < 0 ? 1 : 0));
     } else {
         int depth = geo_depth(severity, plan);
-        depth = max(1, (int)((long)depth * min((long)1000, -(long)fine_margin * 20 / 64) / 1000));
-        height = plan[2] - max(1, depth);
+        long ocean_height = -max(65536L, (long)depth * min(3200L, -(long)fine_margin) * 65536 / 3200) + detail;
+        height = plan[2] + (int)(ocean_height / 65536 - (ocean_height % 65536 < 0 ? 1 : 0));
+        depth = max(0, plan[2] - height);
         region = depth <= 50 ? 1 : depth <= 200 ? 2 : depth <= 400 ? 3 : depth <= 800 ? 4 : 5;
         if (ridge > 700 && depth > 50) {
             region = 6;

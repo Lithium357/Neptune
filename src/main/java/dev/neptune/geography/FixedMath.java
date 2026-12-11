@@ -14,19 +14,14 @@ public final class FixedMath {
     }
 
     public static int noise(int x, int z, int scale, int salt, long seed) {
-        int gridX = Math.floorDiv(x, scale);
-        int gridZ = Math.floorDiv(z, scale);
-        int fractionX = fade(Math.floorMod(x, scale) * 1024L / scale);
-        int fractionZ = fade(Math.floorMod(z, scale) * 1024L / scale);
-        int north = lerp((hash(gridX, gridZ, salt, seed) >>> 16) - 32768,
-            (hash(gridX + 1, gridZ, salt, seed) >>> 16) - 32768, fractionX);
-        int south = lerp((hash(gridX, gridZ + 1, salt, seed) >>> 16) - 32768,
-            (hash(gridX + 1, gridZ + 1, salt, seed) >>> 16) - 32768, fractionX);
-        return lerp(north, south, fractionZ);
+        return preciseNoise(x, z, scale, salt, seed);
     }
 
-    private static int fade(long value) {
-        return (int) (value * value * (3072 - 2 * value) / 1048576);
+    public static int bilinear(int northWest, int northEast, int southWest, int southEast,
+                               int fractionX, int fractionZ, int span) {
+        long north = (long) northWest * (span - fractionX) + (long) northEast * fractionX;
+        long south = (long) southWest * (span - fractionX) + (long) southEast * fractionX;
+        return (int) ((north * (span - fractionZ) + south * fractionZ) / ((long) span * span));
     }
 
     public static int preciseNoise(int x, int z, int scale, int salt, long seed) {
@@ -47,10 +42,6 @@ public final class FixedMath {
 
     private static int preciseLerp(int first, int second, int fraction) {
         return first + (int) ((second - (long) first) * fraction / 65536);
-    }
-
-    private static int lerp(int first, int second, int fraction) {
-        return first + (int) ((long) (second - first) * fraction / 1024);
     }
 
     public static long squareRoot(long value) {

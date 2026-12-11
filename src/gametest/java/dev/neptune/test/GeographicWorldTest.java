@@ -25,7 +25,7 @@ public final class GeographicWorldTest implements FabricClientGameTest {
     private java.util.Map<String, BlockPos> naturalSurfaces;
 
     @Override public void runTest(ClientGameTestContext context) {
-        if (Boolean.getBoolean("neptune.test.memorySmoke") || Boolean.getBoolean("neptune.test.orderSmoke") || Boolean.getBoolean("neptune.test.largeViewSmoke") || Boolean.getBoolean("neptune.test.referenceSmoke") || Boolean.getBoolean("neptune.test.habitatSmoke")) { return; }
+        if (Boolean.getBoolean("neptune.test.memorySmoke") || Boolean.getBoolean("neptune.test.orderSmoke") || Boolean.getBoolean("neptune.test.largeViewSmoke") || Boolean.getBoolean("neptune.test.referenceSmoke") || Boolean.getBoolean("neptune.test.habitatSmoke") || Boolean.getBoolean("neptune.test.placementSmoke")) { return; }
         context.runOnClient(client -> {
             client.options.getViewDistance().setValue(3);
             client.options.getSimulationDistance().setValue(5);

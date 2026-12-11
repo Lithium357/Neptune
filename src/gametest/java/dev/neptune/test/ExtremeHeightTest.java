@@ -49,7 +49,7 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (Boolean.getBoolean("neptune.test.memorySmoke") || Boolean.getBoolean("neptune.test.orderSmoke") || Boolean.getBoolean("neptune.test.largeViewSmoke") || Boolean.getBoolean("neptune.test.referenceSmoke") || Boolean.getBoolean("neptune.test.habitatSmoke")) { return; }
+        if (Boolean.getBoolean("neptune.test.memorySmoke") || Boolean.getBoolean("neptune.test.orderSmoke") || Boolean.getBoolean("neptune.test.largeViewSmoke") || Boolean.getBoolean("neptune.test.referenceSmoke") || Boolean.getBoolean("neptune.test.habitatSmoke") || Boolean.getBoolean("neptune.test.placementSmoke")) { return; }
         context.runOnClient(client -> {
             client.options.getViewDistance().setValue(2);
             client.options.getSimulationDistance().setValue(5);
@@ -66,6 +66,9 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
             save = game.getWorldSave();
             game.getServer().runOnServer(server -> {
                 var world = server.getOverworld();
+                DimensionHeightChecks.verify(world);
+                require(Registries.ENTITY_TYPE.containsId(Identifier.ofVanilla("nautilus")),
+                    "Approved Minecraft 1.21.11 target supplies the native nautilus");
                 require(world.getBottomY() == -2032 && world.getHeight() == 4064 && world.getTopYInclusive() == 2031,
                     "Overworld vertical bounds");
                 require(server.getWorld(World.NETHER).getBottomY() == 0 && server.getWorld(World.NETHER).getHeight() == 256,

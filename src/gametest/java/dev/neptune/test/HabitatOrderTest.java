@@ -32,7 +32,7 @@ public final class HabitatOrderTest implements FabricClientGameTest {
                 creator.setWorldType(creator.getNormalWorldTypes().stream().filter(type -> type.preset().getKey().orElseThrow().getValue()
                     .equals(Identifier.ofVanilla("normal"))).findFirst().orElseThrow());
             }).create()) {
-                game.getServer().runCommand("gamerule randomTickSpeed 0");
+                game.getServer().runCommand("gamerule minecraft:random_tick_speed 0");
                 game.getServer().runOnServer(server -> {
                     var world = server.getOverworld();
                     var generator = (NeptuneChunkGenerator) world.getChunkManager().getChunkGenerator();
@@ -89,7 +89,12 @@ public final class HabitatOrderTest implements FabricClientGameTest {
                                                 plants++; types.merge(net.minecraft.registry.Registries.BLOCK.getId(state.getBlock()).toString(), 1, Integer::sum);
                                                 if (!state.canPlaceAt(world, pos)) {
                                                     invalid++;
-                                                    if (invalid <= 8) { NeptuneMod.LOGGER.info("HABITAT INVALID PLANT: {} {} at {}", habitat, state, pos); }
+                                                    if (invalid <= 8) {
+                                                        NeptuneMod.LOGGER.info("HABITAT INVALID PLANT: {} {} at {}", habitat, state, pos);
+                                                        NeptuneMod.LOGGER.info("HABITAT SUPPORT CONTEXT: above={}, north={}, east={}, south={}, west={}",
+                                                            world.getBlockState(pos.up()), world.getBlockState(pos.north()), world.getBlockState(pos.east()),
+                                                            world.getBlockState(pos.south()), world.getBlockState(pos.west()));
+                                                    }
                                                 }
                                             }
                                         }

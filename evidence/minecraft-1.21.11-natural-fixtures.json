@@ -1,0 +1,80 @@
+{
+  "minecraft": "1.21.11",
+  "seed": 1313165396,
+  "geographyAlgorithm": 11,
+  "landscapeVersion": 4,
+  "chunkVersion": 8,
+  "status": "Actual naturally generated blocks, heightmaps and disk reload passed; no features placed by this test",
+  "sites": [
+    {
+      "kind": "regular",
+      "anchor": [
+        3160,
+        1888,
+        86360
+      ],
+      "position": [
+        3160,
+        1891,
+        86360
+      ],
+      "searchRadius": 0
+    },
+    {
+      "kind": "open",
+      "anchor": [
+        3228,
+        1785,
+        86132
+      ],
+      "position": [
+        3244,
+        1785,
+        86120
+      ],
+      "searchRadius": 16
+    },
+    {
+      "kind": "bridge",
+      "anchor": [
+        3240,
+        1835,
+        86224
+      ],
+      "position": [
+        3660,
+        1728,
+        86784
+      ],
+      "searchRadius": 560
+    },
+    {
+      "kind": "deep",
+      "anchor": [
+        4528,
+        865,
+        -81640
+      ],
+      "position": [
+        4544,
+        864,
+        -81636
+      ],
+      "searchRadius": 16
+    },
+    {
+      "kind": "moraine",
+      "anchor": [
+        8984,
+        491,
+        -73196
+      ],
+      "position": [
+        9112,
+        487,
+        -73076
+      ],
+      "searchRadius": 128
+    }
+  ]
+}

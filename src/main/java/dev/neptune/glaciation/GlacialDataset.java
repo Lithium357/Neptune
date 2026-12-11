@@ -165,10 +165,9 @@ public final class GlacialDataset {
         int fx = Math.max(0, Math.min(spacing, x + landscape.plan().settings().width() / 2 - gx * spacing));
         int fz = Math.max(0, Math.min(spacing, z + landscape.plan().settings().length() / 2 - gz * spacing));
         int at = gz * landscape.width() + gx;
-        long north = interpolationValue(field, at) + (interpolationValue(field, at + 1) - (long) interpolationValue(field, at)) * fx / spacing;
-        long south = interpolationValue(field, at + landscape.width())
-            + (interpolationValue(field, at + landscape.width() + 1) - (long) interpolationValue(field, at + landscape.width())) * fx / spacing;
-        return (int) (north + (south - north) * fz / spacing);
+        return dev.neptune.geography.FixedMath.bilinear(interpolationValue(field, at), interpolationValue(field, at + 1),
+            interpolationValue(field, at + landscape.width()), interpolationValue(field, at + landscape.width() + 1),
+            fx, fz, spacing);
     }
 
     private int interpolationValue(int field, int cell) {
