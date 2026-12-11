@@ -6,9 +6,11 @@ Current source targets exactly Minecraft Java Edition 1.21.11 with Fabric and JD
 
 M0â€“M4 passed their documented historical foundation/geographic gates on the Windows/RDNA3 environment; the revised final architecture requires further acceptance. The first Minecraft geographic integration now connects those datasets to normal new Overworlds, with actual mountains, deep oceans, geological strata, glaciers, vanilla vegetation, initial caves and surface-relative vanilla ores. M5 surface features and full M6 acceptance remain in progress, along with the later content/performance milestones. Consult ROADMAP.md for current status, GEOGRAPHY.md for standalone tools, and BENCHMARKS.md / KNOWN_ISSUES.md for evidence and limits.
 
+Current source0.4.2-cubic-foundation adds independently addressed native cube palette storage under test. It does not yet install a cubic gameplay world; the public tested download below remains0.4.1. `gradlew.bat build runClientGameTest -PcubeSmoke` exercises native palette edits and disk reload at the proposed extreme elevations without requesting columns from the cube helper.
+
 ## Current Minecraft1.21.11 development checkpoint
 
-[Single drop-in0.4.1 JAR](releases/1.21.11/neptune-0.4.1-development-all-in-one.jar) · [installation and limits](releases/1.21.11/README.md) · [SHA-256](releases/1.21.11/SHA256.txt)
+[Single drop-in0.4.1 JAR](releases/1.21.11/neptune-0.4.1-development-all-in-one.jar) Â· [installation and limits](releases/1.21.11/README.md) Â· [SHA-256](releases/1.21.11/SHA256.txt)
 
 Use Minecraft1.21.11/Fabric Loader0.20.1/Java21 and a **new Normal world**. Fabric API and required compute libraries are bundled. This checkpoint uses geography11/landscape4/chunk9/settings2; older worlds explicitly require their matching earlier builds. The0.4.0 artifact remains available for chunk8 worlds. No automatic conversion is provided.
 

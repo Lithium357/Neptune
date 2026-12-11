@@ -1,0 +1,800 @@
+Neptune exact Minecraft1.21.11 cubic feasibility API evidence
+Captured2026-12-11 with JDK21 javap -c -private; bounded excerpts only, no Minecraft runtime launched by this capture.
+Common JAR: C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\work\verification\gradle-cache\caches\fabric-loom\minecraftMaven\net\minecraft\minecraft-common\1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2\minecraft-common-1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2.jar
+Common SHA256: cfceb20ecd64cb3628c51efee36de8ec7d44e7bf0ef1d4904d2e3d0bcc4b291e
+Client JAR: C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\work\verification\gradle-cache\caches\fabric-loom\minecraftMaven\net\minecraft\minecraft-clientonly\1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2\minecraft-clientonly-1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.6-v2.jar
+Client SHA256: ce0cb4a79674926d7e9bba8ea312b7ebf575e8dd0e3d0ebac619e3306b1f3e7e
+Mapping: Yarn1.21.11+build.6; baseline checkpoint7c30904; audit source0.4.2-cubic-foundation.
+
+SYMBOL: net.minecraft.util.math.BlockPos / ^  public static long asLong\(int
+  public static long asLong(int, int, int);
+    Code:
+       0: lconst_0
+       1: lstore_3
+       2: lload_3
+       3: iload_0
+       4: i2l
+       5: getstatic     #164                // Field BITS_X:J
+       8: land
+       9: getstatic     #116                // Field BIT_SHIFT_X:I
+      12: lshl
+      13: lor
+      14: lstore_3
+      15: lload_3
+      16: iload_1
+      17: i2l
+      18: getstatic     #166                // Field BITS_Y:J
+      21: land
+      22: iconst_0
+      23: lshl
+      24: lor
+      25: lstore_3
+      26: lload_3
+      27: iload_2
+      28: i2l
+      29: getstatic     #168                // Field BITS_Z:J
+      32: land
+      33: getstatic     #122                // Field BIT_SHIFT_Z:I
+      36: lshl
+      37: lor
+      38: lstore_3
+      39: lload_3
+      40: lreturn
+
+  public static long removeChunkSectionLocalY(long);
+    Code:
+       0: lload_0
+       1: ldc2_w        #172                // long -16l
+       4: land
+       5: lreturn
+
+  public net.minecraft.util.math.BlockPos add(int, int, int);
+    Code:
+       0: iload_1
+
+SYMBOL: net.minecraft.util.math.BlockPos / ^  public static int unpackLongY
+  public static int unpackLongY(long);
+    Code:
+       0: lload_0
+       1: bipush        64
+       3: getstatic     #120                // Field SIZE_BITS_Y:I
+       6: isub
+       7: lshl
+       8: bipush        64
+      10: getstatic     #120                // Field SIZE_BITS_Y:I
+      13: isub
+      14: lshr
+      15: l2i
+      16: ireturn
+
+  public static int unpackLongZ(long);
+    Code:
+       0: lload_0
+
+SYMBOL: net.minecraft.util.math.BlockPos / ^  static \{\};
+  static {};
+    Code:
+       0: getstatic     #775                // Field com/mojang/serialization/Codec.INT_STREAM:Lcom/mojang/serialization/codecs/PrimitiveCodec;
+       3: invokedynamic #780,  0            // InvokeDynamic #7:apply:()Ljava/util/function/Function;
+       8: invokedynamic #785,  0            // InvokeDynamic #8:apply:()Ljava/util/function/Function;
+      13: invokeinterface #791,  3          // InterfaceMethod com/mojang/serialization/codecs/PrimitiveCodec.comapFlatMap:(Ljava/util/function/Function;Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;
+      18: invokeinterface #795,  1          // InterfaceMethod com/mojang/serialization/Codec.stable:()Lcom/mojang/serialization/Codec;
+      23: putstatic     #797                // Field CODEC:Lcom/mojang/serialization/Codec;
+      26: new           #24                 // class net/minecraft/util/math/BlockPos$1
+      29: dup
+      30: invokespecial #798                // Method net/minecraft/util/math/BlockPos$1."<init>":()V
+      33: putstatic     #800                // Field PACKET_CODEC:Lnet/minecraft/network/codec/PacketCodec;
+      36: new           #2                  // class net/minecraft/util/math/BlockPos
+      39: dup
+      40: iconst_0
+      41: iconst_0
+      42: iconst_0
+      43: invokespecial #77                 // Method "<init>":(III)V
+      46: putstatic     #198                // Field ORIGIN:Lnet/minecraft/util/math/BlockPos;
+      49: iconst_1
+      50: ldc_w         #801                // int 30000000
+      53: invokestatic  #805                // Method net/minecraft/util/math/MathHelper.smallestEncompassingPowerOfTwo:(I)I
+      56: invokestatic  #808                // Method net/minecraft/util/math/MathHelper.floorLog2:(I)I
+      59: iadd
+      60: putstatic     #118                // Field SIZE_BITS_XZ:I
+      63: bipush        64
+      65: iconst_2
+      66: getstatic     #118                // Field SIZE_BITS_XZ:I
+      69: imul
+      70: isub
+      71: putstatic     #120                // Field SIZE_BITS_Y:I
+      74: lconst_1
+      75: getstatic     #118                // Field SIZE_BITS_XZ:I
+      78: lshl
+      79: lconst_1
+      80: lsub
+      81: putstatic     #164                // Field BITS_X:J
+      84: lconst_1
+      85: getstatic     #120                // Field SIZE_BITS_Y:I
+      88: lshl
+      89: lconst_1
+      90: lsub
+      91: putstatic     #166                // Field BITS_Y:J
+      94: lconst_1
+      95: getstatic     #118                // Field SIZE_BITS_XZ:I
+      98: lshl
+      99: lconst_1
+     100: lsub
+     101: putstatic     #168                // Field BITS_Z:J
+     104: getstatic     #120                // Field SIZE_BITS_Y:I
+     107: putstatic     #122                // Field BIT_SHIFT_Z:I
+     110: getstatic     #120                // Field SIZE_BITS_Y:I
+     113: getstatic     #118                // Field SIZE_BITS_XZ:I
+     116: iadd
+     117: putstatic     #116                // Field BIT_SHIFT_X:I
+     120: iconst_1
+     121: getstatic     #118                // Field SIZE_BITS_XZ:I
+     124: ishl
+     125: iconst_2
+     126: idiv
+     127: iconst_1
+     128: isub
+     129: putstatic     #810                // Field MAX_XZ:I
+     132: return
+}
+
+SYMBOL: net.minecraft.network.PacketByteBuf / ^  public static void writeBlockPos
+  public static void writeBlockPos(io.netty.buffer.ByteBuf, net.minecraft.util.math.BlockPos);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #641                // Method net/minecraft/util/math/BlockPos.asLong:()J
+       5: invokevirtual #601                // Method io/netty/buffer/ByteBuf.writeLong:(J)Lio/netty/buffer/ByteBuf;
+       8: pop
+       9: return
+
+  public net.minecraft.util.math.ChunkPos readChunkPos();
+    Code:
+       0: new           #645                // class net/minecraft/util/math/ChunkPos
+
+SYMBOL: net.minecraft.util.math.ChunkSectionPos / ^  public static long asLong\(int
+  public static long asLong(int, int, int);
+    Code:
+       0: lconst_0
+       1: lstore_3
+       2: lload_3
+       3: iload_0
+       4: i2l
+       5: ldc2_w        #30                 // long 4194303l
+       8: land
+       9: bipush        42
+      11: lshl
+      12: lor
+      13: lstore_3
+      14: lload_3
+      15: iload_1
+      16: i2l
+      17: ldc2_w        #33                 // long 1048575l
+      20: land
+      21: iconst_0
+      22: lshl
+      23: lor
+      24: lstore_3
+      25: lload_3
+      26: iload_2
+      27: i2l
+      28: ldc2_w        #30                 // long 4194303l
+      31: land
+      32: bipush        20
+      34: lshl
+      35: lor
+      36: lstore_3
+      37: lload_3
+      38: lreturn
+
+  public long asLong();
+    Code:
+       0: aload_0
+       1: invokevirtual #223                // Method getSectionX:()I
+       4: aload_0
+
+SYMBOL: net.minecraft.world.dimension.DimensionType / ^  static \{\};
+  static {};
+    Code:
+       0: getstatic     #496                // Field net/minecraft/util/math/BlockPos.SIZE_BITS_Y:I
+       3: putstatic     #497                // Field SIZE_BITS_Y:I
+       6: iconst_1
+       7: getstatic     #497                // Field SIZE_BITS_Y:I
+      10: ishl
+      11: bipush        32
+      13: isub
+      14: putstatic     #375                // Field MAX_HEIGHT:I
+      17: getstatic     #375                // Field MAX_HEIGHT:I
+      20: iconst_1
+      21: ishr
+      22: iconst_1
+      23: isub
+      24: putstatic     #96                 // Field MAX_COLUMN_HEIGHT:I
+      27: getstatic     #96                 // Field MAX_COLUMN_HEIGHT:I
+      30: getstatic     #375                // Field MAX_HEIGHT:I
+      33: isub
+      34: iconst_1
+      35: iadd
+      36: putstatic     #361                // Field MIN_HEIGHT:I
+      39: getstatic     #96                 // Field MAX_COLUMN_HEIGHT:I
+      42: iconst_4
+      43: ishl
+      44: putstatic     #499                // Field field_35478:I
+      47: getstatic     #361                // Field MIN_HEIGHT:I
+      50: iconst_4
+      51: ishl
+      52: putstatic     #501                // Field field_35479:I
+      55: getstatic     #502                // Field net/minecraft/world/attribute/EnvironmentAttributeMap.CODEC:Lcom/mojang/serialization/Codec;
+      58: invokestatic  #504                // Method createDimensionCodec:(Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/Codec;
+      61: putstatic     #505                // Field CODEC:Lcom/mojang/serialization/Codec;
+      64: getstatic     #507                // Field net/minecraft/world/attribute/EnvironmentAttributeMap.NETWORK_CODEC:Lcom/mojang/serialization/Codec;
+      67: invokestatic  #504                // Method createDimensionCodec:(Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/Codec;
+      70: putstatic     #508                // Field NETWORK_CODEC:Lcom/mojang/serialization/Codec;
+      73: getstatic     #511                // Field net/minecraft/registry/RegistryKeys.DIMENSION_TYPE:Lnet/minecraft/registry/RegistryKey;
+      76: invokestatic  #517                // InterfaceMethod net/minecraft/network/codec/PacketCodecs.registryEntry:(Lnet/minecraft/registry/RegistryKey;)Lnet/minecraft/network/codec/PacketCodec;
+      79: putstatic     #519                // Field PACKET_CODEC:Lnet/minecraft/network/codec/PacketCodec;
+      82: bipush        8
+      84: newarray       float
+      86: dup
+
+SYMBOL: net.minecraft.world.chunk.Chunk / 62: invokeinterface.*countVerticalSections
+      62: invokeinterface #144,  1          // InterfaceMethod net/minecraft/world/HeightLimitView.countVerticalSections:()I
+      67: anewarray     #146                // class net/minecraft/world/chunk/ChunkSection
+      70: putfield      #148                // Field sectionArray:[Lnet/minecraft/world/chunk/ChunkSection;
+      73: aload_0
+      74: lload         5
+      76: putfield      #150                // Field inhabitedTime:J
+      79: aload_0
+      80: aload_3
+      81: invokeinterface #144,  1          // InterfaceMethod net/minecraft/world/HeightLimitView.countVerticalSections:()I
+      86: anewarray     #152                // class it/unimi/dsi/fastutil/shorts/ShortList
+      89: putfield      #154                // Field postProcessingLists:[Lit/unimi/dsi/fastutil/shorts/ShortList;
+      92: aload_0
+      93: aload         8
+      95: putfield      #156                // Field blendingData:Lnet/minecraft/world/gen/chunk/BlendingData;
+      98: aload_0
+      99: new           #158                // class net/minecraft/world/chunk/light/ChunkSkyLight
+     102: dup
+     103: aload_3
+     104: invokespecial #161                // Method net/minecraft/world/chunk/light/ChunkSkyLight."<init>":(Lnet/minecraft/world/HeightLimitView;)V
+     107: putfield      #163                // Field chunkSkyLight:Lnet/minecraft/world/chunk/light/ChunkSkyLight;
+     110: aload         7
+     112: ifnull        169
+     115: aload_0
+     116: getfield      #148                // Field sectionArray:[Lnet/minecraft/world/chunk/ChunkSection;
+     119: arraylength
+     120: aload         7
+     122: arraylength
+     123: if_icmpne     145
+
+SYMBOL: net.minecraft.world.chunk.SerializedChunk / 518: ldc_w.*String Y
+     518: ldc_w         #409                // String Y
+     521: iconst_0
+     522: invokevirtual #413                // Method net/minecraft/nbt/NbtCompound.getByte:(Ljava/lang/String;B)B
+     525: istore        30
+     527: iload         30
+     529: aload_0
+     530: invokeinterface #416,  1          // InterfaceMethod net/minecraft/world/HeightLimitView.getBottomSectionCoord:()I
+     535: if_icmplt     645
+     538: iload         30
+     540: aload_0
+     541: invokeinterface #419,  1          // InterfaceMethod net/minecraft/world/HeightLimitView.getTopSectionCoord:()I
+     546: if_icmpgt     645
+     549: aload         29
+     551: ldc_w         #421                // String block_states
+     554: invokevirtual #233                // Method net/minecraft/nbt/NbtCompound.getCompound:(Ljava/lang/String;)Ljava/util/Optional;
+
+SYMBOL: net.minecraft.world.chunk.SerializedChunk / 305: ldc_w.*String Y
+     305: ldc_w         #409                // String Y
+     308: aload         6
+     310: getfield      #621                // Field net/minecraft/world/chunk/SerializedChunk$SectionData.y:I
+     313: i2b
+     314: invokevirtual #1158               // Method net/minecraft/nbt/NbtCompound.putByte:(Ljava/lang/String;B)V
+     317: aload_2
+     318: aload         7
+     320: invokevirtual #1159               // Method net/minecraft/nbt/NbtList.add:(Ljava/lang/Object;)Z
+     323: pop
+     324: goto          177
+     327: aload_1
+     328: ldc           #128                // String sections
+     330: aload_2
+     331: invokevirtual #1139               // Method net/minecraft/nbt/NbtCompound.put:(Ljava/lang/String;Lnet/minecraft/nbt/NbtElement;)Lnet/minecraft/nbt/NbtElement;
+     334: pop
+     335: aload_0
+     336: getfield      #168                // Field lightCorrect:Z
+     339: ifeq          349
+
+SYMBOL: net.minecraft.client.render.BuiltChunkStorage / 28: aload_0
+      28: aload_0
+      29: getfield      #98                 // Field sizeX:I
+      32: aload_0
+      33: getfield      #100                // Field sizeY:I
+      36: imul
+      37: aload_0
+      38: getfield      #102                // Field sizeZ:I
+      41: imul
+      42: istore_2
+      43: aload_0
+      44: iload_2
+      45: anewarray     #7                  // class net/minecraft/client/render/chunk/ChunkBuilder$BuiltChunk
+      48: putfield      #104                // Field chunks:[Lnet/minecraft/client/render/chunk/ChunkBuilder$BuiltChunk;
+      51: iconst_0
+      52: istore_3
+      53: iload_3
+      54: aload_0
+      55: getfield      #98                 // Field sizeX:I
+      58: if_icmpge     152
+      61: iconst_0
+      62: istore        4
+      64: iload         4
+      66: aload_0
+      67: getfield      #100                // Field sizeY:I
+      70: if_icmpge     146
+      73: iconst_0
+      74: istore        5
+      76: iload         5
+      78: aload_0
+      79: getfield      #102                // Field sizeZ:I
+      82: if_icmpge     140
+      85: aload_0
+      86: iload_3
+      87: iload         4
+      89: iload         5
+      91: invokevirtual #108                // Method getChunkIndex:(III)I
+      94: istore        6
+      96: aload_0
+      97: getfield      #104                // Field chunks:[Lnet/minecraft/client/render/chunk/ChunkBuilder$BuiltChunk;
+     100: iload         6
+     102: new           #7                  // class net/minecraft/client/render/chunk/ChunkBuilder$BuiltChunk
+
+SYMBOL: net.minecraft.client.render.BuiltChunkStorage / ^  protected void setViewDistance
+  protected void setViewDistance(int);
+    Code:
+       0: iload_1
+       1: iconst_2
+       2: imul
+       3: iconst_1
+       4: iadd
+       5: istore_2
+       6: aload_0
+       7: iload_2
+       8: putfield      #98                 // Field sizeX:I
+      11: aload_0
+      12: aload_0
+      13: getfield      #38                 // Field world:Lnet/minecraft/world/World;
+      16: invokevirtual #144                // Method net/minecraft/world/World.countVerticalSections:()I
+      19: putfield      #100                // Field sizeY:I
+      22: aload_0
+      23: iload_2
+      24: putfield      #102                // Field sizeZ:I
+      27: aload_0
+      28: iload_1
+      29: putfield      #48                 // Field viewDistance:I
+      32: return
+
+  public int getViewDistance();
+    Code:
+       0: aload_0
+       1: getfield      #48                 // Field viewDistance:I
+       4: ireturn
+
+  public net.minecraft.world.HeightLimitView getWorld();
+
+SYMBOL: net.minecraft.network.packet.s2c.play.ChunkData / ^  public static void writeSections
+  public static void writeSections(net.minecraft.network.PacketByteBuf, net.minecraft.world.chunk.WorldChunk);
+    Code:
+       0: aload_1
+       1: invokevirtual #240                // Method net/minecraft/world/chunk/WorldChunk.getSectionArray:()[Lnet/minecraft/world/chunk/ChunkSection;
+       4: astore_2
+       5: aload_2
+       6: arraylength
+       7: istore_3
+       8: iconst_0
+       9: istore        4
+      11: iload         4
+      13: iload_3
+      14: if_icmpge     35
+      17: aload_2
+      18: iload         4
+      20: aaload
+      21: astore        5
+      23: aload         5
+      25: aload_0
+      26: invokevirtual #267                // Method net/minecraft/world/chunk/ChunkSection.toPacket:(Lnet/minecraft/network/PacketByteBuf;)V
+      29: iinc          4, 1
+      32: goto          11
+      35: aload_0
+      36: invokevirtual #269                // Method net/minecraft/network/PacketByteBuf.writerIndex:()I
+      39: aload_0
+      40: invokevirtual #272                // Method net/minecraft/network/PacketByteBuf.capacity:()I
+      43: if_icmpeq     67
+      46: new           #274                // class java/lang/IllegalStateException
+      49: dup
+      50: aload_0
+      51: invokevirtual #272                // Method net/minecraft/network/PacketByteBuf.capacity:()I
+      54: aload_0
+      55: invokevirtual #269                // Method net/minecraft/network/PacketByteBuf.writerIndex:()I
+      58: invokedynamic #286,  0            // InvokeDynamic #3:makeConcatWithConstants:(II)Ljava/lang/String;
+      63: invokespecial #287                // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      66: athrow
+      67: return
+
+  public java.util.function.Consumer<net.minecraft.network.packet.s2c.play.ChunkData$BlockEntityVisitor> getBlockEntities(int, int);
+    Code:
+       0: aload_0
+
+SYMBOL: net.minecraft.network.packet.s2c.play.ChunkData / 28: ldc.*2097152
+      28: ldc           #37                 // int 2097152
+      30: if_icmple     43
+      33: new           #209                // class java/lang/RuntimeException
+      36: dup
+      37: ldc           #211                // String Chunk Packet trying to allocate too much memory on read.
+      39: invokespecial #214                // Method java/lang/RuntimeException."<init>":(Ljava/lang/String;)V
+      42: athrow
+      43: aload_0
+      44: iload         4
+      46: newarray       byte
+      48: putfield      #126                // Field sectionsData:[B
+      51: aload_1
+      52: aload_0
+      53: getfield      #126                // Field sectionsData:[B
+      56: invokevirtual #218                // Method net/minecraft/network/RegistryByteBuf.readBytes:([B)Lnet/minecraft/network/PacketByteBuf;
+      59: pop
+      60: aload_0
+      61: getstatic     #221                // Field net/minecraft/network/packet/s2c/play/ChunkData$BlockEntityData.LIST_PACKET_CODEC:Lnet/minecraft/network/codec/PacketCodec;
+      64: aload_1
+
+SYMBOL: net.minecraft.world.tick.WorldTickScheduler / ^  public void scheduleTick
+  public void scheduleTick(net.minecraft.world.tick.OrderedTick<T>);
+    Code:
+       0: aload_1
+       1: invokevirtual #197                // Method net/minecraft/world/tick/OrderedTick.pos:()Lnet/minecraft/util/math/BlockPos;
+       4: invokestatic  #200                // Method net/minecraft/util/math/ChunkPos.toLong:(Lnet/minecraft/util/math/BlockPos;)J
+       7: lstore_2
+       8: aload_0
+       9: getfield      #60                 // Field chunkTickSchedulers:Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;
+      12: lload_2
+      13: invokeinterface #203,  3          // InterfaceMethod it/unimi/dsi/fastutil/longs/Long2ObjectMap.get:(J)Ljava/lang/Object;
+      18: checkcast     #159                // class net/minecraft/world/tick/ChunkTickScheduler
+      21: astore        4
+      23: aload         4
+      25: ifnonnull     44
+      28: aload_1
+      29: invokevirtual #197                // Method net/minecraft/world/tick/OrderedTick.pos:()Lnet/minecraft/util/math/BlockPos;
+      32: invokestatic  #209                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+      35: invokedynamic #221,  0            // InvokeDynamic #2:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      40: invokestatic  #225                // Method net/minecraft/util/Util.logErrorOrPause:(Ljava/lang/String;)V
+      43: return
+      44: aload         4
+      46: aload_1
+      47: invokevirtual #227                // Method net/minecraft/world/tick/ChunkTickScheduler.scheduleTick:(Lnet/minecraft/world/tick/OrderedTick;)V
+      50: return
+
+  public void tick(long, int, java.util.function.BiConsumer<net.minecraft.util.math.BlockPos, T>);
+    Code:
+       0: invokestatic  #238                // Method net/minecraft/util/profiler/Profilers.get:()Lnet/minecraft/util/profiler/Profiler;
+       3: astore        5
+       5: aload         5
+       7: ldc           #240                // String collect
+       9: invokeinterface #245,  2          // InterfaceMethod net/minecraft/util/profiler/Profiler.push:(Ljava/lang/String;)V
+      14: aload_0
+      15: lload_1
+      16: iload_3
+      17: aload         5
+      19: invokevirtual #249                // Method collectTickableTicks:(JILnet/minecraft/util/profiler/Profiler;)V
+
+SYMBOL: net.minecraft.entity.ai.pathing.PathNode / ^  public static int hash
+  public static int hash(int, int, int);
+    Code:
+       0: iload_1
+       1: sipush        255
+       4: iand
+       5: iload_0
+       6: sipush        32767
+       9: iand
+      10: bipush        8
+      12: ishl
+      13: ior
+      14: iload_2
+      15: sipush        32767
+      18: iand
+      19: bipush        24
+      21: ishl
+      22: ior
+      23: iload_0
+      24: ifge          32
+      27: ldc           #76                 // int -2147483648
+      29: goto          33
+      32: iconst_0
+      33: ior
+      34: iload_2
+      35: ifge          43
+      38: ldc           #77                 // int 32768
+      40: goto          44
+      43: iconst_0
+      44: ior
+      45: ireturn
+
+  public float getDistance(net.minecraft.entity.ai.pathing.PathNode);
+    Code:
+       0: aload_1
+       1: getfield      #45                 // Field x:I
+       4: aload_0
+       5: getfield      #45                 // Field x:I
+       8: isub
+
+SYMBOL: net.minecraft.entity.ai.pathing.PathNodeMaker / ^  protected net.minecraft.entity.ai.pathing.PathNode getNode\(int
+  protected net.minecraft.entity.ai.pathing.PathNode getNode(int, int, int);
+    Code:
+       0: aload_0
+       1: getfield      #35                 // Field pathNodeCache:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
+       4: iload_1
+       5: iload_2
+       6: iload_3
+       7: invokestatic  #106                // Method net/minecraft/entity/ai/pathing/PathNode.hash:(III)I
+      10: iload_1
+      11: iload_2
+      12: iload_3
+      13: invokedynamic #126,  0            // InvokeDynamic #0:get:(III)Lit/unimi/dsi/fastutil/ints/Int2ObjectFunction;
+      18: invokeinterface #130,  3          // InterfaceMethod it/unimi/dsi/fastutil/ints/Int2ObjectMap.computeIfAbsent:(ILit/unimi/dsi/fastutil/ints/Int2ObjectFunction;)Ljava/lang/Object;
+      23: checkcast     #102                // class net/minecraft/entity/ai/pathing/PathNode
+      26: areturn
+
+  public abstract net.minecraft.entity.ai.pathing.PathNode getStart();
+
+  public abstract net.minecraft.entity.ai.pathing.TargetPathNode getNode(double, double, double);
+
+  protected net.minecraft.entity.ai.pathing.TargetPathNode createNode(double, double, double);
+    Code:
+       0: new           #136                // class net/minecraft/entity/ai/pathing/TargetPathNode
+       3: dup
+       4: aload_0
+       5: dload_1
+       6: invokestatic  #139                // Method net/minecraft/util/math/MathHelper.floor:(D)I
+
+SYMBOL: net.minecraft.world.chunk.PalettesFactory / ^  public static net.minecraft.world.chunk.PalettesFactory fromRegistryManager
+  public static net.minecraft.world.chunk.PalettesFactory fromRegistryManager(net.minecraft.registry.DynamicRegistryManager);
+    Code:
+       0: getstatic     #59                 // Field net/minecraft/block/Block.STATE_IDS:Lnet/minecraft/util/collection/IdList;
+       3: invokestatic  #65                 // Method net/minecraft/world/chunk/PaletteProvider.forBlockStates:(Lnet/minecraft/util/collection/IndexedIterable;)Lnet/minecraft/world/chunk/PaletteProvider;
+       6: astore_1
+       7: getstatic     #71                 // Field net/minecraft/block/Blocks.AIR:Lnet/minecraft/block/Block;
+      10: invokevirtual #75                 // Method net/minecraft/block/Block.getDefaultState:()Lnet/minecraft/block/BlockState;
+      13: astore_2
+      14: aload_0
+      15: getstatic     #81                 // Field net/minecraft/registry/RegistryKeys.BIOME:Lnet/minecraft/registry/RegistryKey;
+      18: invokeinterface #87,  2           // InterfaceMethod net/minecraft/registry/DynamicRegistryManager.getOrThrow:(Lnet/minecraft/registry/RegistryKey;)Lnet/minecraft/registry/Registry;
+      23: astore_3
+      24: aload_3
+      25: invokeinterface #93,  1           // InterfaceMethod net/minecraft/registry/Registry.getIndexedEntries:()Lnet/minecraft/util/collection/IndexedIterable;
+      30: invokestatic  #96                 // Method net/minecraft/world/chunk/PaletteProvider.forBiomes:(Lnet/minecraft/util/collection/IndexedIterable;)Lnet/minecraft/world/chunk/PaletteProvider;
+      33: astore        4
+      35: aload_3
+      36: getstatic     #101                // Field net/minecraft/world/biome/BiomeKeys.PLAINS:Lnet/minecraft/registry/RegistryKey;
+      39: invokeinterface #104,  2          // InterfaceMethod net/minecraft/registry/Registry.getOrThrow:(Lnet/minecraft/registry/RegistryKey;)Lnet/minecraft/registry/entry/RegistryEntry$Reference;
+      44: astore        5
+      46: new           #2                  // class net/minecraft/world/chunk/PalettesFactory
+      49: dup
+      50: aload_1
+      51: aload_2
+      52: getstatic     #109                // Field net/minecraft/block/BlockState.CODEC:Lcom/mojang/serialization/Codec;
+      55: aload_1
+      56: aload_2
+      57: invokestatic  #115                // Method net/minecraft/world/chunk/PalettedContainer.createPalettedContainerCodec:(Lcom/mojang/serialization/Codec;Lnet/minecraft/world/chunk/PaletteProvider;Ljava/lang/Object;)Lcom/mojang/serialization/Codec;
+      60: aload         4
+      62: aload         5
+      64: aload_3
+      65: invokeinterface #119,  1          // InterfaceMethod net/minecraft/registry/Registry.getEntryCodec:()Lcom/mojang/serialization/Codec;
+      70: aload         4
+      72: aload         5
+      74: invokestatic  #122                // Method net/minecraft/world/chunk/PalettedContainer.createReadableContainerCodec:(Lcom/mojang/serialization/Codec;Lnet/minecraft/world/chunk/PaletteProvider;Ljava/lang/Object;)Lcom/mojang/serialization/Codec;
+      77: invokespecial #124                // Method "<init>":(Lnet/minecraft/world/chunk/PaletteProvider;Lnet/minecraft/block/BlockState;Lcom/mojang/serialization/Codec;Lnet/minecraft/world/chunk/PaletteProvider;Lnet/minecraft/registry/entry/RegistryEntry;Lcom/mojang/serialization/Codec;)V
+      80: areturn
+
+  public net.minecraft.world.chunk.PalettedContainer<net.minecraft.block.BlockState> getBlockStateContainer();
+    Code:
+       0: new           #111                // class net/minecraft/world/chunk/PalettedContainer
+       3: dup
+       4: aload_0
+       5: getfield      #40                 // Field defaultBlockState:Lnet/minecraft/block/BlockState;
+       8: aload_0
+       9: getfield      #38                 // Field blockStatesStrategy:Lnet/minecraft/world/chunk/PaletteProvider;
+      12: invokespecial #140                // Method net/minecraft/world/chunk/PalettedContainer."<init>":(Ljava/lang/Object;Lnet/minecraft/world/chunk/PaletteProvider;)V
+      15: areturn
+
+  public net.minecraft.world.chunk.PalettedContainer<net.minecraft.registry.entry.RegistryEntry<net.minecraft.world.biome.Biome>> getBiomeContainer();
+    Code:
+       0: new           #111                // class net/minecraft/world/chunk/PalettedContainer
+       3: dup
+       4: aload_0
+       5: getfield      #46                 // Field defaultBiome:Lnet/minecraft/registry/entry/RegistryEntry;
+       8: aload_0
+       9: getfield      #44                 // Field biomeStrategy:Lnet/minecraft/world/chunk/PaletteProvider;
+      12: invokespecial #140                // Method net/minecraft/world/chunk/PalettedContainer."<init>":(Ljava/lang/Object;Lnet/minecraft/world/chunk/PaletteProvider;)V
+      15: areturn
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #162,  0            // InvokeDynamic #0:toString:(Lnet/minecraft/world/chunk/PalettesFactory;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+
+SYMBOL: net.minecraft.world.chunk.ChunkSection / ^  private net.minecraft.world.chunk.ChunkSection\(net.minecraft.world.chunk.ChunkSection
+  private net.minecraft.world.chunk.ChunkSection(net.minecraft.world.chunk.ChunkSection);
+    Code:
+       0: aload_0
+       1: invokespecial #42                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: getfield      #44                 // Field nonEmptyBlockCount:S
+       9: putfield      #44                 // Field nonEmptyBlockCount:S
+      12: aload_0
+      13: aload_1
+      14: getfield      #46                 // Field randomTickableBlockCount:S
+      17: putfield      #46                 // Field randomTickableBlockCount:S
+      20: aload_0
+      21: aload_1
+      22: getfield      #48                 // Field nonEmptyFluidCount:S
+      25: putfield      #48                 // Field nonEmptyFluidCount:S
+      28: aload_0
+      29: aload_1
+      30: getfield      #50                 // Field blockStateContainer:Lnet/minecraft/world/chunk/PalettedContainer;
+      33: invokevirtual #54                 // Method net/minecraft/world/chunk/PalettedContainer.copy:()Lnet/minecraft/world/chunk/PalettedContainer;
+      36: putfield      #50                 // Field blockStateContainer:Lnet/minecraft/world/chunk/PalettedContainer;
+      39: aload_0
+      40: aload_1
+      41: getfield      #56                 // Field biomeContainer:Lnet/minecraft/world/chunk/ReadableContainer;
+      44: invokeinterface #59,  1           // InterfaceMethod net/minecraft/world/chunk/ReadableContainer.copy:()Lnet/minecraft/world/chunk/PalettedContainer;
+      49: putfield      #56                 // Field biomeContainer:Lnet/minecraft/world/chunk/ReadableContainer;
+      52: return
+
+  public net.minecraft.world.chunk.ChunkSection(net.minecraft.world.chunk.PalettedContainer<net.minecraft.block.BlockState>, net.minecraft.world.chunk.ReadableContainer<net.minecraft.registry.entry.RegistryEntry<net.minecraft.world.biome.Biome>>);
+    Code:
+       0: aload_0
+       1: invokespecial #42                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #50                 // Field blockStateContainer:Lnet/minecraft/world/chunk/PalettedContainer;
+       9: aload_0
+      10: aload_2
+      11: putfield      #56                 // Field biomeContainer:Lnet/minecraft/world/chunk/ReadableContainer;
+      14: aload_0
+      15: invokevirtual #66                 // Method calculateCounts:()V
+      18: return
+
+  public net.minecraft.world.chunk.ChunkSection(net.minecraft.world.chunk.PalettesFactory);
+    Code:
+       0: aload_0
+       1: invokespecial #42                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+
+SYMBOL: net.minecraft.world.chunk.ChunkSection / ^  public net.minecraft.world.chunk.ChunkSection\(net.minecraft.world.chunk.PalettedContainer
+  public net.minecraft.world.chunk.ChunkSection(net.minecraft.world.chunk.PalettedContainer<net.minecraft.block.BlockState>, net.minecraft.world.chunk.ReadableContainer<net.minecraft.registry.entry.RegistryEntry<net.minecraft.world.biome.Biome>>);
+    Code:
+       0: aload_0
+       1: invokespecial #42                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #50                 // Field blockStateContainer:Lnet/minecraft/world/chunk/PalettedContainer;
+       9: aload_0
+      10: aload_2
+      11: putfield      #56                 // Field biomeContainer:Lnet/minecraft/world/chunk/ReadableContainer;
+      14: aload_0
+      15: invokevirtual #66                 // Method calculateCounts:()V
+      18: return
+
+  public net.minecraft.world.chunk.ChunkSection(net.minecraft.world.chunk.PalettesFactory);
+    Code:
+       0: aload_0
+       1: invokespecial #42                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: invokevirtual #73                 // Method net/minecraft/world/chunk/PalettesFactory.getBlockStateContainer:()Lnet/minecraft/world/chunk/PalettedContainer;
+
+SYMBOL: net.minecraft.world.Heightmap / ^  public net.minecraft.world.Heightmap\(
+  public net.minecraft.world.Heightmap(net.minecraft.world.chunk.Chunk, net.minecraft.world.Heightmap$Type);
+    Code:
+       0: aload_0
+       1: invokespecial #43                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_2
+       6: invokevirtual #47                 // Method net/minecraft/world/Heightmap$Type.getBlockPredicate:()Ljava/util/function/Predicate;
+       9: putfield      #49                 // Field blockPredicate:Ljava/util/function/Predicate;
+      12: aload_0
+      13: aload_1
+      14: putfield      #51                 // Field chunk:Lnet/minecraft/world/chunk/Chunk;
+      17: aload_1
+      18: invokevirtual #57                 // Method net/minecraft/world/chunk/Chunk.getHeight:()I
+      21: iconst_1
+      22: iadd
+      23: invokestatic  #63                 // Method net/minecraft/util/math/MathHelper.ceilLog2:(I)I
+      26: istore_3
+      27: aload_0
+      28: new           #65                 // class net/minecraft/util/collection/PackedIntegerArray
+      31: dup
+      32: iload_3
+      33: sipush        256
+      36: invokespecial #68                 // Method net/minecraft/util/collection/PackedIntegerArray."<init>":(II)V
+      39: putfield      #70                 // Field storage:Lnet/minecraft/util/collection/PaletteStorage;
+      42: return
+
+  public static void populateHeightmaps(net.minecraft.world.chunk.Chunk, java.util.Set<net.minecraft.world.Heightmap$Type>);
+    Code:
+       0: aload_1
+       1: invokeinterface #85,  1           // InterfaceMethod java/util/Set.isEmpty:()Z
+       6: ifeq          10
+       9: return
+      10: aload_1
+      11: invokeinterface #88,  1           // InterfaceMethod java/util/Set.size:()I
+
+SYMBOL: ChunkLightProvider.checkBlock queued block-position packing
+  public void checkBlock(net.minecraft.util.math.BlockPos);
+    Code:
+       0: aload_0
+       1: getfield      #57                 // Field blockPositionsToCheck:Lit/unimi/dsi/fastutil/longs/LongOpenHashSet;
+       4: aload_1
+       5: invokevirtual #236                // Method net/minecraft/util/math/BlockPos.asLong:()J
+       8: invokevirtual #240                // Method it/unimi/dsi/fastutil/longs/LongOpenHashSet.add:(J)Z
+      11: pop
+      12: return
+
+  public void enqueueSectionData(long, net.minecraft.world.chunk.ChunkNibbleArray);
+    Code:
+       0: aload_0
+
+SIGNATURES: net.minecraft.world.storage.RegionBasedStorage
+Compiled from "RegionBasedStorage.java"
+public final class net.minecraft.world.storage.RegionBasedStorage implements java.lang.AutoCloseable {
+  private net.minecraft.world.storage.RegionFile getRegionFile(net.minecraft.util.math.ChunkPos) throws java.io.IOException;
+  public net.minecraft.nbt.NbtCompound getTagAt(net.minecraft.util.math.ChunkPos) throws java.io.IOException;
+  public void scanChunk(net.minecraft.util.math.ChunkPos, net.minecraft.nbt.scanner.NbtScanner) throws java.io.IOException;
+  protected void write(net.minecraft.util.math.ChunkPos, net.minecraft.nbt.NbtCompound) throws java.io.IOException;
+
+SIGNATURES: net.minecraft.world.storage.EntityChunkDataAccess
+Compiled from "EntityChunkDataAccess.java"
+public class net.minecraft.world.storage.EntityChunkDataAccess implements net.minecraft.world.storage.ChunkDataAccess<net.minecraft.entity.Entity> {
+  public java.util.concurrent.CompletableFuture<net.minecraft.world.storage.ChunkDataList<net.minecraft.entity.Entity>> readChunkData(net.minecraft.util.math.ChunkPos);
+  private static net.minecraft.world.storage.ChunkDataList<net.minecraft.entity.Entity> emptyDataList(net.minecraft.util.math.ChunkPos);
+  public void writeChunkData(net.minecraft.world.storage.ChunkDataList<net.minecraft.entity.Entity>);
+  private void handleSaveFailure(java.util.concurrent.CompletableFuture<?>, net.minecraft.util.math.ChunkPos);
+  private void handleLoadFailure(java.util.concurrent.CompletableFuture<?>, net.minecraft.util.math.ChunkPos);
+  private java.lang.Object method_61000(net.minecraft.util.math.ChunkPos, java.lang.Throwable);
+  private java.lang.Object method_61002(net.minecraft.util.math.ChunkPos, java.lang.Throwable);
+  private net.minecraft.world.storage.ChunkDataList method_31731(net.minecraft.util.math.ChunkPos, java.util.Optional);
+
+SIGNATURES: net.minecraft.server.world.ServerEntityManager
+Compiled from "ServerEntityManager.java"
+public class net.minecraft.server.world.ServerEntityManager<T extends net.minecraft.world.entity.EntityLike> implements java.lang.AutoCloseable {
+  public boolean shouldTickTest(net.minecraft.util.math.ChunkPos);
+  public void updateTrackingStatus(net.minecraft.util.math.ChunkPos, net.minecraft.server.world.ChunkLevelType);
+  public void updateTrackingStatus(net.minecraft.util.math.ChunkPos, net.minecraft.world.entity.EntityTrackingStatus);
+  public boolean shouldTick(net.minecraft.util.math.ChunkPos);
+  public int getIndexSize();
+  private static java.lang.Void method_31817(net.minecraft.util.math.ChunkPos, java.lang.Throwable);
+
+SIGNATURES: net.minecraft.world.chunk.light.LightStorage
+Compiled from "LightStorage.java"
+public abstract class net.minecraft.world.chunk.light.LightStorage<M extends net.minecraft.world.chunk.ChunkToNibbleArrayMap<M>> {
+  private final it.unimi.dsi.fastutil.longs.LongSet enabledColumns;
+  private final it.unimi.dsi.fastutil.longs.LongSet columnsToRetain;
+  protected void setColumnEnabled(long, boolean);
+  protected boolean isSectionInEnabledColumn(long);
+  protected boolean isColumnEnabled(long);
+  public void setRetainColumn(long, boolean);
+
+SIGNATURES: net.minecraft.world.chunk.light.SkyLightStorage
+Compiled from "SkyLightStorage.java"
+public class net.minecraft.world.chunk.light.SkyLightStorage extends net.minecraft.world.chunk.light.LightStorage<net.minecraft.world.chunk.light.SkyLightStorage$Data> {
+  protected int getTopSectionForColumn(long);
+
+SIGNATURES: net.minecraft.client.world.ClientChunkManager$ClientChunkMap
+Compiled from "ClientChunkManager.java"
+final class net.minecraft.client.world.ClientChunkManager$ClientChunkMap {
+  final java.util.concurrent.atomic.AtomicReferenceArray<net.minecraft.world.chunk.WorldChunk> chunks;
+  volatile int centerChunkX;
+  volatile int centerChunkZ;
+  int getIndex(int, int);
+  boolean isInRadius(int, int);

@@ -111,3 +111,10 @@ Current intermediate engine uses geography algorithm11, landscape4 and chunk8/se
 The1.21.11 intermediate-column M0 checks are revalidated by the actual client runtime: ten codec boundaries, extreme block/entity/fluid/network/save/reload and native nautilus presence pass. Focused terrain/native-structure and full normal-world regressions pass; five natural surface features have current-version recorded sites and disk reload checks. The0.4.0 development checkpoint is packaged as one JAR with dependencies under releases/1.21.11. M5/M6 and all revised cube/content/performance gates stay open. Next stabilization gate is the broader jungle/desert/taiga/deep-ocean opposite-order/support test; its earlier failing vine evidence is retained.
 
 December11:0.4.1 stabilization artifact is published with its exact hash and measured evidence.92 unit tests, four habitat opposite-order/support/catalog gates, interrupted disk persistence/resume, native structures/coasts/client updates and packaged entrypoint smoke pass. This checkpoint does not complete fullM5/M6, cubic migration or any revised later milestone. Continue the full approved specification.
+
+
+## Cubic migration C1 — storage foundation verified, engine slice open
+
+Exact1.21.11 engine audit and independently addressed native palette storage are implemented. Build/100 unit tests and actual native six-cube save/edit/reopen checks at9048/-10952 pass. Proposed16³ cubes and-12288..12287 storage bounds preserve the requested geography/headroom; they do not change the normal-world engine.
+
+Remaining C1 gate: cube request/generation/residency lifecycle with bounded work/cache budgets, no full-column prerequisite, actual server/client cube streaming and rendering at both extremes. Subsequent gates include wide block-position interactions, collision/entities/pathfinding, block/fluid ticks/redstone, lighting/skylines, cross-cube structures/features, complete entity/container persistence and independent horizontal/vertical render/simulation ranges. Preserve existing geography while versioning/rescaling its intermediate height/depth caps. Storage-only tests do not complete any of these gates or fullM6.
