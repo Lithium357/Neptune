@@ -19,6 +19,10 @@ import java.util.function.ToLongFunction;
 /** Bounded acquisition of immutable independent cubes. A lease pins data for native queries. */
 public final class CubeResidency<T> implements AutoCloseable {
     @FunctionalInterface public interface Loader<T> { T load(CubePosition position) throws Exception; }
+    /** Returns an immutable replacement; never mutate the current committed value. */
+    @FunctionalInterface public interface Mutation<T> { T apply(T current) throws Exception; }
+    /** Must durably and atomically commit the replacement, or fail leaving the prior record intact. */
+    @FunctionalInterface public interface Committer<T> { void commit(CubePosition position, T replacement) throws Exception; }
     public record Limits(long residentBytes, long maximumCubeBytes, long workingBytes, long workingPerLoad,
                          int workers, int queuedLoads, int pendingRequests) {
         public Limits {
@@ -30,14 +34,15 @@ public final class CubeResidency<T> implements AutoCloseable {
         }
     }
     public record Metrics(int residentCubes, long residentBytes, long reservedResidentBytes, long peakResidentAndReservedBytes,
-                          int pendingLoads, int pendingRequests, int activeLeases, long loadedCubes, long peakWorkingBytes) { }
+                          int pendingLoads, int pendingRequests, int activeLeases, long loadedCubes, long peakWorkingBytes,
+                          int pendingWrites, long committedWrites) { }
     public static final class CapacityException extends IllegalStateException {
         public CapacityException(String message) { super(message); }
     }
     private static final class Entry<T> {
         final CubePosition position;
-        final T value;
-        final long bytes;
+        T value;
+        long bytes;
         int pins;
         Entry(CubePosition position, T value, long bytes, int pins) {
             this.position = position; this.value = value; this.bytes = bytes; this.pins = pins;
@@ -73,12 +78,13 @@ public final class CubeResidency<T> implements AutoCloseable {
     private final ToLongFunction<T> weight;
     private final MemoryBudget working;
     private final ThreadPoolExecutor executor;
+    private final ThreadPoolExecutor writer;
     private final java.util.Set<Thread> ownedWorkers = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final ThreadLocal<Boolean> insideLoader = ThreadLocal.withInitial(() -> false);
     private final LinkedHashMap<CubePosition, Entry<T>> resident = new LinkedHashMap<>(16, 0.75f, true);
     private final Map<CubePosition, Pending<T>> pending = new java.util.HashMap<>();
-    private long residentBytes, reservedBytes, peakResidentBytes, loadedCubes;
-    private int requests, activeLeases;
+    private long residentBytes, reservedBytes, peakResidentBytes, loadedCubes, committedWrites;
+    private int requests, activeLeases, pendingWrites;
     private boolean closed, closeFinished;
 
     public CubeResidency(CubeWorldDefinition world, Limits limits, Loader<T> loader, ToLongFunction<T> weight) {
@@ -96,15 +102,23 @@ public final class CubeResidency<T> implements AutoCloseable {
                 }, "neptune-cube-io-" + ids.incrementAndGet());
                 thread.setDaemon(true); return thread;
             }, new ThreadPoolExecutor.AbortPolicy());
+        writer = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS,
+            new ArrayBlockingQueue<>(limits.queuedLoads()), task -> {
+                var thread = new Thread(() -> {
+                    ownedWorkers.add(Thread.currentThread());
+                    try { task.run(); } finally { ownedWorkers.remove(Thread.currentThread()); }
+                }, "neptune-cube-writer");
+                thread.setDaemon(true); return thread;
+            }, new ThreadPoolExecutor.AbortPolicy());
     }
 
     public CompletableFuture<Lease<T>> acquire(CubePosition position) {
-        if (insideLoader.get()) { throw new IllegalStateException("Cube loaders must use immutable inputs, not acquire other cubes"); }
+        if (insideLoader.get()) { throw new IllegalStateException("Cube worker callbacks must not acquire or update cubes"); }
         synchronized (gate) {
             checkOpen();
             if (!world.contains(position)) { throw new IllegalArgumentException("Cube outside configured world"); }
-            if (requests + activeLeases >= limits.pendingRequests()) {
-                return CompletableFuture.failedFuture(new CapacityException("Cube request/lease budget is full"));
+            if (requests + activeLeases + pendingWrites >= limits.pendingRequests()) {
+                return CompletableFuture.failedFuture(new CapacityException("Cube request/lease/write budget is full"));
             }
             var entry = resident.get(position);
             if (entry != null) {
@@ -122,6 +136,30 @@ public final class CubeResidency<T> implements AutoCloseable {
                 return CompletableFuture.failedFuture(rejected);
             }
             return result;
+        }
+    }
+
+    /** FIFO durable immutable replacement. Cancellation does not abort an accepted write. */
+    public CompletableFuture<T> update(Lease<T> lease, Mutation<T> mutation, Committer<T> committer) {
+        if (insideLoader.get()) { throw new IllegalStateException("Cube worker callbacks must not acquire or update cubes"); }
+        java.util.Objects.requireNonNull(lease, "Cube lease");
+        java.util.Objects.requireNonNull(mutation, "Cube mutation");
+        java.util.Objects.requireNonNull(committer, "Cube committer");
+        synchronized (gate) {
+            checkOpen();
+            if (lease.owner != this || lease.released.get()) { throw new IllegalArgumentException("Update requires an open lease from this residency"); }
+            if (requests + activeLeases + pendingWrites >= limits.pendingRequests()) {
+                return CompletableFuture.failedFuture(new CapacityException("Cube request/lease/write budget is full"));
+            }
+            var task = new WriteTask(lease.entry, mutation, committer);
+            lease.entry.pins++; pendingWrites++;
+            // The writer cannot be accepted without also being visible to shutdown.
+            try { writer.execute(task); }
+            catch (RuntimeException rejected) {
+                lease.entry.pins--; pendingWrites--;
+                return CompletableFuture.failedFuture(rejected);
+            }
+            return task.result;
         }
     }
 
@@ -144,6 +182,73 @@ public final class CubeResidency<T> implements AutoCloseable {
     }
 
     private interface LoadJob extends Runnable { void cancel(); }
+    private final class WriteTask implements LoadJob {
+        private final Entry<T> entry;
+        private final Mutation<T> mutation;
+        private final Committer<T> committer;
+        private final CompletableFuture<T> result = new CompletableFuture<>();
+        WriteTask(Entry<T> entry, Mutation<T> mutation, Committer<T> committer) {
+            this.entry = entry; this.mutation = mutation; this.committer = committer;
+        }
+        @Override public void cancel() {
+            synchronized (gate) { entry.pins--; pendingWrites--; }
+            result.completeExceptionally(new IOException("Accepted cube write aborted during forced shutdown"));
+        }
+        @Override public void run() {
+            boolean reserved = false;
+            T replacement = null;
+            Throwable failure = null;
+            try {
+                T current;
+                synchronized (gate) {
+                    // Accepted writes drain after admission closes, retaining their internal pin.
+                    reserveResident(); reserved = true; current = entry.value;
+                }
+                long bytes;
+                try (var reservation = working.reserve(limits.workingPerLoad())) {
+                    insideLoader.set(true);
+                    try {
+                        replacement = java.util.Objects.requireNonNull(mutation.apply(current), "Replacement cube");
+                        bytes = weight.applyAsLong(replacement);
+                        if (bytes < 1 || bytes > limits.maximumCubeBytes()) { throw new IOException("Replacement cube exceeds declared residency bound"); }
+                        committer.commit(entry.position, replacement);
+                    } finally { insideLoader.remove(); }
+                    synchronized (gate) {
+                        residentBytes += bytes - entry.bytes;
+                        entry.value = replacement; entry.bytes = bytes; committedWrites++;
+                        reservedBytes -= limits.maximumCubeBytes(); reserved = false;
+                    }
+                }
+            } catch (Throwable caught) {
+                failure = caught;
+                if (caught instanceof InterruptedException) { Thread.currentThread().interrupt(); }
+            } finally {
+                synchronized (gate) {
+                    if (reserved) { reservedBytes -= limits.maximumCubeBytes(); }
+                    entry.pins--; pendingWrites--;
+                }
+            }
+            if (failure == null) { result.complete(replacement); }
+            else {
+                result.completeExceptionally(failure);
+                if (failure instanceof Error error) { throw error; }
+            }
+        }
+    }
+
+    /** Caller holds gate. Existing pinned data and every concurrent reservation remain charged. */
+    private void reserveResident() {
+        var iterator = resident.entrySet().iterator();
+        while (residentBytes + reservedBytes > limits.residentBytes() - limits.maximumCubeBytes() && iterator.hasNext()) {
+            var entry = iterator.next().getValue();
+            if (entry.pins == 0) { residentBytes -= entry.bytes; iterator.remove(); }
+        }
+        if (residentBytes + reservedBytes > limits.residentBytes() - limits.maximumCubeBytes()) {
+            throw new CapacityException("Live cube leases/loads/writes exhaust the resident budget");
+        }
+        reservedBytes += limits.maximumCubeBytes();
+        peakResidentBytes = Math.max(peakResidentBytes, residentBytes + reservedBytes);
+    }
     private final class LoadTask implements LoadJob {
         private final CubePosition position;
         private final Pending<T> load;
@@ -156,24 +261,18 @@ public final class CubeResidency<T> implements AutoCloseable {
         try {
             synchronized (gate) {
                 checkOpen();
-                var iterator = resident.entrySet().iterator();
-                while (residentBytes + reservedBytes > limits.residentBytes() - limits.maximumCubeBytes() && iterator.hasNext()) {
-                    var entry = iterator.next().getValue();
-                    if (entry.pins == 0) { residentBytes -= entry.bytes; iterator.remove(); }
-                }
-                if (residentBytes + reservedBytes > limits.residentBytes() - limits.maximumCubeBytes()) {
-                    throw new CapacityException("Live cube leases/loads exhaust the resident budget");
-                }
-                reservedBytes += limits.maximumCubeBytes(); reserved = true;
-                peakResidentBytes = Math.max(peakResidentBytes, residentBytes + reservedBytes);
+                reserveResident(); reserved = true;
             }
             T value;
+            long bytes;
             try (var reservation = working.reserve(limits.workingPerLoad())) {
                 insideLoader.set(true);
-                try { value = java.util.Objects.requireNonNull(loader.load(position), "Loaded cube"); }
+                try {
+                    value = java.util.Objects.requireNonNull(loader.load(position), "Loaded cube");
+                    bytes = weight.applyAsLong(value);
+                }
                 finally { insideLoader.remove(); }
             }
-            long bytes = weight.applyAsLong(value);
             if (bytes < 1 || bytes > limits.maximumCubeBytes()) { throw new IOException("Loaded cube exceeds declared residency bound"); }
             List<CompletableFuture<Lease<T>>> waiters;
             Entry<T> entry;
@@ -209,7 +308,7 @@ public final class CubeResidency<T> implements AutoCloseable {
     public Metrics metrics() {
         synchronized (gate) {
             return new Metrics(resident.size(), residentBytes, reservedBytes, peakResidentBytes, pending.size(), requests,
-                activeLeases, loadedCubes, working.peak());
+                activeLeases, loadedCubes, working.peak(), pendingWrites, committedWrites);
         }
     }
     private void checkOpen() { if (closed) { throw new IllegalStateException("Cube residency is closed"); } }
@@ -218,15 +317,27 @@ public final class CubeResidency<T> implements AutoCloseable {
         if (ownedWorkers.contains(Thread.currentThread())) { throw new IOException("Cube residency must close from its owning controller, not its I/O worker"); }
         synchronized (gate) { if (closeFinished) { return; } closed = true; }
         executor.shutdown();
+        writer.shutdown();
+        boolean writesInterrupted = false;
         try {
-            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            boolean loadsStopped = executor.awaitTermination(5, TimeUnit.SECONDS);
+            boolean writesStopped = writer.awaitTermination(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+            if (!loadsStopped || !writesStopped) {
+                synchronized (gate) { writesInterrupted = pendingWrites != 0; }
                 for (var task : executor.shutdownNow()) { ((LoadJob) task).cancel(); }
-                if (!executor.awaitTermination(5, TimeUnit.SECONDS)) { throw new IOException("Cube workers did not stop; backing store must remain open"); }
+                for (var task : writer.shutdownNow()) { ((LoadJob) task).cancel(); }
+                deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+                loadsStopped = executor.awaitTermination(5, TimeUnit.SECONDS);
+                writesStopped = writer.awaitTermination(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+                if (!loadsStopped || !writesStopped) { throw new IOException("Cube workers did not stop; backing store must remain open"); }
             }
         } catch (InterruptedException interrupted) {
             for (var task : executor.shutdownNow()) { ((LoadJob) task).cancel(); }
+            for (var task : writer.shutdownNow()) { ((LoadJob) task).cancel(); }
             Thread.currentThread().interrupt(); throw new IOException("Interrupted closing cube residency", interrupted);
         }
         synchronized (gate) { resident.clear(); residentBytes = 0; closeFinished = true; }
+        if (writesInterrupted) { throw new IOException("Forced shutdown interrupted accepted cube writes; inspect their futures before reopening"); }
     }
 }

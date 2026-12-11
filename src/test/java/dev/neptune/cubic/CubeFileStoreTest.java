@@ -131,6 +131,9 @@ class CubeFileStoreTest {
         var store = open(temporary);
         assertTrue(WORLD.contains(CubePosition.fromBlock(0, 9048, 0)));
         assertTrue(WORLD.contains(CubePosition.fromBlock(0, -10952, 0)));
+        assertTrue(WORLD.containsBlock(-125000, 9048, 124999));
+        assertFalse(WORLD.containsBlock(-125001, 9048, 0));
+        assertFalse(WORLD.containsBlock(125000, 9048, 0));
         assertThrows(IllegalArgumentException.class, () -> store.write(CubePosition.fromBlock(0, -12289, 0), new byte[]{1}));
         assertThrows(IllegalArgumentException.class, () -> store.read(CubePosition.fromBlock(200000, 0, 0)));
         assertThrows(IOException.class, () -> store.write(new CubePosition(0, 0, 0), new byte[65537]));

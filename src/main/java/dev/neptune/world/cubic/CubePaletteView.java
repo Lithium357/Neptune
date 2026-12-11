@@ -39,7 +39,7 @@ public final class CubePaletteView implements BlockView {
     @Override public int getHeight() { return definition.height(); }
 
     @Override public BlockState getBlockState(BlockPos position) {
-        if (!containsBlock(position)) { return Blocks.VOID_AIR.getDefaultState(); }
+        if (!definition.containsBlock(position.getX(), position.getY(), position.getZ())) { return Blocks.VOID_AIR.getDefaultState(); }
         var cubePosition = CubePosition.fromBlock(position.getX(), position.getY(), position.getZ());
         var resident = Objects.requireNonNull(residentLookup.apply(cubePosition), "Resident cube lookup returned null Optional");
         var snapshot = resident.orElseThrow(() -> new CubeNotResidentException(cubePosition));
@@ -59,11 +59,4 @@ public final class CubePaletteView implements BlockView {
         return null;
     }
 
-    private boolean containsBlock(BlockPos position) {
-        long minimumX = -(long) definition.width() / 2;
-        long minimumZ = -(long) definition.length() / 2;
-        return position.getX() >= minimumX && position.getX() < minimumX + definition.width()
-            && position.getZ() >= minimumZ && position.getZ() < minimumZ + definition.length()
-            && position.getY() >= definition.minimumY() && (long) position.getY() < (long) definition.minimumY() + definition.height();
-    }
 }

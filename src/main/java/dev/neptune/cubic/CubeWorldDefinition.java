@@ -19,6 +19,12 @@ public record CubeWorldDefinition(long seed, int width, int length, int minimumY
     }
     public int maxYInclusive() { return Math.toIntExact((long) minimumY + height - 1); }
 
+    public boolean containsBlock(int x, int y, int z) {
+        long minX = -(long) width / 2, minZ = -(long) length / 2;
+        return x >= minX && x < minX + width && z >= minZ && z < minZ + length
+            && y >= minimumY && (long) y < (long) minimumY + height;
+    }
+
     public boolean contains(CubePosition position) {
         long x = position.minBlockX(), y = position.minBlockY(), z = position.minBlockZ();
         long minX = -width / 2, minZ = -length / 2;

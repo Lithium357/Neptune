@@ -121,3 +121,6 @@ Remaining C1 gate: cube request/generation/residency lifecycle with bounded work
 
 
 C1 follow-up: native BlockView collision/raycast/cross-cube fluid queries and bounded asynchronous immutable cube acquisition are verified.113 unit tests cover queue, pending/live-lease caps, working/resident reservation, pinning, cancellation, failures and shutdown, including128 close/acquire races. The actual repository uses only requested signed-Y cubes and reloads disk data without regeneration. Still required before the C1 engine gate: transactional edits, complete cube components, actual Minecraft world authority, server/client streaming/mesh lifecycle and independent distance settings. Query/source tests are not gameplay-height acceptance.
+
+
+C1 data-authority follow-up: ordered durable per-cube palette edits pass123 unit tests and actual native six-transaction close/reopen and budget-failure fixtures. Accepted writes drain after lease release/closure; failed commits retain prior cache/disk state. This provides the backend needed for a later world controller, not gameplay block placement. Next required integration remains explicit cube network/session/interest ownership and client mesh lifecycle, then world authority and complete cube components/ticks/light/entities/container state. No tall-column substitute or reduced final scope is accepted.
