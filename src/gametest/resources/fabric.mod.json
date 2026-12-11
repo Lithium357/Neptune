@@ -17,7 +17,8 @@
       "dev.neptune.world.UndergroundReferenceGameTest",
       "dev.neptune.test.HabitatOrderTest",
       "dev.neptune.world.StructurePlacementGameTest",
-      "dev.neptune.test.CubeStorageGameTest"
+      "dev.neptune.test.CubeStorageGameTest",
+      "dev.neptune.test.CubeNetworkGameTest"
     ]
   }
 }

@@ -1,0 +1,1 @@
+STANDALONE CONFIG PASS: pure configuration loads without Minecraft; cube limits=CubeStreamLimits[maximumResidentCubes=32768, maximumResidentBytes=134217728, maximumPendingMessages=64, maximumPendingBytes=4194304, messagesPerTick=8, decodeBudgetNanos=2000000, maximumInFlight=8, receiptTimeoutNanos=10000000000]

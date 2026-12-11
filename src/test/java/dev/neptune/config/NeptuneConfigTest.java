@@ -59,4 +59,18 @@ class NeptuneConfigTest {
         Files.writeString(path, "vegetation.referenceCacheMiB=0\n");
         assertThrows(IllegalArgumentException.class, () -> NeptuneConfig.load(path));
     }
+
+    @Test
+    void cubeStreamBudgetsAreWrittenValidatedAndBoundedBySystemConfiguration() throws Exception {
+        Path path = directory.resolve("streams.properties");
+        assertEquals(dev.neptune.network.cubic.CubeStreamLimits.defaults(), NeptuneConfig.load(path).cubeStreams());
+        assertTrue(Files.readString(path).contains("cubes.stream.residentBytes=134217728"));
+        Files.writeString(path, "cubes.stream.maximumResidentCubes=4096\ncubes.stream.residentBytes=8388608\n");
+        assertEquals(4096, NeptuneConfig.load(path).cubeStreams().maximumResidentCubes());
+        assertEquals(8388608, NeptuneConfig.load(path).cubeStreams().maximumResidentBytes());
+        String excessive = "cubes.stream.residentBytes=30000000000\n";
+        Files.writeString(path, excessive);
+        assertThrows(IllegalArgumentException.class, () -> NeptuneConfig.load(path));
+        assertEquals(excessive, Files.readString(path));
+    }
 }

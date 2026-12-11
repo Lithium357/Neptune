@@ -67,6 +67,14 @@ if (providers.gradleProperty('cubeSmoke').isPresent()) {
         }
     }
 }
+if (providers.gradleProperty('cubeNetworkSmoke').isPresent()) {
+    loom.runs.configureEach {
+        if (name == 'clientGameTest') {
+            vmArg '-Dneptune.test.cubeNetworkSmoke=true'
+            vmArg('-Dneptune.test.project=' + project.projectDir.absolutePath)
+        }
+    }
+}
 if (providers.gradleProperty('memorySmoke').isPresent()) {
     loom.runs.configureEach {
         if (name == 'clientGameTest') {
@@ -286,6 +294,7 @@ tasks.register('geographyToolsJar', Jar) {
     archiveBaseName = 'neptune-geography-tools'
     from(sourceSets.main.output) {
         include 'dev/neptune/compute/**', 'dev/neptune/config/**', 'dev/neptune/geography/**',
+                'dev/neptune/network/cubic/CubeStreamLimits*',
                 'dev/neptune/storage/**', 'dev/neptune/preview/**', 'dev/neptune/benchmark/**', 'neptune/kernels/**',
                 'dev/neptune/climate/**', 'dev/neptune/hydrology/**', 'dev/neptune/erosion/**', 'dev/neptune/landscape/**', 'dev/neptune/geology/**',
                 'dev/neptune/glaciation/**'

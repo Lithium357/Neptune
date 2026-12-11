@@ -3,17 +3,25 @@ package dev.neptune.config;
 import dev.neptune.geography.GenerationSettings;
 import dev.neptune.landscape.RegionalSettings;
 import dev.neptune.glaciation.SurfaceSettings;
+import dev.neptune.network.cubic.CubeStreamLimits;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites, int referenceCacheMiB) {
+public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites, int referenceCacheMiB, CubeStreamLimits cubeStreams) {
+    public NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites, int referenceCacheMiB) {
+        this(compute, generation, regional, surface, clientMemory, maximumVegetationWrites, referenceCacheMiB, CubeStreamLimits.defaults());
+    }
     public NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites) {
         this(compute, generation, regional, surface, clientMemory, maximumVegetationWrites, 8);
     }
     public NeptuneConfig {
+        java.util.Objects.requireNonNull(cubeStreams);
+        if (Math.addExact(cubeStreams.maximumResidentBytes(), cubeStreams.maximumPendingBytes()) > generation.systemBudgetMiB() * 1048576L) {
+            throw new IllegalArgumentException("Cube stream caches exceed the configured system memory budget");
+        }
         if (referenceCacheMiB < 1 || referenceCacheMiB > 128) { throw new IllegalArgumentException("Invalid underground reference cache budget"); }
         if (maximumVegetationWrites < 1024 || maximumVegetationWrites > 1040384) { throw new IllegalArgumentException("Invalid vegetation write budget"); }
     }
@@ -69,6 +77,7 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
             properties.setProperty("regional.cacheMiB", "16");
             SurfaceSettings.defaults().write(properties);
             ClientMemorySettings.defaults().write(properties);
+            CubeStreamLimits.defaults().write(properties);
             properties.setProperty("vegetation.maximumPlannedWrites", "65536");
             properties.setProperty("vegetation.referenceCacheMiB", "8");
             try (var writer = Files.newBufferedWriter(file)) {
@@ -80,6 +89,6 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
             Math.multiplyExact(Long.parseLong(properties.getProperty("compute.memoryBudgetMiB", "64")), 1024 * 1024)),
             GenerationSettings.fromProperties(properties, 0), RegionalSettings.fromProperties(properties), SurfaceSettings.fromProperties(properties), ClientMemorySettings.fromProperties(properties),
             Integer.parseInt(properties.getProperty("vegetation.maximumPlannedWrites", "65536")),
-            Integer.parseInt(properties.getProperty("vegetation.referenceCacheMiB", "8")));
+            Integer.parseInt(properties.getProperty("vegetation.referenceCacheMiB", "8")), CubeStreamLimits.fromProperties(properties));
     }
 }
