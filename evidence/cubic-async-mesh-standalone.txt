@@ -1,0 +1,1 @@
+STANDALONE MESH CONFIG PASS: no Minecraft classes; CubeMeshingSettings[layerBytes=4194304, vertexBytes=16777216, buildCpuBytes=134217728, workingBytesPerJob=50331648, gpuBytes=134217728, workers=2, pendingJobs=2, scansPerTick=32, uploadsPerTick=1, uploadBudgetNanos=2000000]

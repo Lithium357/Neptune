@@ -21,7 +21,8 @@ public final class CubeSceneRenderer {
     private record Frame(long revision, List<CubeGpuMesh> meshes, Matrix4f view, Vec3d camera) { }
     private static List<CubeGpuMesh> scene = List.of();
     private static Frame frame;
-    private static long revision, frames, resourceEpoch;
+    private static long revision, frames;
+    private static volatile long resourceEpoch;
     private static int maximumMeshes;
     private static boolean initialized;
     private CubeSceneRenderer() { }
@@ -61,6 +62,23 @@ public final class CubeSceneRenderer {
     public static long frames() { return frames; }
     public static int meshes() { return scene.size(); }
     public static long resourceEpoch() { return resourceEpoch; }
+    /** Incremental ownership transfer keeps unrelated cached cube buffers alive. */
+    public static void upsert(CubeGpuMesh mesh) {
+        RenderSystem.assertOnRenderThread();
+        if (mesh.isClosed() || mesh.resourceEpoch() != resourceEpoch || scene.contains(mesh)) { throw new IllegalArgumentException("Invalid cube GPU publication"); }
+        var next = new java.util.ArrayList<CubeGpuMesh>();
+        CubeGpuMesh previous = null;
+        for (var existing : scene) { if (existing.position().equals(mesh.position())) { previous = existing; } else { next.add(existing); } }
+        if (next.size() >= maximumMeshes) { throw new IllegalStateException("Cube GPU scene count budget is full"); }
+        next.add(mesh); revision++; frame = null; scene = List.copyOf(next);
+        if (previous != null) { previous.close(); }
+    }
+    public static void remove(dev.neptune.cubic.CubePosition position) {
+        RenderSystem.assertOnRenderThread();
+        var next = new java.util.ArrayList<CubeGpuMesh>();
+        for (var mesh : scene) { if (mesh.position().equals(position)) { mesh.close(); } else { next.add(mesh); } }
+        if (next.size() != scene.size()) { revision++; frame = null; scene = List.copyOf(next); }
+    }
     /** A changed support palette invalidates every mesh using its one-block halo. */
     public static void invalidate(dev.neptune.cubic.CubePosition changed) {
         RenderSystem.assertOnRenderThread();

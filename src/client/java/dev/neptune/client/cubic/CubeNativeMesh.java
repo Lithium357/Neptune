@@ -13,6 +13,8 @@ import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.render.block.BlockRenderManager;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
@@ -23,6 +25,10 @@ import java.util.Map;
 
 /** Owned native model/fluid vertex buffers, ready for bounded render-thread GPU upload. */
 public final class CubeNativeMesh implements AutoCloseable {
+    public record Format(VertexFormat.DrawMode mode, VertexFormat format) { }
+    public record BuildContext(BlockRenderManager manager, Map<BlockRenderLayer, Format> formats, long resourceEpoch) {
+        public BuildContext { java.util.Objects.requireNonNull(manager); formats = Map.copyOf(formats); }
+    }
     public record Limits(int layerBytes, int totalVertexBytes) {
         public Limits {
             if (layerBytes < 4096 || layerBytes > 32 * 1048576 || totalVertexBytes < layerBytes || totalVertexBytes > 64 * 1048576) {
@@ -73,18 +79,30 @@ public final class CubeNativeMesh implements AutoCloseable {
     }
     public static CubeNativeMesh build(CubeRenderRegion region, Limits limits) {
         RenderSystem.assertOnRenderThread();
-        if (region.resourceEpoch() != CubeSceneRenderer.resourceEpoch()) { throw new IllegalStateException("Native render region predates model resource reload"); }
+        return build(region, limits, context());
+    }
+    public static BuildContext context() {
+        RenderSystem.assertOnRenderThread();
+        var formats = new EnumMap<BlockRenderLayer, Format>(BlockRenderLayer.class);
+        for (var layer : BlockRenderLayer.values()) { var draw = drawLayer(layer); formats.put(layer, new Format(draw.getDrawMode(), draw.getVertexFormat())); }
+        return new BuildContext(MinecraftClient.getInstance().getBlockRenderManager(), formats, CubeSceneRenderer.resourceEpoch());
+    }
+    /** CPU-only, exclusively owned buffers. Frozen view/context permit native chunk-style worker execution. */
+    public static CubeNativeMesh build(CubeRenderRegion region, Limits limits, BuildContext context) {
+        if (region.resourceEpoch() != context.resourceEpoch() || context.resourceEpoch() != CubeSceneRenderer.resourceEpoch()) {
+            throw new IllegalStateException("Native render region predates model resource reload");
+        }
         var allocators = new EnumMap<BlockRenderLayer, BufferAllocator>(BlockRenderLayer.class);
         var builders = new EnumMap<BlockRenderLayer, BufferBuilder>(BlockRenderLayer.class);
         var completed = new EnumMap<BlockRenderLayer, Part>(BlockRenderLayer.class);
-        var manager = MinecraftClient.getInstance().getBlockRenderManager();
+        var manager = context.manager();
         var matrices = new MatrixStack();
         BlockVertexConsumerProvider consumers = layer -> builders.computeIfAbsent(layer, key -> {
             if ((long) (allocators.size() + 1) * limits.layerBytes() > limits.totalVertexBytes()) {
                 throw new IllegalStateException("Cube model layers exceed explicit allocator budget");
             }
             var allocator = BufferAllocator.fixedSized(limits.layerBytes()); allocators.put(key, allocator);
-            var draw = drawLayer(key); return new BufferBuilder(allocator, draw.getDrawMode(), draw.getVertexFormat());
+            var format = context.formats().get(key); return new BufferBuilder(allocator, format.mode(), format.format());
         });
         int models = 0, fluids = 0;
         try {
@@ -135,7 +153,6 @@ public final class CubeNativeMesh implements AutoCloseable {
     Map<BlockRenderLayer, Part> parts() { checkOpen(); return Map.copyOf(parts); }
     private void checkOpen() { if (closed) { throw new IllegalStateException("Native cube mesh closed"); } }
     @Override public void close() {
-        RenderSystem.assertOnRenderThread();
         if (!closed) { closed = true; for (var part : parts.values()) { part.close(); } parts.clear(); }
     }
 }

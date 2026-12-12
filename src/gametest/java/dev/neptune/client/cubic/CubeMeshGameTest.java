@@ -190,7 +190,7 @@ public final class CubeMeshGameTest implements FabricClientGameTest {
         require(gpuBudget.reserved() == 0, "Disconnect retains no owned GPU allocation");
         NeptuneMod.LOGGER.info("CUBE NATIVE RENDER LIFECYCLE PASS: actual atlas-model/fluid geometry high/low, one-block halo,75-cube windows, GPU ownership; dynamic lighting and gameplay world remain open");
     }
-    private static NativeCubeSnapshot fixture(CubePosition position, CubePosition center, PalettesFactory palettes, RegistryEntry<Biome> biome) {
+    static NativeCubeSnapshot fixture(CubePosition position, CubePosition center, PalettesFactory palettes, RegistryEntry<Biome> biome) {
         require(Math.abs(position.x() - center.x()) <= 2 && Math.abs(position.y() - center.y()) <= 1 && Math.abs(position.z() - center.z()) <= 2, "Only requested render halo cubes generated");
         var biomes = palettes.getBiomeContainer();
         for (int y = 0; y < 4; y++) { for (int z = 0; z < 4; z++) { for (int x = 0; x < 4; x++) { biomes.set(x, y, z, biome); } } }

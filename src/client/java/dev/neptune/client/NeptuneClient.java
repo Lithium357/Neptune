@@ -12,6 +12,7 @@ public final class NeptuneClient implements ClientModInitializer {
     public void onInitializeClient() {
         dev.neptune.client.cubic.ClientCubeStreams.initialize(NeptuneMod.configuration().cubeStreams());
         dev.neptune.client.cubic.CubeSceneRenderer.initialize();
+        dev.neptune.client.cubic.CubeMeshScheduler.initialize(NeptuneMod.configuration().cubeMeshing());
         var guard = new ClientMemoryGuard(NeptuneMod.configuration().clientMemory());
         ServerLifecycleEvents.SERVER_STARTING.register(server -> MinecraftClient.getInstance().execute(() -> guard.prepare(MinecraftClient.getInstance())));
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> guard.joined(client));
