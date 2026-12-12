@@ -155,6 +155,7 @@ public final class ServerCubeStreams {
         }
         if (!ready(player) || encoder == null || encoder.isShutdown()) { throw new IllegalStateException("Client has not negotiated cube stream support"); }
         var old = sessions.get(player);
+        if (old != null && old.physicsUsed) { requireSafeActorHandoff(player); }
         if (old != null) { old.fail(new LifecycleException("Cube stream replaced by a new session")); }
         long id = identifiers.incrementAndGet();
         if (id <= 0) { throw new IllegalStateException("Cube stream session IDs exhausted"); }
@@ -163,6 +164,12 @@ public final class ServerCubeStreams {
         session.opened = session.enqueue(sequence -> new CubeStreamPayload.Begin(id, sequence, dimension, definition), 1024, false, 0);
         if (session.opened.isCompletedExceptionally()) { session.fail(new IOException("Cube stream begin could not be admitted")); }
         return session;
+    }
+    private static void requireSafeActorHandoff(ServerPlayerEntity player) {
+        var authority = dev.neptune.world.cubic.CubeWorldAuthority.of(player.getEntityWorld());
+        if (authority != null && authority.participates(player) && authority.touches(player.getBoundingBox(), net.minecraft.util.math.Vec3d.ZERO)) {
+            throw new IllegalStateException("Move the actor to prepared support before replacing or ending its cube session");
+        }
     }
     private static void requireThread(MinecraftServer server) {
         if (!server.isOnThread()) { throw new IllegalStateException("Cube stream control belongs to the server thread"); }
@@ -267,7 +274,7 @@ public final class ServerCubeStreams {
         private CompletableFuture<Void> opened;
         private long nextSequence;
         private volatile boolean closed;
-        private boolean ending;
+        private boolean ending, physicsUsed;
         private Throwable failure;
         private Session(MinecraftServer server, ServerPlayerEntity player, Identifier dimension, CubeWorldDefinition definition, long id) {
             this.server = server; this.player = player; this.dimension = dimension; this.definition = definition; this.id = id;
@@ -284,21 +291,43 @@ public final class ServerCubeStreams {
         public java.util.Optional<Throwable> failure() { requireThread(server); return java.util.Optional.ofNullable(failure); }
         public void abort(Throwable reason) { fail(java.util.Objects.requireNonNull(reason)); }
         public CompletableFuture<Void> send(NativeCubeSnapshot snapshot, PalettesFactory palettes) {
+            return send(snapshot, palettes, dev.neptune.cubic.CubeRole.VISUAL);
+        }
+        public CompletableFuture<Void> send(NativeCubeSnapshot snapshot, PalettesFactory palettes, dev.neptune.cubic.CubeRole role) {
             requireThread(server);
+            java.util.Objects.requireNonNull(role, "Cube stream role");
             if (!definition.contains(snapshot.position())) { throw new IllegalArgumentException("Streamed cube is outside session bounds"); }
             long charge = Math.addExact(snapshot.estimatedResidentBytes(), CubeTransferCodec.MAXIMUM_WIRE_BYTES + 1024L);
-            return enqueue(sequence -> {
-                try { return CubeTransferCodec.encode(id, sequence, snapshot, palettes); }
+            var result = enqueue(sequence -> {
+                try { return CubeTransferCodec.encode(id, sequence, snapshot, palettes, role); }
                 catch (IOException failure) { throw new java.util.concurrent.CompletionException(failure); }
             }, charge, false, -1);
+            if (role == dev.neptune.cubic.CubeRole.PHYSICS && !result.isCompletedExceptionally()) { physicsUsed = true; }
+            return result;
         }
         public CompletableFuture<Void> forget(CubePosition position) {
+            return forget(position, dev.neptune.cubic.CubeRole.VISUAL);
+        }
+        public CompletableFuture<Void> forget(CubePosition position, dev.neptune.cubic.CubeRole role) {
             requireThread(server);
+            java.util.Objects.requireNonNull(role, "Cube stream role");
             if (!definition.contains(position)) { throw new IllegalArgumentException("Forgotten cube is outside session bounds"); }
-            return enqueue(sequence -> new CubeStreamPayload.Forget(id, sequence, position), 1024, false, -1);
+            if (role == dev.neptune.cubic.CubeRole.PHYSICS) {
+                var authority = dev.neptune.world.cubic.CubeWorldAuthority.of(player.getEntityWorld());
+                if (authority != null && authority.participates(player) && authority.touches(player.getBoundingBox(), net.minecraft.util.math.Vec3d.ZERO)) {
+                    var box = player.getBoundingBox();
+                    var required = dev.neptune.cubic.CubeReadinessWindow.required(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ,
+                        0, 0, 0, player.getStepHeight(), 512);
+                    if (required.isEmpty() || required.get().contains(position)) {
+                        return CompletableFuture.failedFuture(new CapacityException("Current actor support cannot be forgotten before handoff"));
+                    }
+                }
+            }
+            return enqueue(sequence -> new CubeStreamPayload.Forget(id, sequence, position, role), 1024, false, -1);
         }
         public CompletableFuture<Void> end() {
             requireThread(server);
+            if (physicsUsed) { requireSafeActorHandoff(player); }
             var result = enqueue(sequence -> new CubeStreamPayload.End(id, sequence), 1024, true, -1);
             if (!result.isCompletedExceptionally()) { ending = true; }
             return result;

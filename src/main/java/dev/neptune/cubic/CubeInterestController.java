@@ -40,6 +40,12 @@ public final class CubeInterestController<T> implements AutoCloseable {
         }
     }
     public enum Status { RUNNING, DRAINING, CLOSED, FAILED }
+    /** Owner-thread lookup of a value whose put has received an application receipt and is not being forgotten. */
+    public Optional<T> appliedValue(CubePosition position) {
+        checkOwner();
+        var entry = entries.get(Objects.requireNonNull(position));
+        return entry != null && entry.phase == Phase.VISIBLE ? Optional.of(entry.value) : Optional.empty();
+    }
     private enum Phase { LOADING, READY, SENDING, VISIBLE, FORGETTING }
     private enum Operation { LOAD, PUT, FORGET }
     private static final class Entry<T> {
@@ -188,6 +194,12 @@ public final class CubeInterestController<T> implements AutoCloseable {
         var entry = completion.entry();
         if (completion.error() != null) {
             closeResource(completion.resource());
+            var reason = completion.error();
+            while (reason instanceof java.util.concurrent.CompletionException && reason.getCause() != null) { reason = reason.getCause(); }
+            if (completion.operation() == Operation.LOAD && reason instanceof CubeResidency.CapacityException
+                && entries.get(entry.position) == entry) {
+                remove(entry); deferrals++; return;
+            }
             throw new java.util.concurrent.CompletionException(completion.error());
         }
         if (entries.get(entry.position) != entry) {

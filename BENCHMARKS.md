@@ -611,3 +611,37 @@ Historical scoped runs are retained: [initial compile error](evidence/cubic-nati
 
 The built, unpublished neptune-0.4.2-cubic-foundation.jar SHA256 is `01d6be1ef4d90e88b8739016cd0f4aa8da54565d8ca2328be72a22261d67c1e3`. Archive inspection confirms five bundled dependency JARs and production authority classes, with no CubePhysicsGameTest/CubeColumnProbe test classes. The public0.4.1 all-in-one remains unchanged at SHA256 `7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a`.
 Post-integration inactive-authority regression: `gradlew.bat --no-daemon --console=plain --offline runClientGameTest -PcubeInterestSmoke` passed in43s; [log](evidence/cubic-authority-inactive-travel-regression.txt). Actual bounded interest movement/disk revisit, live replacement, vanilla Nether/Overworld travel/readiness renegotiation and final zero-credit/lease drain still pass with all new required mixins loaded but no authority installed. The fixture took18272ms and wrote20 independent cube records. It also logged a2535ms/50-tick catch-up warning around Nether travel; this is retained negative performance evidence, not a20TPS pass. Broad ordinary-world generation regression, removal of carrier columns, total RSS/VRAM/Linux/multiplayer and long-distance exploration remain unverified for this authority change.
+## December11 independent visual/physics stream ownership (protocol2)
+
+Final command: `gradlew.bat --no-daemon --console=plain --offline build runClientGameTest -PcubePhysicsSmoke -PcubeNetworkSmoke`. [Final combined lifecycle log](evidence/cubic-role-lifecycle-final.txt): BUILD SUCCESSFUL in1m49s;201 JUnit tests, zero failures/errors. Same exact1.21.11 dependencies/JDK21/local Windows environment as the previous checkpoint. These timings include compilation, startup, two separate test worlds, native tests and saving/shutdown, not gameplay throughput.
+
+Protocol2 carries explicit VISUAL/PHYSICS tags through one ordered session. Six native envelopes roundtrip exactly. Unknown roles, null-role records, unknown versions/operations, truncated metadata and mismatched signed positions reject. The compressed-length negative check includes the correct role byte and asserts the actual65537/65536 limit error; it cannot pass merely because metadata was truncated. Real transport retains the prior burst admission/cancellation, live session replacement, same-world player respawn and stale-session checks. Physics Data receives its application receipt, visual Forget removes only visual ownership, and physics Forget removes only physics ownership. Role delivery alone leaves both server/client World authority inactive.
+
+The native survival fixture now uses independently received PHYSICS palettes and server ACK-gated values rather than a second manual physics snapshot copy. At each site, visual interest shrinks from125 to1 while physics stays125. Actual owner metrics after settlement:
+
+| Measured value | High | Low |
+| --- | ---: | ---: |
+| Client visual memberships | 1 | 1 |
+| Client physics memberships | 125 | 125 |
+| Combined client memberships | 126 | 126 |
+| Visual estimated palette bytes | 4192 | 4192 |
+| Physics estimated palette bytes | 622640 | 622640 |
+| Combined estimated client palette bytes | 626832 | 626832 |
+| Server active repository leases | 126 | 126 |
+| Cumulative resident independent cubes | 125 | 250 |
+| Cumulative repository resident bytes | 622640 | 1245280 |
+| Peak resident plus reserved bytes | 2707216 | 3329856 |
+| Peak loader working reservation | 67108864 | 67108864 |
+| Cumulative visual admission deferrals | 0 | 47 |
+| Cumulative physics admission deferrals | 0 | 45 |
+| Cumulative durable version-probe writes | 2 | 4 |
+
+Reservations in this fixture are256 memberships/16MiB per role within the negotiated aggregate; repository request/lease/write capacity remains256. The high-to-low transition actually exercises backpressure and recovers without expanding that cap. Managed palette/working charges do not measure total JVM/native/RSS/GPU or961 underlying native column holders. Those columns remain an unresolved final-engine prerequisite.
+
+At both9048/-10952, real survival walking/slab stepping/native water contact, held unavailable movement, void-damage control and visual-unload floor retention pass. A separate durable floor-removal probe changes the stored repository palette to air without publishing it. Server World physics and client World physics both continue reading the acknowledged grass floor, then the stored floor is restored. This proves version isolation, not completed live gameplay edit refresh. Requests to retire current support, close the physics manager or replace the session while the actor depends on it reject before mutation. After safe relocation and authority close, both role actors drain, all repository leases release and both worlds save/exit cleanly.
+
+Historical failures are retained: [initial shared-pool exhaustion](evidence/cubic-role-physics-initial.txt), repaired by retrying only refused LOAD admission rather than increasing budgets; [successful pressure run](evidence/cubic-role-physics-backpressure.txt); [role network run with disconnect cleanup failure](evidence/cubic-role-network-final.txt), then [successful world/connection-loss cleanup](evidence/cubic-role-network-cleanup.txt). The latter observes37248 retained estimated bytes and clears them on the owner tick after the world disappears. [Earlier combined run](evidence/cubic-role-combined-final.txt) also passes, before final version/retirement hardening. Pure tests specifically keep accepted-PUT failure fatal, check ACK-before-owner-pump lookup, per-role/aggregate budgets, overflow and stale/non-mutating paths.
+
+Current code also rechecks physics Forget admission against live support, defers a client Forget still needed by its predicted actor and performs controlled fatal teardown/disconnect. Dedicated peer-disagreement, timeout and injected physics-failure native tests remain unverified. Automatic interest/domain following, staged teleport/session handoff, live edit publication, column replacement, full simulation/content and performance acceptance remain open; this checkpoint does not complete the cubic milestone.
+
+Built unpublished0.4.2 JAR SHA256: `6522ca982331ddf8a6910cb190f79db6154eaecd6ce7d6e2bf5b9ac14c38050a`. Public0.4.1 still hashes to `7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a`; no replacement release or save conversion occurred.

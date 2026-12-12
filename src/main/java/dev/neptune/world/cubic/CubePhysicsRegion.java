@@ -28,5 +28,5 @@ public final class CubePhysicsRegion implements CubeWorldAuthority.Source {
     @Override public Optional<NativeCubeSnapshot> get(CubePosition position) { return pinned.contains(position) ? repository.resident(position) : Optional.empty(); }
     public void drain() { controller.drain(); }
     public CompletableFuture<Void> drained() { return controller.drained(); }
-    @Override public void close() { pinned.clear(); controller.close(); }
+    @Override public void close() { controller.close(); pinned.clear(); }
 }

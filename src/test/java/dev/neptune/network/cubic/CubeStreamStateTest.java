@@ -1,6 +1,7 @@
 package dev.neptune.network.cubic;
 
 import dev.neptune.cubic.CubePosition;
+import dev.neptune.cubic.CubeRole;
 import dev.neptune.cubic.CubeWorldDefinition;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,103 @@ class CubeStreamStateTest {
     private static final CubePosition LOW = CubePosition.fromBlock(-17, -10952, -1);
     private static final CubePosition THIRD = new CubePosition(HIGH.x() + 1, HIGH.y(), HIGH.z());
     private record Value(String label, long bytes) { }
+
+    @Test void rolesOwnTheSamePositionIndependentlyAndShareOneSequence() {
+        var scene = new CubeStreamState<Value>(4, 40, Value::bytes);
+        scene.begin("minecraft:overworld", 1, WORLD);
+        var visual = new Value("visual", 8);
+        var physics = new Value("physics", 9);
+        scene.put(1, 1, HIGH, visual);
+        scene.put(1, 2, CubeRole.PHYSICS, HIGH, physics);
+        assertSame(visual, scene.get(HIGH).orElseThrow());
+        assertSame(physics, scene.get(CubeRole.PHYSICS, HIGH).orElseThrow());
+        assertEquals(new CubeStreamState.Metrics(2, 17), scene.metrics());
+        assertEquals(new CubeStreamState.Metrics(1, 8), scene.metrics(CubeRole.VISUAL));
+        assertEquals(new CubeStreamState.Metrics(1, 9), scene.metrics(CubeRole.PHYSICS));
+        assertThrows(IllegalStateException.class,
+            () -> scene.forget(1, 4, CubeRole.PHYSICS, HIGH));
+        assertEquals(2, scene.lastSequence());
+        assertTrue(scene.forget(1, 3, HIGH));
+        assertTrue(scene.get(HIGH).isEmpty());
+        assertSame(physics, scene.get(CubeRole.PHYSICS, HIGH).orElseThrow());
+        assertEquals(new CubeStreamState.Metrics(1, 9), scene.metrics());
+        assertTrue(scene.forget(1, 4, CubeRole.PHYSICS, HIGH));
+        assertEquals(new CubeStreamState.Metrics(0, 0), scene.metrics());
+    }
+
+    @Test void combinedBudgetsChargeBothRolesAndOnlyReuseTheReplacedRolesCharge() {
+        var scene = new CubeStreamState<Value>(2, 20, Value::bytes);
+        scene.begin("minecraft:overworld", 1, WORLD);
+        var shared = new Value("same immutable snapshot", 8);
+        scene.put(1, 1, HIGH, shared);
+        scene.put(1, 2, CubeRole.PHYSICS, HIGH, shared);
+        assertEquals(new CubeStreamState.Metrics(2, 16), scene.metrics());
+        assertThrows(IllegalStateException.class,
+            () -> scene.put(1, 3, CubeRole.PHYSICS, LOW, new Value("count overflow", 1)));
+        assertThrows(IllegalStateException.class,
+            () -> scene.put(1, 3, CubeRole.PHYSICS, HIGH, new Value("byte overflow", 13)));
+        assertEquals(2, scene.lastSequence());
+        assertSame(shared, scene.get(CubeRole.PHYSICS, HIGH).orElseThrow());
+        assertTrue(scene.put(1, 3, CubeRole.PHYSICS, HIGH, new Value("replacement", 12)));
+        assertEquals(new CubeStreamState.Metrics(2, 20), scene.metrics());
+        assertEquals(new CubeStreamState.Metrics(1, 8), scene.metrics(CubeRole.VISUAL));
+        assertEquals(new CubeStreamState.Metrics(1, 12), scene.metrics(CubeRole.PHYSICS));
+        assertSame(shared, scene.get(HIGH).orElseThrow());
+        assertEquals(8, shared.bytes());
+    }
+
+    @Test void roleValidationAndStaleOperationsNeverMutateMembershipOrInvokeWeight() {
+        var weights = new AtomicInteger();
+        var scene = new CubeStreamState<Value>(3, 30, value -> { weights.incrementAndGet(); return value.bytes(); });
+        scene.begin("minecraft:overworld", 2, WORLD);
+        scene.put(2, 1, CubeRole.PHYSICS, HIGH, new Value("support", 10));
+        assertFalse(scene.put(2, 1, CubeRole.VISUAL, HIGH, new Value("duplicate other role", 10)));
+        assertFalse(scene.put(1, 2, CubeRole.VISUAL, LOW, new Value("stale session", 10)));
+        assertFalse(scene.forget(2, 1, CubeRole.PHYSICS, HIGH));
+        assertThrows(NullPointerException.class, () -> scene.put(2, 2, null, HIGH, new Value("null role", 1)));
+        assertThrows(NullPointerException.class, () -> scene.forget(2, 2, null, HIGH));
+        assertThrows(NullPointerException.class, () -> scene.get(null, HIGH));
+        assertThrows(NullPointerException.class, () -> scene.metrics(null));
+        assertThrows(NullPointerException.class, () -> scene.positions(null));
+        assertEquals(1, weights.get());
+        assertEquals(1, scene.lastSequence());
+        assertEquals(new CubeStreamState.Metrics(1, 10), scene.metrics());
+        assertEquals(new CubeStreamState.Metrics(0, 0), scene.metrics(CubeRole.VISUAL));
+        assertTrue(scene.put(2, 2, CubeRole.VISUAL, LOW, new Value("valid retry", 5)));
+    }
+
+    @Test void positionsAreDetachedImmutableAndLifecycleClearsBothRoles() {
+        var scene = new CubeStreamState<Value>(4, 40, Value::bytes);
+        scene.begin("minecraft:overworld", 1, WORLD);
+        scene.put(1, 1, HIGH, new Value("visual", 4));
+        scene.put(1, 2, CubeRole.PHYSICS, LOW, new Value("physics", 5));
+        var positions = scene.positions(CubeRole.PHYSICS);
+        assertEquals(java.util.Set.of(LOW), positions);
+        assertEquals(java.util.Set.of(HIGH), scene.positions(CubeRole.VISUAL));
+        assertThrows(UnsupportedOperationException.class, () -> positions.add(THIRD));
+        scene.put(1, 3, CubeRole.PHYSICS, THIRD, new Value("more support", 6));
+        assertEquals(java.util.Set.of(LOW), positions, "Previously captured ownership is unchanged");
+        assertEquals(java.util.Set.of(LOW, THIRD), scene.positions(CubeRole.PHYSICS));
+        assertTrue(scene.begin("minecraft:overworld", 2, WORLD));
+        for (var role : CubeRole.values()) {
+            assertTrue(scene.positions(role).isEmpty());
+            assertEquals(new CubeStreamState.Metrics(0, 0), scene.metrics(role));
+        }
+        scene.put(2, 1, HIGH, new Value("visual", 4));
+        scene.put(2, 2, CubeRole.PHYSICS, LOW, new Value("physics", 5));
+        assertTrue(scene.end(2, 3));
+        assertFalse(scene.begin("minecraft:overworld", 2, WORLD));
+        assertTrue(scene.positions(CubeRole.VISUAL).isEmpty());
+        assertTrue(scene.positions(CubeRole.PHYSICS).isEmpty());
+        scene.begin("minecraft:overworld", 3, WORLD);
+        scene.put(3, 1, HIGH, new Value("visual", 4));
+        scene.put(3, 2, CubeRole.PHYSICS, LOW, new Value("physics", 5));
+        scene.reset();
+        assertEquals(new CubeStreamState.Metrics(0, 0), scene.metrics());
+        assertTrue(scene.positions(CubeRole.VISUAL).isEmpty());
+        assertTrue(scene.positions(CubeRole.PHYSICS).isEmpty());
+        assertTrue(scene.begin("minecraft:overworld", 1, WORLD));
+    }
 
     @Test void exactSignedCubesRemainIndependentAndCapturedReplacementsStayImmutable() {
         var scene = new CubeStreamState<Value>(4, 40, Value::bytes);

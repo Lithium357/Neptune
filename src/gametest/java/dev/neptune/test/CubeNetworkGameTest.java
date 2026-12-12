@@ -3,6 +3,7 @@ package dev.neptune.test;
 import dev.neptune.NeptuneMod;
 import dev.neptune.client.cubic.ClientCubeStreams;
 import dev.neptune.cubic.CubePosition;
+import dev.neptune.cubic.CubeRole;
 import dev.neptune.cubic.CubeWorldDefinition;
 import dev.neptune.network.cubic.CubeStreamPayload;
 import dev.neptune.network.cubic.ServerCubeStreams;
@@ -15,6 +16,9 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PillarBlock;
 import net.minecraft.client.gui.screen.world.WorldCreator;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -184,6 +188,62 @@ public final class CubeNetworkGameTest implements FabricClientGameTest {
                     "Respawn leaves one connection and no leaked delivery reservation");
                 NeptuneMod.LOGGER.info("CUBE NETWORK RESPAWN PASS: native player replacement, same connection/session, two exact extreme cubes, metrics={}", metrics);
             });
+            game.getServer().runOnServer(server -> {
+                verifyRoleRejections(server.getRegistryManager());
+                require(dev.neptune.world.cubic.CubeWorldAuthority.of(server.getOverworld()) == null,
+                    "Role transport alone never activates server World authority");
+                delivery.set(session.get().send(highSnapshot.get(), PalettesFactory.fromRegistryManager(server.getRegistryManager()), CubeRole.PHYSICS));
+            });
+            await(context, delivery.get());
+            context.runOnClient(client -> {
+                var state = ClientCubeStreams.state();
+                assertSnapshot(highSnapshot.get()); assertSnapshot(lowSnapshot.get());
+                var physics = state.get(CubeRole.PHYSICS, HIGH).orElseThrow();
+                require(physics.position().equals(HIGH), "Physics role retains exact extreme signed cube identity");
+                require(state.metrics().residentCubes() == 3 && state.metrics(CubeRole.VISUAL).residentCubes() == 2
+                    && state.metrics(CubeRole.PHYSICS).residentCubes() == 1, "Same-position roles have separate combined residency charges");
+                require(state.metrics(CubeRole.VISUAL).residentBytes() == state.get(HIGH).orElseThrow().estimatedResidentBytes()
+                    + state.get(LOW).orElseThrow().estimatedResidentBytes()
+                    && state.metrics(CubeRole.PHYSICS).residentBytes() == physics.estimatedResidentBytes()
+                    && state.metrics().residentBytes() == state.metrics(CubeRole.VISUAL).residentBytes() + state.metrics(CubeRole.PHYSICS).residentBytes(),
+                    "Role byte metrics charge both independent ownerships");
+                var position = new BlockPos(-17, 9048, -1);
+                require(ClientCubeStreams.view(CubeRole.PHYSICS).orElseThrow().getBlockState(position)
+                    .equals(highSnapshot.get().blockState(15, 8, 15)), "Physics view queries the received palette");
+                require(ClientCubeStreams.view(CubeRole.VISUAL).orElseThrow().getBlockState(position)
+                    .equals(highSnapshot.get().blockState(15, 8, 15)), "Visual view independently retains the same position");
+                require(dev.neptune.world.cubic.CubeWorldAuthority.of(client.world) == null,
+                    "Role transport alone never activates client World authority");
+            });
+            game.getServer().runOnServer(server -> delivery.set(session.get().forget(HIGH, CubeRole.VISUAL)));
+            await(context, delivery.get());
+            context.runOnClient(client -> {
+                var state = ClientCubeStreams.state();
+                require(state.get(HIGH).isEmpty() && state.get(CubeRole.PHYSICS, HIGH).isPresent(),
+                    "Visual Forget leaves independent physics support resident");
+                require(state.metrics().residentCubes() == 2 && state.metrics(CubeRole.VISUAL).residentCubes() == 1
+                    && state.metrics(CubeRole.PHYSICS).residentCubes() == 1, "Visual Forget refunds only its role charge");
+                missing(ClientCubeStreams.view(CubeRole.VISUAL).orElseThrow(), HIGH);
+                require(ClientCubeStreams.view(CubeRole.PHYSICS).orElseThrow().getBlockState(new BlockPos(-17, 9048, -1))
+                    .equals(highSnapshot.get().blockState(15, 8, 15)), "Physics view survives visual eviction");
+                assertSnapshot(lowSnapshot.get());
+            });
+            game.getServer().runOnServer(server -> delivery.set(session.get().forget(HIGH, CubeRole.PHYSICS)));
+            await(context, delivery.get());
+            context.runOnClient(client -> {
+                var state = ClientCubeStreams.state();
+                require(state.get(CubeRole.PHYSICS, HIGH).isEmpty() && state.metrics(CubeRole.PHYSICS).residentCubes() == 0
+                    && state.metrics(CubeRole.PHYSICS).residentBytes() == 0, "Physics Forget releases its independent ownership");
+                require(state.metrics().residentCubes() == 1 && state.metrics(CubeRole.VISUAL).residentCubes() == 1,
+                    "Remaining low visual cube survives both high-role forgets");
+                missing(ClientCubeStreams.view(CubeRole.PHYSICS).orElseThrow(), HIGH);
+                assertSnapshot(lowSnapshot.get());
+            });
+            game.getServer().runOnServer(server -> {
+                require(ServerCubeStreams.metrics().outstandingMessages() == 0 && ServerCubeStreams.metrics().chargedPendingBytes() == 0,
+                    "Role application receipts release all pending delivery charges");
+                NeptuneMod.LOGGER.info("CUBE NETWORK ROLE PASS: actual physics Data ACK, independent visual/physics Forget, combined residency charges, no automatic World authority");
+            });
         }
         context.waitTicks(10);
         context.runOnClient(client -> require(!ClientCubeStreams.state().active() && ClientCubeStreams.state().metrics().residentCubes() == 0,
@@ -194,6 +254,28 @@ public final class CubeNetworkGameTest implements FabricClientGameTest {
     private static void await(ClientGameTestContext context, CompletableFuture<Void> future) {
         context.waitFor(client -> future.isDone(), 1200);
         future.join();
+    }
+    private static void verifyRoleRejections(DynamicRegistryManager registries) {
+        for (int operation : new int[] {1, 2}) {
+            var buffer = new RegistryByteBuf(Unpooled.buffer(), registries);
+            try {
+                buffer.writeInt(CubeStreamPayload.PROTOCOL); buffer.writeByte(operation);
+                buffer.writeLong(1); buffer.writeLong(1);
+                buffer.writeInt(HIGH.x()); buffer.writeInt(HIGH.y()); buffer.writeInt(HIGH.z());
+                buffer.writeByte(255);
+                if (operation == 1) { buffer.writeInt(1); buffer.writeByteArray(new byte[] {1}); }
+                boolean rejected = false;
+                try { CubeStreamPayload.CODEC.decode(buffer); }
+                catch (IllegalArgumentException expected) { rejected = true; }
+                require(rejected, "Unknown role rejected in Data and Forget codecs");
+            } finally { buffer.release(); }
+        }
+        boolean rejectedData = false, rejectedForget = false;
+        try { new CubeStreamPayload.Data(1, 1, HIGH, 1, new byte[] {1}, null); }
+        catch (IllegalArgumentException expected) { rejectedData = true; }
+        try { new CubeStreamPayload.Forget(1, 1, HIGH, null); }
+        catch (IllegalArgumentException expected) { rejectedForget = true; }
+        require(rejectedData && rejectedForget, "Null roles rejected by both payload records");
     }
     private static void assertSnapshot(NativeCubeSnapshot expected) {
         var actual = ClientCubeStreams.state().get(expected.position()).orElseThrow();

@@ -59,12 +59,33 @@ public final class ClientCubeStreams {
     }
 
     public static Optional<CubePaletteView> view() {
+        return view(dev.neptune.cubic.CubeRole.VISUAL);
+    }
+    public static Optional<CubePaletteView> view(dev.neptune.cubic.CubeRole role) {
+        Objects.requireNonNull(role);
         var current = state();
         if (!current.active()) { return Optional.empty(); }
         long sceneLifecycle = lifecycle, sceneSession = current.session();
         return Optional.of(new CubePaletteView(current.definition(), position ->
             lifecycle == sceneLifecycle && current.active() && current.session() == sceneSession
-                ? current.get(position) : Optional.empty()));
+                ? current.get(role, position) : Optional.empty()));
+    }
+    /** Borrowed active physics-role view; the scene controller owns delivery/retirement and must hand actors off before End. */
+    public static dev.neptune.world.cubic.CubeWorldAuthority.Source physicsSource() {
+        var current = state();
+        if (!current.active()) { throw new IllegalStateException("No active physics scene"); }
+        long sceneLifecycle = lifecycle, sceneSession = current.session(); var owner = Thread.currentThread();
+        return new dev.neptune.world.cubic.CubeWorldAuthority.Source() {
+            private volatile boolean released;
+            @Override public Optional<NativeCubeSnapshot> get(dev.neptune.cubic.CubePosition position) {
+                return !released && lifecycle == sceneLifecycle && current.active() && current.session() == sceneSession
+                    ? current.get(dev.neptune.cubic.CubeRole.PHYSICS, position) : Optional.empty();
+            }
+            @Override public void close() {
+                if (Thread.currentThread() != owner) { throw new IllegalStateException("Physics view lifecycle belongs to its client owner"); }
+                released = true;
+            }
+        };
     }
 
     private static void enqueue(CubeStreamPayload payload) {
@@ -81,7 +102,14 @@ public final class ClientCubeStreams {
     }
 
     private static void tick(MinecraftClient client) {
-        if (client.getNetworkHandler() == null || client.world == null || failed) { return; }
+        if (client.getNetworkHandler() == null || client.world == null) {
+            if (state.active() || ready || !queue.isEmpty()) {
+                NeptuneMod.LOGGER.info("Cube stream cleared after its client world/connection disappeared; residency={}", state.metrics());
+                dev.neptune.world.cubic.CubeWorldAuthority.detachClientWorldsExcept(null); reset();
+            }
+            return;
+        }
+        if (failed) { return; }
         if (!ready && client.world.getRegistryKey().equals(World.OVERWORLD)
             && ClientPlayNetworking.canSend(CubeReadyPayload.ID)) {
             ClientPlayNetworking.send(new CubeReadyPayload(CubeStreamPayload.PROTOCOL, limits.maximumPendingMessages(),
@@ -91,6 +119,7 @@ public final class ClientCubeStreams {
         long started = System.nanoTime();
         for (int processed = 0; processed < limits.messagesPerTick() && !queue.isEmpty(); processed++) {
             if (processed > 0 && System.nanoTime() - started >= limits.decodeBudgetNanos()) { break; }
+            if (protectCurrentPhysics(client, queue.peekFirst().payload())) { break; }
             var next = queue.removeFirst(); queuedBytes -= next.bytes();
             try { apply(client, next.payload()); }
             catch (Exception malformed) {
@@ -98,6 +127,17 @@ public final class ClientCubeStreams {
                 break;
             }
         }
+    }
+    private static boolean protectCurrentPhysics(MinecraftClient client, CubeStreamPayload payload) {
+        if (!(payload instanceof CubeStreamPayload.Forget forget) || forget.role() != dev.neptune.cubic.CubeRole.PHYSICS
+            || !state.active() || forget.session() != state.session() || forget.sequence() != state.lastSequence() + 1
+            || state.get(dev.neptune.cubic.CubeRole.PHYSICS, forget.position()).isEmpty() || client.player == null) { return false; }
+        var authority = dev.neptune.world.cubic.CubeWorldAuthority.of(client.world);
+        if (authority == null || !authority.participates(client.player) || !authority.touches(client.player.getBoundingBox(), net.minecraft.util.math.Vec3d.ZERO)) { return false; }
+        var box = client.player.getBoundingBox();
+        var required = dev.neptune.cubic.CubeReadinessWindow.required(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ,
+            0, 0, 0, client.player.getStepHeight(), 512);
+        return required.isEmpty() || required.get().contains(forget.position());
     }
 
     private static void apply(MinecraftClient client, CubeStreamPayload payload) throws Exception {
@@ -123,15 +163,15 @@ public final class ClientCubeStreams {
                 if (!state.definition().contains(data.position())) { throw new IllegalArgumentException("Cube is outside stream bounds"); }
                 var palettes = PalettesFactory.fromRegistryManager(client.getNetworkHandler().getRegistryManager());
                 var snapshot = CubeTransferCodec.decode(data, palettes);
-                applied = state.put(data.session(), data.sequence(), data.position(), snapshot);
+                applied = state.put(data.session(), data.sequence(), data.role(), data.position(), snapshot);
                 if (applied) {
                     var authority = dev.neptune.world.cubic.CubeWorldAuthority.of(client.world);
-                    if (authority != null) { authority.updated(snapshot, state.definition()); }
-                    CubeMeshScheduler.changed(data.position());
+                    if (authority != null && data.role() == dev.neptune.cubic.CubeRole.PHYSICS) { authority.updated(snapshot, state.definition()); }
+                    if (data.role() == dev.neptune.cubic.CubeRole.VISUAL) { CubeMeshScheduler.changed(data.position()); }
                 }
             } else if (payload instanceof CubeStreamPayload.Forget forget) {
-                applied = state.forget(forget.session(), forget.sequence(), forget.position());
-                if (applied) { CubeMeshScheduler.changed(forget.position()); }
+                applied = state.forget(forget.session(), forget.sequence(), forget.role(), forget.position());
+                if (applied && forget.role() == dev.neptune.cubic.CubeRole.VISUAL) { CubeMeshScheduler.changed(forget.position()); }
             } else if (payload instanceof CubeStreamPayload.End end) {
                 applied = state.end(end.session(), end.sequence());
                 if (applied) { CubeMeshScheduler.reset(); CubeSceneRenderer.clear(); }
@@ -148,11 +188,14 @@ public final class ClientCubeStreams {
         failed = true;
         CubeMeshScheduler.reset();
         CubeSceneRenderer.clear();
+        dev.neptune.world.cubic.CubeWorldAuthority.detachClientWorldsExcept(null);
         state.reset();
         receipt(rejected, false, reason);
         while (!queue.isEmpty()) { receipt(queue.removeFirst().payload(), false, "Cube scene closed after stream failure"); }
         queuedBytes = 0;
         NeptuneMod.LOGGER.warn("Independent client cube scene rejected a stream: {}", reason);
+        var handler = MinecraftClient.getInstance().getNetworkHandler();
+        if (handler != null) { handler.getConnection().disconnect(net.minecraft.text.Text.literal("Neptune could not apply terrain safely. See the game log.")); }
     }
 
     private static void receipt(CubeStreamPayload payload, boolean accepted, String reason) {

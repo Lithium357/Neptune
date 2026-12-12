@@ -3,13 +3,10 @@ package dev.neptune.client.cubic;
 import dev.neptune.NeptuneMod;
 import dev.neptune.config.CubeInterestSettings;
 import dev.neptune.cubic.CubeInterestController;
-import dev.neptune.cubic.CubeInterestWindow;
 import dev.neptune.cubic.CubePosition;
 import dev.neptune.cubic.CubeResidency;
 import dev.neptune.cubic.CubeWorldDefinition;
 import dev.neptune.network.cubic.ServerCubeStreams;
-import dev.neptune.world.cubic.CubePhysicsRegion;
-import dev.neptune.world.cubic.CubePinnedSnapshots;
 import dev.neptune.world.cubic.CubeWorldAuthority;
 import dev.neptune.world.cubic.NativeCubeRepository;
 import dev.neptune.world.cubic.ServerCubeInterest;
@@ -42,7 +39,7 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
         context.runOnClient(client -> { client.options.getViewDistance().setValue(2); client.options.getSimulationDistance().setValue(5); });
         var definition = CubeWorldDefinition.proposedPrimary(1313165396L, "native-cube-physics-diagnostic-v1");
         var repository = new AtomicReference<NativeCubeRepository>(); var interest = new AtomicReference<ServerCubeInterest>();
-        var physics = new AtomicReference<CubePhysicsRegion>(); var closed = new AtomicBoolean();
+        var closed = new AtomicBoolean();
         var meshCache = new AtomicReference<CubeMeshScheduler>();
         try (var game = context.worldBuilder().adjustSettings(creator -> {
             creator.setWorldName("Neptune Independent Cube Physics Diagnostic"); creator.setSeed("1313165396");
@@ -66,18 +63,19 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
                         position -> fixture(position, position.y() > 0 ? HIGH : LOW, palettes, biome));
                     repository.set(store);
                     interest.set(new ServerCubeInterest(server, server.getPlayerManager().getPlayerList().getFirst(), store, palettes,
-                        new CubeInterestSettings(2, 2, 256, 2, 4, 256, 8, 16)));
+                        new CubeInterestSettings(2, 2, 256, 2, 4, 256, 8, 16),
+                        new CubeInterestSettings(2, 2, 256, 2, 4, 256, 8, 16),
+                        new dev.neptune.cubic.CubeRoleBudgets(256, 16L * 1048576, 256, 16L * 1048576)));
                 } catch (IOException problem) { throw new AssertionError("Create cube physics repository", problem); }
             });
             for (var center : java.util.List.of(HIGH, LOW)) {
                 game.getServer().runOnServer(server -> {
-                    var region = new CubePhysicsRegion(repository.get(), new CubeInterestController.Limits(256, 2, 4, 256, 8, 16, 256, 16L * 1048576));
-                    physics.set(region); region.move(center, 2, 2);
+                    interest.get().movePhysics(center, 2, 2);
                     CubeWorldAuthority.attach(server.getOverworld(), authority(server.getOverworld(), definition, center,
-                        server.getPlayerManager().getPlayerList().getFirst().getUuid(), region));
+                        server.getPlayerManager().getPlayerList().getFirst().getUuid(), interest.get().physicsSource()));
                     interest.get().move(center, 2, 2);
                 });
-                settle(context, game, interest.get(), physics.get(), 125);
+                settle(context, game, interest.get(), 125);
                 game.getServer().runOnServer(server -> {
                     var world = server.getOverworld(); var floor = new BlockPos(8, center.minBlockY() + 7, 8);
                     var before = dev.neptune.test.CubeColumnProbe.snapshot();
@@ -93,8 +91,8 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
                     NeptuneMod.LOGGER.info("CUBE PHYSICS COLUMN QUERY PASS: center={},3000 reads,no request/loader delta; before={}, after={}, holders={}", center, before, after, world.getChunkManager().getLoadedChunkCount());
                 });
                 context.runOnClient(client -> {
-                    var snapshots = CubeInterestWindow.around(definition, center, 2, 2, 256).stream().map(key -> ClientCubeStreams.state().get(key).orElseThrow()).toList();
-                    CubeWorldAuthority.attach(client.world, authority(client.world, definition, center, client.player.getUuid(), new CubePinnedSnapshots(snapshots, 125, 16L * 1048576)));
+                    require(ClientCubeStreams.state().metrics(dev.neptune.cubic.CubeRole.PHYSICS).residentCubes() == 125, "All125 independently owned physics cubes received");
+                    CubeWorldAuthority.attach(client.world, authority(client.world, definition, center, client.player.getUuid(), ClientCubeStreams.physicsSource()));
                     var floor = new BlockPos(8, center.minBlockY() + 7, 8);
                     require(client.world.getBlockState(floor).isOf(Blocks.GRASS_BLOCK), "Client world full-Y authoritative read");
                     require(client.world.getFluidState(new BlockPos(2, center.minBlockY() + 8, 2)).isOf(net.minecraft.fluid.Fluids.WATER), "Client world authoritative water read");
@@ -106,6 +104,41 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
                 context.waitFor(client -> client.player != null && Math.abs(client.player.getY() - center.minBlockY() - 8) < 0.01 && client.player.isOnGround(), 1200);
                 context.waitTicks(25);
                 verifyStanding(context, game, center, "initial");
+                var editLease = new AtomicReference<CubeResidency.Lease<dev.neptune.world.cubic.NativeCubeSnapshot>>();
+                var edit = new AtomicReference<java.util.concurrent.CompletableFuture<dev.neptune.world.cubic.NativeCubeSnapshot>>();
+                game.getServer().runOnServer(server -> {
+                    var request = repository.get().acquire(center);
+                    require(request.isDone() && !request.isCompletedExceptionally(), "Already pinned physics cube acquires without blocking");
+                    editLease.set(request.getNow(null));
+                    edit.set(repository.get().setBlock(editLease.get(), new BlockPos(8, center.minBlockY() + 7, 8), Blocks.AIR.getDefaultState()));
+                });
+                context.waitFor(client -> edit.get().isDone(), 1200); edit.get().join();
+                game.getServer().runOnServer(server -> {
+                    var floor = new BlockPos(8, center.minBlockY() + 7, 8);
+                    require(repository.get().resident(center).orElseThrow().blockState(8, 7, 8).isAir(), "Unpublished durable palette really changed");
+                    require(server.getOverworld().getBlockState(floor).isOf(Blocks.GRASS_BLOCK), "Server physics exposes the ACKed palette, not a newer repository version");
+                    edit.set(repository.get().setBlock(editLease.get(), floor, Blocks.GRASS_BLOCK.getDefaultState()));
+                });
+                context.runOnClient(client -> require(client.world.getBlockState(new BlockPos(8, center.minBlockY() + 7, 8)).isOf(Blocks.GRASS_BLOCK),
+                    "Client physics retains the same acknowledged version during an unpublished durable replacement"));
+                context.waitFor(client -> edit.get().isDone(), 1200); edit.get().join();
+                game.getServer().runOnServer(server -> {
+                    editLease.get().close();
+                    NeptuneMod.LOGGER.info("CUBE PHYSICS ACK VERSION PASS: newer durable floor removal stays unpublished on both physics peers until explicit acknowledged refresh");
+                });
+                verifyStanding(context, game, center, "after unpublished version probe");
+                game.getServer().runOnServer(server -> {
+                    int rejected = 0;
+                    try { interest.get().movePhysics(new CubePosition(center.x() + 10, center.y(), center.z()), 2, 2); }
+                    catch (IllegalStateException expected) { rejected++; }
+                    try { interest.get().closeGracefully(); }
+                    catch (IllegalStateException expected) { rejected++; }
+                    try { ServerCubeStreams.open(server, server.getPlayerManager().getPlayerList().getFirst(), net.minecraft.world.World.OVERWORLD.getValue(), definition); }
+                    catch (IllegalStateException expected) { rejected++; }
+                    require(rejected == 3 && interest.get().physicsMetrics().status() == CubeInterestController.Status.RUNNING
+                        && interest.get().physicsMetrics().desiredCubes() == 125, "Unsafe retirement/End/replacement reject before changing current support");
+                    NeptuneMod.LOGGER.info("CUBE PHYSICS SAFE WITHDRAWAL PASS: current support cannot be retired, ended or replaced under a live survival actor");
+                });
                 context.runOnClient(client -> client.options.forwardKey.setPressed(true));
                 context.waitTicks(8);
                 context.runOnClient(client -> client.options.forwardKey.setPressed(false));
@@ -167,13 +200,23 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
                 game.getServer().runCommand("tp @a 8.5 " + (center.minBlockY() + 8) + " 8.5 0 0");
                 context.waitFor(client -> Math.abs(client.player.getX() - 8.5) < 0.1 && Math.abs(client.player.getY() - center.minBlockY() - 8) < 0.01 && client.player.isOnGround(), 1200);
                 game.getServer().runOnServer(server -> interest.get().move(new CubePosition(center.x() + 2, center.y(), center.z()), 0, 0));
-                settle(context, game, interest.get(), physics.get(), 1);
+                settle(context, game, interest.get(), 1);
                 context.waitTicks(20);
                 verifyStanding(context, game, center, "after visual Forget");
                 context.runOnClient(client -> {
-                    require(ClientCubeStreams.state().metrics().residentCubes() == 1, "Visual residency really unloads supporting cube");
+                    require(ClientCubeStreams.state().metrics(dev.neptune.cubic.CubeRole.VISUAL).residentCubes() == 1
+                        && ClientCubeStreams.state().metrics(dev.neptune.cubic.CubeRole.PHYSICS).residentCubes() == 125,
+                        "Visual unload leaves125 independently streamed physics memberships");
                     require(client.world.getBlockState(new BlockPos(8, center.minBlockY() + 7, 8)).isOf(Blocks.GRASS_BLOCK), "Independent client physics pin retains the floor after visual Forget");
+                    NeptuneMod.LOGGER.info("CUBE PHYSICS ROLE CLIENT PASS: center={}, visual={}, physics={}, aggregate={}", center,
+                        ClientCubeStreams.state().metrics(dev.neptune.cubic.CubeRole.VISUAL), ClientCubeStreams.state().metrics(dev.neptune.cubic.CubeRole.PHYSICS),
+                        ClientCubeStreams.state().metrics());
                     CubeMeshScheduler.reset();
+                });
+                game.getServer().runOnServer(server -> {
+                    require(repository.get().residencyMetrics().activeLeases() == 126, "Exactly125 physics and one visual lease survive independent visual retirement");
+                    NeptuneMod.LOGGER.info("CUBE PHYSICS ROLE SERVER PASS: center={}, visual={}, physics={}, residency={}", center,
+                        interest.get().metrics(), interest.get().physicsMetrics(), repository.get().residencyMetrics());
                 });
                 game.getServer().runCommand("gamemode creative @a");
                 game.getServer().runCommand("tp @a 0 48 0");
@@ -231,14 +274,15 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
             require(CubeWorldAuthority.of(server.getOverworld()).metrics().voidQueries() > 0, "Native void logic queries the dataset bottom");
         });
     }
-    private static void settle(ClientGameTestContext context, TestSingleplayerContext game, ServerCubeInterest visual, CubePhysicsRegion physics, int visualCount) {
+    private static void settle(ClientGameTestContext context, TestSingleplayerContext game, ServerCubeInterest visual, int visualCount) {
         var settled = new AtomicBoolean();
         for (int tick = 0; tick < 2400 && !settled.get(); tick++) {
             game.getServer().runOnServer(server -> {
-                var render = visual.metrics(); var body = physics.metrics();
+                var render = visual.metrics(); var body = visual.physicsMetrics();
                 require(render.status() == CubeInterestController.Status.RUNNING && body.status() == CubeInterestController.Status.RUNNING, "Live physics/visual interest");
                 settled.set(render.visibleDesiredCubes() == visualCount && render.trackedCubes() == visualCount && render.pendingTransfers() == 0
-                    && body.visibleDesiredCubes() == 125 && body.pendingLoads() == 0 && body.pendingTransfers() == 0);
+                    && body.visibleDesiredCubes() == 125 && body.trackedCubes() == 125 && body.queuedCompletions() == 0
+                    && body.pendingLoads() == 0 && body.pendingTransfers() == 0);
             });
             if (!settled.get()) { context.waitTicks(1); }
         }

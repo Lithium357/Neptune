@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -18,6 +19,101 @@ class CubeInterestControllerTest {
     private static final CubeWorldDefinition WORLD = CubeWorldDefinition.proposedPrimary(47, "cube-interest-controller-test-v1");
     private static final CubePosition HIGH = CubePosition.fromBlock(-17, 9048, -1);
     private static final CubePosition LOW = CubePosition.fromBlock(-17, -10952, -1);
+
+    @Test void appliedValueRequiresOwnerProcessedPutAcknowledgementAndEndsAtAcceptedForget() {
+        try (var fixture = new Fixture(limits(1, 1, 1, 1, 2, 2, 1, 100))) {
+            assertTrue(fixture.controller.appliedValue(HIGH).isEmpty());
+            fixture.controller.move(HIGH, 0, 0); fixture.controller.tick();
+            assertTrue(fixture.controller.appliedValue(HIGH).isEmpty());
+            var resource = fixture.finishLoad(0, "support");
+            tickUntil(fixture, () -> fixture.puts.size() == 1);
+            assertTrue(fixture.controller.appliedValue(HIGH).isEmpty(), "Accepted Data is not yet applied");
+            fixture.puts.getFirst().future.complete(null);
+            assertTrue(fixture.controller.appliedValue(HIGH).isEmpty(), "Completion must pass through the owner handoff");
+            fixture.controller.tick();
+            assertEquals(Optional.of("support"), fixture.controller.appliedValue(HIGH));
+            assertTrue(fixture.controller.appliedValue(LOW).isEmpty());
+            fixture.controller.drain();
+            tickUntil(fixture, () -> fixture.forgets.size() == 1);
+            assertTrue(fixture.controller.appliedValue(HIGH).isEmpty(), "An accepted Forget removes applied authority before its ACK");
+            assertEquals(0, resource.closes.get(), "The pending Forget still owns its resource");
+            fixture.forgets.getFirst().future.complete(null);
+            tickUntil(fixture, () -> fixture.controller.drained().isDone());
+            assertTrue(fixture.controller.appliedValue(HIGH).isEmpty());
+            assertEquals(1, resource.closes.get());
+        }
+        try (var fixture = new Fixture(limits(1, 1, 1, 1, 2, 2, 1, 100))) {
+            fixture.immediateLoads = true; fixture.immediateTransfers = true;
+            fixture.controller.move(HIGH, 0, 0);
+            tickUntil(fixture, () -> fixture.controller.appliedValue(HIGH).isPresent());
+            fixture.controller.close();
+            assertTrue(fixture.controller.appliedValue(HIGH).isEmpty(), "Forced stop cannot expose old applied values");
+        }
+    }
+
+    @Test void wrappedRepositoryCapacityFailureReleasesAdmissionAndRetriesWithoutLosingVisiblePins() {
+        try (var fixture = new Fixture(limits(3, 1, 1, 3, 1, 1, 3, 100))) {
+            fixture.controller.move(HIGH, 0, 0); fixture.controller.tick();
+            var original = fixture.finishLoad(0, "current");
+            tickUntil(fixture, () -> fixture.puts.size() == 1);
+            fixture.puts.getFirst().future.complete(null); fixture.controller.tick();
+            fixture.controller.move(HIGH, 0, 1);
+            tickUntil(fixture, () -> fixture.loads.size() == 2);
+            long deferrals = fixture.controller.metrics().admissionDeferrals();
+            var refused = fixture.loads.get(1);
+            refused.future.completeExceptionally(new CompletionException(
+                new CubeResidency.CapacityException("Controlled repository lease cap")));
+            fixture.controller.tick();
+            assertEquals(CubeInterestController.Status.RUNNING, fixture.controller.metrics().status());
+            assertTrue(fixture.controller.failure().isEmpty());
+            assertFalse(fixture.controller.drained().isDone());
+            assertEquals(deferrals + 1, fixture.controller.metrics().admissionDeferrals());
+            assertEquals(Optional.of("current"), fixture.controller.appliedValue(HIGH));
+            assertEquals(0, original.closes.get());
+            assertTrue(fixture.forgets.isEmpty());
+            tickUntil(fixture, () -> fixture.loads.size() == 3);
+            assertEquals(1, fixture.controller.metrics().pendingLoads(), "The failed load relinquished the only load slot for a retry");
+            assertTrue(fixture.controller.metrics().trackedCubes() <= 3);
+            for (int tick = 0; tick < 100 && fixture.controller.metrics().visibleDesiredCubes() < 3; tick++) {
+                for (int index = 2; index < fixture.loads.size(); index++) {
+                    if (!fixture.loads.get(index).future.isDone()) { fixture.finishLoad(index, "new"); }
+                }
+                for (var put : fixture.puts) { put.future.complete(null); }
+                fixture.controller.tick();
+                assertTrue(fixture.controller.metrics().pendingLoads() <= 1);
+                assertTrue(fixture.controller.metrics().trackedCubes() <= 3);
+            }
+            assertEquals(3, fixture.controller.metrics().visibleDesiredCubes());
+            assertEquals(4, fixture.loads.size(), "One rejected acquisition and exactly three successful cubes");
+            assertEquals(0, fixture.controller.metrics().pendingLoads());
+            assertEquals(3, fixture.controller.metrics().trackedCubes());
+            assertTrue(fixture.controller.appliedValue(refused.position).isPresent(), "The refused cube was retried without a missing desired key");
+            assertEquals(Optional.of("current"), fixture.controller.appliedValue(HIGH));
+            assertTrue(fixture.resources.stream().allMatch(resource -> resource.closes.get() == 0));
+            fixture.immediateTransfers = true;
+            fixture.controller.drain(); tickUntil(fixture, () -> fixture.controller.drained().isDone());
+            fixture.controller.drained().join();
+            assertEmpty(fixture.controller);
+            assertTrue(fixture.resources.stream().allMatch(resource -> resource.closes.get() == 1));
+        }
+    }
+
+    @Test void capacityNamedFailureAfterAcceptedPutRemainsFatalRatherThanRetryingPublication() {
+        try (var fixture = new Fixture(limits(1, 1, 1, 1, 2, 2, 1, 100))) {
+            fixture.controller.move(HIGH, 0, 0); fixture.controller.tick();
+            var resource = fixture.finishLoad(0, "owned");
+            tickUntil(fixture, () -> fixture.puts.size() == 1);
+            fixture.puts.getFirst().future.completeExceptionally(new CompletionException(
+                new CubeResidency.CapacityException("Failure after transport already accepted Data")));
+            fixture.controller.tick();
+            assertFailed(fixture.controller);
+            assertEquals(1, fixture.loads.size());
+            assertEquals(1, fixture.puts.size());
+            assertEquals(1, resource.closes.get());
+            assertTrue(fixture.controller.appliedValue(HIGH).isEmpty());
+            assertEmpty(fixture.controller);
+        }
+    }
 
     @Test void sameSizedMovementReportsOnlyVisibleCubesFromTheNewDesiredKeys() {
         try (var fixture = new Fixture(limits(2, 2, 2, 2, 4, 4, 2, 100))) {
@@ -346,6 +442,7 @@ class CubeInterestControllerTest {
                     assertThrows(IllegalStateException.class, fixture.controller::tick);
                     assertThrows(IllegalStateException.class, fixture.controller::drain);
                     assertThrows(IllegalStateException.class, fixture.controller::metrics);
+                    assertThrows(IllegalStateException.class, () -> fixture.controller.appliedValue(HIGH));
                     assertThrows(IllegalStateException.class, () -> fixture.controller.abort(new IOException("foreign")));
                     assertThrows(IllegalStateException.class, fixture.controller::close);
                 } catch (Throwable problem) { failure.set(problem); }
