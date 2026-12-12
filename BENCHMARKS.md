@@ -645,3 +645,32 @@ Historical failures are retained: [initial shared-pool exhaustion](evidence/cubi
 Current code also rechecks physics Forget admission against live support, defers a client Forget still needed by its predicted actor and performs controlled fatal teardown/disconnect. Dedicated peer-disagreement, timeout and injected physics-failure native tests remain unverified. Automatic interest/domain following, staged teleport/session handoff, live edit publication, column replacement, full simulation/content and performance acceptance remain open; this checkpoint does not complete the cubic milestone.
 
 Built unpublished0.4.2 JAR SHA256: `6522ca982331ddf8a6910cb190f79db6154eaecd6ce7d6e2bf5b9ac14c38050a`. Public0.4.1 still hashes to `7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a`; no replacement release or save conversion occurred.
+## December11 exact dynamic domains and automatic normal movement
+
+Final command `gradlew.bat --no-daemon --console=plain --offline build runClientGameTest -PcubePhysicsSmoke -PcubeNetworkSmoke` passes: [cubic-dynamic-follow-final.txt](evidence/cubic-dynamic-follow-final.txt), BUILD SUCCESSFUL in2m33s.211 JUnit tests, zero failures/errors; eight new exact-domain tests and two demand/ownership tests cover gaps, exclusive faces, signed/int-extreme coordinates, bounded/immutable snapshots, nonrectangular demand order, invalid-request atomicity and owner-thread guards. Same exact1.21.11/JDK21/Windows environment. Timing includes compilation, startup, two worlds and shutdown; it is not aTPS/FPS benchmark.
+
+After explicit support preparation, native survival input climbs the slab ramp, continues beyondX65 (outside the former fixed domain), reverses and returns at both elevations. Server physics/visual demand and client mesh center follow the actual player automatically. No test call manually advances the streaming center during these walks. The server confirms the return atX17.69315374878715, Z13.5 and Y9057/-10943, on ground and alive. Both role windows settle at125. The same fixture retains actual water contact, native void damage, invalid movement hold, ACKed-version isolation, current-support withdrawal rejection and visual-only shrink while125 physics memberships remain.
+
+Final measured manager/storage observations:
+
+| Value | High site after walk/return | Low site cumulative |
+| --- | ---: | ---: |
+| Physics/visual completed acquisitions per role | 320 | 640 |
+| Physics/visual applied palettes per role | 320 | 640 |
+| Physics retirements | 195 | 515 |
+| Visual retirements after shrink | 319 | 639 |
+| Physics admission deferrals | 54 | 58 |
+| Visual admission deferrals | 74 | 92 |
+| Unique repository cubes loaded/resident | 245 | 490 |
+| Repository estimated resident bytes | 1289680 | 2579360 |
+| Peak resident plus reserved bytes | 3374256 | 4663936 |
+| Peak loader working reservation | 67108864 | 67108864 |
+| Active leases after visual shrink | 126 | 126 |
+| Client visual/physics memberships after shrink | 1 /125 | 1 /125 |
+| Client combined estimated palette bytes | 692432 | 692432 |
+
+Repository request/lease/write capacity remains256. Reacquisition counts exceed unique loaded cubes because the return walk requests retained cached data again; this does not prove disk eviction/reload. All claims/leases drain at shutdown. Managed charges exclude native columns, full process/native allocation and driver memory. Direct3000-query/site cube reads still add zero native column requests/loader admissions, but ordinary native player column activity remains; no column-free or20TPS/60FPS claim is made.
+
+The final test compares tracked positions with the published native authority domain on1644 server ticks, checking both additions and retirements. Source refresh now occurs after the interest owner pump, preventing one-world-tick domain/source skew. [Initial dynamic run](evidence/cubic-dynamic-follow-initial.txt) also passed the full walk (2m27s) before the stronger continuous publication assertion. The final network fixture still passes role codec/ownership, replacement, respawn, teardown and combined accounting. Synthetic route screenshots are diagnostic geometry, not geographic aesthetics or final lighting validation.
+
+Bootstrap/teleport feasibility evidence is separately recorded in [cubic-session-bootstrap-audit.md](evidence/cubic-session-bootstrap-audit.md). That bytecode audit proves saved positioning and native column tickets precede onPlayerConnect, and pending teleports do not suspend both server actor-tick paths. It does not prove implemented safe save bootstrap; that coordinator and native column removal remain required. The published0.4.1 JAR is unchanged. Built unpublished0.4.2 SHA256: `b1fc9ca8fdf57115174560decc30287e37c289eed2c839faad770be914c4efbc`.

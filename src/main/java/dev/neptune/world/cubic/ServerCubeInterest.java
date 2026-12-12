@@ -36,7 +36,7 @@ public final class ServerCubeInterest implements AutoCloseable {
     private final CompletableFuture<Void> closed = new CompletableFuture<>();
     private CompletableFuture<Void> ended;
     private Throwable closingFailure;
-    private boolean closing, terminated;
+    private boolean closing, terminated, following;
 
     public static void initialize() {
         if (initialized) { throw new IllegalStateException("Cube interest lifecycle already initialized"); }
@@ -110,8 +110,35 @@ public final class ServerCubeInterest implements AutoCloseable {
         var position = session.player().getBlockPos();
         move(CubePosition.fromBlock(position.getX(), position.getY(), position.getZ()), settings.horizontalDistance(), settings.verticalDistance());
     }
+    /** Enable only after a prepared actor handoff. Mandatory body support is additional to configurable distances. */
+    public void followPlayer(boolean enabled) {
+        requireThread(); requirePhysics();
+        if (closing || terminated) { throw new IllegalStateException("Cube interest is closing"); }
+        if (enabled) {
+            var player = session.player(); var authority = CubeWorldAuthority.of(player.getEntityWorld());
+            if (authority == null || !authority.participates(player) || !authority.ready(player.getBoundingBox(), net.minecraft.util.math.Vec3d.ZERO, player.getStepHeight())) {
+                throw new IllegalStateException("Prepare current actor physics before enabling automatic following");
+            }
+        }
+        following = enabled;
+    }
+    private void followCurrentActor() {
+        var player = session.player(); var block = player.getBlockPos();
+        var center = CubePosition.fromBlock(block.getX(), block.getY(), block.getZ());
+        if (!repository.definition().contains(center)) { return; }
+        var demand = new java.util.LinkedHashSet<>(dev.neptune.cubic.CubeInterestWindow.around(repository.definition(), center,
+            physicsSettings.horizontalDistance(), physicsSettings.verticalDistance(), physicsSettings.maximumTrackedCubes()));
+        var box = player.getBoundingBox();
+        var body = dev.neptune.cubic.CubeReadinessWindow.required(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ,
+            0, 0, 0, player.getStepHeight(), 512).orElseThrow(() -> new IllegalStateException("Actor body exceeds bounded support demand"));
+        for (var position : body) { if (repository.definition().contains(position)) { demand.add(position); } }
+        protectCurrentSupport(demand);
+        physicsController.request(java.util.List.copyOf(demand));
+        controller.move(center, settings.horizontalDistance(), settings.verticalDistance());
+    }
     public CubeInterestController.Metrics metrics() { requireThread(); return controller.metrics(); }
     public CubeInterestController.Metrics physicsMetrics() { requireThread(); return requirePhysics().metrics(); }
+    public java.util.Set<CubePosition> physicsPositions() { requireThread(); return requirePhysics().positions(); }
     public void movePhysics(CubePosition center, int horizontalDistance, int verticalDistance) {
         requireThread();
         if (closing || terminated) { throw new IllegalStateException("Cube interest is closing"); }
@@ -139,6 +166,7 @@ public final class ServerCubeInterest implements AutoCloseable {
                 requireThread();
                 return released ? Optional.empty() : physicsController.appliedValue(position);
             }
+            @Override public java.util.Set<CubePosition> positions() { requireThread(); return released ? java.util.Set.of() : physicsController.positions(); }
             @Override public void close() { requireThread(); released = true; }
         };
     }
@@ -165,8 +193,10 @@ public final class ServerCubeInterest implements AutoCloseable {
             }
             if (!session.opened().isDone()) { return; }
             session.opened().join();
+            if (following && !closing) { followCurrentActor(); }
             if (physicsController != null) { physicsController.tick(); }
             controller.tick();
+            CubeWorldAuthority.refresh(server.getOverworld());
             if (physicsController != null && physicsController.failure().isPresent() && closingFailure == null) {
                 var player = session.player(); var authority = CubeWorldAuthority.of(player.getEntityWorld());
                 if (authority != null && authority.participates(player)) {
@@ -206,6 +236,7 @@ public final class ServerCubeInterest implements AutoCloseable {
         if (terminated) { return; }
         terminated = true; active.remove(this); controller.abort(reason);
         if (physicsController != null) { physicsController.abort(reason); }
+        CubeWorldAuthority.refresh(server.getOverworld());
         session.abort(reason); closed.completeExceptionally(reason);
         if (disconnect) {
             NeptuneMod.LOGGER.error("Independent cube connection stopped after an unrecoverable stream failure", reason);

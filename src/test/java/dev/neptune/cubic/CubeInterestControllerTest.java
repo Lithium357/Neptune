@@ -20,6 +20,83 @@ class CubeInterestControllerTest {
     private static final CubePosition HIGH = CubePosition.fromBlock(-17, 9048, -1);
     private static final CubePosition LOW = CubePosition.fromBlock(-17, -10952, -1);
 
+    @Test void exactNonrectangularDemandPreservesOrderAndTracksEveryOwnershipPhaseUntilForgetAck() {
+        try (var fixture = new Fixture(limits(2, 2, 2, 2, 4, 4, 2, 100))) {
+            var demand = new ArrayList<>(List.of(LOW, HIGH));
+            fixture.controller.request(demand); demand.clear();
+            fixture.controller.tick();
+            assertEquals(List.of(LOW, HIGH), fixture.loadPositions(), "Explicit demand order survives caller mutation");
+            assertEquals(2, fixture.controller.metrics().desiredCubes());
+            var loading = fixture.controller.positions();
+            assertEquals(java.util.Set.of(LOW, HIGH), loading);
+            assertFalse(loading.contains(CubePosition.fromBlock(-17, 48, -1)), "Disconnected demand creates no vertical bridge");
+            assertThrows(UnsupportedOperationException.class, loading::clear);
+            var low = fixture.finishLoad(0, "low");
+            var high = fixture.finishLoad(1, "high");
+            tickUntil(fixture, () -> fixture.puts.size() == 2);
+            assertEquals(List.of(LOW, HIGH), fixture.puts.stream().map(Delivery::position).toList());
+            assertEquals(java.util.Set.of(LOW, HIGH), fixture.controller.positions(), "Pending puts remain tracked");
+            assertEquals(0, fixture.controller.metrics().visibleDesiredCubes());
+            fixture.puts.forEach(delivery -> delivery.future.complete(null)); fixture.controller.tick();
+            assertEquals(2, fixture.controller.metrics().visibleDesiredCubes());
+            assertEquals(Optional.of("low"), fixture.controller.appliedValue(LOW));
+            assertEquals(Optional.of("high"), fixture.controller.appliedValue(HIGH));
+            fixture.controller.request(List.of(HIGH));
+            assertEquals(1, fixture.controller.metrics().visibleDesiredCubes());
+            tickUntil(fixture, () -> fixture.forgets.size() == 1);
+            assertEquals(LOW, fixture.forgets.getFirst().position);
+            assertEquals(java.util.Set.of(LOW, HIGH), fixture.controller.positions(), "Accepted Forget still owns a tracked pin");
+            assertEquals(0, low.closes.get());
+            fixture.forgets.getFirst().future.complete(null); fixture.controller.tick();
+            assertEquals(java.util.Set.of(HIGH), fixture.controller.positions());
+            assertEquals(java.util.Set.of(LOW, HIGH), loading, "Previously captured ownership is detached");
+            assertEquals(1, low.closes.get()); assertEquals(0, high.closes.get());
+            fixture.controller.request(List.of());
+            assertEquals(0, fixture.controller.metrics().desiredCubes());
+            tickUntil(fixture, () -> fixture.forgets.size() == 2);
+            fixture.forgets.get(1).future.complete(null); fixture.controller.tick();
+            assertTrue(fixture.controller.positions().isEmpty());
+            assertEquals(1, high.closes.get());
+            assertEquals(CubeInterestController.Status.RUNNING, fixture.controller.metrics().status());
+            assertEquals(2, fixture.loads.size(), "Exact demand never implicitly acquires intermediate cubes");
+        }
+    }
+
+    @Test void invalidExplicitDemandPreservesCurrentDesiredVisibleValuesAndOwnershipAtomically() {
+        try (var fixture = new Fixture(limits(3, 2, 2, 3, 4, 4, 2, 100))) {
+            fixture.controller.request(List.of(HIGH)); fixture.controller.tick();
+            var original = fixture.finishLoad(0, "current");
+            tickUntil(fixture, () -> fixture.puts.size() == 1);
+            fixture.puts.getFirst().future.complete(null); fixture.controller.tick();
+            var before = fixture.controller.metrics();
+            var third = new CubePosition(HIGH.x() + 1, HIGH.y(), HIGH.z());
+            var outside = CubePosition.fromBlock(0, WORLD.maxYInclusive() + 1, 0);
+            assertThrows(NullPointerException.class, () -> fixture.controller.request(null));
+            assertThrows(NullPointerException.class, () -> fixture.controller.request(java.util.Arrays.asList(HIGH, null)));
+            assertThrows(IllegalArgumentException.class, () -> fixture.controller.request(List.of(HIGH, HIGH)));
+            assertThrows(IllegalArgumentException.class, () -> fixture.controller.request(List.of(HIGH, outside)));
+            assertThrows(IllegalArgumentException.class, () -> fixture.controller.request(List.of(HIGH, LOW, third)),
+                "Tracked capacity alone cannot override the negotiated client count");
+            var oversized = new java.util.AbstractList<CubePosition>() {
+                @Override public int size() { return 4; }
+                @Override public CubePosition get(int index) { throw new AssertionError("Reject tracked overflow before copying"); }
+            };
+            assertThrows(IllegalArgumentException.class, () -> fixture.controller.request(oversized));
+            assertEquals(before, fixture.controller.metrics());
+            assertEquals(java.util.Set.of(HIGH), fixture.controller.positions());
+            assertEquals(Optional.of("current"), fixture.controller.appliedValue(HIGH));
+            fixture.controller.tick();
+            assertEquals(1, fixture.loads.size()); assertTrue(fixture.forgets.isEmpty());
+            assertEquals(0, original.closes.get());
+            fixture.controller.request(List.of(LOW, HIGH));
+            assertEquals(2, fixture.controller.metrics().desiredCubes());
+            assertEquals(1, fixture.controller.metrics().visibleDesiredCubes());
+            tickUntil(fixture, () -> fixture.loads.size() == 2);
+            assertEquals(LOW, fixture.loads.get(1).position);
+            assertEquals(java.util.Set.of(HIGH, LOW), fixture.controller.positions());
+        }
+    }
+
     @Test void appliedValueRequiresOwnerProcessedPutAcknowledgementAndEndsAtAcceptedForget() {
         try (var fixture = new Fixture(limits(1, 1, 1, 1, 2, 2, 1, 100))) {
             assertTrue(fixture.controller.appliedValue(HIGH).isEmpty());
@@ -439,6 +516,8 @@ class CubeInterestControllerTest {
             var worker = new Thread(() -> {
                 try {
                     assertThrows(IllegalStateException.class, () -> fixture.controller.move(HIGH, 0, 0));
+                    assertThrows(IllegalStateException.class, () -> fixture.controller.request(List.of(HIGH, LOW)));
+                    assertThrows(IllegalStateException.class, fixture.controller::positions);
                     assertThrows(IllegalStateException.class, fixture.controller::tick);
                     assertThrows(IllegalStateException.class, fixture.controller::drain);
                     assertThrows(IllegalStateException.class, fixture.controller::metrics);

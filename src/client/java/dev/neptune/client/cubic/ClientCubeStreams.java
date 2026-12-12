@@ -81,6 +81,10 @@ public final class ClientCubeStreams {
                 return !released && lifecycle == sceneLifecycle && current.active() && current.session() == sceneSession
                     ? current.get(dev.neptune.cubic.CubeRole.PHYSICS, position) : Optional.empty();
             }
+            @Override public java.util.Set<dev.neptune.cubic.CubePosition> positions() {
+                return !released && lifecycle == sceneLifecycle && current.active() && current.session() == sceneSession
+                    ? current.positions(dev.neptune.cubic.CubeRole.PHYSICS) : java.util.Set.of();
+            }
             @Override public void close() {
                 if (Thread.currentThread() != owner) { throw new IllegalStateException("Physics view lifecycle belongs to its client owner"); }
                 released = true;
@@ -164,6 +168,7 @@ public final class ClientCubeStreams {
                 var palettes = PalettesFactory.fromRegistryManager(client.getNetworkHandler().getRegistryManager());
                 var snapshot = CubeTransferCodec.decode(data, palettes);
                 applied = state.put(data.session(), data.sequence(), data.role(), data.position(), snapshot);
+                if (applied && data.role() == dev.neptune.cubic.CubeRole.PHYSICS) { dev.neptune.world.cubic.CubeWorldAuthority.refresh(client.world); }
                 if (applied) {
                     var authority = dev.neptune.world.cubic.CubeWorldAuthority.of(client.world);
                     if (authority != null && data.role() == dev.neptune.cubic.CubeRole.PHYSICS) { authority.updated(snapshot, state.definition()); }
@@ -171,6 +176,7 @@ public final class ClientCubeStreams {
                 }
             } else if (payload instanceof CubeStreamPayload.Forget forget) {
                 applied = state.forget(forget.session(), forget.sequence(), forget.role(), forget.position());
+                if (applied && forget.role() == dev.neptune.cubic.CubeRole.PHYSICS) { dev.neptune.world.cubic.CubeWorldAuthority.refresh(client.world); }
                 if (applied && forget.role() == dev.neptune.cubic.CubeRole.VISUAL) { CubeMeshScheduler.changed(forget.position()); }
             } else if (payload instanceof CubeStreamPayload.End end) {
                 applied = state.end(end.session(), end.sequence());

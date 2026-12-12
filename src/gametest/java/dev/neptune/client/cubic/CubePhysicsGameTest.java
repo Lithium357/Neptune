@@ -41,6 +41,8 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
         var repository = new AtomicReference<NativeCubeRepository>(); var interest = new AtomicReference<ServerCubeInterest>();
         var closed = new AtomicBoolean();
         var meshCache = new AtomicReference<CubeMeshScheduler>();
+        var previousOwnership = new AtomicReference<java.util.Set<CubePosition>>(java.util.Set.of());
+        var ownershipChecks = new java.util.concurrent.atomic.AtomicInteger();
         try (var game = context.worldBuilder().adjustSettings(creator -> {
             creator.setWorldName("Neptune Independent Cube Physics Diagnostic"); creator.setSeed("1313165396");
             creator.setGameMode(WorldCreator.Mode.CREATIVE);
@@ -66,6 +68,17 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
                         new CubeInterestSettings(2, 2, 256, 2, 4, 256, 8, 16),
                         new CubeInterestSettings(2, 2, 256, 2, 4, 256, 8, 16),
                         new dev.neptune.cubic.CubeRoleBudgets(256, 16L * 1048576, 256, 16L * 1048576)));
+                    net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(current -> {
+                        if (current != server) { return; }
+                        var authority = CubeWorldAuthority.of(current.getOverworld());
+                        if (authority == null) { previousOwnership.set(java.util.Set.of()); return; }
+                        var positions = interest.get().physicsPositions();
+                        for (var key : positions) { require(authority.contains(new BlockPos(key.minBlockX(), key.minBlockY(), key.minBlockZ())), "New source ownership is published before the next world tick"); }
+                        for (var key : previousOwnership.get()) {
+                            if (!positions.contains(key)) { require(!authority.contains(new BlockPos(key.minBlockX(), key.minBlockY(), key.minBlockZ())), "Retired source ownership cannot outlive its domain for a world tick"); }
+                        }
+                        previousOwnership.set(positions); ownershipChecks.incrementAndGet();
+                    });
                 } catch (IOException problem) { throw new AssertionError("Create cube physics repository", problem); }
             });
             for (var center : java.util.List.of(HIGH, LOW)) {
@@ -172,6 +185,8 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
                 });
                 game.getServer().runCommand("tp @a 0.5 " + (center.minBlockY() + 8.5) + " 13.5 -90 0");
                 context.waitFor(client -> Math.abs(client.player.getX() - 0.5) < 0.1 && client.player.isOnGround(), 1200);
+                game.getServer().runOnServer(server -> interest.get().followPlayer(true));
+                context.runOnClient(client -> meshCache.get().followPlayer(true));
                 context.runOnClient(client -> client.options.forwardKey.setPressed(true));
                 context.waitFor(client -> client.player.getX() > 17, 240);
                 context.runOnClient(client -> client.options.forwardKey.setPressed(false));
@@ -182,6 +197,29 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
                     require(player.getX() > 16 && player.getY() >= center.minBlockY() + 16 && player.isOnGround(), "Server validates stepped movement across two cube axes");
                     NeptuneMod.LOGGER.info("CUBE PHYSICS CROSS-BOUNDARY STEP PASS: center={}, nativePlayer={}", center, player.getEntityPos());
                 });
+                context.runOnClient(client -> client.options.forwardKey.setPressed(true));
+                context.waitFor(client -> client.player.getX() > 65, 1200);
+                context.runOnClient(client -> client.options.forwardKey.setPressed(false));
+                context.waitTicks(4);
+                settle(context, game, interest.get(), 125);
+                context.runOnClient(client -> {
+                    require(client.player.getY() >= center.minBlockY() + 16 && client.player.isOnGround(), "Automatic client support crosses the former fixed domain boundary");
+                    client.player.setYaw(90);
+                    client.options.forwardKey.setPressed(true);
+                });
+                context.waitFor(client -> client.player.getX() < 18, 1200);
+                context.runOnClient(client -> client.options.forwardKey.setPressed(false));
+                context.waitTicks(4);
+                settle(context, game, interest.get(), 125);
+                game.getServer().runOnServer(server -> {
+                    var player = server.getPlayerManager().getPlayerList().getFirst();
+                    require(player.getX() < 19 && player.getX() > 16 && player.getY() >= center.minBlockY() + 16 && player.isOnGround(),
+                        "Native server validates an automatic outward/reverse multi-cube walk");
+                    interest.get().followPlayer(false);
+                    NeptuneMod.LOGGER.info("CUBE PHYSICS AUTOMATIC FOLLOW PASS: center={}, walked pastX65 and returned, nativePlayer={}, visual={}, physics={}",
+                        center, player.getEntityPos(), interest.get().metrics(), interest.get().physicsMetrics());
+                });
+                context.runOnClient(client -> meshCache.get().followPlayer(false));
                 context.waitFor(client -> {
                     require(meshCache.get().metrics().failure().isEmpty(), "Expanded native mesh cache remains healthy");
                     return CubeSceneRenderer.meshes() >= 3 && meshCache.get().metrics().globalClaims() == 0;
@@ -230,6 +268,8 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
             game.getServer().runOnServer(server -> interest.get().closeGracefully());
             context.waitFor(client -> interest.get().closed().isDone(), 1200); interest.get().closed().join();
             game.getServer().runOnServer(server -> {
+                require(ownershipChecks.get() > 100, "Dynamic source/domain publication is checked throughout actual walking and role retirement");
+                NeptuneMod.LOGGER.info("CUBE DYNAMIC OWNERSHIP PUBLICATION PASS: {} owner-tick comparisons of pending/applied/retired keys", ownershipChecks.get());
                 require(repository.get().residencyMetrics().activeLeases() == 0, "All visual and physics leases released");
                 try { repository.get().close(); closed.set(true); } catch (IOException problem) { throw new AssertionError(problem); }
             });
@@ -241,7 +281,9 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
     }
     private static dev.neptune.world.cubic.NativeCubeSnapshot fixture(CubePosition position, CubePosition center, PalettesFactory palettes, net.minecraft.registry.entry.RegistryEntry<net.minecraft.world.biome.Biome> biome) {
         net.minecraft.world.chunk.ChunkSection section;
-        if (Math.abs(position.y() - center.y()) <= 1) { section = CubeMeshGameTest.fixture(position, center, palettes, biome).copySection(); }
+        if (Math.abs(position.x() - center.x()) <= 2 && Math.abs(position.y() - center.y()) <= 1 && Math.abs(position.z() - center.z()) <= 2) {
+            section = CubeMeshGameTest.fixture(position, center, palettes, biome).copySection();
+        }
         else {
             var biomes = palettes.getBiomeContainer();
             for (int y = 0; y < 4; y++) { for (int z = 0; z < 4; z++) { for (int x = 0; x < 4; x++) { biomes.set(x, y, z, biome); } } }
@@ -249,6 +291,7 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
         }
         for (int y = 0; y < 16; y++) { for (int z = 0; z < 16; z++) { for (int x = 0; x < 16; x++) {
             int px = (position.x() - center.x()) * 16 + x, py = (position.y() - center.y()) * 16 + y, pz = (position.z() - center.z()) * 16 + z;
+            if (px >= 18 && px <= 96 && pz >= 12 && pz <= 14 && py == 16) { section.setBlockState(x, y, z, Blocks.STONE.getDefaultState()); }
             if (px >= 0 && px <= 17 && pz >= 12 && pz <= 14) {
                 int surface = 8 + px / 2;
                 if (py >= 7 && py < surface) { section.setBlockState(x, y, z, Blocks.STONE.getDefaultState()); }
@@ -258,8 +301,7 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
         return new dev.neptune.world.cubic.NativeCubeSnapshot(position, section);
     }
     private static CubeWorldAuthority authority(net.minecraft.world.World world, CubeWorldDefinition definition, CubePosition center, java.util.UUID actor, CubeWorldAuthority.Source source) {
-        return new CubeWorldAuthority(world, definition, new CubePosition(center.x() - 2, center.y() - 2, center.z() - 2),
-            new CubePosition(center.x() + 2, center.y() + 2, center.z() + 2), Set.of(actor), source);
+        return new CubeWorldAuthority(world, definition, Set.of(actor), source);
     }
     private static void verifyStanding(ClientGameTestContext context, TestSingleplayerContext game, CubePosition center, String phase) {
         context.runOnClient(client -> {

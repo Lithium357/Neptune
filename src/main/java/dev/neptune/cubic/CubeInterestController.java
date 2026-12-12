@@ -98,7 +98,22 @@ public final class CubeInterestController<T> implements AutoCloseable {
     public void move(CubePosition center, int horizontalRadius, int verticalRadius) {
         checkOwner();
         if (status != Status.RUNNING) { throw new IllegalStateException("Cube interest is not accepting movement"); }
-        var next = CubeInterestWindow.around(definition, center, horizontalRadius, verticalRadius, limits.maximumTrackedCubes());
+        request(CubeInterestWindow.around(definition, center, horizontalRadius, verticalRadius, limits.maximumTrackedCubes()));
+    }
+    /** Explicit bounded demand, including mandatory body support alongside a configured interest window. */
+    public void request(List<CubePosition> positions) {
+        checkOwner();
+        if (status != Status.RUNNING) { throw new IllegalStateException("Cube interest is not accepting movement"); }
+        Objects.requireNonNull(positions);
+        if (positions.size() > limits.maximumTrackedCubes()) { throw new IllegalArgumentException("Cube demand exceeds tracked budget"); }
+        var requested = new ArrayList<CubePosition>(positions.size()); var unique = new HashSet<CubePosition>();
+        for (var position : positions) {
+            if (requested.size() >= limits.maximumTrackedCubes() || !definition.contains(Objects.requireNonNull(position)) || !unique.add(position)) {
+                throw new IllegalArgumentException("Cube demand exceeds its bounds or contains duplicate positions");
+            }
+            requested.add(position);
+        }
+        var next = List.copyOf(requested);
         if (next.size() > limits.clientResidentCubes()) { throw new IllegalArgumentException("Interest exceeds negotiated client cube count"); }
         if (!next.equals(desiredOrder)) {
             desiredOrder = next; desired = new HashSet<>(next); desiredCursor = 0;
@@ -107,6 +122,7 @@ public final class CubeInterestController<T> implements AutoCloseable {
             visibleDesiredCubes = (int) entries.values().stream().filter(entry -> desired.contains(entry.position) && entry.phase == Phase.VISIBLE).count();
         }
     }
+    public Set<CubePosition> positions() { checkOwner(); return Set.copyOf(entries.keySet()); }
 
     /** Finite work per tick, including scans of already settled entries. Never waits on a future. */
     public void tick() {

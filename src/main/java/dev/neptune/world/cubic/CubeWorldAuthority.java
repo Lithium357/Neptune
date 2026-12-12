@@ -28,6 +28,7 @@ public final class CubeWorldAuthority implements AutoCloseable {
         Optional<NativeCubeSnapshot> get(CubePosition position);
         default void tick() { }
         default void updated(NativeCubeSnapshot snapshot) { }
+        default Set<CubePosition> positions() { throw new UnsupportedOperationException("Source does not advertise dynamic cube ownership"); }
         @Override void close();
     }
     public record Metrics(long blockReads, long fluidReads, long collisionViews, long readinessChecks, long blockedMoves, long networkHolds, long voidQueries) { }
@@ -41,6 +42,8 @@ public final class CubeWorldAuthority implements AutoCloseable {
     private final CubePaletteView palette;
     private final BlockView collision;
     private final Box domain;
+    private final boolean followsSource;
+    private volatile dev.neptune.cubic.CubeAuthorityDomain owned;
     private final AtomicLong blockReads = new AtomicLong(), fluidReads = new AtomicLong(), collisionViews = new AtomicLong(),
         readinessChecks = new AtomicLong(), blockedMoves = new AtomicLong(), networkHolds = new AtomicLong(), voidQueries = new AtomicLong();
     private volatile boolean closed;
@@ -48,16 +51,25 @@ public final class CubeWorldAuthority implements AutoCloseable {
     public static void initialize() {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> { for (var world : server.getWorlds()) { detach(world); } });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_WORLD_TICK.register(world -> {
-            var authority = of(world); if (authority != null) { authority.source.tick(); }
+            tick(world);
         });
     }
     public CubeWorldAuthority(World world, CubeWorldDefinition definition, CubePosition minimum, CubePosition maximum, Set<UUID> actors, Source source) {
+        this(world, definition, minimum, maximum, actors, source, false);
+    }
+    public CubeWorldAuthority(World world, CubeWorldDefinition definition, Set<UUID> actors, Source source) {
+        this(world, definition, CubePosition.fromBlock(-definition.width() / 2, definition.minimumY(), -definition.length() / 2),
+            CubePosition.fromBlock(-definition.width() / 2 + definition.width() - 1, definition.maxYInclusive(), -definition.length() / 2 + definition.length() - 1), actors, source, true);
+    }
+    private CubeWorldAuthority(World world, CubeWorldDefinition definition, CubePosition minimum, CubePosition maximum, Set<UUID> actors, Source source, boolean followsSource) {
         if (!world.getRegistryKey().equals(World.OVERWORLD) || !definition.contains(minimum) || !definition.contains(maximum)
             || minimum.x() > maximum.x() || minimum.y() > maximum.y() || minimum.z() > maximum.z() || actors.isEmpty()) {
             throw new IllegalArgumentException("Invalid explicit Overworld cube authority domain");
         }
         this.owner = world; this.definition = definition; this.minimum = minimum; this.maximum = maximum; this.actors = Set.copyOf(actors);
         this.source = java.util.Objects.requireNonNull(source); palette = new CubePaletteView(definition, source::get);
+        this.followsSource = followsSource;
+        refreshDomain();
         domain = new Box(minimum.minBlockX(), minimum.minBlockY(), minimum.minBlockZ(), (double) maximum.minBlockX() + 16, (double) maximum.minBlockY() + 16, (double) maximum.minBlockZ() + 16);
         collision = new BlockView() {
             @Override public BlockState getBlockState(BlockPos position) { return contains(position) ? palette.getBlockState(position) : world.getBlockState(position); }
@@ -66,6 +78,20 @@ public final class CubeWorldAuthority implements AutoCloseable {
             @Override public int getBottomY() { return definition.minimumY(); }
             @Override public int getHeight() { return definition.height(); }
         };
+    }
+    private void refreshDomain() {
+        if (!followsSource) { return; }
+        var next = new dev.neptune.cubic.CubeAuthorityDomain(source.positions(), 65536);
+        if (next.positions().stream().anyMatch(position -> !definition.contains(position))) { throw new IllegalArgumentException("Authority ownership escaped its dataset bounds"); }
+        owned = next;
+    }
+    public static void tick(World world) {
+        var authority = of(world);
+        if (authority != null) { authority.checkOwner(); authority.source.tick(); authority.refreshDomain(); }
+    }
+    public static void refresh(World world) {
+        var authority = of(world);
+        if (authority != null) { authority.checkOwner(); authority.refreshDomain(); }
     }
     public static CubeWorldAuthority of(World world) { return ((CubeAuthorityAccess) world).neptune$cubeAuthority(); }
     public static void attach(World world, CubeWorldAuthority authority) {
@@ -91,11 +117,15 @@ public final class CubeWorldAuthority implements AutoCloseable {
     public CubeWorldDefinition definition() { return definition; }
     public boolean contains(BlockPos position) { return contains(CubePosition.fromBlock(position.getX(), position.getY(), position.getZ())); }
     private boolean contains(CubePosition key) {
+        if (followsSource) { return owned.contains(key); }
         return key.x() >= minimum.x() && key.x() <= maximum.x() && key.y() >= minimum.y() && key.y() <= maximum.y() && key.z() >= minimum.z() && key.z() <= maximum.z();
     }
-    public boolean intersectsColumn(int x, int z) { return x >= minimum.x() && x <= maximum.x() && z >= minimum.z() && z <= maximum.z(); }
+    public boolean intersectsColumn(int x, int z) { return followsSource ? owned.intersectsColumn(x, z) : x >= minimum.x() && x <= maximum.x() && z >= minimum.z() && z <= maximum.z(); }
     public boolean participates(Entity entity) { return !closed && actors.contains(entity.getUuid()); }
-    public boolean touches(Box box, Vec3d movement) { return box.stretch(movement).intersects(domain); }
+    public boolean touches(Box box, Vec3d movement) {
+        return followsSource ? owned.touches(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, movement.x, movement.y, movement.z)
+            : box.stretch(movement).intersects(domain);
+    }
     public BlockState block(BlockPos position) { blockReads.incrementAndGet(); return palette.getBlockState(position); }
     public FluidState fluid(BlockPos position) { fluidReads.incrementAndGet(); return palette.getFluidState(position); }
     public BlockEntity blockEntity(BlockPos position) { return palette.getBlockEntity(position); }

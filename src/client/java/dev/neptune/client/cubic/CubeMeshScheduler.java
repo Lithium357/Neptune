@@ -54,6 +54,7 @@ public final class CubeMeshScheduler {
     private long serial, epoch, submitted, published, empty, stale, missingHalo, maximumBuildNanos, maximumUploadNanos;
     private CubeNativeMesh.BuildContext context;
     private volatile boolean stopped;
+    private boolean following;
     private Throwable failure;
     private final AtomicLong workerDiscards = new AtomicLong();
 
@@ -92,6 +93,11 @@ public final class CubeMeshScheduler {
         }
         for (var key : planned) { wanted.putIfAbsent(key, ++serial); }
     }
+    public void followPlayer(boolean enabled) {
+        RenderSystem.assertOnRenderThread();
+        if (stopped || center == null) { throw new IllegalStateException("Initialize a live mesh window before following its player"); }
+        following = enabled;
+    }
     public static void changed(CubePosition position) {
         RenderSystem.assertOnRenderThread();
         CubeSceneRenderer.invalidate(position);
@@ -116,6 +122,11 @@ public final class CubeMeshScheduler {
         if (stopped) { return; }
         try {
             if (!ClientCubeStreams.state().active() || ClientCubeStreams.state().session() != session) { stop(); return; }
+            if (following && client.player != null) {
+                var position = client.player.getBlockPos();
+                var next = CubePosition.fromBlock(position.getX(), position.getY(), position.getZ());
+                if (ClientCubeStreams.state().definition().contains(next)) { move(next, horizontal, vertical); }
+            }
             if (epoch != CubeSceneRenderer.resourceEpoch()) {
                 epoch = CubeSceneRenderer.resourceEpoch(); context = null; CubeSceneRenderer.clear(); cached.clear();
                 for (var key : order) { invalidate(key); }
