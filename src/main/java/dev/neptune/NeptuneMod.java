@@ -47,6 +47,7 @@ public final class NeptuneMod implements ModInitializer {
         currentConfig = config;
         dev.neptune.network.cubic.ServerCubeStreams.initialize(config.cubeStreams());
         dev.neptune.world.cubic.ServerCubeInterest.initialize();
+        dev.neptune.world.cubic.CubeWorldAuthority.initialize();
         Registry.register(Registries.BIOME_SOURCE, Identifier.of(ID, "geographic"), NeptuneBiomeSource.CODEC);
         Registry.register(Registries.CHUNK_GENERATOR, Identifier.of(ID, "geographic"), NeptuneChunkGenerator.CODEC);
         LOGGER.info("Neptune development initialized on Minecraft 1.21.11; {} blocks registered; geographic terrain integration is in progress", NeptuneBlocks.all().size());

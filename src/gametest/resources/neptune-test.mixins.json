@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.neptune.test.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["NetworkSynchronizerWaitMixin"],
+  "mixins": ["NetworkSynchronizerWaitMixin", "CubeColumnRequestMixin", "CubeColumnContainerMixin", "CubeColumnLoaderMixin"],
   "injectors": { "defaultRequire": 1 }
 }

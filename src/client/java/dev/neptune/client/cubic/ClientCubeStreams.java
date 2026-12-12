@@ -40,8 +40,8 @@ public final class ClientCubeStreams {
             throw new IllegalStateException("Client cube stream receiver already registered");
         }
         ClientTickEvents.END_CLIENT_TICK.register(ClientCubeStreams::tick);
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
-        ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> reset());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { dev.neptune.world.cubic.CubeWorldAuthority.detachClientWorldsExcept(null); reset(); });
+        ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> { dev.neptune.world.cubic.CubeWorldAuthority.detachClientWorldsExcept(world); reset(); });
     }
 
     /** Called only from owning-client-thread lifecycle hooks or its controller. */
@@ -124,7 +124,11 @@ public final class ClientCubeStreams {
                 var palettes = PalettesFactory.fromRegistryManager(client.getNetworkHandler().getRegistryManager());
                 var snapshot = CubeTransferCodec.decode(data, palettes);
                 applied = state.put(data.session(), data.sequence(), data.position(), snapshot);
-                if (applied) { CubeMeshScheduler.changed(data.position()); }
+                if (applied) {
+                    var authority = dev.neptune.world.cubic.CubeWorldAuthority.of(client.world);
+                    if (authority != null) { authority.updated(snapshot, state.definition()); }
+                    CubeMeshScheduler.changed(data.position());
+                }
             } else if (payload instanceof CubeStreamPayload.Forget forget) {
                 applied = state.forget(forget.session(), forget.sequence(), forget.position());
                 if (applied) { CubeMeshScheduler.changed(forget.position()); }
