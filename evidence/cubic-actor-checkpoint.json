@@ -1,0 +1,19 @@
+{
+  "sourceVersion": "0.4.2-cubic-foundation",
+  "release": false,
+  "jarBytes": 4489883,
+  "jarSha256": "57cbaa8beeefaa102cb8939efd4608f94bd328933261a9ca9653e3b406b23b34",
+  "bundledJars": [
+    "META-INF/jars/fabric-api-0.141.7+1.21.11.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-linux.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-windows.jar",
+    "META-INF/jars/lwjgl-3.3.3.jar",
+    "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+  ],
+  "ownTestClasses": [],
+  "clientOnlyMixinResource": true,
+  "junitTests": 220,
+  "junitFailures": 0,
+  "junitErrors": 0,
+  "unchangedPublic041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a"
+}

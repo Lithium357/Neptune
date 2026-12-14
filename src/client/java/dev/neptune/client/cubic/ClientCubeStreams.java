@@ -40,12 +40,13 @@ public final class ClientCubeStreams {
             throw new IllegalStateException("Client cube stream receiver already registered");
         }
         ClientTickEvents.END_CLIENT_TICK.register(ClientCubeStreams::tick);
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { dev.neptune.world.cubic.CubeWorldAuthority.detachClientWorldsExcept(null); reset(); });
-        ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> { dev.neptune.world.cubic.CubeWorldAuthority.detachClientWorldsExcept(world); reset(); });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { dev.neptune.world.cubic.CubeActorHolds.clearClientWorldsExcept(null); dev.neptune.world.cubic.CubeWorldAuthority.detachClientWorldsExcept(null); reset(); });
+        ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> { dev.neptune.world.cubic.CubeActorHolds.clearClientWorldsExcept(world); dev.neptune.world.cubic.CubeWorldAuthority.detachClientWorldsExcept(world); reset(); });
     }
 
     /** Called only from owning-client-thread lifecycle hooks or its controller. */
     public static void reset() {
+        ClientCubeActorControl.reset();
         CubeMeshScheduler.reset();
         CubeSceneRenderer.clear();
         queue.clear(); queuedBytes = 0; ready = false; failed = false;
@@ -107,6 +108,7 @@ public final class ClientCubeStreams {
 
     private static void tick(MinecraftClient client) {
         if (client.getNetworkHandler() == null || client.world == null) {
+            dev.neptune.world.cubic.CubeActorHolds.clearClientWorldsExcept(null);
             if (state.active() || ready || !queue.isEmpty()) {
                 NeptuneMod.LOGGER.info("Cube stream cleared after its client world/connection disappeared; residency={}", state.metrics());
                 dev.neptune.world.cubic.CubeWorldAuthority.detachClientWorldsExcept(null); reset();
@@ -152,7 +154,7 @@ public final class ClientCubeStreams {
                 throw new IllegalArgumentException("Cube session must begin at sequence zero in the current Overworld");
             }
             boolean applied = state.begin(begin.dimension().toString(), begin.session(), begin.definition());
-            if (applied) { CubeMeshScheduler.reset(); CubeSceneRenderer.clear(); }
+            if (applied) { ClientCubeActorControl.reset(); CubeMeshScheduler.reset(); CubeSceneRenderer.clear(); }
             receipt(payload, applied || duplicate(payload), applied ? "Session opened" : "Stale or duplicate session");
         } else {
             if (payload.session() != state.session()) { receipt(payload, false, "Stale cube session"); return; }
@@ -178,6 +180,9 @@ public final class ClientCubeStreams {
                 applied = state.forget(forget.session(), forget.sequence(), forget.role(), forget.position());
                 if (applied && forget.role() == dev.neptune.cubic.CubeRole.PHYSICS) { dev.neptune.world.cubic.CubeWorldAuthority.refresh(client.world); }
                 if (applied && forget.role() == dev.neptune.cubic.CubeRole.VISUAL) { CubeMeshScheduler.changed(forget.position()); }
+            } else if (payload instanceof CubeStreamPayload.ActorControl control) {
+                ClientCubeActorControl.apply(client, control);
+                applied = state.control(control.session(), control.sequence());
             } else if (payload instanceof CubeStreamPayload.End end) {
                 applied = state.end(end.session(), end.sequence());
                 if (applied) { CubeMeshScheduler.reset(); CubeSceneRenderer.clear(); }

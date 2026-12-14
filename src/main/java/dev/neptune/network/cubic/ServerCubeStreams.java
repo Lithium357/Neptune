@@ -281,6 +281,12 @@ public final class ServerCubeStreams {
         }
         public long id() { return id; }
         public CompletableFuture<Void> opened() { return opened; }
+        public CompletableFuture<Void> control(CubeStreamPayload.ActorControl.Action action, long transition, double x, double y, double z) {
+            requireThread(server);
+            java.util.Objects.requireNonNull(action);
+            var actor = player.getUuid();
+            return enqueue(sequence -> new CubeStreamPayload.ActorControl(id, sequence, actor, transition, action, x, y, z), 1024, false, -1);
+        }
         public ServerPlayerEntity player() { requireThread(server); return player; }
         public CubeReadyPayload clientCapabilities() {
             requireThread(server);

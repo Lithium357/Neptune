@@ -11,11 +11,16 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerPlayNetworkHandler.class)
 public abstract class CubePlayerMovementMixin {
     @Shadow public ServerPlayerEntity player;
     @Shadow public abstract void requestTeleport(double x, double y, double z, float yaw, float pitch);
+    @Inject(method = "canInteractWithGame", at = @At("HEAD"), cancellable = true)
+    private void neptune$holdGameActions(CallbackInfoReturnable<Boolean> result) {
+        if (dev.neptune.world.cubic.CubeActorHolds.held(player)) { result.setReturnValue(false); }
+    }
 
     // After native thread/invalid-value/pending-teleport checks; before collision or movement bookkeeping.
     @Inject(method = "onPlayerMove", at = @At(value = "INVOKE",

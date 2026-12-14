@@ -153,8 +153,10 @@ public final class CubeWorldAuthority implements AutoCloseable {
         checkOwner();
         if (!closed) {
             closed = true;
-            if (of(owner) == this) { ((CubeAuthorityAccess) owner).neptune$cubeAuthority(null); }
-            synchronized (attached) { attached.removeIf(reference -> reference.get() == null || reference.get() == owner); }
+            if (of(owner) == this) {
+                ((CubeAuthorityAccess) owner).neptune$cubeAuthority(null);
+                synchronized (attached) { attached.removeIf(reference -> reference.get() == null || reference.get() == owner); }
+            }
             source.close();
         }
     }

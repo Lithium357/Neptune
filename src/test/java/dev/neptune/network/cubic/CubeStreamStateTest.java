@@ -16,6 +16,64 @@ class CubeStreamStateTest {
     private static final CubePosition THIRD = new CubePosition(HIGH.x() + 1, HIGH.y(), HIGH.z());
     private record Value(String label, long bytes) { }
 
+    @Test void controlsAdvanceTheSharedWatermarkWithoutChangingEitherRoleOrCallingWeight() {
+        var weights = new AtomicInteger();
+        var scene = new CubeStreamState<Value>(2, 20, value -> { weights.incrementAndGet(); return value.bytes(); });
+        scene.begin("minecraft:overworld", 1, WORLD);
+        var visual = new Value("visual", 8); var physics = new Value("physics", 12);
+        scene.put(1, 1, HIGH, visual);
+        scene.put(1, 2, CubeRole.PHYSICS, HIGH, physics);
+        var metrics = scene.metrics();
+        var visualMetrics = scene.metrics(CubeRole.VISUAL); var physicsMetrics = scene.metrics(CubeRole.PHYSICS);
+        assertTrue(scene.control(1, 3));
+        assertEquals(3, scene.lastSequence());
+        assertEquals(metrics, scene.metrics());
+        assertEquals(visualMetrics, scene.metrics(CubeRole.VISUAL));
+        assertEquals(physicsMetrics, scene.metrics(CubeRole.PHYSICS));
+        assertSame(visual, scene.get(HIGH).orElseThrow());
+        assertSame(physics, scene.get(CubeRole.PHYSICS, HIGH).orElseThrow());
+        assertEquals(2, weights.get());
+        assertFalse(scene.control(1, 3));
+        assertFalse(scene.control(1, 2));
+        assertFalse(scene.control(2, 4));
+        assertFalse(scene.control(0, 4));
+        assertThrows(IllegalStateException.class, () -> scene.control(1, 5));
+        assertEquals(3, scene.lastSequence()); assertEquals(metrics, scene.metrics());
+        assertThrows(IllegalStateException.class, () -> scene.put(1, 5, HIGH, new Value("gap", 1)));
+        assertTrue(scene.put(1, 4, HIGH, new Value("replacement after control", 7)));
+        assertEquals(new CubeStreamState.Metrics(2, 19), scene.metrics());
+        assertSame(physics, scene.get(CubeRole.PHYSICS, HIGH).orElseThrow());
+        assertTrue(scene.control(1, 5));
+        assertTrue(scene.forget(1, 6, CubeRole.PHYSICS, HIGH));
+        assertEquals(new CubeStreamState.Metrics(1, 7), scene.metrics());
+        assertEquals(3, weights.get());
+    }
+
+    @Test void controlsRequireAnActiveSessionAndRespectEndNewBeginAndReset() {
+        var scene = new CubeStreamState<Value>(2, 20, Value::bytes);
+        assertFalse(scene.control(1, 1));
+        scene.begin("minecraft:overworld", 5, WORLD);
+        assertTrue(scene.control(5, 1));
+        assertTrue(scene.put(5, 2, CubeRole.PHYSICS, LOW, new Value("support", 6)));
+        assertTrue(scene.control(5, 3));
+        assertTrue(scene.end(5, 4));
+        assertFalse(scene.control(5, 5));
+        assertEquals(4, scene.lastSequence());
+        assertEquals(new CubeStreamState.Metrics(0, 0), scene.metrics());
+        assertFalse(scene.begin("minecraft:overworld", 5, WORLD));
+        assertTrue(scene.begin("minecraft:overworld", 6, WORLD));
+        assertEquals(0, scene.lastSequence());
+        assertFalse(scene.control(5, 1));
+        assertTrue(scene.control(6, 1));
+        scene.reset();
+        assertEquals(0, scene.lastSequence()); assertFalse(scene.control(6, 2));
+        assertTrue(scene.begin("minecraft:overworld", 1, WORLD));
+        assertTrue(scene.control(1, 1));
+        assertTrue(scene.put(1, 2, HIGH, new Value("fresh visual", 5)));
+        assertEquals(new CubeStreamState.Metrics(1, 5), scene.metrics(CubeRole.VISUAL));
+        assertEquals(new CubeStreamState.Metrics(0, 0), scene.metrics(CubeRole.PHYSICS));
+    }
+
     @Test void rolesOwnTheSamePositionIndependentlyAndShareOneSequence() {
         var scene = new CubeStreamState<Value>(4, 40, Value::bytes);
         scene.begin("minecraft:overworld", 1, WORLD);

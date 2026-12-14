@@ -137,6 +137,29 @@ public final class ServerCubeInterest implements AutoCloseable {
         controller.move(center, settings.horizontalDistance(), settings.verticalDistance());
     }
     public CubeInterestController.Metrics metrics() { requireThread(); return controller.metrics(); }
+    public long sessionId() { requireThread(); return session.id(); }
+    public ServerPlayerEntity player() { requireThread(); return session.player(); }
+    public Optional<NativeCubeSnapshot> physicsValue(CubePosition position) { requireThread(); return requirePhysics().appliedValue(position); }
+    public CompletableFuture<Void> actorControl(dev.neptune.network.cubic.CubeStreamPayload.ActorControl.Action action, long transition, double x, double y, double z) {
+        requireThread(); return session.control(action, transition, x, y, z);
+    }
+    public void requestPhysics(java.util.List<CubePosition> positions) {
+        requireThread(); requirePhysics();
+        if (closing || terminated) { throw new IllegalStateException("Cube interest is closing"); }
+        protectCurrentSupport(java.util.Set.copyOf(positions)); requirePhysics().request(positions);
+    }
+    public java.util.List<CubePosition> validatePhysicsDemand(java.util.List<CubePosition> positions) {
+        requireThread(); requirePhysics();
+        if (closing || terminated || session.failure().isPresent()) { throw new IllegalStateException("Cube interest is closing or failed"); }
+        controller.validateRequest(java.util.List.of());
+        protectCurrentSupport(java.util.Set.copyOf(positions));
+        return physicsController.validateRequest(positions);
+    }
+    public void requestVisual(java.util.List<CubePosition> positions) {
+        requireThread();
+        if (closing || terminated) { throw new IllegalStateException("Cube interest is closing"); }
+        controller.request(positions);
+    }
     public CubeInterestController.Metrics physicsMetrics() { requireThread(); return requirePhysics().metrics(); }
     public java.util.Set<CubePosition> physicsPositions() { requireThread(); return requirePhysics().positions(); }
     public void movePhysics(CubePosition center, int horizontalDistance, int verticalDistance) {
@@ -249,6 +272,7 @@ public final class ServerCubeInterest implements AutoCloseable {
             player.networkHandler.disconnect(Text.literal("Neptune could not continue the cube stream safely. See the game log."));
         }
     }
+    void abortForActorDisconnect(Throwable reason) { forceClose(java.util.Objects.requireNonNull(reason), true); }
     @Override public void close() { forceClose(new CancellationException("Cube interest force-closed"), true); }
     private void requireThread() {
         if (!server.isOnThread()) { throw new IllegalStateException("Cube interest lifecycle belongs to the server thread"); }

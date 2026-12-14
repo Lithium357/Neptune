@@ -5,7 +5,7 @@
   "name": "Neptune for Minecraft",
   "description": "Neptune V1 development: geographic Overworld terrain, deep oceans, mountains, glaciers and geological building blocks. Full V1 content remains in development.",
   "environment": "*",
-  "mixins": ["neptune.mixins.json"],
+  "mixins": ["neptune.mixins.json", {"config": "neptune-client.mixins.json", "environment": "client"}],
   "entrypoints": {
     "main": ["dev.neptune.NeptuneMod"],
     "client": ["dev.neptune.client.NeptuneClient"]

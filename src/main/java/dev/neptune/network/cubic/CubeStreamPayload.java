@@ -10,8 +10,8 @@ import net.minecraft.util.Identifier;
 
 /** Explicit cube envelopes; no native packed block positions or full-column packet format. */
 public sealed interface CubeStreamPayload extends CustomPayload {
-    int PROTOCOL = 2;
-    Id<CubeStreamPayload> ID = new Id<>(Identifier.of("neptune", "cube_stream_v2"));
+    int PROTOCOL = 3;
+    Id<CubeStreamPayload> ID = new Id<>(Identifier.of("neptune", "cube_stream_v3"));
     long session();
     long sequence();
     @Override default Id<CubeStreamPayload> getId() { return ID; }
@@ -43,6 +43,15 @@ public sealed interface CubeStreamPayload extends CustomPayload {
     record End(long session, long sequence) implements CubeStreamPayload {
         public End { check(session, sequence); if (sequence == 0) { throw new IllegalArgumentException("Invalid cube end"); } }
     }
+    record ActorControl(long session, long sequence, java.util.UUID actor, long transition, Action action, double x, double y, double z) implements CubeStreamPayload {
+        public enum Action { HOLD, BIND, RELEASE, DETACH }
+        public ActorControl {
+            check(session, sequence);
+            if (sequence == 0 || actor == null || transition < 1 || action == null || !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) {
+                throw new IllegalArgumentException("Invalid cube actor control");
+            }
+        }
+    }
     private static void check(long session, long sequence) {
         if (session <= 0 || sequence < 0) { throw new IllegalArgumentException("Invalid cube stream session/sequence"); }
     }
@@ -59,7 +68,7 @@ public sealed interface CubeStreamPayload extends CustomPayload {
     }
     PacketCodec<RegistryByteBuf, CubeStreamPayload> CODEC = PacketCodec.ofStatic((buffer, value) -> {
         buffer.writeInt(PROTOCOL);
-        buffer.writeByte(value instanceof Begin ? 0 : value instanceof Data ? 1 : value instanceof Forget ? 2 : 3);
+        buffer.writeByte(value instanceof Begin ? 0 : value instanceof Data ? 1 : value instanceof Forget ? 2 : value instanceof End ? 3 : 4);
         buffer.writeLong(value.session()); buffer.writeLong(value.sequence());
         if (value instanceof Begin begin) {
             buffer.writeString(begin.dimension().toString(), 256);
@@ -69,6 +78,11 @@ public sealed interface CubeStreamPayload extends CustomPayload {
         } else if (value instanceof Data data) {
             writePosition(buffer, data.position()); buffer.writeByte(data.role().ordinal()); buffer.writeInt(data.uncompressedBytes()); buffer.writeByteArray(data.compressed);
         } else if (value instanceof Forget forget) { writePosition(buffer, forget.position()); buffer.writeByte(forget.role().ordinal()); }
+        else if (value instanceof ActorControl control) {
+            buffer.writeLong(control.actor().getMostSignificantBits()); buffer.writeLong(control.actor().getLeastSignificantBits());
+            buffer.writeLong(control.transition()); buffer.writeByte(control.action().ordinal());
+            buffer.writeDouble(control.x()); buffer.writeDouble(control.y()); buffer.writeDouble(control.z());
+        }
     }, buffer -> {
         if (buffer.readInt() != PROTOCOL) { throw new IllegalArgumentException("Unsupported Neptune cube stream protocol"); }
         int operation = buffer.readUnsignedByte(); long session = buffer.readLong(), sequence = buffer.readLong();
@@ -78,11 +92,18 @@ public sealed interface CubeStreamPayload extends CustomPayload {
             case 1 -> readData(buffer, session, sequence);
             case 2 -> new Forget(session, sequence, readPosition(buffer), readRole(buffer));
             case 3 -> new End(session, sequence);
+            case 4 -> readControl(buffer, session, sequence);
             default -> throw new IllegalArgumentException("Unknown cube stream operation");
         };
     });
     private static Data readData(RegistryByteBuf buffer, long session, long sequence) {
         var position = readPosition(buffer); var role = readRole(buffer);
         return new Data(session, sequence, position, buffer.readInt(), buffer.readByteArray(CubeTransferCompression.MAXIMUM_WIRE_BYTES), role);
+    }
+    private static ActorControl readControl(RegistryByteBuf buffer, long session, long sequence) {
+        var actor = new java.util.UUID(buffer.readLong(), buffer.readLong()); long transition = buffer.readLong();
+        int operation = buffer.readUnsignedByte();
+        if (operation >= ActorControl.Action.values().length) { throw new IllegalArgumentException("Unknown cube actor control action"); }
+        return new ActorControl(session, sequence, actor, transition, ActorControl.Action.values()[operation], buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
     }
 }

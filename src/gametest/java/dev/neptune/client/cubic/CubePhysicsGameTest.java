@@ -279,7 +279,7 @@ public final class CubePhysicsGameTest implements FabricClientGameTest {
         }
         NeptuneMod.LOGGER.info("CUBE PHYSICS LIFECYCLE PASS: native World reads, survival player support/walking/collision at9048/-10952, independent visual/physics lifetime");
     }
-    private static dev.neptune.world.cubic.NativeCubeSnapshot fixture(CubePosition position, CubePosition center, PalettesFactory palettes, net.minecraft.registry.entry.RegistryEntry<net.minecraft.world.biome.Biome> biome) {
+    static dev.neptune.world.cubic.NativeCubeSnapshot fixture(CubePosition position, CubePosition center, PalettesFactory palettes, net.minecraft.registry.entry.RegistryEntry<net.minecraft.world.biome.Biome> biome) {
         net.minecraft.world.chunk.ChunkSection section;
         if (Math.abs(position.x() - center.x()) <= 2 && Math.abs(position.y() - center.y()) <= 1 && Math.abs(position.z() - center.z()) <= 2) {
             section = CubeMeshGameTest.fixture(position, center, palettes, biome).copySection();

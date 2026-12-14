@@ -17,6 +17,7 @@ public abstract class CubeEntityAuthorityMixin {
     @Inject(method = "move", at = @At("HEAD"), cancellable = true)
     private void neptune$readyMovement(MovementType type, Vec3d movement, CallbackInfo callback) {
         var entity = (Entity) (Object) this;
+        if (dev.neptune.world.cubic.CubeActorHolds.skip(entity, 3)) { callback.cancel(); return; }
         var authority = CubeWorldAuthority.of(entity.getEntityWorld());
         if (authority != null && authority.participates(entity) && authority.touches(entity.getBoundingBox(), movement)
             && !authority.ready(entity.getBoundingBox(), movement, entity.getStepHeight())) {

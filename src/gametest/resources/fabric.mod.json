@@ -22,7 +22,8 @@
       "dev.neptune.test.CubeInterestGameTest",
       "dev.neptune.client.cubic.CubeMeshGameTest",
       "dev.neptune.client.cubic.CubeAsyncMeshGameTest",
-      "dev.neptune.client.cubic.CubePhysicsGameTest"
+      "dev.neptune.client.cubic.CubePhysicsGameTest",
+      "dev.neptune.client.cubic.CubeSessionGameTest"
     ]
   }
 }

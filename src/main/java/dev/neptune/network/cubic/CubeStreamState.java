@@ -96,6 +96,11 @@ public final class CubeStreamState<T> {
         if (sequence != lastSequence + 1) { throw new IllegalStateException("Gap in ordered cube scene messages"); }
         return true;
     }
+    /** Ordered control receipt; side effects must have completed on the client owner before calling. */
+    public synchronized boolean control(long session, long sequence) {
+        if (!next(session, sequence)) { return false; }
+        lastSequence = sequence; return true;
+    }
 
     /** A new connection/world lifecycle clears all state, including the session watermark. */
     public synchronized void reset() {

@@ -14,6 +14,7 @@ import dev.neptune.world.cubic.NativeCubeSnapshot;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 
 final class CubeNetworkCodecChecks {
     private CubeNetworkCodecChecks() { }
@@ -21,16 +22,24 @@ final class CubeNetworkCodecChecks {
         try {
             var data = CubeTransferCodec.encode(1, 1, snapshot, PalettesFactory.fromRegistryManager(registries));
             var definition = CubeWorldDefinition.proposedPrimary(1, "network-codec-check-v1");
+            var actor = UUID.fromString("57d79c1c-3d29-4059-aa96-45ef6a62e1a7");
             for (var message : List.of(new CubeStreamPayload.Begin(1, 0, World.OVERWORLD.getValue(), definition), data,
                 new CubeStreamPayload.Forget(1, 2, snapshot.position()), new CubeStreamPayload.End(1, 3),
                 CubeTransferCodec.encode(1, 4, snapshot, PalettesFactory.fromRegistryManager(registries), dev.neptune.cubic.CubeRole.PHYSICS),
-                new CubeStreamPayload.Forget(1, 5, snapshot.position(), dev.neptune.cubic.CubeRole.PHYSICS))) {
+                new CubeStreamPayload.Forget(1, 5, snapshot.position(), dev.neptune.cubic.CubeRole.PHYSICS),
+                new CubeStreamPayload.ActorControl(1, 6, actor, 17, CubeStreamPayload.ActorControl.Action.HOLD, -17.5, 9048.25, -1.5),
+                new CubeStreamPayload.ActorControl(1, 7, actor, 17, CubeStreamPayload.ActorControl.Action.BIND, -17.5, -10952.25, -1.5),
+                new CubeStreamPayload.ActorControl(1, 8, actor, 17, CubeStreamPayload.ActorControl.Action.RELEASE, -17.5, 9048.25, -1.5),
+                new CubeStreamPayload.ActorControl(1, 9, actor, 17, CubeStreamPayload.ActorControl.Action.DETACH, -17.5, -10952.25, -1.5))) {
                 var buffer = new RegistryByteBuf(Unpooled.buffer(), registries);
                 var repeated = new RegistryByteBuf(Unpooled.buffer(), registries);
                 try {
                     CubeStreamPayload.CODEC.encode(buffer, message);
                     byte[] encoded = new byte[buffer.readableBytes()]; buffer.getBytes(0, encoded);
                     var decoded = CubeStreamPayload.CODEC.decode(buffer);
+                    if (message instanceof CubeStreamPayload.ActorControl) {
+                        require(message.equals(decoded), "Actor UUID, transition, action and full signed coordinates roundtrip exactly");
+                    }
                     require(buffer.readableBytes() == 0, "Exactly one bounded envelope decoded");
                     CubeStreamPayload.CODEC.encode(repeated, decoded);
                     byte[] roundtrip = new byte[repeated.readableBytes()]; repeated.readBytes(roundtrip);
@@ -51,17 +60,63 @@ final class CubeNetworkCodecChecks {
                 require(rejectedByLimit, "Oversized compressed envelope rejected by its length limit, rather than truncated metadata");
             } finally { oversized.release(); }
             reject(registries, buffer -> { header(buffer, 1); buffer.writeInt(0); }, "Truncated signed position");
+            verifyActorControls(registries, actor);
             var wrong = new CubePosition(snapshot.position().x(), snapshot.position().y() + 1, snapshot.position().z());
             try {
                 CubeTransferCodec.decode(new CubeStreamPayload.Data(1, 1, wrong, data.uncompressedBytes(), data.compressed()),
                     PalettesFactory.fromRegistryManager(registries));
                 throw new AssertionError("Mismatched inner/outer cube must fail");
             } catch (IOException expected) { }
-            NeptuneMod.LOGGER.info("CUBE NETWORK CODEC PASS: six visual/physics envelopes exact roundtrip; unknown protocol/op, explicit length-limit rejection, truncated input and inner/outer identity mismatch rejected");
+            NeptuneMod.LOGGER.info("CUBE NETWORK CODEC PASS: ten visual/physics/control envelopes exact roundtrip; unknown protocol/op/action, explicit length-limit rejection, truncated input, invalid actor metadata/coordinates and inner/outer identity mismatch rejected");
         } catch (IOException failure) { throw new AssertionError("Native cube network codec", failure); }
     }
     private static void header(RegistryByteBuf buffer, int operation) {
         buffer.writeInt(CubeStreamPayload.PROTOCOL); buffer.writeByte(operation); buffer.writeLong(1); buffer.writeLong(1);
+    }
+    private static void verifyActorControls(DynamicRegistryManager registries, UUID actor) {
+        var unknown = new RegistryByteBuf(Unpooled.buffer(), registries);
+        try {
+            control(unknown, actor, 1, 255, 0, 9048, 0);
+            boolean rejected = false;
+            try { CubeStreamPayload.CODEC.decode(unknown); }
+            catch (IllegalArgumentException expected) {
+                rejected = expected.getMessage() != null && expected.getMessage().contains("Unknown cube actor control action");
+            }
+            require(rejected, "Complete unknown-action envelope fails action validation rather than truncation");
+        } finally { unknown.release(); }
+        var truncated = new RegistryByteBuf(Unpooled.buffer(), registries);
+        try {
+            control(truncated, actor, 1, 0, 0, 9048, 0);
+            truncated.writerIndex(truncated.writerIndex() - 1);
+            boolean rejected = false;
+            try { CubeStreamPayload.CODEC.decode(truncated); }
+            catch (IndexOutOfBoundsException expected) { rejected = true; }
+            require(rejected, "Truncated control coordinate cannot decode a complete actor envelope");
+        } finally { truncated.release(); }
+        rejectRecord(() -> new CubeStreamPayload.ActorControl(1, 1, null, 1, CubeStreamPayload.ActorControl.Action.HOLD, 0, 0, 0), "Null actor");
+        rejectRecord(() -> new CubeStreamPayload.ActorControl(1, 1, actor, 1, null, 0, 0, 0), "Null control action");
+        for (long invalid : new long[] {0, -1, Long.MIN_VALUE}) {
+            rejectRecord(() -> new CubeStreamPayload.ActorControl(1, 1, actor, invalid, CubeStreamPayload.ActorControl.Action.HOLD, 0, 0, 0), "Nonpositive transition");
+            reject(registries, buffer -> control(buffer, actor, invalid, 0, 0, 9048, 0), "Invalid wire transition");
+        }
+        for (double invalid : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            for (int axis = 0; axis < 3; axis++) {
+                double x = axis == 0 ? invalid : -17.5, y = axis == 1 ? invalid : -10952.25, z = axis == 2 ? invalid : -1.5;
+                rejectRecord(() -> new CubeStreamPayload.ActorControl(1, 1, actor, 1, CubeStreamPayload.ActorControl.Action.BIND, x, y, z), "Nonfinite control coordinate");
+                reject(registries, buffer -> control(buffer, actor, 1, 1, x, y, z), "Nonfinite wire coordinate");
+            }
+        }
+    }
+    private static void control(RegistryByteBuf buffer, UUID actor, long transition, int action, double x, double y, double z) {
+        header(buffer, 4);
+        buffer.writeLong(actor.getMostSignificantBits()); buffer.writeLong(actor.getLeastSignificantBits());
+        buffer.writeLong(transition); buffer.writeByte(action);
+        buffer.writeDouble(x); buffer.writeDouble(y); buffer.writeDouble(z);
+    }
+    private static void rejectRecord(Runnable construct, String label) {
+        try { construct.run(); }
+        catch (IllegalArgumentException expected) { return; }
+        throw new AssertionError(label);
     }
     private static void reject(DynamicRegistryManager registries, java.util.function.Consumer<RegistryByteBuf> write, String label) {
         var buffer = new RegistryByteBuf(Unpooled.buffer(), registries);

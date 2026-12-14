@@ -101,7 +101,7 @@ public final class CubeInterestController<T> implements AutoCloseable {
         request(CubeInterestWindow.around(definition, center, horizontalRadius, verticalRadius, limits.maximumTrackedCubes()));
     }
     /** Explicit bounded demand, including mandatory body support alongside a configured interest window. */
-    public void request(List<CubePosition> positions) {
+    public List<CubePosition> validateRequest(List<CubePosition> positions) {
         checkOwner();
         if (status != Status.RUNNING) { throw new IllegalStateException("Cube interest is not accepting movement"); }
         Objects.requireNonNull(positions);
@@ -115,6 +115,10 @@ public final class CubeInterestController<T> implements AutoCloseable {
         }
         var next = List.copyOf(requested);
         if (next.size() > limits.clientResidentCubes()) { throw new IllegalArgumentException("Interest exceeds negotiated client cube count"); }
+        return next;
+    }
+    public void request(List<CubePosition> positions) {
+        var next = validateRequest(positions);
         if (!next.equals(desiredOrder)) {
             desiredOrder = next; desired = new HashSet<>(next); desiredCursor = 0;
             retiringCubes = (int) entries.values().stream().filter(entry -> !desired.contains(entry.position)
