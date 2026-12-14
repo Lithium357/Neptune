@@ -198,6 +198,7 @@ public final class ServerCubeInterest implements AutoCloseable {
         return physicsController;
     }
     public CompletableFuture<Void> closed() { return closed.copy(); }
+    public CompletableFuture<Void> opened() { requireThread(); return session.opened().copy(); }
     public void closeGracefully() {
         requireThread();
         if (!terminated) {

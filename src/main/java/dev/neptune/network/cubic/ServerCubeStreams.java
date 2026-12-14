@@ -76,6 +76,7 @@ public final class ServerCubeStreams {
         if (initialized) { throw new IllegalStateException("Server cube streaming already initialized"); }
         initialized = true; limits = configuration;
         PayloadTypeRegistry.playS2C().register(CubeStreamPayload.ID, CubeStreamPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(CubeRespawnPayload.ID, CubeRespawnPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CubeReadyPayload.ID, CubeReadyPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CubeReceiptPayload.ID, CubeReceiptPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(CubeReadyPayload.ID, (payload, context) -> {

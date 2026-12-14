@@ -50,5 +50,6 @@ public final class ClientCubeBootstrap {
     public static CubeActorHolds.Metrics admissionMetrics() {
         RenderSystem.assertOnRenderThread(); return admissionHold == null ? new CubeActorHolds.Metrics(0, 0, 0, 0) : admissionHold.metrics();
     }
+    public static void supersededAdmission() { RenderSystem.assertOnRenderThread(); pending = null; admitted = false; admissionHold = null; }
     private static void reset() { RenderSystem.assertOnRenderThread(); configuring = null; pending = null; admitted = false; admissionHold = null; }
 }

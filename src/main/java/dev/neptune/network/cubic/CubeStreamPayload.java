@@ -10,8 +10,8 @@ import net.minecraft.util.Identifier;
 
 /** Explicit cube envelopes; no native packed block positions or full-column packet format. */
 public sealed interface CubeStreamPayload extends CustomPayload {
-    int PROTOCOL = 3;
-    Id<CubeStreamPayload> ID = new Id<>(Identifier.of("neptune", "cube_stream_v3"));
+    int PROTOCOL = 4;
+    Id<CubeStreamPayload> ID = new Id<>(Identifier.of("neptune", "cube_stream_v4"));
     long session();
     long sequence();
     @Override default Id<CubeStreamPayload> getId() { return ID; }

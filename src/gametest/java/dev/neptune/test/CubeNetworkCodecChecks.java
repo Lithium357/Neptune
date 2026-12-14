@@ -4,6 +4,7 @@ import dev.neptune.NeptuneMod;
 import dev.neptune.cubic.CubePosition;
 import dev.neptune.cubic.CubeWorldDefinition;
 import dev.neptune.network.cubic.CubeStreamPayload;
+import dev.neptune.network.cubic.CubeRespawnPayload;
 import dev.neptune.network.cubic.CubeTransferCodec;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryByteBuf;
@@ -61,6 +62,7 @@ final class CubeNetworkCodecChecks {
             } finally { oversized.release(); }
             reject(registries, buffer -> { header(buffer, 1); buffer.writeInt(0); }, "Truncated signed position");
             verifyActorControls(registries, actor);
+            verifyRespawnFence(registries, actor);
             var wrong = new CubePosition(snapshot.position().x(), snapshot.position().y() + 1, snapshot.position().z());
             try {
                 CubeTransferCodec.decode(new CubeStreamPayload.Data(1, 1, wrong, data.uncompressedBytes(), data.compressed()),
@@ -68,10 +70,54 @@ final class CubeNetworkCodecChecks {
                 throw new AssertionError("Mismatched inner/outer cube must fail");
             } catch (IOException expected) { }
             NeptuneMod.LOGGER.info("CUBE NETWORK CODEC PASS: ten visual/physics/control envelopes exact roundtrip; unknown protocol/op/action, explicit length-limit rejection, truncated input, invalid actor metadata/coordinates and inner/outer identity mismatch rejected");
+            NeptuneMod.LOGGER.info("CUBE RESPAWN FENCE CODEC PASS: exact32-byte session/transition/UUID roundtrip; nonpositive IDs, null actor and truncated fields rejected");
         } catch (IOException failure) { throw new AssertionError("Native cube network codec", failure); }
     }
     private static void header(RegistryByteBuf buffer, int operation) {
         buffer.writeInt(CubeStreamPayload.PROTOCOL); buffer.writeByte(operation); buffer.writeLong(1); buffer.writeLong(1);
+    }
+    private static void verifyRespawnFence(DynamicRegistryManager registries, UUID actor) {
+        for (var fence : List.of(new CubeRespawnPayload(1, 1, actor),
+            new CubeRespawnPayload(Long.MAX_VALUE, Long.MAX_VALUE - 1, new UUID(Long.MIN_VALUE, Long.MAX_VALUE)))) {
+            var buffer = new RegistryByteBuf(Unpooled.buffer(), registries);
+            try {
+                CubeRespawnPayload.CODEC.encode(buffer, fence);
+                require(buffer.readableBytes() == 32, "Respawn fence has exactly four fixed-width longs");
+                var decoded = CubeRespawnPayload.CODEC.decode(buffer);
+                require(fence.equals(decoded) && buffer.readableBytes() == 0,
+                    "Respawn session, transition token and full signed UUID bits roundtrip exactly");
+            } finally { buffer.release(); }
+        }
+        for (long invalid : new long[] {0, -1, Long.MIN_VALUE}) {
+            rejectRecord(() -> new CubeRespawnPayload(invalid, 1, actor), "Nonpositive respawn session");
+            rejectRecord(() -> new CubeRespawnPayload(1, invalid, actor), "Nonpositive respawn transition");
+            for (boolean invalidSession : new boolean[] {true, false}) {
+                var buffer = new RegistryByteBuf(Unpooled.buffer(), registries);
+                try {
+                    buffer.writeLong(invalidSession ? invalid : 1); buffer.writeLong(invalidSession ? 1 : invalid);
+                    buffer.writeUuid(actor);
+                    boolean rejected = false;
+                    try { CubeRespawnPayload.CODEC.decode(buffer); }
+                    catch (IllegalArgumentException expected) { rejected = true; }
+                    require(rejected, "Complete respawn fence rejects invalid wire identity");
+                } finally { buffer.release(); }
+            }
+        }
+        boolean nullRejected = false;
+        try { new CubeRespawnPayload(1, 1, null); }
+        catch (NullPointerException expected) { nullRejected = true; }
+        require(nullRejected, "Respawn fence rejects a null actor");
+        for (int length : new int[] {0, 7, 8, 15, 16, 23, 24, 31}) {
+            var buffer = new RegistryByteBuf(Unpooled.buffer(), registries);
+            try {
+                CubeRespawnPayload.CODEC.encode(buffer, new CubeRespawnPayload(1, 2, actor));
+                buffer.writerIndex(length);
+                boolean rejected = false;
+                try { CubeRespawnPayload.CODEC.decode(buffer); }
+                catch (IndexOutOfBoundsException expected) { rejected = true; }
+                require(rejected, "Truncated respawn field rejects at wire length " + length);
+            } finally { buffer.release(); }
+        }
     }
     private static void verifyActorControls(DynamicRegistryManager registries, UUID actor) {
         var unknown = new RegistryByteBuf(Unpooled.buffer(), registries);

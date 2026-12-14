@@ -12,17 +12,47 @@ public final class ClientCubeActorControl {
     private static long session, transition;
     private static java.util.UUID actor;
     private static CubeActorHolds.Hold hold;
-    private enum Stage { NONE, HELD, BOUND, RELEASED, DETACHED }
+    private enum Stage { NONE, REPLACING, HELD, BOUND, RELEASED, DETACHED }
     private static Stage stage = Stage.NONE;
     private static double targetX, targetY, targetZ;
+    private static long minimumToken, discardedControls;
+    private static boolean replacementAdmitted;
     private ClientCubeActorControl() { }
-    public static void reset() { RenderSystem.assertOnRenderThread(); session = 0; transition = 0; actor = null; hold = null; stage = Stage.NONE; }
+    public static void reset() { RenderSystem.assertOnRenderThread(); session = 0; transition = 0; actor = null; hold = null; stage = Stage.NONE; minimumToken = 0; discardedControls = 0; replacementAdmitted = false; }
     public static CubeActorHolds.Metrics holdMetrics() { RenderSystem.assertOnRenderThread(); return hold == null ? new CubeActorHolds.Metrics(0, 0, 0, 0) : hold.metrics(); }
+    public static long discardedControls() { RenderSystem.assertOnRenderThread(); return discardedControls; }
+    public static void fenceReplacement(MinecraftClient client, dev.neptune.network.cubic.CubeRespawnPayload fence) {
+        RenderSystem.assertOnRenderThread();
+        if (client.player == null || client.world == null || !client.world.getRegistryKey().equals(World.OVERWORLD)
+            || !client.player.getUuid().equals(fence.actor()) || !ClientCubeStreams.state().active() || ClientCubeStreams.state().session() != fence.session()
+            || fence.transition() <= Math.max(minimumToken, session == fence.session() ? transition : 0)) {
+            throw new IllegalArgumentException("Replacement fence does not identify a newer actor in the current cube scene");
+        }
+        hold = CubeActorHolds.replaceSameWorldActor(client.player, client.player, fence.session(), fence.transition());
+        ClientCubeBootstrap.supersededAdmission();
+        session = fence.session(); transition = fence.transition(); actor = fence.actor(); minimumToken = fence.transition();
+        stage = Stage.REPLACING; replacementAdmitted = false;
+    }
+    public static void admitReplacement(MinecraftClient client) {
+        RenderSystem.assertOnRenderThread();
+        if (stage != Stage.REPLACING) { return; }
+        if (client.player == null || client.world == null || !client.world.getRegistryKey().equals(World.OVERWORLD)
+            || !client.player.getUuid().equals(actor) || !CubeActorHolds.matches(client.player, session, transition)) {
+            throw new IllegalStateException("Native replacement differs from the fenced cubic actor");
+        }
+        replacementAdmitted = true;
+    }
     public static void apply(MinecraftClient client, CubeStreamPayload.ActorControl control) {
         RenderSystem.assertOnRenderThread();
         if (client.player == null || client.world == null || !client.world.getRegistryKey().equals(World.OVERWORLD)
             || !client.player.getUuid().equals(control.actor())) { throw new IllegalArgumentException("Cube control does not identify the current local Overworld player"); }
+        if (control.session() == session && control.transition() < minimumToken) { discardedControls++; return; }
         if (control.action() == CubeStreamPayload.ActorControl.Action.HOLD) {
+            if (stage == Stage.REPLACING) {
+                if (!replacementAdmitted || control.session() != session || control.transition() != transition || !control.actor().equals(actor)
+                    || !CubeActorHolds.matches(client.player, session, transition)) { throw new IllegalStateException("Replacement HOLD preceded native replacement admission"); }
+                targetX = control.x(); targetY = control.y(); targetZ = control.z(); stage = Stage.HELD; return;
+            }
             if (stage == Stage.HELD || stage == Stage.BOUND) { throw new IllegalStateException("An actor transition is already pending"); }
             if (session == control.session() && control.transition() <= transition) { throw new IllegalArgumentException("Stale actor transition"); }
             hold = CubeActorHolds.held(client.player) ? ClientCubeBootstrap.adopt(client, control)

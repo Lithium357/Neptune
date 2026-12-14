@@ -42,6 +42,16 @@ public final class CubeActorHolds {
         return previous;
     }
     public static boolean held(Entity actor) { return actor instanceof PlayerEntity && holds.containsKey(new Actor(actor.getEntityWorld(), actor.getUuid())); }
+    public static Hold replaceSameWorldActor(PlayerEntity previous, PlayerEntity replacement, long session, long token) {
+        if (previous.getEntityWorld() != replacement.getEntityWorld() || !previous.getUuid().equals(replacement.getUuid())
+            || !replacement.getEntityWorld().getRegistryKey().equals(World.OVERWORLD) || session < 1 || token < 1) {
+            throw new IllegalArgumentException("Replacement hold requires the same Overworld and actor identity");
+        }
+        if (!replacement.getEntityWorld().isClient() && !replacement.getEntityWorld().getServer().isOnThread()) { throw new IllegalStateException("Replacement hold belongs to the server owner"); }
+        var key = new Actor(replacement.getEntityWorld(), replacement.getUuid()); var current = holds.get(key);
+        if (current != null) { current.requireOwner(); }
+        var next = new Hold(session, token); holds.put(key, next); return next;
+    }
     public static Hold adopt(PlayerEntity actor, long previousSession, long previousToken, long session, long token) {
         if (session < 1 || token < 1) { throw new IllegalArgumentException("Invalid adopted actor hold"); }
         var current = holds.get(new Actor(actor.getEntityWorld(), actor.getUuid()));

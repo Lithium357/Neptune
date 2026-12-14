@@ -164,9 +164,17 @@ public final class CubeSavedBootstrap {
             player.setVelocity(active.admission.velocity()); player.fallDistance = active.admission.fallDistance();
         }
     }
+    static void replaced(ServerPlayerEntity oldPlayer, ServerPlayerEntity newPlayer, CubeWorldSession session) {
+        var server = newPlayer.getEntityWorld().getServer(); requireOwner(server);
+        var active = worlds.get(server);
+        if (active == null || active.player == null || !active.player.getUuid().equals(oldPlayer.getUuid())
+            || active.connection != ((CubeBootstrapConnectionAccess) newPlayer.networkHandler).neptune$bootstrapConnection()) { return; }
+        active.player = newPlayer; active.session = session; active.failed = false;
+        active.admission = null;
+    }
     private static void tick(MinecraftServer server) {
         var active = worlds.get(server);
-        if (active == null || active.player == null || active.session != null || active.failed) { return; }
+        if (active == null || active.player == null || active.session != null || active.failed || !active.player.getEntityWorld().getRegistryKey().equals(World.OVERWORLD)) { return; }
         if (System.nanoTime() >= active.deadline) {
             active.failed = true; active.player.networkHandler.disconnect(Text.literal("Neptune saved-player terrain admission timed out.")); return;
         }

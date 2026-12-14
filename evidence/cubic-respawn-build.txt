@@ -1,0 +1,38 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+
+> Task :compileClientJava FAILED
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\client\java\dev\neptune\client\mixin\CubeClientRespawnMixin.java:16: error: cannot find symbol
+        CubeClientActorControl.admitReplacement(MinecraftClient.getInstance());
+        ^
+  symbol:   variable CubeClientActorControl
+  location: class CubeClientRespawnMixin
+1 error
+
+
+FAILURE: Build failed with an exception.
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+* What went wrong:
+Execution failed for task ':compileClientJava'.
+> Compilation failed; see the compiler output below.
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\client\java\dev\neptune\client\mixin\CubeClientRespawnMixin.java:16: error: cannot find symbol
+          CubeClientActorControl.admitReplacement(MinecraftClient.getInstance());
+          ^
+    symbol:   variable CubeClientActorControl
+    location: class CubeClientRespawnMixin
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+3 actionable tasks: 2 executed, 1 up-to-date
+BUILD FAILED in 12s

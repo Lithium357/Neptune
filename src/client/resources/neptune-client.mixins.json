@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.neptune.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["CubeClientActorHoldMixin", "CubeClientWorldActorHoldMixin", "CubeClientBootstrapMixin"],
+  "client": ["CubeClientActorHoldMixin", "CubeClientWorldActorHoldMixin", "CubeClientBootstrapMixin", "CubeClientRespawnMixin"],
   "injectors": { "defaultRequire": 1 }
 }

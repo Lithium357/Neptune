@@ -39,6 +39,13 @@ public final class ClientCubeStreams {
         if (!ClientPlayNetworking.registerGlobalReceiver(CubeStreamPayload.ID, (payload, context) -> enqueue(payload))) {
             throw new IllegalStateException("Client cube stream receiver already registered");
         }
+        if (!ClientPlayNetworking.registerGlobalReceiver(dev.neptune.network.cubic.CubeRespawnPayload.ID, (payload, context) -> {
+            try { ClientCubeActorControl.fenceReplacement(context.client(), payload); }
+            catch (RuntimeException failure) {
+                NeptuneMod.LOGGER.error("Client rejected a cubic player replacement fence", failure);
+                context.responseSender().disconnect(net.minecraft.text.Text.literal("Neptune could not prepare the replacement player safely."));
+            }
+        })) { throw new IllegalStateException("Client replacement receiver already registered"); }
         ClientTickEvents.END_CLIENT_TICK.register(ClientCubeStreams::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { dev.neptune.world.cubic.CubeActorHolds.clearClientWorldsExcept(null); dev.neptune.world.cubic.CubeWorldAuthority.detachClientWorldsExcept(null); reset(); });
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> { dev.neptune.world.cubic.CubeActorHolds.clearClientWorldsExcept(world); dev.neptune.world.cubic.CubeWorldAuthority.detachClientWorldsExcept(world); reset(); });
