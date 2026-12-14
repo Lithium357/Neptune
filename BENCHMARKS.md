@@ -748,3 +748,34 @@ The final package audit is [cubic-respawn-checkpoint.json](evidence/cubic-respaw
 `build` passed in30s, followed by `build runClientGameTest -PcubeBootstrapSmoke` in1m42s; JUnit remains225 tests with zero failures/errors. Evidence: `evidence/cubic-spawn-preparation-build.txt` and `evidence/cubic-spawn-preparation-native.txt`. Minecraft1.21.11 actually instantiated the three new entity access/unload mixins. The component prepared exactly125 independent cube palettes plus49 native entity columns, and the test verified overlapping entity ownership, idempotent close and zero palette leases before runtime creation. The existing actual high/low player save/reopen, saved motion/fall state, pre-first-tick paired holds and final repository drain gate also passed. No source regeneration occurred on either reopen.
 
 This is component validation, not configuration-stage ticket elimination: all initialTicketBypasses/refreshTicketBypasses/preservedEntityWaits counters are zero, and native spawn still loads49 terrain columns. Review corrected final-HIDDEN entity cleanup and failure/late-load terminal cleanup. Dedicated hidden-entity eviction, fault injection, exact startup binding and session lease transfer remain unverified. No final FPS/TPS/RSS/VRAM claim or new public release is made.
+
+## December14 configuration-stage saved cube spawn (unreleased)
+
+Final command: `build runClientGameTest -PcubeBootstrapSmoke -PcubeRespawnSmoke -PcubeNetworkSmoke`; passed in2m59s with225 JUnit tests, zero failures/errors. Full output is [cubic-spawn-configuration-final.txt](evidence/cubic-spawn-configuration-final.txt). The earlier focused configuration run passed in1m48s; its evidence is cubic-spawn-configuration-network-pump.txt. Both launch actual pinned Minecraft1.21.11/JDK21. These elapsed durations include build/game/fixture work, not geographic initialization or final TPS/FPS benchmarks.
+
+| Saved reopen observation | Y +9048 | Y -10952 |
+| --- | ---: | ---: |
+| Pre-actor owner network pumps under controlled disk delay |20|20|
+| Requested and eventually prepared independent palettes |125/125|125/125|
+| Separately restored native entity columns |49|49|
+| Initial native terrain-ticket call bypasses |1|1|
+| Waiting-stage refresh call bypasses |1|1|
+| Preserved native entity readiness wait |1|1|
+| Actual native PLAYER_SPAWN load/refresh calls |0/0|0/0|
+| Initial disk cube loads / regenerated cubes |125/0|125/0|
+| Resident palette byte estimate at first live observation |655440|655440|
+| Peak resident plus reserved bytes at that observation |2740016|2740016|
+| Peak loader working reservation |67108864|67108864|
+| Post-join controlled local hold ticks before runtime start |20|20|
+| Server world/player held-tick counters at that point |21/21|22/22|
+| Configuration identity maps and preparation owners after handoff |0/0/0/0|0/0/0/0|
+
+A real saved native armor stand at ordinary Y52 is found by UUID in the native entity manager before player construction, then retains UUID/name/position after handoff. This proves preservation of a native saved entity through the49-column compatibility wait; it does not prove independent cubic entity persistence or extreme-Y nonplayer saving. Saved actor motion/fall state and age0 holds also remain exact. Hidden native entity reads retain HIDDEN tracking status, overlapping leases survive first close, and final hidden release is actually processed by native unload. Metadata cases cover missing/new-player positioning, Nether/End native-path preservation, absent rotation, wake-up SleepTimer, malformed/oversized/nonfinite/out-of-bounds coordinates and unsupported vehicle/sleep/pearl dependencies without NBT mutation. These classifier cases are not actual rejected-connection fault tests.
+
+The initial unselected diagnostic world retains native spawn loading. A selected task-local flag is tested after map cleanup: a stale task fails closed instead of taking the native path. Configuration pins remain after native connection-map consumption and close only after the existing actor support/client ACK/native teleport/release handshake. First live runtime palette interests can still be streaming beyond required body/step support;22/26 active role leases at the first observations are not claimed as complete125-cube runtime windows. The test later waits for125 visible memberships in each role and final server shutdown drains all physical requests/reservations/leases. Native runtime columns/packets remain and native entity allocation, Java process/native/driver memory and VRAM are excluded from these logical palette charges.
+
+Retained failures: cubic-spawn-integration-build.txt records two exact-API compilation corrections (handler has no getServer and manager.getWorld returns World). cubic-spawn-configuration-first.txt records a test-only overloaded addTicket injector mistake, corrected with its full descriptor. cubic-spawn-configuration-overloads.txt reached the real selected cube wait but its release observer used world ticks; the integrated server was paused and only network IO advanced, so the artificial20s disk gate expired and Minecraft controlled-disconnected. The game stopped and the harness subsequently timed out opening that failed world. The corrected fixture observes owner network pumps and keeps its separate post-admission20-tick paired hold gate. Production simulation/networking does not contain these gates and ordinary Fabric synchronization stays enabled. Real clock-expired configuration timeout, disk corruption/failure, intermediate disconnect and shutdown-race injection remain unverified.
+
+Bytecode evidence cubic-load-stage-bytecode.txt, cubic-player-stage-bytecode.txt and cubic-configuration-bytecode.txt was regenerated from the exact pinned1.21.11+build.6 named common JAR, SHA256 `cfceb20ecd64cb3628c51efee36de8ec7d44e7bf0ef1d4904d2e3d0bcc4b291e`. A first-match cache lookup initially selected the older1.21.10 JAR; that evidence lookup was corrected. Actual build/game compatibility is proven by the pinned1.21.11 launches above.
+
+Package audit [cubic-spawn-configuration-package.json](evidence/cubic-spawn-configuration-package.json): unpublished0.4.2 JAR4553636bytes, SHA256 `0705559aa1a22b47525b6dde1165dbdc23172022fe1497c469b5ec30510caa86`, five bundled dependency JARs and no own gametest classes/resources. Public0.4.1 still hashes to `7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a`. No user save/profile, release artifact or deleted JAR was changed. All broader full-engine/content/performance acceptance remains open.

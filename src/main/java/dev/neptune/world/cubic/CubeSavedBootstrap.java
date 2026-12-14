@@ -11,10 +11,14 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.PrepareSpawnTask;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.network.ServerConfigurationNetworkHandler;
 import net.minecraft.server.network.ServerPlayerConfigurationTask;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.Vec3d;
@@ -23,19 +27,23 @@ import net.minecraft.world.chunk.PalettesFactory;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-/** Explicit persisted-dataset bootstrap. This does not remove native configuration-stage column tickets. */
+/** Explicit persisted-dataset bootstrap; only exact acknowledged saved Overworld tasks use cube preparation. */
 public final class CubeSavedBootstrap {
     private static final ServerPlayerConfigurationTask.Key KEY = new ServerPlayerConfigurationTask.Key("neptune:cubic-bootstrap-v1");
     private static final AtomicLong identifiers = new AtomicLong();
     private static final ConcurrentHashMap<MinecraftServer, Active> worlds = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<ServerConfigurationNetworkHandler, Ticket> configuring = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<ClientConnection, Ticket> accepted = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<PrepareSpawnTask, Ticket> spawnTasks = new ConcurrentHashMap<>();
     private static final Object admissionGate = new Object();
     public record Admission(UUID actor, long token, CubeWorldSession.Target target, Vec3d velocity, double fallDistance, int age, CubeActorHolds.Hold hold) { }
+    public record ConfigurationMetrics(int configuringConnections, int acceptedConnections, int spawnTasks, int ownedPreparations) { }
     private static final class Active {
         final CubeBootstrapSelection selection;
         NativeCubeRepository repository;
@@ -43,6 +51,9 @@ public final class CubeSavedBootstrap {
         ServerPlayerEntity player;
         ClientConnection connection;
         CubeWorldSession session;
+        final LinkedHashSet<CubeSpawnPreparation> preparations = new LinkedHashSet<>();
+        CubeSpawnPreparation lastPreparation;
+        CubeSpawnPreparation admittedPreparation;
         boolean failed;
         long deadline;
         Active(CubeBootstrapSelection selection) { this.selection = selection; }
@@ -52,9 +63,15 @@ public final class CubeSavedBootstrap {
         final long token = identifiers.incrementAndGet(), deadline;
         final UUID actor;
         final ClientConnection connection;
+        final MinecraftServer server;
         volatile boolean acknowledged;
-        Ticket(Active active, ServerConfigurationNetworkHandler handler) {
+        volatile boolean canceled;
+        volatile PrepareSpawnTask task;
+        volatile Vec3d savedPosition;
+        volatile CubeSpawnPreparation preparation;
+        Ticket(Active active, ServerConfigurationNetworkHandler handler, MinecraftServer server) {
             this.active = active; actor = handler.getDebugProfile().id();
+            this.server = server;
             connection = ((CubeBootstrapConnectionAccess) handler).neptune$bootstrapConnection();
             deadline = Math.addExact(System.nanoTime(), active.selection.timeoutNanos());
         }
@@ -91,8 +108,9 @@ public final class CubeSavedBootstrap {
             }
             Ticket ticket;
             synchronized (admissionGate) {
+                if (worlds.get(server) != active) { handler.disconnect(Text.literal("Neptune cube world is stopping.")); return; }
                 if (configuring.size() >= 16 || configuring.containsKey(handler)) { handler.disconnect(Text.literal("Neptune cube bootstrap admission is full.")); return; }
-                ticket = new Ticket(active, handler); configuring.put(handler, ticket);
+                ticket = new Ticket(active, handler, server); configuring.put(handler, ticket);
             }
             handler.addTask(new ServerPlayerConfigurationTask() {
                 @Override public Key getKey() { return KEY; }
@@ -102,56 +120,162 @@ public final class CubeSavedBootstrap {
             });
         });
         ServerConfigurationNetworking.registerGlobalReceiver(CubeBootstrapPayload.Receipt.ID, (payload, context) -> {
-            var ticket = configuring.get(context.networkHandler());
-            if (ticket == null || ticket.token != payload.token() || System.nanoTime() >= ticket.deadline) {
-                context.networkHandler().disconnect(Text.literal("Neptune cube configuration receipt is stale or invalid.")); return;
+            synchronized (admissionGate) {
+                var ticket = configuring.get(context.networkHandler());
+                if (ticket == null || ticket.canceled || worlds.get(ticket.server) != ticket.active
+                    || ticket.token != payload.token() || System.nanoTime() >= ticket.deadline) {
+                    context.networkHandler().disconnect(Text.literal("Neptune cube configuration receipt is stale or invalid.")); return;
+                }
+                if (ticket.acknowledged) { return; }
+                ticket.acknowledged = true; accepted.put(ticket.connection, ticket);
             }
-            if (ticket.acknowledged) { return; }
-            ticket.acknowledged = true; accepted.put(ticket.connection, ticket);
             context.networkHandler().completeTask(KEY);
         });
         ServerConfigurationConnectionEvents.DISCONNECT.register((handler, server) -> removeTicket(handler));
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            var connection = ((CubeBootstrapConnectionAccess) handler).neptune$bootstrapConnection();
+            Ticket unfinished;
+            synchronized (admissionGate) {
+                unfinished = accepted.remove(connection);
+                if (unfinished != null) {
+                    unfinished.canceled = true;
+                    configuring.entrySet().removeIf(entry -> entry.getValue() == unfinished);
+                    if (unfinished.task != null) { spawnTasks.remove(unfinished.task, unfinished); }
+                }
+            }
+            if (unfinished != null) { releasePreparation(unfinished.active, unfinished.preparation); }
             var active = worlds.get(server);
             if (active != null && active.player != null && active.player.getUuid().equals(handler.player.getUuid())
-                && active.connection == ((CubeBootstrapConnectionAccess) handler).neptune$bootstrapConnection()) {
+                && active.connection == connection) {
+                releasePreparation(active, active.admittedPreparation);
                 active.player = null; active.connection = null; active.admission = null; active.session = null; active.failed = false;
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(CubeSavedBootstrap::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            var active = worlds.remove(server);
-            configuring.entrySet().removeIf(entry -> {
-                if (entry.getValue().active != active) { return false; }
-                accepted.remove(entry.getValue().connection, entry.getValue()); return true;
-            });
+            Active active;
+            synchronized (admissionGate) {
+                active = worlds.remove(server);
+                configuring.entrySet().removeIf(entry -> {
+                    if (entry.getValue().server != server) { return false; }
+                    entry.getValue().canceled = true; return true;
+                });
+                accepted.entrySet().removeIf(entry -> {
+                    if (entry.getValue().server != server) { return false; }
+                    entry.getValue().canceled = true; return true;
+                });
+                spawnTasks.entrySet().removeIf(entry -> entry.getValue().server == server);
+            }
             if (active != null && active.repository != null) {
+                for (var preparation : List.copyOf(active.preparations)) { releasePreparation(active, preparation); }
                 try { active.repository.close(); } catch (IOException failure) { throw new IllegalStateException("Selected cube repository did not close safely", failure); }
             }
         });
     }
     private static void removeTicket(ServerConfigurationNetworkHandler handler) {
-        var ticket = configuring.remove(handler);
-        if (ticket != null) { accepted.remove(ticket.connection, ticket); }
+        Ticket ticket;
+        synchronized (admissionGate) {
+            ticket = configuring.remove(handler);
+            if (ticket != null) {
+                ticket.canceled = true;
+                accepted.remove(ticket.connection, ticket);
+                if (ticket.task != null) { spawnTasks.remove(ticket.task, ticket); }
+            }
+        }
+        if (ticket != null) {
+            ticket.server.execute(() -> {
+                releasePreparation(ticket.active, ticket.preparation);
+                var active = ticket.active;
+                if (active.connection == ticket.connection) {
+                    CubeActorHolds.clearServerActor(ticket.server, ticket.actor);
+                    active.player = null; active.connection = null; active.admission = null; active.session = null; active.failed = false;
+                }
+            });
+        }
     }
-    public static void tickConfiguration(ServerConfigurationNetworkHandler handler) {
+    public static boolean tickConfiguration(ServerConfigurationNetworkHandler handler) {
         var ticket = configuring.get(handler);
         if (ticket != null && System.nanoTime() >= ticket.deadline) {
             removeTicket(handler); handler.disconnect(Text.literal("Neptune cube configuration timed out."));
+            return true;
         }
+        return false;
+    }
+    /** Called on configuration networking threads; bind identity only, without world access. */
+    public static void bindSpawnTask(PrepareSpawnTask task, MinecraftServer server, PlayerConfigEntry player, ClientConnection connection) {
+        synchronized (admissionGate) {
+            var ticket = accepted.get(connection);
+            if (ticket == null) {
+                if (worlds.containsKey(server)) { throw new IllegalStateException("Selected cube world has no acknowledged spawn identity"); }
+                return;
+            }
+            if (ticket.canceled || !ticket.acknowledged || ticket.server != server || !ticket.actor.equals(player.id())
+                || worlds.get(server) != ticket.active || ticket.task != null) {
+                throw new IllegalStateException("Configuration spawn task differs from its acknowledged cube identity");
+            }
+            ticket.task = task; spawnTasks.put(task, ticket);
+        }
+    }
+    /** Only parses immutable saved metadata; native player parsing/restoration still runs unchanged. */
+    public static void inspectSavedData(PrepareSpawnTask task, Optional<NbtCompound> data) {
+        var ticket = spawnTasks.get(task);
+        if (ticket == null || data.isEmpty()) { return; }
+        var position = CubeSavedSpawnMetadata.position(data.orElseThrow(), ticket.active.selection.definition());
+        if (position.isEmpty()) { return; }
+        synchronized (admissionGate) {
+            if (ticket.canceled || spawnTasks.get(task) != ticket || worlds.get(ticket.server) != ticket.active) {
+                throw new IllegalStateException("Saved cubic spawn was canceled during metadata inspection");
+            }
+            ((CubeSavedSpawnTask) task).neptune$selectIndependentSpawn();
+            ticket.savedPosition = position.orElseThrow();
+        }
+    }
+    public static boolean selectedSpawn(PrepareSpawnTask task, ServerWorld world, Vec3d position) {
+        requireOwner(world.getServer());
+        var ticket = spawnTasks.get(task);
+        if (ticket == null) {
+            if (((CubeSavedSpawnTask) task).neptune$independentSpawn()) { throw new IllegalStateException("Independent spawn was canceled before native stage completion"); }
+            return false;
+        }
+        if (ticket.savedPosition == null) { return false; }
+        if (ticket.canceled || !ticket.acknowledged || worlds.get(world.getServer()) != ticket.active
+            || !world.getRegistryKey().equals(World.OVERWORLD) || !ticket.savedPosition.equals(position)
+            || accepted.get(ticket.connection) != ticket) {
+            throw new IllegalStateException("Saved cube spawn identity changed before preparation");
+        }
+        return true;
+    }
+    public static CubeSpawnPreparation prepareSpawn(PrepareSpawnTask task, ServerWorld world, Vec3d position) {
+        if (!selectedSpawn(task, world, position)) { throw new IllegalStateException("Spawn task has no saved cube preparation selection"); }
+        var ticket = spawnTasks.get(task);
+        if (ticket.preparation == null) {
+            var preparation = new CubeSpawnPreparation(world, ticket.active.repository, ticket.active.selection, position, ticket.deadline);
+            ticket.preparation = preparation; ticket.active.preparations.add(preparation); ticket.active.lastPreparation = preparation;
+        }
+        return ticket.preparation;
+    }
+    private static void releasePreparation(Active active, CubeSpawnPreparation preparation) {
+        if (preparation == null) { return; }
+        preparation.close(); active.preparations.remove(preparation);
+        if (active.admittedPreparation == preparation) { active.admittedPreparation = null; }
     }
     public static void admit(ClientConnection connection, ServerPlayerEntity player) {
         var server = player.getEntityWorld().getServer();
         if (!server.isOnThread()) { throw new IllegalStateException("Saved actor admission belongs to the server owner"); }
         var active = worlds.get(server);
         if (active == null) { return; }
-        var ticket = accepted.remove(connection);
-        if (ticket == null || ticket.active != active || !ticket.actor.equals(player.getUuid())) { throw new IllegalStateException("Saved cubic actor has no acknowledged configuration admission"); }
-        configuring.entrySet().removeIf(entry -> entry.getValue() == ticket);
+        var ticket = accepted.get(connection);
+        if (ticket == null || ticket.canceled || ticket.active != active || !ticket.actor.equals(player.getUuid())) { throw new IllegalStateException("Saved cubic actor has no acknowledged configuration admission"); }
         if (!player.getEntityWorld().getRegistryKey().equals(World.OVERWORLD)) { return; }
         if (active.player != null || player.isSleeping() || player.hasVehicle()
             || !active.selection.definition().containsBlock(player.getBlockX(), player.getBlockY(), player.getBlockZ())) {
             throw new IllegalStateException("Selected cubic bootstrap currently requires one awake unmounted in-bounds actor");
+        }
+        if (ticket.savedPosition != null) {
+            if (ticket.preparation == null || !ticket.savedPosition.equals(player.getEntityPos())) {
+                throw new IllegalStateException("Saved cubic actor differs from prepared startup support");
+            }
+            ticket.preparation.requireReady(); active.admittedPreparation = ticket.preparation;
         }
         var hold = CubeActorHolds.begin(player, ticket.token, ticket.token);
         active.player = player; active.connection = connection; active.deadline = Math.addExact(System.nanoTime(), active.selection.timeoutNanos());
@@ -162,6 +286,17 @@ public final class CubeSavedBootstrap {
         var active = worlds.get(player.getEntityWorld().getServer());
         if (active != null && active.player == player && active.admission != null) {
             player.setVelocity(active.admission.velocity()); player.fallDistance = active.admission.fallDistance();
+        }
+        var connection = ((CubeBootstrapConnectionAccess) player.networkHandler).neptune$bootstrapConnection();
+        synchronized (admissionGate) {
+            var ticket = accepted.get(connection);
+            if (ticket == null) { return; }
+            if (ticket.canceled || ticket.active != active || !ticket.actor.equals(player.getUuid())) {
+                throw new IllegalStateException("Saved cube admission was canceled before native connection completed");
+            }
+            accepted.remove(connection, ticket);
+            configuring.entrySet().removeIf(entry -> entry.getValue() == ticket);
+            if (ticket.task != null) { spawnTasks.remove(ticket.task, ticket); }
         }
     }
     static void replaced(ServerPlayerEntity oldPlayer, ServerPlayerEntity newPlayer, CubeWorldSession session) {
@@ -183,7 +318,9 @@ public final class CubeSavedBootstrap {
             var s = active.selection;
             active.session = new CubeWorldSession(server, active.player, active.repository, PalettesFactory.fromRegistryManager(server.getRegistryManager()),
                 s.visual(), s.physics(), s.roles(), s.timeoutNanos());
-            active.session.prepareBootstrap(active.admission.target(), active.admission.token(), active.admission.velocity());
+            var preparation = active.admittedPreparation;
+            active.session.prepareBootstrap(active.admission.target(), active.admission.token(), active.admission.velocity())
+                .whenComplete((position, failure) -> releasePreparation(active, preparation));
         } catch (RuntimeException failure) {
             active.failed = true;
             NeptuneMod.LOGGER.error("Saved cubic actor preparation failed", failure);
@@ -193,5 +330,18 @@ public final class CubeSavedBootstrap {
     public static Optional<Admission> admission(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.admission); }
     public static Optional<CubeWorldSession> session(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.session); }
     public static Optional<NativeCubeRepository> repository(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.repository); }
+    public static Optional<CubeSpawnPreparation.Metrics> spawnPreparation(MinecraftServer server) {
+        requireOwner(server); var active = worlds.get(server);
+        return active == null || active.lastPreparation == null ? Optional.empty() : Optional.of(active.lastPreparation.metrics());
+    }
+    public static ConfigurationMetrics configurationMetrics(MinecraftServer server) {
+        requireOwner(server);
+        synchronized (admissionGate) {
+            var active = worlds.get(server);
+            return new ConfigurationMetrics((int) configuring.values().stream().filter(ticket -> ticket.server == server).count(),
+                (int) accepted.values().stream().filter(ticket -> ticket.server == server).count(),
+                (int) spawnTasks.values().stream().filter(ticket -> ticket.server == server).count(), active == null ? 0 : active.preparations.size());
+        }
+    }
     private static void requireOwner(MinecraftServer server) { if (!server.isOnThread()) { throw new IllegalStateException("Saved cube lifecycle belongs to its server owner"); } }
 }

@@ -1,0 +1,139 @@
+Compiled from "PrepareSpawnTask.java"
+final class net.minecraft.server.network.PrepareSpawnTask$LoadPlayerChunks implements net.minecraft.server.network.PrepareSpawnTask$Stage {
+  private final net.minecraft.server.world.ServerWorld world;
+
+  private final java.util.concurrent.CompletableFuture<net.minecraft.util.math.Vec3d> spawnPos;
+
+  private final net.minecraft.util.math.Vec2f rotation;
+
+  private java.util.concurrent.CompletableFuture<?> chunkLoadingFuture;
+
+  private final net.minecraft.world.chunk.ChunkLoadingCounter chunkCounter;
+
+  final net.minecraft.server.network.PrepareSpawnTask field_61135;
+
+  net.minecraft.server.network.PrepareSpawnTask$LoadPlayerChunks(net.minecraft.server.world.ServerWorld, java.util.concurrent.CompletableFuture<net.minecraft.util.math.Vec3d>, net.minecraft.util.math.Vec2f);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #43                 // Field field_61135:Lnet/minecraft/server/network/PrepareSpawnTask;
+       5: aload_0
+       6: invokespecial #46                 // Method java/lang/Object."<init>":()V
+       9: aload_0
+      10: new           #48                 // class net/minecraft/world/chunk/ChunkLoadingCounter
+      13: dup
+      14: invokespecial #49                 // Method net/minecraft/world/chunk/ChunkLoadingCounter."<init>":()V
+      17: putfield      #51                 // Field chunkCounter:Lnet/minecraft/world/chunk/ChunkLoadingCounter;
+      20: aload_0
+      21: aload_2
+      22: putfield      #53                 // Field world:Lnet/minecraft/server/world/ServerWorld;
+      25: aload_0
+      26: aload_3
+      27: putfield      #55                 // Field spawnPos:Ljava/util/concurrent/CompletableFuture;
+      30: aload_0
+      31: aload         4
+      33: putfield      #57                 // Field rotation:Lnet/minecraft/util/math/Vec2f;
+      36: return
+
+  public void cancel();
+    Code:
+       0: aload_0
+       1: getfield      #55                 // Field spawnPos:Ljava/util/concurrent/CompletableFuture;
+       4: iconst_0
+       5: invokevirtual #65                 // Method java/util/concurrent/CompletableFuture.cancel:(Z)Z
+       8: pop
+       9: return
+
+  public net.minecraft.server.network.PrepareSpawnTask$PlayerSpawn tryFinish();
+    Code:
+       0: aload_0
+       1: getfield      #55                 // Field spawnPos:Ljava/util/concurrent/CompletableFuture;
+       4: invokevirtual #71                 // Method java/util/concurrent/CompletableFuture.isDone:()Z
+       7: ifne          12
+      10: aconst_null
+      11: areturn
+      12: aload_0
+      13: getfield      #55                 // Field spawnPos:Ljava/util/concurrent/CompletableFuture;
+      16: invokevirtual #75                 // Method java/util/concurrent/CompletableFuture.join:()Ljava/lang/Object;
+      19: checkcast     #77                 // class net/minecraft/util/math/Vec3d
+      22: astore_1
+      23: aload_0
+      24: getfield      #79                 // Field chunkLoadingFuture:Ljava/util/concurrent/CompletableFuture;
+      27: ifnonnull     102
+      30: new           #81                 // class net/minecraft/util/math/ChunkPos
+      33: dup
+      34: aload_1
+      35: invokestatic  #87                 // Method net/minecraft/util/math/BlockPos.ofFloored:(Lnet/minecraft/util/math/Position;)Lnet/minecraft/util/math/BlockPos;
+      38: invokespecial #90                 // Method net/minecraft/util/math/ChunkPos."<init>":(Lnet/minecraft/util/math/BlockPos;)V
+      41: astore_2
+      42: aload_0
+      43: getfield      #51                 // Field chunkCounter:Lnet/minecraft/world/chunk/ChunkLoadingCounter;
+      46: aload_0
+      47: getfield      #53                 // Field world:Lnet/minecraft/server/world/ServerWorld;
+      50: aload_0
+      51: aload_2
+      52: invokedynamic #107,  0            // InvokeDynamic #0:run:(Lnet/minecraft/server/network/PrepareSpawnTask$LoadPlayerChunks;Lnet/minecraft/util/math/ChunkPos;)Ljava/lang/Runnable;
+      57: invokevirtual #111                // Method net/minecraft/world/chunk/ChunkLoadingCounter.load:(Lnet/minecraft/server/world/ServerWorld;Ljava/lang/Runnable;)V
+      60: aload_0
+      61: getfield      #43                 // Field field_61135:Lnet/minecraft/server/network/PrepareSpawnTask;
+      64: getfield      #115                // Field net/minecraft/server/network/PrepareSpawnTask.chunkLoadProgress:Lnet/minecraft/world/chunk/ChunkLoadProgress;
+      67: getstatic     #119                // Field net/minecraft/world/chunk/ChunkLoadProgress$Stage.LOAD_PLAYER_CHUNKS:Lnet/minecraft/world/chunk/ChunkLoadProgress$Stage;
+      70: aload_0
+      71: getfield      #51                 // Field chunkCounter:Lnet/minecraft/world/chunk/ChunkLoadingCounter;
+      74: invokevirtual #123                // Method net/minecraft/world/chunk/ChunkLoadingCounter.getTotalChunks:()I
+      77: invokeinterface #127,  3          // InterfaceMethod net/minecraft/world/chunk/ChunkLoadProgress.init:(Lnet/minecraft/world/chunk/ChunkLoadProgress$Stage;I)V
+      82: aload_0
+      83: getfield      #43                 // Field field_61135:Lnet/minecraft/server/network/PrepareSpawnTask;
+      86: getfield      #115                // Field net/minecraft/server/network/PrepareSpawnTask.chunkLoadProgress:Lnet/minecraft/world/chunk/ChunkLoadProgress;
+      89: aload_0
+      90: getfield      #53                 // Field world:Lnet/minecraft/server/world/ServerWorld;
+      93: invokevirtual #133                // Method net/minecraft/server/world/ServerWorld.getRegistryKey:()Lnet/minecraft/registry/RegistryKey;
+      96: aload_2
+      97: invokeinterface #137,  3          // InterfaceMethod net/minecraft/world/chunk/ChunkLoadProgress.initSpawnPos:(Lnet/minecraft/registry/RegistryKey;Lnet/minecraft/util/math/ChunkPos;)V
+     102: aload_0
+     103: getfield      #43                 // Field field_61135:Lnet/minecraft/server/network/PrepareSpawnTask;
+     106: getfield      #115                // Field net/minecraft/server/network/PrepareSpawnTask.chunkLoadProgress:Lnet/minecraft/world/chunk/ChunkLoadProgress;
+     109: getstatic     #119                // Field net/minecraft/world/chunk/ChunkLoadProgress$Stage.LOAD_PLAYER_CHUNKS:Lnet/minecraft/world/chunk/ChunkLoadProgress$Stage;
+     112: aload_0
+     113: getfield      #51                 // Field chunkCounter:Lnet/minecraft/world/chunk/ChunkLoadingCounter;
+     116: invokevirtual #140                // Method net/minecraft/world/chunk/ChunkLoadingCounter.getFullChunks:()I
+     119: aload_0
+     120: getfield      #51                 // Field chunkCounter:Lnet/minecraft/world/chunk/ChunkLoadingCounter;
+     123: invokevirtual #123                // Method net/minecraft/world/chunk/ChunkLoadingCounter.getTotalChunks:()I
+     126: invokeinterface #144,  4          // InterfaceMethod net/minecraft/world/chunk/ChunkLoadProgress.progress:(Lnet/minecraft/world/chunk/ChunkLoadProgress$Stage;II)V
+     131: aload_0
+     132: getfield      #79                 // Field chunkLoadingFuture:Ljava/util/concurrent/CompletableFuture;
+     135: invokevirtual #71                 // Method java/util/concurrent/CompletableFuture.isDone:()Z
+     138: ifne          143
+     141: aconst_null
+     142: areturn
+     143: aload_0
+     144: getfield      #43                 // Field field_61135:Lnet/minecraft/server/network/PrepareSpawnTask;
+     147: getfield      #115                // Field net/minecraft/server/network/PrepareSpawnTask.chunkLoadProgress:Lnet/minecraft/world/chunk/ChunkLoadProgress;
+     150: getstatic     #119                // Field net/minecraft/world/chunk/ChunkLoadProgress$Stage.LOAD_PLAYER_CHUNKS:Lnet/minecraft/world/chunk/ChunkLoadProgress$Stage;
+     153: invokeinterface #148,  2          // InterfaceMethod net/minecraft/world/chunk/ChunkLoadProgress.finish:(Lnet/minecraft/world/chunk/ChunkLoadProgress$Stage;)V
+     158: new           #17                 // class net/minecraft/server/network/PrepareSpawnTask$PlayerSpawn
+     161: dup
+     162: aload_0
+     163: getfield      #43                 // Field field_61135:Lnet/minecraft/server/network/PrepareSpawnTask;
+     166: aload_0
+     167: getfield      #53                 // Field world:Lnet/minecraft/server/world/ServerWorld;
+     170: aload_1
+     171: aload_0
+     172: getfield      #57                 // Field rotation:Lnet/minecraft/util/math/Vec2f;
+     175: invokespecial #151                // Method net/minecraft/server/network/PrepareSpawnTask$PlayerSpawn."<init>":(Lnet/minecraft/server/network/PrepareSpawnTask;Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/Vec2f;)V
+     178: areturn
+
+  private void method_72300(net.minecraft.util.math.ChunkPos);
+    Code:
+       0: aload_0
+       1: aload_0
+       2: getfield      #53                 // Field world:Lnet/minecraft/server/world/ServerWorld;
+       5: invokevirtual #159                // Method net/minecraft/server/world/ServerWorld.getChunkManager:()Lnet/minecraft/server/world/ServerChunkManager;
+       8: getstatic     #165                // Field net/minecraft/server/world/ChunkTicketType.PLAYER_SPAWN:Lnet/minecraft/server/world/ChunkTicketType;
+      11: aload_1
+      12: iconst_3
+      13: invokevirtual #171                // Method net/minecraft/server/world/ServerChunkManager.addChunkLoadingTicket:(Lnet/minecraft/server/world/ChunkTicketType;Lnet/minecraft/util/math/ChunkPos;I)Ljava/util/concurrent/CompletableFuture;
+      16: putfield      #79                 // Field chunkLoadingFuture:Ljava/util/concurrent/CompletableFuture;
+      19: return
+}

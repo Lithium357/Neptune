@@ -10,6 +10,7 @@ import dev.neptune.cubic.CubeRoleBudgets;
 import dev.neptune.cubic.CubeWorldDefinition;
 import dev.neptune.network.cubic.ServerCubeStreams;
 import dev.neptune.test.CubeBootstrapReadGate;
+import dev.neptune.test.CubeSpawnTicketProbe;
 import dev.neptune.world.cubic.CubeActorHolds;
 import dev.neptune.world.cubic.CubeSavedBootstrap;
 import dev.neptune.world.cubic.CubeWorldAuthority;
@@ -52,10 +53,13 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
     @Override public void runTest(ClientGameTestContext context) {
         if (!Boolean.getBoolean("neptune.test.cubeBootstrapSmoke")) { return; }
         verifyConfigurationCodec();
+        verifySavedMetadata();
         context.runOnClient(client -> { client.options.getViewDistance().setValue(2); client.options.getSimulationDistance().setValue(5); });
         var root = new AtomicReference<Path>(); var store = new AtomicReference<NativeCubeRepository>();
         var scene = new AtomicReference<CubeWorldSession>(); var result = new AtomicReference<CompletableFuture<CubeWorldSession.Target>>();
         var preparation = new AtomicReference<dev.neptune.world.cubic.CubeSpawnPreparation>();
+        var hiddenEntities = new AtomicReference<dev.neptune.world.cubic.CubeEntityStoragePins.Lease>();
+        var savedEntity = new AtomicReference<java.util.UUID>();
         TestWorldSave save;
         var settings = selection();
         try (var game = context.worldBuilder().adjustSettings(creator -> {
@@ -65,8 +69,13 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
         }).create()) {
             save = game.getWorldSave();
             waitReady(context, game);
+            require(CubeSpawnTicketProbe.initialCount() > 0, "Unselected new world retains native spawn terrain tickets");
             game.getServer().runOnServer(server -> {
                 root.set(server.getSavePath(WorldSavePath.ROOT));
+                var entity = new net.minecraft.entity.decoration.ArmorStandEntity(server.getOverworld(), 8.5, 52, 8.5);
+                entity.setNoGravity(true); entity.setCustomName(net.minecraft.text.Text.literal("Neptune saved entity restoration probe"));
+                require(server.getOverworld().spawnEntity(entity), "Native entity restoration probe spawns before original save");
+                savedEntity.set(entity.getUuid());
                 try {
                     var palettes = PalettesFactory.fromRegistryManager(server.getRegistryManager());
                     var biome = server.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getOrThrow(BiomeKeys.PLAINS);
@@ -75,8 +84,9 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
                     store.set(repository);
                     preparation.set(new dev.neptune.world.cubic.CubeSpawnPreparation(server.getOverworld(), repository, settings,
                         new Vec3d(8.5, LOW, 8.5), Math.addExact(System.nanoTime(), settings.timeoutNanos())));
+                    hiddenEntities.set(dev.neptune.world.cubic.CubeEntityStoragePins.acquire(server.getOverworld(), new net.minecraft.util.math.ChunkPos(10000, 10000), 0));
                     net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(stopping -> {
-                        if (stopping == server) { preparation.get().close(); }
+                        if (stopping == server) { preparation.get().close(); hiddenEntities.get().close(); }
                     });
                 } catch (IOException failure) { throw new AssertionError(failure); }
             });
@@ -84,8 +94,9 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
             for (int tick = 0; tick < 1200 && !prepared.get(); tick++) {
                 game.getServer().runOnServer(server -> {
                     preparation.get().poll();
+                    hiddenEntities.get().poll();
                     var future = preparation.get().readiness();
-                    if (future.isDone()) { future.join(); prepared.set(true); }
+                    if (future.isDone()) { future.join(); prepared.set(hiddenEntities.get().ready()); }
                 });
                 if (!prepared.get()) { context.waitTicks(1); }
             }
@@ -105,7 +116,20 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
                 overlap.close(); overlap.close();
                 require(!dev.neptune.world.cubic.CubeEntityStoragePins.pinned(manager, center.toLong())
                     && store.get().residencyMetrics().activeLeases() == 0, "Final release drains all helper pins and palette leases");
-                NeptuneMod.LOGGER.info("CUBE SPAWN PREPARATION COMPONENT PASS: {}, overlap refcount and idempotent close; native configuration integration remains pending", metrics);
+                var hiddenPosition = new net.minecraft.util.math.ChunkPos(10000, 10000);
+                var entityAccess = (dev.neptune.mixin.CubeEntityManagerAccess) manager;
+                require(entityAccess.neptune$trackingStatuses().get(hiddenPosition.toLong()) == net.minecraft.world.entity.EntityTrackingStatus.HIDDEN,
+                    "Fresh native entity IO remains HIDDEN without admitting terrain or changing tracking status");
+                var hiddenOverlap = dev.neptune.world.cubic.CubeEntityStoragePins.acquire(world, hiddenPosition, 0);
+                hiddenEntities.get().close();
+                require(hiddenOverlap.ready() && dev.neptune.world.cubic.CubeEntityStoragePins.pinned(manager, hiddenPosition.toLong()),
+                    "Overlapping hidden ownership survives first release");
+                hiddenOverlap.close();
+                require(entityAccess.neptune$pendingUnloads().contains(hiddenPosition.toLong()), "Final hidden release rejoins native unload processing");
+                manager.tick();
+                require(!manager.isLoaded(hiddenPosition.toLong()) && !dev.neptune.world.cubic.CubeEntityStoragePins.pinned(manager, hiddenPosition.toLong()),
+                    "Native hidden entity data unloads after the final lease closes");
+                NeptuneMod.LOGGER.info("CUBE SPAWN PREPARATION COMPONENT PASS: {}, overlap refcount, hidden native unload and idempotent close; configuration hooks are checked separately during reopen", metrics);
                 var session = new CubeWorldSession(server, server.getPlayerManager().getPlayerList().getFirst(), store.get(),
                     PalettesFactory.fromRegistryManager(server.getRegistryManager()), settings.visual(), settings.physics(), settings.roles(), settings.timeoutNanos());
                 scene.set(session); result.set(session.teleport(target(LOW)));
@@ -123,19 +147,43 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
         try { settings.writeNew(root.get()); } catch (IOException failure) { throw new AssertionError(failure); }
 
         var expected = new AtomicInteger(HIGH); var passed = new AtomicBoolean();
+        var configurationPassed = new AtomicBoolean(); var configurationTicks = new AtomicInteger();
         var clientHeldTicks = new AtomicInteger(); var clientAge = new AtomicInteger(-1);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (!CubeBootstrapReadGate.entered() || client.player == null || !CubeActorHolds.held(client.player)) { return; }
+            if (!CubeBootstrapReadGate.runtimeHeld() || client.player == null || !CubeActorHolds.held(client.player)) { return; }
             clientAge.compareAndSet(-1, client.player.age);
             require(clientAge.get() == 0 && client.player.age == clientAge.get(), "Configured local player never executes its first actor tick before readiness");
             require(!client.player.noClip && !client.player.getAbilities().invulnerable, "No bootstrap survival-ability substitution");
             clientHeldTicks.incrementAndGet();
         });
+        CubeBootstrapReadGate.configurationObserver(server -> {
+            if (CubeBootstrapReadGate.entered()) {
+                var metrics = CubeSavedBootstrap.spawnPreparation(server).orElseThrow();
+                require(CubeSavedBootstrap.configurationMetrics(server).equals(new CubeSavedBootstrap.ConfigurationMetrics(1, 1, 1, 1)),
+                    "Only the exact configuration connection/task owns pre-actor support");
+                require(server.getPlayerManager().getPlayerList().isEmpty() && CubeSavedBootstrap.admission(server).isEmpty(),
+                    "Configuration disk wait precedes native actor construction/admission");
+                require(metrics.requestedCubes() == 125 && metrics.preparedCubes() < 125 && !metrics.ready() && !metrics.closed()
+                    && metrics.initialTicketBypasses() == 1 && CubeSpawnTicketProbe.initialCount() == 0 && CubeSpawnTicketProbe.refreshCount() == 0,
+                    "Selected configuration waits on independent cubes without native spawn terrain tickets");
+                if (configurationTicks.incrementAndGet() >= 20 && metrics.loadedEntityColumns() == 49) {
+                    require(((dev.neptune.mixin.CubeWorldEntityManagerAccess) server.getOverworld()).neptune$entityManager().has(savedEntity.get()),
+                        "Actual saved native entity is restored before player construction without terrain spawn tickets");
+                    configurationPassed.set(true);
+                    NeptuneMod.LOGGER.info("CUBE PRE-ACTOR CONFIGURATION PASS: Y={}, ownerNetworkPumps={}, preparation={}, actualNativeSpawnTickets={}/{}",
+                        expected.get(), configurationTicks.get(), metrics, CubeSpawnTicketProbe.initialCount(), CubeSpawnTicketProbe.refreshCount());
+                    CubeBootstrapReadGate.release();
+                }
+            }
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (!CubeBootstrapReadGate.entered()) { return; }
+            if (!CubeBootstrapReadGate.runtimeHeld()) { return; }
             var admission = CubeSavedBootstrap.admission(server).orElse(null);
             if (admission == null) { return; }
             var player = server.getPlayerManager().getPlayer(admission.actor());
+            require(CubeSavedBootstrap.configurationMetrics(server).equals(new CubeSavedBootstrap.ConfigurationMetrics(0, 0, 0, 1))
+                && !CubeSavedBootstrap.spawnPreparation(server).orElseThrow().closed(),
+                "Native connection consumes identity maps while configuration support stays pinned through runtime handoff");
             require(player != null && CubeActorHolds.held(player) && player.age == admission.age(), "Pre-world server admission prevents every actor tick");
             require(Math.abs(admission.target().y() - expected.get()) < 0.000001 && player.getY() == admission.target().y(), "Actual saved extreme position survives native join");
             require(admission.velocity().squaredDistanceTo(SAVED_MOTION) < 1e-15 && player.getVelocity().squaredDistanceTo(SAVED_MOTION) < 1e-15
@@ -145,11 +193,12 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
                 passed.set(true);
                 NeptuneMod.LOGGER.info("CUBE SAVED PRE-FIRST-TICK HOLD PASS: Y={}, originalAge={}, actorAge={}, clientAge={}, clientHeldTicks={}, serverHold={}",
                     expected.get(), admission.age(), player.age, clientAge.get(), clientHeldTicks.get(), metrics);
-                CubeBootstrapReadGate.release();
+                CubeBootstrapReadGate.releaseRuntime();
             }
         });
         for (int elevation : new int[] {HIGH, LOW}) {
-            expected.set(elevation); passed.set(false); clientHeldTicks.set(0); clientAge.set(-1);
+            expected.set(elevation); passed.set(false); configurationPassed.set(false); configurationTicks.set(0); clientHeldTicks.set(0); clientAge.set(-1);
+            CubeSpawnTicketProbe.reset();
             CubeBootstrapReadGate.arm(CubeBootstrapSelection.directory(root.get()), CubePosition.fromBlock(0, elevation, 0));
             var reopenedStore = new AtomicReference<NativeCubeRepository>();
             try (var reopened = save.open()) {
@@ -158,14 +207,31 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
                     reopened.getServer().runOnServer(server -> live.set(CubeSavedBootstrap.session(server).map(session -> session.phase() == CubeActorTransition.Phase.LIVE).orElse(false)));
                     if (!live.get()) { context.waitTicks(1); }
                 }
-                require(live.get() && passed.get(), "Saved extreme actor completes every configuration/physics/native teleport/release fence");
+                require(live.get() && passed.get() && configurationPassed.get(), "Saved extreme actor completes every pre-actor configuration/physics/native teleport/release fence");
                 context.waitFor(client -> client.player.isOnGround() && Math.abs(client.player.getY() - elevation) < 0.01, 1200);
                 context.runOnClient(client -> require(CubeWorldAuthority.of(client.world) != null && !CubeActorHolds.held(client.player)
                     && client.player.isAlive(), "Reopened client resumes actual survival on received cube support"));
                 reopened.getServer().runOnServer(server -> {
                     var repository = CubeSavedBootstrap.repository(server).orElseThrow(); reopenedStore.set(repository);
                     var player = server.getPlayerManager().getPlayerList().getFirst();
+                    var restoredEntity = server.getOverworld().getEntity(savedEntity.get());
+                    require(restoredEntity instanceof net.minecraft.entity.decoration.ArmorStandEntity && restoredEntity.getY() == 52
+                        && restoredEntity.hasCustomName() && restoredEntity.getCustomName().getString().equals("Neptune saved entity restoration probe"),
+                        "Native tracked entity retains UUID/name/position after configuration ownership transfer");
                     require(repository.diskLoads() >= 1 && repository.generatedCubes() == 0 && player.isAlive(), "Bootstrap uses actual saved palette records without fixture regeneration");
+                    var preparationMetrics = CubeSavedBootstrap.spawnPreparation(server).orElseThrow();
+                    require(CubeSavedBootstrap.configurationMetrics(server).equals(new CubeSavedBootstrap.ConfigurationMetrics(0, 0, 0, 0)),
+                        "Finished admission retains no connection/task mappings or configuration leases");
+                    boolean staleTaskRejected = false;
+                    try { CubeSavedBootstrap.selectedSpawn(CubeBootstrapReadGate.task(), server.getOverworld(), new Vec3d(8.5, elevation, 8.5)); }
+                    catch (IllegalStateException canceled) { staleTaskRejected = true; }
+                    require(staleTaskRejected && ((dev.neptune.world.cubic.CubeSavedSpawnTask) CubeBootstrapReadGate.task()).neptune$independentSpawn(),
+                        "Selected task identity survives map cleanup and can never fall back to native terrain tickets");
+                    require(preparationMetrics.ready() && preparationMetrics.closed() && preparationMetrics.initialTicketBypasses() == 1
+                        && preparationMetrics.preservedEntityWaits() == 1 && CubeSpawnTicketProbe.initialCount() == 0 && CubeSpawnTicketProbe.refreshCount() == 0,
+                        "Native entity wait is preserved, spawn terrain tickets are absent, and configuration ownership closes after runtime readiness");
+                    NeptuneMod.LOGGER.info("CUBE CONFIGURATION HANDOFF PASS: Y={}, preparation={}, actualNativeSpawnTickets={}/{}", elevation,
+                        preparationMetrics, CubeSpawnTicketProbe.initialCount(), CubeSpawnTicketProbe.refreshCount());
                     require(server.getOverworld().getBlockState(new net.minecraft.util.math.BlockPos(8, elevation - 1, 8)).isSolidBlock(server.getOverworld(), new net.minecraft.util.math.BlockPos(8, elevation - 1, 8)), "Native reopened World reads persisted floor");
                     NeptuneMod.LOGGER.info("CUBE SAVED NATIVE REOPEN PASS: Y={}, diskLoads={}, regenerated={}, residency={}", elevation, repository.diskLoads(), repository.generatedCubes(), repository.residencyMetrics());
                     if (elevation == HIGH) { result.set(CubeSavedBootstrap.session(server).orElseThrow().teleport(target(LOW))); }
@@ -181,13 +247,13 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
                     reopened.getServer().runOnServer(server -> current.set(CubeSavedBootstrap.session(server).orElseThrow()));
                     awaitSettled(context, reopened, current.get());
                 }
-            } finally { CubeBootstrapReadGate.release(); }
+            } finally { CubeBootstrapReadGate.release(); CubeBootstrapReadGate.releaseRuntime(); CubeBootstrapReadGate.task(null); }
             var metrics = reopenedStore.get().residencyMetrics();
             require(metrics.pendingLoads() == 0 && metrics.pendingRequests() == 0 && metrics.activeLeases() == 0 && metrics.reservedResidentBytes() == 0,
                 "Saved bootstrap repository shuts down with every physical claim drained");
             context.waitTicks(10);
         }
-        NeptuneMod.LOGGER.info("CUBE SAVED BOOTSTRAP PASS: actual high/low player save/reopen, pre-first-tick paired holds, preserved saved motion/fall state and disk-only cube reload; native column prerequisites remain");
+        NeptuneMod.LOGGER.info("CUBE SAVED BOOTSTRAP PASS: actual high/low pre-actor independent cube preparation, retained entity wait, zero native spawn terrain tickets, paired first-tick holds and completed runtime handoff; other native columns remain");
     }
     private static void freezeForSave(ClientGameTestContext context, TestSingleplayerContext game, int y) {
         game.getServer().runOnServer(server -> {
@@ -214,6 +280,43 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
         require(ready.get(), "Initial runtime transport ready");
     }
     private static void await(ClientGameTestContext context, CompletableFuture<?> future) { context.waitFor(client -> future.isDone(), 2400); future.join(); }
+    private static net.minecraft.nbt.NbtCompound savedMetadata(int y) {
+        var tag = new net.minecraft.nbt.NbtCompound(); tag.putString("Dimension", "minecraft:overworld");
+        var position = new net.minecraft.nbt.NbtList();
+        for (double value : new double[] {8.5, y, 8.5}) { position.add(net.minecraft.nbt.NbtDouble.of(value)); }
+        tag.put("Pos", position); return tag;
+    }
+    private static void verifySavedMetadata() {
+        var definition = selection().definition();
+        require(dev.neptune.world.cubic.CubeSavedSpawnMetadata.position(new net.minecraft.nbt.NbtCompound(), definition).isEmpty(), "New player preserves native spawn search");
+        for (String dimension : new String[] {"minecraft:the_nether", "minecraft:the_end"}) {
+            var tag = savedMetadata(HIGH); tag.putString("Dimension", dimension); tag.putString("Pos", "native validation remains responsible");
+            require(dev.neptune.world.cubic.CubeSavedSpawnMetadata.position(tag, definition).isEmpty(), "Other dimensions preserve native preparation");
+        }
+        for (int y : new int[] {HIGH, LOW}) {
+            var tag = savedMetadata(y); tag.put("ender_pearls", new net.minecraft.nbt.NbtList()); tag.putShort("SleepTimer", (short) 3);
+            var original = tag.copy();
+            require(dev.neptune.world.cubic.CubeSavedSpawnMetadata.position(tag, definition).orElseThrow().equals(new Vec3d(8.5, y, 8.5))
+                && tag.equals(original) && !tag.contains("Rotation"), "Finite extreme position accepts absent rotation and waking bookkeeping without mutation");
+        }
+        var absentPosition = savedMetadata(HIGH); absentPosition.remove("Pos");
+        require(dev.neptune.world.cubic.CubeSavedSpawnMetadata.position(absentPosition, definition).isEmpty(), "Absent saved position preserves native spawn search");
+        for (String component : new String[] {"RootVehicle", "sleeping_pos", "ender_pearls", "Pos", "Rotation"}) {
+            var tag = savedMetadata(HIGH); tag.put(component, new net.minecraft.nbt.NbtCompound()); rejectMetadata(tag);
+        }
+        var oversized = savedMetadata(HIGH); oversized.getListOrEmpty("Pos").add(net.minecraft.nbt.NbtDouble.of(4)); rejectMetadata(oversized);
+        var nonfinite = savedMetadata(HIGH); nonfinite.getListOrEmpty("Pos").set(1, net.minecraft.nbt.NbtDouble.of(Double.NaN)); rejectMetadata(nonfinite);
+        rejectMetadata(savedMetadata(24576));
+        var nonemptyPearls = savedMetadata(HIGH); var pearls = new net.minecraft.nbt.NbtList(); pearls.add(new net.minecraft.nbt.NbtCompound()); nonemptyPearls.put("ender_pearls", pearls); rejectMetadata(nonemptyPearls);
+        var invalidRotation = savedMetadata(HIGH); var angles = new net.minecraft.nbt.NbtList(); angles.add(net.minecraft.nbt.NbtFloat.of(Float.NaN)); angles.add(net.minecraft.nbt.NbtFloat.of(0)); invalidRotation.put("Rotation", angles); rejectMetadata(invalidRotation);
+        NeptuneMod.LOGGER.info("CUBE SAVED METADATA PASS: native other-dimension/new-player paths, finite high/low saved coordinates, absent rotation, bounded malformed/nonfinite/out-of-range rejection and unsupported saved dependencies; NBT unchanged");
+    }
+    private static void rejectMetadata(net.minecraft.nbt.NbtCompound tag) {
+        var original = tag.copy(); boolean rejected = false;
+        try { dev.neptune.world.cubic.CubeSavedSpawnMetadata.position(tag, selection().definition()); }
+        catch (IllegalStateException expected) { rejected = true; }
+        require(rejected && tag.equals(original), "Unsupported saved metadata is rejected without mutation");
+    }
     private static void verifyConfigurationCodec() {
         var value = new dev.neptune.network.cubic.CubeBootstrapPayload(19, java.util.UUID.fromString("442aa988-75da-4056-a702-94e2d449f7d0"), selection().definition());
         var buffer = new net.minecraft.network.PacketByteBuf(io.netty.buffer.Unpooled.buffer());

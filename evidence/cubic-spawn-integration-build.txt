@@ -1,0 +1,44 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\main\java\dev\neptune\mixin\CubeSpawnReadyMixin.java:33: error: incompatible types: World cannot be converted to ServerWorld
+            CubeSavedBootstrap.prepareSpawn(neptune$task, manager.getWorld(), neptune$position).bypassRefreshTicket();
+                                                                          ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\main\java\dev\neptune\world\cubic\CubeSavedBootstrap.java:74: error: cannot find symbol
+            server = handler.getServer();
+                            ^
+  symbol:   method getServer()
+  location: variable handler of type ServerConfigurationNetworkHandler
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+2 errors
+
+> Task :compileJava FAILED
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\main\java\dev\neptune\mixin\CubeSpawnReadyMixin.java:33: error: incompatible types: World cannot be converted to ServerWorld
+              CubeSavedBootstrap.prepareSpawn(neptune$task, manager.getWorld(), neptune$position).bypassRefreshTicket();
+                                                                            ^
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\main\java\dev\neptune\world\cubic\CubeSavedBootstrap.java:74: error: cannot find symbol
+              server = handler.getServer();
+                              ^
+    symbol:   method getServer()
+    location: variable handler of type ServerConfigurationNetworkHandler
+  2 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 12s
+1 actionable task: 1 executed

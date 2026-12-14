@@ -1,0 +1,162 @@
+Compiled from "PrepareSpawnTask.java"
+final class net.minecraft.server.network.PrepareSpawnTask$PlayerSpawn implements net.minecraft.server.network.PrepareSpawnTask$Stage {
+  private final net.minecraft.server.world.ServerWorld world;
+
+  private final net.minecraft.util.math.Vec3d spawnPos;
+
+  private final net.minecraft.util.math.Vec2f rotation;
+
+  final net.minecraft.server.network.PrepareSpawnTask field_61141;
+
+  net.minecraft.server.network.PrepareSpawnTask$PlayerSpawn(net.minecraft.server.network.PrepareSpawnTask, net.minecraft.server.world.ServerWorld, net.minecraft.util.math.Vec3d, net.minecraft.util.math.Vec2f);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #47                 // Field field_61141:Lnet/minecraft/server/network/PrepareSpawnTask;
+       5: aload_0
+       6: invokespecial #50                 // Method java/lang/Object."<init>":()V
+       9: aload_0
+      10: aload_2
+      11: putfield      #52                 // Field world:Lnet/minecraft/server/world/ServerWorld;
+      14: aload_0
+      15: aload_3
+      16: putfield      #54                 // Field spawnPos:Lnet/minecraft/util/math/Vec3d;
+      19: aload_0
+      20: aload         4
+      22: putfield      #56                 // Field rotation:Lnet/minecraft/util/math/Vec2f;
+      25: return
+
+  public void tick();
+    Code:
+       0: aload_0
+       1: getfield      #52                 // Field world:Lnet/minecraft/server/world/ServerWorld;
+       4: invokevirtual #65                 // Method net/minecraft/server/world/ServerWorld.getChunkManager:()Lnet/minecraft/server/world/ServerChunkManager;
+       7: getstatic     #71                 // Field net/minecraft/server/world/ChunkTicketType.PLAYER_SPAWN:Lnet/minecraft/server/world/ChunkTicketType;
+      10: new           #73                 // class net/minecraft/util/math/ChunkPos
+      13: dup
+      14: aload_0
+      15: getfield      #54                 // Field spawnPos:Lnet/minecraft/util/math/Vec3d;
+      18: invokestatic  #79                 // Method net/minecraft/util/math/BlockPos.ofFloored:(Lnet/minecraft/util/math/Position;)Lnet/minecraft/util/math/BlockPos;
+      21: invokespecial #82                 // Method net/minecraft/util/math/ChunkPos."<init>":(Lnet/minecraft/util/math/BlockPos;)V
+      24: iconst_3
+      25: invokevirtual #88                 // Method net/minecraft/server/world/ServerChunkManager.addTicket:(Lnet/minecraft/server/world/ChunkTicketType;Lnet/minecraft/util/math/ChunkPos;I)V
+      28: return
+
+  public net.minecraft.server.network.ServerPlayerEntity onReady(net.minecraft.network.ClientConnection, net.minecraft.server.network.ConnectedClientData);
+    Code:
+       0: new           #73                 // class net/minecraft/util/math/ChunkPos
+       3: dup
+       4: aload_0
+       5: getfield      #54                 // Field spawnPos:Lnet/minecraft/util/math/Vec3d;
+       8: invokestatic  #79                 // Method net/minecraft/util/math/BlockPos.ofFloored:(Lnet/minecraft/util/math/Position;)Lnet/minecraft/util/math/BlockPos;
+      11: invokespecial #82                 // Method net/minecraft/util/math/ChunkPos."<init>":(Lnet/minecraft/util/math/BlockPos;)V
+      14: astore_3
+      15: aload_0
+      16: getfield      #52                 // Field world:Lnet/minecraft/server/world/ServerWorld;
+      19: aload_3
+      20: iconst_3
+      21: invokevirtual #98                 // Method net/minecraft/server/world/ServerWorld.loadChunks:(Lnet/minecraft/util/math/ChunkPos;I)V
+      24: new           #100                // class net/minecraft/server/network/ServerPlayerEntity
+      27: dup
+      28: aload_0
+      29: getfield      #47                 // Field field_61141:Lnet/minecraft/server/network/PrepareSpawnTask;
+      32: getfield      #104                // Field net/minecraft/server/network/PrepareSpawnTask.server:Lnet/minecraft/server/MinecraftServer;
+      35: aload_0
+      36: getfield      #52                 // Field world:Lnet/minecraft/server/world/ServerWorld;
+      39: aload_2
+      40: invokevirtual #110                // Method net/minecraft/server/network/ConnectedClientData.gameProfile:()Lcom/mojang/authlib/GameProfile;
+      43: aload_2
+      44: invokevirtual #114                // Method net/minecraft/server/network/ConnectedClientData.syncedOptions:()Lnet/minecraft/network/packet/c2s/common/SyncedClientOptions;
+      47: invokespecial #117                // Method net/minecraft/server/network/ServerPlayerEntity."<init>":(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/server/world/ServerWorld;Lcom/mojang/authlib/GameProfile;Lnet/minecraft/network/packet/c2s/common/SyncedClientOptions;)V
+      50: astore        4
+      52: new           #12                 // class net/minecraft/util/ErrorReporter$Logging
+      55: dup
+      56: aload         4
+      58: invokevirtual #121                // Method net/minecraft/server/network/ServerPlayerEntity.getErrorReporterContext:()Lnet/minecraft/util/ErrorReporter$Context;
+      61: getstatic     #125                // Field net/minecraft/server/network/PrepareSpawnTask.LOGGER:Lorg/slf4j/Logger;
+      64: invokespecial #128                // Method net/minecraft/util/ErrorReporter$Logging."<init>":(Lnet/minecraft/util/ErrorReporter$Context;Lorg/slf4j/Logger;)V
+      67: astore        5
+      69: aload_0
+      70: getfield      #47                 // Field field_61141:Lnet/minecraft/server/network/PrepareSpawnTask;
+      73: getfield      #104                // Field net/minecraft/server/network/PrepareSpawnTask.server:Lnet/minecraft/server/MinecraftServer;
+      76: invokevirtual #134                // Method net/minecraft/server/MinecraftServer.getPlayerManager:()Lnet/minecraft/server/PlayerManager;
+      79: aload_0
+      80: getfield      #47                 // Field field_61141:Lnet/minecraft/server/network/PrepareSpawnTask;
+      83: getfield      #138                // Field net/minecraft/server/network/PrepareSpawnTask.player:Lnet/minecraft/server/PlayerConfigEntry;
+      86: invokevirtual #144                // Method net/minecraft/server/PlayerManager.loadPlayerData:(Lnet/minecraft/server/PlayerConfigEntry;)Ljava/util/Optional;
+      89: aload_0
+      90: aload         5
+      92: invokedynamic #164,  0            // InvokeDynamic #0:apply:(Lnet/minecraft/server/network/PrepareSpawnTask$PlayerSpawn;Lnet/minecraft/util/ErrorReporter$Logging;)Ljava/util/function/Function;
+      97: invokevirtual #170                // Method java/util/Optional.map:(Ljava/util/function/Function;)Ljava/util/Optional;
+     100: astore        6
+     102: aload         6
+     104: aload         4
+     106: dup
+     107: invokestatic  #175                // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;
+     110: pop
+     111: invokedynamic #189,  0            // InvokeDynamic #1:accept:(Lnet/minecraft/server/network/ServerPlayerEntity;)Ljava/util/function/Consumer;
+     116: invokevirtual #193                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+     119: aload         4
+     121: aload_0
+     122: getfield      #54                 // Field spawnPos:Lnet/minecraft/util/math/Vec3d;
+     125: aload_0
+     126: getfield      #56                 // Field rotation:Lnet/minecraft/util/math/Vec2f;
+     129: getfield      #199                // Field net/minecraft/util/math/Vec2f.x:F
+     132: aload_0
+     133: getfield      #56                 // Field rotation:Lnet/minecraft/util/math/Vec2f;
+     136: getfield      #202                // Field net/minecraft/util/math/Vec2f.y:F
+     139: invokevirtual #206                // Method net/minecraft/server/network/ServerPlayerEntity.refreshPositionAndAngles:(Lnet/minecraft/util/math/Vec3d;FF)V
+     142: aload_0
+     143: getfield      #47                 // Field field_61141:Lnet/minecraft/server/network/PrepareSpawnTask;
+     146: getfield      #104                // Field net/minecraft/server/network/PrepareSpawnTask.server:Lnet/minecraft/server/MinecraftServer;
+     149: invokevirtual #134                // Method net/minecraft/server/MinecraftServer.getPlayerManager:()Lnet/minecraft/server/PlayerManager;
+     152: aload_1
+     153: aload         4
+     155: aload_2
+     156: invokevirtual #210                // Method net/minecraft/server/PlayerManager.onPlayerConnect:(Lnet/minecraft/network/ClientConnection;Lnet/minecraft/server/network/ServerPlayerEntity;Lnet/minecraft/server/network/ConnectedClientData;)V
+     159: aload         6
+     161: aload         4
+     163: invokedynamic #216,  0            // InvokeDynamic #2:accept:(Lnet/minecraft/server/network/ServerPlayerEntity;)Ljava/util/function/Consumer;
+     168: invokevirtual #193                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+     171: aload         4
+     173: astore        7
+     175: aload         5
+     177: invokevirtual #219                // Method net/minecraft/util/ErrorReporter$Logging.close:()V
+     180: aload         7
+     182: areturn
+     183: astore        6
+     185: aload         5
+     187: invokevirtual #219                // Method net/minecraft/util/ErrorReporter$Logging.close:()V
+     190: goto          202
+     193: astore        7
+     195: aload         6
+     197: aload         7
+     199: invokevirtual #223                // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     202: aload         6
+     204: athrow
+    Exception table:
+       from    to  target type
+          69   175   183   Class java/lang/Throwable
+         185   190   193   Class java/lang/Throwable
+
+  private static void method_72303(net.minecraft.server.network.ServerPlayerEntity, net.minecraft.storage.ReadView);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #238                // Method net/minecraft/server/network/ServerPlayerEntity.readEnderPearls:(Lnet/minecraft/storage/ReadView;)V
+       5: aload_0
+       6: aload_1
+       7: invokevirtual #241                // Method net/minecraft/server/network/ServerPlayerEntity.readRootVehicle:(Lnet/minecraft/storage/ReadView;)V
+      10: return
+
+  private net.minecraft.storage.ReadView method_72304(net.minecraft.util.ErrorReporter$Logging, net.minecraft.nbt.NbtCompound);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: getfield      #47                 // Field field_61141:Lnet/minecraft/server/network/PrepareSpawnTask;
+       5: getfield      #104                // Field net/minecraft/server/network/PrepareSpawnTask.server:Lnet/minecraft/server/MinecraftServer;
+       8: invokevirtual #246                // Method net/minecraft/server/MinecraftServer.getRegistryManager:()Lnet/minecraft/registry/DynamicRegistryManager$Immutable;
+      11: aload_2
+      12: invokestatic  #252                // Method net/minecraft/storage/NbtReadView.create:(Lnet/minecraft/util/ErrorReporter;Lnet/minecraft/registry/RegistryWrapper$WrapperLookup;Lnet/minecraft/nbt/NbtCompound;)Lnet/minecraft/storage/ReadView;
+      15: areturn
+}
