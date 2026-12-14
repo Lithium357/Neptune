@@ -1,0 +1,70 @@
+package dev.neptune.cubic;
+
+import com.google.gson.Gson;
+import dev.neptune.config.CubeInterestSettings;
+
+import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.util.Objects;
+import java.util.Optional;
+
+/** Explicit opt-in for reopening an existing palette dataset, separate from Normal-world generation. */
+public record CubeBootstrapSelection(int format, String source, CubeWorldDefinition definition,
+    CubeInterestSettings visual, CubeInterestSettings physics, CubeRoleBudgets roles,
+    CubeResidency.Limits residency, long diskBytes, long timeoutNanos) {
+    private static final Gson JSON = new Gson();
+    public static final String EXISTING_PALETTES = "existing-palettes-v1";
+    public CubeBootstrapSelection {
+        Objects.requireNonNull(definition); Objects.requireNonNull(visual); Objects.requireNonNull(physics);
+        Objects.requireNonNull(roles); Objects.requireNonNull(residency);
+        if (format != 1 || !EXISTING_PALETTES.equals(source) || diskBytes < 8192 || timeoutNanos < 1000000000L
+            || timeoutNanos > 120000000000L || residency.maximumCubeBytes() < 1048576 || residency.workingPerLoad() < 32L * 1048576
+            || visual.maximumTrackedCubes() > roles.visualCubes() || physics.maximumTrackedCubes() > roles.physicsCubes()) {
+            throw new IllegalArgumentException("Unsupported or under-budget cube bootstrap selection");
+        }
+    }
+    public static Path directory(Path worldRoot) { return worldRoot.resolve("neptune").resolve("cubes"); }
+    private static Path marker(Path worldRoot) { return worldRoot.resolve("neptune").resolve("cubic-bootstrap.json"); }
+    private static void checkPaths(Path root) throws IOException {
+        if (Files.isSymbolicLink(root.resolve("neptune")) || Files.isSymbolicLink(directory(root)) || Files.isSymbolicLink(marker(root))) {
+            throw new IOException("Cubic bootstrap paths cannot be symbolic links");
+        }
+    }
+    public static Optional<CubeBootstrapSelection> read(Path worldRoot) throws IOException {
+        checkPaths(worldRoot);
+        var path = marker(worldRoot);
+        if (!Files.exists(path)) { return Optional.empty(); }
+        if (Files.size(path) > 16384) { throw new IOException("Oversized cubic bootstrap selection"); }
+        try {
+            return Optional.of(Objects.requireNonNull(JSON.fromJson(Files.readString(path), CubeBootstrapSelection.class)));
+        } catch (RuntimeException failure) { throw new IOException("Invalid cubic bootstrap selection; no automatic conversion", failure); }
+    }
+    public void writeNew(Path worldRoot) throws IOException {
+        checkPaths(worldRoot);
+        var manifest = directory(worldRoot).resolve("world.json");
+        if (!Files.isRegularFile(manifest) || Files.isSymbolicLink(manifest) || Files.size(manifest) > 8192) { throw new IOException("Create the explicitly selected cube dataset before publishing its bootstrap marker"); }
+        try {
+            var saved = com.google.gson.JsonParser.parseString(Files.readString(manifest)).getAsJsonObject();
+            if (saved.get("format").getAsInt() != 1 || saved.get("cubeSize").getAsInt() != CubePosition.SIZE
+                || !definition.equals(JSON.fromJson(saved.get("definition"), CubeWorldDefinition.class))) { throw new IOException("Bootstrap selection differs from its cube dataset"); }
+        } catch (RuntimeException failure) { throw new IOException("Invalid existing cube dataset manifest", failure); }
+        byte[] bytes = JSON.toJson(this).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        if (bytes.length > 16384) { throw new IOException("Oversized cubic bootstrap selection"); }
+        try (var publication = FileChannel.open(marker(worldRoot).getParent().resolve("bootstrap.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+            try (var claim = publication.tryLock()) {
+                if (claim == null) { throw new IOException("Another bootstrap publisher owns this world"); }
+                if (Files.exists(marker(worldRoot))) { throw new IOException("Cubic bootstrap selection already exists; no automatic replacement"); }
+                var temporary = Files.createTempFile(marker(worldRoot).getParent(), "bootstrap-", ".tmp");
+                try {
+                    Files.write(temporary, bytes);
+                    try (var channel = FileChannel.open(temporary, StandardOpenOption.WRITE)) { channel.force(true); }
+                    Files.move(temporary, marker(worldRoot), StandardCopyOption.ATOMIC_MOVE);
+                } finally { Files.deleteIfExists(temporary); }
+            } catch (java.nio.channels.OverlappingFileLockException collision) { throw new IOException("Another bootstrap publisher owns this world", collision); }
+        }
+    }
+}

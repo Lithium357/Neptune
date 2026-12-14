@@ -11,6 +11,7 @@ public final class NeptuneClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         dev.neptune.client.cubic.ClientCubeStreams.initialize(NeptuneMod.configuration().cubeStreams());
+        dev.neptune.client.cubic.ClientCubeBootstrap.initialize();
         dev.neptune.client.cubic.CubeSceneRenderer.initialize();
         dev.neptune.client.cubic.CubeMeshScheduler.initialize(NeptuneMod.configuration().cubeMeshing());
         ClientTickEvents.END_CLIENT_TICK.register(client -> { if (client.world != null) { dev.neptune.world.cubic.CubeWorldAuthority.tick(client.world); } });

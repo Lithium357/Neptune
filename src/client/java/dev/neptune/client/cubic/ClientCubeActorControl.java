@@ -25,7 +25,8 @@ public final class ClientCubeActorControl {
         if (control.action() == CubeStreamPayload.ActorControl.Action.HOLD) {
             if (stage == Stage.HELD || stage == Stage.BOUND) { throw new IllegalStateException("An actor transition is already pending"); }
             if (session == control.session() && control.transition() <= transition) { throw new IllegalArgumentException("Stale actor transition"); }
-            hold = CubeActorHolds.begin(client.player, control.session(), control.transition());
+            hold = CubeActorHolds.held(client.player) ? ClientCubeBootstrap.adopt(client, control)
+                : CubeActorHolds.begin(client.player, control.session(), control.transition());
             session = control.session(); transition = control.transition(); actor = control.actor(); stage = Stage.HELD;
             targetX = control.x(); targetY = control.y(); targetZ = control.z(); return;
         }

@@ -16,7 +16,7 @@ public final class CubeActorHolds {
     private record Actor(World world, UUID id) { }
     public record Metrics(long worldTicks, long playerTicks, long clientTicks, long moves) { }
     public static final class Hold {
-        private final long session, token;
+        private long session, token;
         private final Thread owner = Thread.currentThread();
         private final AtomicLong worldTicks = new AtomicLong(), playerTicks = new AtomicLong(), clientTicks = new AtomicLong(), moves = new AtomicLong();
         private Hold(long session, long token) { this.session = session; this.token = token; }
@@ -42,6 +42,12 @@ public final class CubeActorHolds {
         return previous;
     }
     public static boolean held(Entity actor) { return actor instanceof PlayerEntity && holds.containsKey(new Actor(actor.getEntityWorld(), actor.getUuid())); }
+    public static Hold adopt(PlayerEntity actor, long previousSession, long previousToken, long session, long token) {
+        if (session < 1 || token < 1) { throw new IllegalArgumentException("Invalid adopted actor hold"); }
+        var current = holds.get(new Actor(actor.getEntityWorld(), actor.getUuid()));
+        if (current == null || !current.matches(previousSession, previousToken)) { throw new IllegalStateException("Bootstrap actor hold differs from its admission"); }
+        current.requireOwner(); current.session = session; current.token = token; return current;
+    }
     public static boolean matches(PlayerEntity actor, long session, long token) {
         var current = holds.get(new Actor(actor.getEntityWorld(), actor.getUuid()));
         return current != null && current.matches(session, token);

@@ -51,6 +51,7 @@ public final class CubeWorldSession implements AutoCloseable {
     private int requestedTeleport;
     private int initialTeleport;
     private boolean stopped, closing;
+    private Vec3d bootstrapVelocity;
     private final CompletableFuture<Void> closed = new CompletableFuture<>();
 
     public static void initialize() {
@@ -92,10 +93,17 @@ public final class CubeWorldSession implements AutoCloseable {
         active.add(this);
     }
     public CompletableFuture<Target> teleport(Target destination) {
+        return prepare(destination, 0, null);
+    }
+    public CompletableFuture<Target> prepareBootstrap(Target destination, long bootstrapToken, Vec3d velocity) {
+        if (bootstrapToken < 1 || velocity == null || !Double.isFinite(velocity.x) || !Double.isFinite(velocity.y) || !Double.isFinite(velocity.z)) { throw new IllegalArgumentException("Invalid saved actor motion/identity"); }
+        return prepare(destination, bootstrapToken, velocity);
+    }
+    private CompletableFuture<Target> prepare(Target destination, long bootstrapToken, Vec3d velocity) {
         requireOwner();
         if (stopped || closing || transition != null && transition.phase() != CubeActorTransition.Phase.LIVE) { throw new IllegalStateException("Another actor transition is pending"); }
         var player = interest.player();
-        if (CubeActorHolds.held(player)) { throw new IllegalStateException("Actor is already held by another transition"); }
+        if (bootstrapToken == 0 ? CubeActorHolds.held(player) : !CubeActorHolds.matches(player, bootstrapToken, bootstrapToken)) { throw new IllegalStateException("Actor hold differs from this transition admission"); }
         if (player.hasVehicle() || player.isSleeping() || !player.getEntityWorld().getRegistryKey().equals(World.OVERWORLD)) { throw new IllegalStateException("Current runtime handoff requires an awake unmounted Overworld actor"); }
         var block = net.minecraft.util.math.BlockPos.ofFloored(destination.x(), destination.y(), destination.z());
         if (!repository.definition().containsBlock(block.getX(), block.getY(), block.getZ())) { throw new IllegalArgumentException("Actor target is outside the dataset"); }
@@ -111,7 +119,9 @@ public final class CubeWorldSession implements AutoCloseable {
         transition = new CubeActorTransition(interest.sessionId(), token, player.getUuid(), System.nanoTime(), timeout);
         transitioningPlayer = player; target = destination; required = support; completion = new CompletableFuture<>(); control = null;
         initialTeleport = ((CubeTeleportStateAccess) player.networkHandler).neptune$teleportId();
-        hold = CubeActorHolds.begin(player, interest.sessionId(), token);
+        bootstrapVelocity = velocity;
+        hold = bootstrapToken == 0 ? CubeActorHolds.begin(player, interest.sessionId(), token)
+            : CubeActorHolds.adopt(player, bootstrapToken, bootstrapToken, interest.sessionId(), token);
         interest.followPlayer(false); interest.requestVisual(List.of()); interest.requestPhysics(admitted);
         return completion.copy();
     }
@@ -157,7 +167,8 @@ public final class CubeWorldSession implements AutoCloseable {
                 case BINDING -> {
                     if (control(Action.BIND)) {
                         transition.advance(System.nanoTime(), CubeActorTransition.Event.BIND_ACK); control = null;
-                        interest.player().networkHandler.requestTeleport(target.x(), target.y(), target.z(), target.yaw(), target.pitch());
+                        if (bootstrapVelocity == null) { interest.player().networkHandler.requestTeleport(target.x(), target.y(), target.z(), target.yaw(), target.pitch()); }
+                        else { interest.player().networkHandler.requestTeleport(new net.minecraft.entity.EntityPosition(new Vec3d(target.x(), target.y(), target.z()), bootstrapVelocity, target.yaw(), target.pitch()), Set.of()); }
                         requestedTeleport = ((CubeTeleportStateAccess) interest.player().networkHandler).neptune$teleportId();
                     }
                 }
