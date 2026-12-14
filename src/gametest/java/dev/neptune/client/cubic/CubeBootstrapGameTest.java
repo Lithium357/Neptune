@@ -55,6 +55,7 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
         context.runOnClient(client -> { client.options.getViewDistance().setValue(2); client.options.getSimulationDistance().setValue(5); });
         var root = new AtomicReference<Path>(); var store = new AtomicReference<NativeCubeRepository>();
         var scene = new AtomicReference<CubeWorldSession>(); var result = new AtomicReference<CompletableFuture<CubeWorldSession.Target>>();
+        var preparation = new AtomicReference<dev.neptune.world.cubic.CubeSpawnPreparation>();
         TestWorldSave save;
         var settings = selection();
         try (var game = context.worldBuilder().adjustSettings(creator -> {
@@ -72,10 +73,42 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
                     var repository = new NativeCubeRepository(CubeBootstrapSelection.directory(root.get()), settings.definition(), settings.diskBytes(), settings.residency(), palettes,
                         position -> CubePhysicsGameTest.fixture(position, CubePosition.fromBlock(0, position.y() > 0 ? HIGH : LOW, 0), palettes, biome));
                     store.set(repository);
-                    var session = new CubeWorldSession(server, server.getPlayerManager().getPlayerList().getFirst(), repository, palettes,
-                        settings.visual(), settings.physics(), settings.roles(), settings.timeoutNanos());
-                    scene.set(session); result.set(session.teleport(target(LOW)));
+                    preparation.set(new dev.neptune.world.cubic.CubeSpawnPreparation(server.getOverworld(), repository, settings,
+                        new Vec3d(8.5, LOW, 8.5), Math.addExact(System.nanoTime(), settings.timeoutNanos())));
+                    net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(stopping -> {
+                        if (stopping == server) { preparation.get().close(); }
+                    });
                 } catch (IOException failure) { throw new AssertionError(failure); }
+            });
+            var prepared = new AtomicBoolean();
+            for (int tick = 0; tick < 1200 && !prepared.get(); tick++) {
+                game.getServer().runOnServer(server -> {
+                    preparation.get().poll();
+                    var future = preparation.get().readiness();
+                    if (future.isDone()) { future.join(); prepared.set(true); }
+                });
+                if (!prepared.get()) { context.waitTicks(1); }
+            }
+            require(prepared.get(), "Independent palette preparation and native entity IO complete within their deadline");
+            game.getServer().runOnServer(server -> {
+                var world = server.getOverworld();
+                var manager = ((dev.neptune.mixin.CubeWorldEntityManagerAccess) world).neptune$entityManager();
+                var center = new net.minecraft.util.math.ChunkPos(0, 0);
+                var overlap = dev.neptune.world.cubic.CubeEntityStoragePins.acquire(world, center, 0);
+                preparation.get().requireReady();
+                var metrics = preparation.get().metrics();
+                require(metrics.requestedCubes() == 125 && metrics.preparedCubes() == 125 && metrics.entityColumns() == 49
+                    && metrics.loadedEntityColumns() == 49, "Preparation owns exactly125 palettes and49 loaded native entity columns");
+                preparation.get().close();
+                require(overlap.ready() && dev.neptune.world.cubic.CubeEntityStoragePins.pinned(manager, center.toLong()),
+                    "Overlapping entity lease survives preparation release");
+                overlap.close(); overlap.close();
+                require(!dev.neptune.world.cubic.CubeEntityStoragePins.pinned(manager, center.toLong())
+                    && store.get().residencyMetrics().activeLeases() == 0, "Final release drains all helper pins and palette leases");
+                NeptuneMod.LOGGER.info("CUBE SPAWN PREPARATION COMPONENT PASS: {}, overlap refcount and idempotent close; native configuration integration remains pending", metrics);
+                var session = new CubeWorldSession(server, server.getPlayerManager().getPlayerList().getFirst(), store.get(),
+                    PalettesFactory.fromRegistryManager(server.getRegistryManager()), settings.visual(), settings.physics(), settings.roles(), settings.timeoutNanos());
+                scene.set(session); result.set(session.teleport(target(LOW)));
             });
             await(context, result.get());
             awaitSettled(context, game, scene.get());
