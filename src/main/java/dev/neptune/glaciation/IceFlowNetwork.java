@@ -26,11 +26,16 @@ public final class IceFlowNetwork {
 
     public static IceFlowNetwork calculate(int width, int height, int spacing, int seaLevel,
                                           int[] elevation, int[] temperature, int[] precipitation, long workingBudgetBytes) {
+        return calculate(width, height, spacing, seaLevel, elevation, temperature, precipitation, workingBudgetBytes, -2032, 2031);
+    }
+
+    public static IceFlowNetwork calculate(int width, int height, int spacing, int seaLevel,
+                                          int[] elevation, int[] temperature, int[] precipitation, long workingBudgetBytes, int minimumY, int maximumY) {
         long requested = (long) width * height;
         long working = requested * 80 + 16777216;
         if (width < 1 || height < 1 || spacing < 1 || spacing > 4096 || requested > 4194304
             || elevation.length != requested || temperature.length != requested || precipitation.length != requested
-            || working > workingBudgetBytes) {
+            || working > workingBudgetBytes || minimumY < -12288 || maximumY > 12287 || minimumY >= maximumY) {
             throw new IllegalArgumentException("Glacial network exceeds configured shape or working budget");
         }
         int count = Math.toIntExact(requested);
@@ -47,7 +52,7 @@ public final class IceFlowNetwork {
         long snowfallMass = 0;
         for (int cell = 0; cell < count; cell++) {
             if (temperature[cell] < -1000 || temperature[cell] > 1000 || precipitation[cell] < 0 || precipitation[cell] > 10000
-                || elevation[cell] < -2032 || elevation[cell] > 2031) {
+                || elevation[cell] < minimumY || elevation[cell] > maximumY) {
                 throw new IllegalArgumentException("Invalid glacial climate or elevation");
             }
             if (elevation[cell] <= seaLevel) { continue; }

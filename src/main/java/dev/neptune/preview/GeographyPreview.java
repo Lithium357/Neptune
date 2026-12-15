@@ -26,7 +26,10 @@ public final class GeographyPreview {
     public static void main(String[] arguments) throws Exception {
         Map<String, String> options = parse(arguments);
         long seed = Long.parseLong(options.getOrDefault("seed", "1313165396"));
-        var defaults = GenerationSettings.defaults(seed);
+        String profile = options.getOrDefault("cubic", "false");
+        if (!profile.equals("true") && !profile.equals("false")) { throw new IllegalArgumentException("--cubic must be true or false"); }
+        boolean cubic = Boolean.parseBoolean(profile);
+        var defaults = cubic ? GenerationSettings.cubicDefaults(seed) : GenerationSettings.defaults(seed);
         var settings = new GenerationSettings(seed, integer(options, "width", defaults.width()),
             integer(options, "length", defaults.length()), integer(options, "minY", defaults.minY()),
             integer(options, "height", defaults.height()), integer(options, "seaLevel", defaults.seaLevel()),
@@ -39,7 +42,7 @@ public final class GeographyPreview {
                 integer(options, "slopePermille", defaults.ocean().slopePermille()), integer(options, "abyssPermille", defaults.ocean().abyssPermille()),
                 integer(options, "basinPermille", defaults.ocean().basinPermille()), integer(options, "deepPermille", defaults.ocean().deepPermille()),
                 integer(options, "trenchPermille", defaults.ocean().trenchPermille()), integer(options, "maximumDepth", defaults.ocean().maximumDepth()),
-                integer(options, "hotspotChains", defaults.ocean().hotspotChains()), integer(options, "islandScalePermille", defaults.ocean().islandScalePermille())));
+                integer(options, "hotspotChains", defaults.ocean().hotspotChains()), integer(options, "islandScalePermille", defaults.ocean().islandScalePermille())), cubic);
         int pixels = integer(options, "pixels", 1024);
         if (pixels < 64 || pixels > 2048 || (long) pixels * pixels * 12 > settings.workingMiB() * 1048576L) {
             throw new IllegalArgumentException("Preview pixels must be 64..2048 and fit the working-memory budget");
@@ -153,16 +156,17 @@ public final class GeographyPreview {
             case ELEVATION -> {
                 int height = value - settings.seaLevel();
                 if (height <= 0) {
-                    double fraction = Math.min(1, -height / 2000.0);
+                    double fraction = Math.min(1, -height / (settings.cubic() ? (double) settings.ocean().maximumDepth() : 2000.0));
                     yield blend(0x4eacc6, 0x07172e, fraction);
                 }
                 if (height < 350) {
                     yield blend(0x8cba76, 0x3f7954, height / 350.0);
                 }
-                if (height < 1400) {
-                    yield blend(0x3f7954, 0x9c8572, (height - 350) / 1050.0);
+                int high = settings.cubic() ? 6000 : 1400;
+                if (height < high) {
+                    yield blend(0x3f7954, 0x9c8572, (height - 350) / (double) (high - 350));
                 }
-                yield blend(0x9c8572, 0xf4f2ec, Math.min(1, (height - 1400) / 500.0));
+                yield blend(0x9c8572, 0xf4f2ec, Math.min(1, (height - high) / (settings.cubic() ? 3000.0 : 500.0)));
             }
             case CONTINENT -> value < 0 ? 0x102c46 : palette(value);
             case PLATE -> palette(value);
@@ -170,7 +174,7 @@ public final class GeographyPreview {
             case BOUNDARY_DISTANCE -> blend(0xf8f0da, 0x172b40, Math.min(1, value / 32000.0));
             case MOUNTAIN_INFLUENCE -> blend(0x172b40, 0xf5c16c, value / 1000.0);
             case VOLCANIC_INFLUENCE -> blend(0x172b40, 0xf16d48, value / 1000.0);
-            case OCEAN_DEPTH -> value == 0 ? 0xd9d2bd : blend(0x69c2d1, 0x070f28, Math.min(1, value / 2000.0));
+            case OCEAN_DEPTH -> value == 0 ? 0xd9d2bd : blend(0x69c2d1, 0x070f28, Math.min(1, value / (settings.cubic() ? (double) settings.ocean().maximumDepth() : 2000.0)));
             case OCEAN_REGION -> new int[]{0xd9d2bd, 0x8bd2d6, 0x4a9ac2, 0x2b5d93, 0x172e65,
                 0x070f28, 0xd8ab6a, 0xb57355, 0x80a3b0, 0xa785ac}[value];
             case VOLCANIC_FEATURE -> new int[]{0x152e41, 0xe29a50, 0xe15a50, 0x9f8acb, 0xf0d7a0}[value];
@@ -229,7 +233,7 @@ public final class GeographyPreview {
             v.onpointerdown=e=>{drag=true;lastX=e.clientX;lastY=e.clientY;v.setPointerCapture(e.pointerId)};
             v.onpointermove=e=>{if(drag){dx+=e.clientX-lastX;dy+=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;update()}};v.onpointerup=()=>drag=false;
             </script></html>
-            """.formatted(settings.seed(), width / 1000.0, length / 1000.0, GeographicPlan.ALGORITHM_VERSION,
+            """.formatted(settings.seed(), width / 1000.0, length / 1000.0, settings.cubic() ? GeographicPlan.CUBIC_ALGORITHM_VERSION : GeographicPlan.ALGORITHM_VERSION,
                 options, x, x + width, z, z + length, settings.seaLevel());
         Files.writeString(directory.resolve("index.html"), html);
     }
@@ -249,7 +253,7 @@ public final class GeographyPreview {
 
     private static final class SetOfOptions {
         private static void validate(String[] arguments) {
-            var allowed = java.util.Set.of("seed", "width", "length", "minY", "height", "seaLevel", "continents", "plates",
+            var allowed = java.util.Set.of("seed", "cubic", "width", "length", "minY", "height", "seaLevel", "continents", "plates",
                 "oceanPermille", "tileCells", "cacheMiB", "workingMiB", "systemBudgetMiB", "workers", "storageMiB",
                 "pixels", "spacing", "x", "z", "regionWidth", "regionLength", "output", "dataset", "backend", "deviceIndex", "gpuMiB",
                 "shelfPermille", "slopePermille", "abyssPermille", "basinPermille", "deepPermille", "trenchPermille", "maximumDepth", "hotspotChains", "islandScalePermille");

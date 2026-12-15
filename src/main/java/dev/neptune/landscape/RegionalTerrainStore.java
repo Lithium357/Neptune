@@ -136,7 +136,7 @@ public final class RegionalTerrainStore implements AutoCloseable {
         var tile = tile(Math.floorDiv(x, settings.span()), Math.floorDiv(z, settings.span()));
         int delta = tile.interpolate(x, z);
         var bounds = landscape.plan().settings();
-        return base.erodedBy(delta, bounds.seaLevel(), bounds.minY(), bounds.maximumY());
+        return base.erodedBy(delta, bounds.seaLevel(), bounds.minY(), bounds.maximumY(), bounds.maximumTerrainY());
     }
 
     private RegionalTerrainTile generate(int tileX, int tileZ) {

@@ -33,7 +33,10 @@ public final class LandscapeDataset {
     public record Sample(int elevation, int waterLevel, int temperature, int precipitation,
                          int accumulation, int roughness, LandscapeBiome biome, int potentialWaterLevel) {
         public Sample erodedBy(int delta, int seaLevel, int minimumY, int maximumY) {
-            int refinedElevation = Math.max(minimumY + 32, Math.min(Math.min(maximumY - 16, seaLevel + 1950), elevation + delta));
+            return erodedBy(delta, seaLevel, minimumY, maximumY, seaLevel + 1950);
+        }
+        public Sample erodedBy(int delta, int seaLevel, int minimumY, int maximumY, int maximumTerrainY) {
+            int refinedElevation = Math.max(minimumY + 32, Math.min(Math.min(maximumY - 16, maximumTerrainY), elevation + delta));
             int water = potentialWaterLevel;
             if (refinedElevation < seaLevel) { water = Math.max(water, seaLevel); }
             if (water <= refinedElevation) { water = Integer.MIN_VALUE; }

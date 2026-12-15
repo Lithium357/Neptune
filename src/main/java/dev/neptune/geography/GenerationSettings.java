@@ -5,14 +5,16 @@ import java.util.Properties;
 public record GenerationSettings(long seed, int width, int length, int minY, int height, int seaLevel,
                                  int continents, int plates, int oceanPermille, int tileCells,
                                  int cacheMiB, int workingMiB, int systemBudgetMiB, int workers, long storageBudgetMiB,
-                                 OceanProfile ocean) {
+                                 OceanProfile ocean, boolean cubic) {
     public GenerationSettings {
         java.util.Objects.requireNonNull(ocean, "Ocean settings");
         if (width < 4096 || length < 4096 || width > 59_999_968 || length > 59_999_968) {
             throw new IllegalArgumentException("World dimensions must be 4096..59999968 blocks");
         }
-        if (minY < -2032 || minY % 16 != 0 || height < 16 || height > 4064 || height % 16 != 0
-            || minY + height > 2032 || seaLevel <= minY + 16 || seaLevel >= minY + height - 16) {
+        int lowerLimit = cubic ? -12288 : -2032, upperLimit = cubic ? 12288 : 2032;
+        if (minY < lowerLimit || minY % 16 != 0 || height < 16 || height > upperLimit - lowerLimit || height % 16 != 0
+            || (long) minY + height > upperLimit || seaLevel <= minY + 16 || seaLevel >= (long) minY + height - 16
+            || ocean.maximumDepth() > (cubic ? 11000 : 2000) || cubic && ocean.maximumDepth() <= 6000) {
             throw new IllegalArgumentException("Invalid vertical profile or sea level");
         }
         if (continents < 1 || continents > 32 || plates < 2 || plates > 128 || oceanPermille < 100 || oceanPermille > 950) {
@@ -33,6 +35,13 @@ public record GenerationSettings(long seed, int width, int length, int minY, int
 
     public GenerationSettings(long seed, int width, int length, int minY, int height, int seaLevel,
                               int continents, int plates, int oceanPermille, int tileCells,
+                              int cacheMiB, int workingMiB, int systemBudgetMiB, int workers, long storageBudgetMiB, OceanProfile ocean) {
+        this(seed, width, length, minY, height, seaLevel, continents, plates, oceanPermille, tileCells,
+            cacheMiB, workingMiB, systemBudgetMiB, workers, storageBudgetMiB, ocean, false);
+    }
+
+    public GenerationSettings(long seed, int width, int length, int minY, int height, int seaLevel,
+                              int continents, int plates, int oceanPermille, int tileCells,
                               int cacheMiB, int workingMiB, int systemBudgetMiB, int workers, long storageBudgetMiB) {
         this(seed, width, length, minY, height, seaLevel, continents, plates, oceanPermille, tileCells,
             cacheMiB, workingMiB, systemBudgetMiB, workers, storageBudgetMiB, OceanProfile.defaults());
@@ -43,8 +52,19 @@ public record GenerationSettings(long seed, int width, int length, int minY, int
             256, 256, 24576, Math.max(1, Math.min(6, Runtime.getRuntime().availableProcessors() / 2)), 16384);
     }
 
+    /** Separate geographic identity for independent cubes; never a taller vanilla dimension profile. */
+    public static GenerationSettings cubicDefaults(long seed) {
+        var old = defaults(seed);
+        return new GenerationSettings(seed, old.width(), old.length(), -12288, 24576, 48, old.continents(), old.plates(),
+            old.oceanPermille(), old.tileCells(), old.cacheMiB(), old.workingMiB(), old.systemBudgetMiB(), old.workers(),
+            old.storageBudgetMiB(), OceanProfile.cubicDefaults(), true);
+    }
+
     public static GenerationSettings fromProperties(Properties properties, long seed) {
-        var defaults = defaults(seed);
+        String profile = properties.getProperty("geography.cubic", "false");
+        if (!profile.equals("true") && !profile.equals("false")) { throw new IllegalArgumentException("geography.cubic must be true or false"); }
+        boolean cubic = Boolean.parseBoolean(profile);
+        var defaults = cubic ? cubicDefaults(seed) : defaults(seed);
         return new GenerationSettings(seed, property(properties, "world.width", defaults.width()),
             property(properties, "world.length", defaults.length()), property(properties, "world.minY", defaults.minY()),
             property(properties, "world.height", defaults.height()), property(properties, "world.seaLevel", defaults.seaLevel()),
@@ -53,12 +73,12 @@ public record GenerationSettings(long seed, int width, int length, int minY, int
             property(properties, "geography.cacheMiB", defaults.cacheMiB()), property(properties, "geography.workingMiB", defaults.workingMiB()),
             property(properties, "system.memoryBudgetMiB", defaults.systemBudgetMiB()), property(properties, "geography.workers", defaults.workers()),
             Long.parseLong(properties.getProperty("geography.storageMiB", Long.toString(defaults.storageBudgetMiB()))),
-            OceanProfile.fromProperties(properties));
+            OceanProfile.fromProperties(properties, defaults.ocean()), cubic);
     }
 
     public GenerationSettings withSeed(long worldSeed) {
         return new GenerationSettings(worldSeed, width, length, minY, height, seaLevel, continents, plates, oceanPermille,
-            tileCells, cacheMiB, workingMiB, systemBudgetMiB, workers, storageBudgetMiB, ocean);
+            tileCells, cacheMiB, workingMiB, systemBudgetMiB, workers, storageBudgetMiB, ocean, cubic);
     }
 
     private static int property(Properties properties, String key, int fallback) {
@@ -68,6 +88,8 @@ public record GenerationSettings(long seed, int width, int length, int minY, int
     public int maximumY() {
         return minY + height - 1;
     }
+
+    public int maximumTerrainY() { return Math.min(maximumY() - 16, seaLevel + (cubic ? 9000 : 1950)); }
 
     public boolean contains(int x, int z) {
         return x >= -width / 2 && x < -width / 2 + width && z >= -length / 2 && z < -length / 2 + length;

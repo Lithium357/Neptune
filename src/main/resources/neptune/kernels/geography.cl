@@ -55,12 +55,13 @@ int geo_noise(int x, int z, int scale, uint salt, uint low, uint high) {
     return geo_precise_noise(x, z, scale, salt, low, high);
 }
 
-int geo_depth(int severity, __global const int *plan) {
+int geo_depth(int severity, __global const int *plan, int cubic) {
     int previous_score = 0;
     int previous_depth = 0;
     for (int band = 0; band < 6; band++) {
         int limit = plan[11 + band];
-        int depth = band == 0 ? 50 : band == 1 ? 200 : band == 2 ? 400 : band == 3 ? 800 : band == 4 ? 1400 : plan[17];
+        int depth = band == 0 ? 50 : band == 1 ? 200 : band == 2 ? (cubic ? 1000 : 400)
+            : band == 3 ? (cubic ? 4000 : 800) : band == 4 ? (cubic ? 6000 : 1400) : plan[17];
         if (severity <= limit) {
             return previous_depth + (int)(((long)severity - previous_score) * (depth - previous_depth) / max(1, limit - previous_score));
         }
@@ -71,7 +72,7 @@ int geo_depth(int severity, __global const int *plan) {
 }
 
 __kernel void geographic_grid(__global const int *plan, __global int *output,
-                              int origin_x, int origin_z, int spacing, int width) {
+                              int origin_x, int origin_z, int spacing, int width, int cubic) {
     size_t index = get_global_id(0);
     int x = origin_x + (int)(index % width) * spacing;
     int z = origin_z + (int)(index / width) * spacing;
@@ -136,7 +137,8 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
         }
         int influence = max(0, 1000 - (int)min(1000L, (long)distance * 1000 / 16000));
         if (type == 1 || type == 2) {
-            mountain = max(mountain, influence);
+            int belt = cubic ? max(0, 1000 - (int)min(1000L, (long)distance * 1000 / 32000)) : influence;
+            mountain = max(mountain, belt);
         }
         if (type == 2 || type == 3 || type == 5) {
             volcanic = max(volcanic, influence);
@@ -163,7 +165,7 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
     int offshore = (int)max(0L, min(1000L, ((long)coast - 60) * 1000 / 180));
     int severity = (int)max(1L, min(1000000000L, (long)coast * 64 + 4096
         + geo_noise(x, z, 16384, 53u, (uint)plan[0], (uint)plan[1]) / 64
-        + (long)narrow_trench * offshore * 2048 / 1000 - (long)ridge * 32 + (long)fault_offset * 128));
+        + (long)narrow_trench * offshore * 2048 / 1000 - (long)ridge * (cubic ? 8 : 32) + (long)fault_offset * 128));
     if (fine_margin <= 0) {
         mountain = 0;
     }
@@ -174,23 +176,26 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
         + (long)geo_noise(detail_x, detail_z, 512, 1009, (uint)plan[0], (uint)plan[1]) * 3) * 2;
     int height;
     int region = 0;
+    long coast_width = cubic ? 16384L : 3200L;
     if (fine_margin > 0) {
-        long upland = 20 * 65536L + min(400 * 65536L, (long)fine_margin * 1024 / 3)
-            + (long)geo_noise(x, z, 2048, 29, (uint)plan[0], (uint)plan[1]) * 64
-            + (long)mountain * mountain * (1600 * 65536L) / 1000000 - (long)rift * 65536 / 5;
+        long upland = (cubic ? 40 : 20) * 65536L + min((cubic ? 1100 : 400) * 65536L, (long)fine_margin * 1024 / 3)
+            + (long)geo_noise(x, z, 2048, 29, (uint)plan[0], (uint)plan[1]) * (cubic ? 96 : 64)
+            + (long)mountain * mountain * ((cubic ? 7800 : 1600) * 65536L) / 1000000 - (long)rift * 65536 / (cubic ? 2 : 5);
         int fold_x = x + geo_noise(x, z, 8192, 157, (uint)plan[0], (uint)plan[1]) / 64;
-        int ridges = 32768 - abs(geo_noise(fold_x, z, 1024, 163, (uint)plan[0], (uint)plan[1]));
-        long relief = (long)ridges * 640 - 240 * 65536L + (long)geo_noise(x, z, 8192, 167, (uint)plan[0], (uint)plan[1]) * 256
+        int ridges = 32768 - abs(geo_noise(fold_x, z, cubic ? 4096 : 1024, 163, (uint)plan[0], (uint)plan[1]));
+        long relief = (long)ridges * (cubic ? 2400 : 640) - (cubic ? 600 : 240) * 65536L + (long)geo_noise(x, z, 8192, 167, (uint)plan[0], (uint)plan[1]) * (cubic ? 512 : 256)
             + (long)geo_noise(x, z, 128, 173, (uint)plan[0], (uint)plan[1]) * 32;
         upland += relief * mountain * mountain / 1000000;
-        long land_height = max(65536L, upland * min(3200L, (long)fine_margin) / 3200) + detail;
+        long land_height = max(65536L, upland * min(coast_width, (long)fine_margin) / coast_width) + detail;
+        if (cubic) { land_height = max(65536L, land_height); }
         height = plan[2] + (int)(land_height / 65536 - (land_height % 65536 < 0 ? 1 : 0));
     } else {
-        int depth = geo_depth(severity, plan);
-        long ocean_height = -max(65536L, (long)depth * min(3200L, -(long)fine_margin) * 65536 / 3200) + detail;
+        int depth = geo_depth(severity, plan, cubic);
+        long ocean_height = -max(65536L, (long)depth * min(coast_width, -(long)fine_margin) * 65536 / coast_width) + detail;
+        if (cubic) { ocean_height = min(-65536L, ocean_height); }
         height = plan[2] + (int)(ocean_height / 65536 - (ocean_height % 65536 < 0 ? 1 : 0));
         depth = max(0, plan[2] - height);
-        region = depth <= 50 ? 1 : depth <= 200 ? 2 : depth <= 400 ? 3 : depth <= 800 ? 4 : 5;
+        region = depth <= 50 ? 1 : depth <= 200 ? 2 : depth <= (cubic ? 1000 : 400) ? 3 : depth <= (cubic ? 4000 : 800) ? 4 : 5;
         if (ridge > 700 && depth > 50) {
             region = 6;
         }
@@ -240,7 +245,8 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
         int fraction = (int)(((long)radius - distance) * 1000 / radius);
         int weight = fraction * fraction / 1000;
         int peak = plan[2] + plan[offset + 3];
-        int candidate = height + (int)(((long)peak - height) * weight / 1000);
+        int candidate = cubic ? (int)max((long)height, peak - ((long)plan[17] + plan[offset + 3]) * distance / radius)
+            : height + (int)(((long)peak - height) * weight / 1000);
         int caldera_radius = plan[offset + 5];
         if (caldera_radius > 0 && distance < caldera_radius) {
             int depression = max(plan[offset + 6], (peak - height) / 3);
@@ -250,13 +256,13 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
         if (candidate > height) {
             height = candidate;
             volcanic = max(volcanic, fraction);
-            if (weight > 100) {
+            if (weight > 100 || cubic && height >= plan[2]) {
                 volcanic_feature = caldera_radius > 0 && distance < caldera_radius ? 4 : plan[offset + 4];
                 region = height < plan[2] ? 7 : 0;
             }
         }
     }
-    height = max(max(plan[3] + 32, plan[2] - plan[17]), min(min(plan[4] - 16, plan[2] + 1950), height));
+    height = max(max(plan[3] + 32, plan[2] - plan[17]), min(min(plan[4] - 16, plan[2] + (cubic ? 9000 : 1950)), height));
     int depth = max(0, plan[2] - height);
     if (depth == 0) {
         region = 0;
@@ -264,7 +270,7 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
     output[index * GEO_FIELDS] = height;
     output[index * GEO_FIELDS + 1] = fine_margin > 0 ? plan[nearest_lobe + 4] : -1;
     output[index * GEO_FIELDS + 2] = (first - plate_start) / 5;
-    output[index * GEO_FIELDS + 3] = boundary_distance >= 16000 ? 0 : boundary;
+    output[index * GEO_FIELDS + 3] = boundary_distance >= (cubic ? 32000 : 16000) ? 0 : boundary;
     output[index * GEO_FIELDS + 4] = boundary_distance;
     output[index * GEO_FIELDS + 5] = mountain;
     output[index * GEO_FIELDS + 6] = volcanic;

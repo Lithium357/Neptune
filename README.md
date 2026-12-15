@@ -138,3 +138,9 @@ The standalone numeric benchmark runs without Minecraft:
 It uses explicitly synthetic known boundaries and reports numeric solve time/logical memory only; native capture, GPU rendering, streams and save costs are excluded. See BENCHMARKS.md and KNOWN_ISSUES.md for the limits.
 
 The same unreleased lighting gate now freezes palette references on the owner and performs native optics capture plus numeric solve on a bounded worker. To also exercise computed lighting through actual asynchronous GPU upload, resource reload and Forget cleanup, run `.\gradlew.bat build runClientGameTest -PcubeLightSmoke -PcubeAsyncMeshSmoke`. Ordinary Fabric synchronization remains enabled. Fixtures provide explicit known synthetic/oracle exterior light; automatic world activation and actual geographic lighting remain required. Results are in BENCHMARKS.md; this does not publish a new playable release.
+
+### Expanded geographic profile (unreleased data model)
+
+The revised independent-cube geography can be inspected with `.\gradlew.bat geographyPreview -PgeographyCubic=true -PcomputeMode=opencl -PpreviewPixels=512 -PpreviewSpacing=512 '-PpreviewOutput=build/cubic-geography-preview-new'`. Choose a fresh output/dataset for a different profile; incompatible fingerprints are rejected. This exports real geographic fields at the amended scale, not a playable Minecraft world.
+
+Run `.\gradlew.bat build cubicGeographyBenchmark -PcomputeMode=opencl` for exact CPU/device comparisons, downstream climate/drainage checks and bounded extreme-Y geology. Explicit opencl runs require an actual device and reject fallback. The normal native smoke remains `.\gradlew.bat runClientGameTest`; it tests the intermediate column world separately. BENCHMARKS.md distinguishes those results. Normal-world cubic activation, the native geographic cube generator and full remaining content are still under development; no new release JAR is published.

@@ -128,7 +128,8 @@ public final class GeographicStore implements AutoCloseable {
         }
         JsonObject value = new JsonObject();
         value.addProperty("storageVersion", 1);
-        value.addProperty("algorithmVersion", GeographicPlan.ALGORITHM_VERSION);
+        value.addProperty("algorithmVersion", plan.algorithmVersion());
+        if (settings.cubic()) { value.addProperty("reliefRevision", GeographicPlan.CUBIC_RELIEF_REVISION); }
         value.addProperty("fingerprint", plan.fingerprint());
         value.add("settings", JSON.toJsonTree(settings));
         value.add("packedGlobalPlan", JSON.toJsonTree(plan.packed()));

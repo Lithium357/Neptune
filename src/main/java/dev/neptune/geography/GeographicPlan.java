@@ -12,6 +12,8 @@ import java.util.ArrayList;
 /** Immutable global continental geometry and moving-plate model, shared by every tile and backend. */
 public final class GeographicPlan {
     public static final int ALGORITHM_VERSION = 11;
+    public static final int CUBIC_ALGORITHM_VERSION = 12;
+    public static final int CUBIC_RELIEF_REVISION = 3;
     public static final int HEADER = 18;
     private final GenerationSettings settings;
     private final int[] packed;
@@ -218,6 +220,8 @@ public final class GeographicPlan {
         return fingerprint;
     }
 
+    public int algorithmVersion() { return settings.cubic() ? CUBIC_ALGORITHM_VERSION : ALGORITHM_VERSION; }
+
     static int boundaryDisplacement(int x, int z, boolean northSouth, long seed) {
         return FixedMath.preciseNoise(x, z, 16384, northSouth ? 89 : 71, seed) / 20
             + FixedMath.preciseNoise(x, z, 65536, northSouth ? 233 : 229, seed) / 40;
@@ -312,7 +316,8 @@ public final class GeographicPlan {
             }
             int influence = Math.max(0, 1000 - (int) Math.min(1000, distance * 1000L / 16000));
             if (type == 1 || type == 2) {
-                mountain = Math.max(mountain, influence);
+                int belt = settings.cubic() ? Math.max(0, 1000 - (int) Math.min(1000, distance * 1000L / 32000)) : influence;
+                mountain = Math.max(mountain, belt);
             }
             if (type == 2 || type == 3 || type == 5) {
                 volcanic = Math.max(volcanic, influence);
@@ -340,7 +345,7 @@ public final class GeographicPlan {
         int offshore = (int) Math.max(0, Math.min(1000, (coast - 60L) * 1000 / 180));
         int severity = (int) Math.max(1, Math.min(1000000000L, coast * 64L + 4096
             + FixedMath.noise(x, z, 16384, 53, settings.seed()) / 64
-            + (long) narrowTrench * offshore * 2048 / 1000 - ridge * 32L + faultOffset * 128L));
+            + (long) narrowTrench * offshore * 2048 / 1000 - ridge * (settings.cubic() ? 8L : 32L) + faultOffset * 128L));
         if (calibrating) {
             return fineMargin > 0 ? -1 : severity;
         }
@@ -354,22 +359,27 @@ public final class GeographicPlan {
             + FixedMath.noise(detailX, detailZ, 512, 1009, settings.seed()) * 3L) * 2;
         int height;
         int region = 0;
+        long coastWidth = settings.cubic() ? 16384L : 3200L;
         if (fineMargin > 0) {
-            long upland = 20 * 65536L + Math.min(400 * 65536L, fineMargin * 1024L / 3)
-                + FixedMath.noise(x, z, 2048, 29, settings.seed()) * 64L
-                + mountain * (long) mountain * (1600 * 65536L) / 1000000 - rift * 65536L / 5;
+            long upland = (settings.cubic() ? 40 : 20) * 65536L + Math.min((settings.cubic() ? 1100 : 400) * 65536L, fineMargin * 1024L / 3)
+                + FixedMath.noise(x, z, 2048, 29, settings.seed()) * (settings.cubic() ? 96L : 64L)
+                + mountain * (long) mountain * ((settings.cubic() ? 7800 : 1600) * 65536L) / 1000000 - rift * 65536L / (settings.cubic() ? 2 : 5);
             int foldX = x + FixedMath.noise(x, z, 8192, 157, settings.seed()) / 64;
-            int ridges = 32768 - Math.abs(FixedMath.noise(foldX, z, 1024, 163, settings.seed()));
-            long relief = ridges * 640L - 240 * 65536L + FixedMath.noise(x, z, 8192, 167, settings.seed()) * 256L
+            int ridges = 32768 - Math.abs(FixedMath.noise(foldX, z, settings.cubic() ? 4096 : 1024, 163, settings.seed()));
+            long relief = ridges * (settings.cubic() ? 2400L : 640L) - (settings.cubic() ? 600 : 240) * 65536L + FixedMath.noise(x, z, 8192, 167, settings.seed()) * (settings.cubic() ? 512L : 256L)
                 + FixedMath.noise(x, z, 128, 173, settings.seed()) * 32L;
             upland += relief * mountain * mountain / 1000000;
-            height = settings.seaLevel() + (int) Math.floorDiv(Math.max(65536L, upland * Math.min(3200L, fineMargin) / 3200) + detail, 65536L);
+            long landHeight = Math.max(65536L, upland * Math.min(coastWidth, fineMargin) / coastWidth) + detail;
+            if (settings.cubic()) { landHeight = Math.max(65536L, landHeight); }
+            height = settings.seaLevel() + (int) Math.floorDiv(landHeight, 65536L);
         } else {
             int depth = calibratedDepth(severity);
-            long oceanHeight = -Math.max(65536L, depth * Math.min(3200L, -(long) fineMargin) * 65536 / 3200) + detail;
+            long oceanHeight = -Math.max(65536L, depth * Math.min(coastWidth, -(long) fineMargin) * 65536 / coastWidth) + detail;
+            if (settings.cubic()) { oceanHeight = Math.min(-65536L, oceanHeight); }
             height = settings.seaLevel() + (int) Math.floorDiv(oceanHeight, 65536L);
             depth = Math.max(0, settings.seaLevel() - height);
-            region = depth <= 50 ? 1 : depth <= 200 ? 2 : depth <= 400 ? 3 : depth <= 800 ? 4 : 5;
+            region = depth <= 50 ? 1 : depth <= 200 ? 2 : depth <= settings.ocean().depthBand(2, settings.cubic()) ? 3
+                : depth <= settings.ocean().depthBand(3, settings.cubic()) ? 4 : 5;
             if (ridge > 700 && depth > 50) {
                 region = 6;
             }
@@ -419,7 +429,9 @@ public final class GeographicPlan {
             int fraction = (int) ((radius - (long) distance) * 1000 / radius);
             int weight = fraction * fraction / 1000;
             int peak = settings.seaLevel() + packed[offset + 3];
-            int candidate = height + (int) ((peak - (long) height) * weight / 1000);
+            int candidate = settings.cubic()
+                ? (int) Math.max(height, peak - (packed[17] + (long) packed[offset + 3]) * distance / radius)
+                : height + (int) ((peak - (long) height) * weight / 1000);
             int calderaRadius = packed[offset + 5];
             if (calderaRadius > 0 && distance < calderaRadius) {
                 int depression = Math.max(packed[offset + 6], (peak - height) / 3);
@@ -429,14 +441,14 @@ public final class GeographicPlan {
             if (candidate > height) {
                 height = candidate;
                 volcanic = Math.max(volcanic, fraction);
-                if (weight > 100) {
+                if (weight > 100 || settings.cubic() && height >= settings.seaLevel()) {
                     volcanicFeature = calderaRadius > 0 && distance < calderaRadius ? 4 : packed[offset + 4];
                     region = height < settings.seaLevel() ? 7 : 0;
                 }
             }
         }
         height = Math.max(Math.max(settings.minY() + 32, settings.seaLevel() - packed[17]),
-            Math.min(Math.min(settings.maximumY() - 16, settings.seaLevel() + 1950), height));
+            Math.min(settings.maximumTerrainY(), height));
         int depth = Math.max(0, settings.seaLevel() - height);
         if (depth == 0) {
             region = 0;
@@ -444,7 +456,7 @@ public final class GeographicPlan {
         target[outputOffset] = height;
         target[outputOffset + 1] = fineMargin > 0 ? packed[nearestLobe + 4] : -1;
         target[outputOffset + 2] = (first - plateStart) / 5;
-        target[outputOffset + 3] = boundaryDistance >= 16000 ? 0 : boundary;
+        target[outputOffset + 3] = boundaryDistance >= (settings.cubic() ? 32000 : 16000) ? 0 : boundary;
         target[outputOffset + 4] = boundaryDistance;
         target[outputOffset + 5] = mountain;
         target[outputOffset + 6] = volcanic;
@@ -465,14 +477,7 @@ public final class GeographicPlan {
         int previousDepth = 0;
         for (int band = 0; band < 6; band++) {
             int limit = packed[11 + band];
-            int depth = switch (band) {
-                case 0 -> 50;
-                case 1 -> 200;
-                case 2 -> 400;
-                case 3 -> 800;
-                case 4 -> 1400;
-                default -> packed[17];
-            };
+            int depth = settings.ocean().depthBand(band, settings.cubic());
             if (severity <= limit) {
                 return previousDepth + (int) ((severity - (long) previousScore) * (depth - previousDepth) / Math.max(1, limit - previousScore));
             }
@@ -486,7 +491,8 @@ public final class GeographicPlan {
         try {
             var bytes = new ByteArrayOutputStream();
             try (var output = new DataOutputStream(bytes)) {
-                output.writeInt(ALGORITHM_VERSION);
+                output.writeInt(settings.cubic() ? CUBIC_ALGORITHM_VERSION : ALGORITHM_VERSION);
+                if (settings.cubic()) { output.writeInt(CUBIC_RELIEF_REVISION); }
                 output.writeInt(settings.width());
                 output.writeInt(settings.length());
                 output.writeInt(settings.tileCells());

@@ -1,0 +1,209 @@
+{
+  "backend": "OpenCL: gfx1101",
+  "checkedValues": 12790626,
+  "mismatches": 0,
+  "seeds": [
+    {
+      "seed": 1313165396,
+      "algorithmVersion": 12,
+      "fingerprint": "89f3f0317bf375cfefc83ea7d7bce0edd6db5b683ca7859f0687480a0762941a",
+      "planMilliseconds": 460.0599,
+      "minimumY": -10215,
+      "maximumY": 8712,
+      "deepestXZ": [
+        -125000,
+        26552
+      ],
+      "highestXZ": [
+        -6216,
+        89016
+      ],
+      "oceanFraction": 0.712747939327788,
+      "oceanDepthBandCounts": [
+        23751,
+        34548,
+        51831,
+        43496,
+        14746,
+        2061
+      ],
+      "depthBandUpperBounds": [
+        50,
+        200,
+        1000,
+        4000,
+        6000,
+        11000
+      ],
+      "samplesAboveY6000": 7294,
+      "samplesAtTerrainCeiling": 0,
+      "cpuGlobalHostMilliseconds": 3535.7099,
+      "selectedGlobalHostMilliseconds": 19.0348,
+      "globalKernelMilliseconds": 8.94296,
+      "globalTransferMilliseconds": 2.42712,
+      "globalDeviceBytes": 14355160,
+      "landscape": {
+        "geographyMilliseconds": 13.2454,
+        "climateMilliseconds": 6.7239,
+        "drainageMilliseconds": 75.6793,
+        "kernelMilliseconds": 10.712439999999997,
+        "transferMilliseconds": 1.3771399999999998,
+        "peakDeviceBytes": 480220,
+        "payloadBytes": 2420640,
+        "conservativeWorkingBytes": 24523264,
+        "runoff": 130939,
+        "outletRunoff": 130939,
+        "lakeCells": 560,
+        "riverCells": 2076
+      },
+      "glacialFlow": {
+        "snowfallMass": 12120944,
+        "meltedMass": 1711614,
+        "calvedMass": 7314528,
+        "retainedMass": 3094802,
+        "icyCells": 9225,
+        "accumulationCells": 7939,
+        "ablationCells": 1286,
+        "maximumThickness": 192,
+        "maximumFlux": 1136354,
+        "conservativeWorkingBytes": 21618496,
+        "hostMilliseconds": 11.3319
+      }
+    },
+    {
+      "seed": 177,
+      "algorithmVersion": 12,
+      "fingerprint": "c1eed1651e7a66bc0ceda9ba13f1616a25e8fb09dd12056efabb7c8f58cbe907",
+      "planMilliseconds": 404.7003,
+      "minimumY": -10722,
+      "maximumY": 8761,
+      "deepestXZ": [
+        -120392,
+        -125000
+      ],
+      "highestXZ": [
+        19896,
+        -64072
+      ],
+      "oceanFraction": 0.7038194052383522,
+      "oceanDepthBandCounts": [
+        25105,
+        32544,
+        48152,
+        46954,
+        13572,
+        1971
+      ],
+      "depthBandUpperBounds": [
+        50,
+        200,
+        1000,
+        4000,
+        6000,
+        11000
+      ],
+      "samplesAboveY6000": 6268,
+      "samplesAtTerrainCeiling": 0,
+      "cpuGlobalHostMilliseconds": 3376.9527,
+      "selectedGlobalHostMilliseconds": 29.0834,
+      "globalKernelMilliseconds": 9.2474,
+      "globalTransferMilliseconds": 2.72652,
+      "globalDeviceBytes": 14355196,
+      "landscape": {
+        "geographyMilliseconds": 12.7837,
+        "climateMilliseconds": 6.755700000000001,
+        "drainageMilliseconds": 27.6824,
+        "kernelMilliseconds": 10.79856,
+        "transferMilliseconds": 1.32468,
+        "peakDeviceBytes": 480256,
+        "payloadBytes": 2420640,
+        "conservativeWorkingBytes": 24523264,
+        "runoff": 139575,
+        "outletRunoff": 139575,
+        "lakeCells": 683,
+        "riverCells": 1907
+      },
+      "glacialFlow": {
+        "snowfallMass": 12234821,
+        "meltedMass": 2419275,
+        "calvedMass": 7782396,
+        "retainedMass": 2033150,
+        "icyCells": 10891,
+        "accumulationCells": 9264,
+        "ablationCells": 1627,
+        "maximumThickness": 192,
+        "maximumFlux": 428209,
+        "conservativeWorkingBytes": 21618496,
+        "hostMilliseconds": 19.1573
+      }
+    },
+    {
+      "seed": -123456789012345,
+      "algorithmVersion": 12,
+      "fingerprint": "240e6ce9bdafdd6234ebda47a886ad21f2a94348e8de7b6d00ed13b4b47979e2",
+      "planMilliseconds": 373.206,
+      "minimumY": -10877,
+      "maximumY": 8602,
+      "deepestXZ": [
+        -47688,
+        -96840
+      ],
+      "highestXZ": [
+        -79944,
+        -10312
+      ],
+      "oceanFraction": 0.7011471179862915,
+      "oceanDepthBandCounts": [
+        23019,
+        32088,
+        46920,
+        50813,
+        13111,
+        1708
+      ],
+      "depthBandUpperBounds": [
+        50,
+        200,
+        1000,
+        4000,
+        6000,
+        11000
+      ],
+      "samplesAboveY6000": 3163,
+      "samplesAtTerrainCeiling": 0,
+      "cpuGlobalHostMilliseconds": 3341.5079,
+      "selectedGlobalHostMilliseconds": 15.4889,
+      "globalKernelMilliseconds": 8.81868,
+      "globalTransferMilliseconds": 2.4444,
+      "globalDeviceBytes": 14355052,
+      "landscape": {
+        "geographyMilliseconds": 12.5508,
+        "climateMilliseconds": 6.4244,
+        "drainageMilliseconds": 9.9355,
+        "kernelMilliseconds": 10.70796,
+        "transferMilliseconds": 1.2812800000000002,
+        "peakDeviceBytes": 480112,
+        "payloadBytes": 2420640,
+        "conservativeWorkingBytes": 24523264,
+        "runoff": 117854,
+        "outletRunoff": 117854,
+        "lakeCells": 165,
+        "riverCells": 1635
+      },
+      "glacialFlow": {
+        "snowfallMass": 5789009,
+        "meltedMass": 1569975,
+        "calvedMass": 3761148,
+        "retainedMass": 457886,
+        "icyCells": 6042,
+        "accumulationCells": 4939,
+        "ablationCells": 1103,
+        "maximumThickness": 192,
+        "maximumFlux": 292820,
+        "conservativeWorkingBytes": 21618496,
+        "hostMilliseconds": 1.6285
+      }
+    }
+  ],
+  "scope": "expanded geographic fields and bounded geology; not generated Minecraft cubes, complete habitats, visual acceptance, FPS or TPS"
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "case": "cubic-geography-final",
+    "scope": "central west-east transect only; 512 sampled pixels, about489blocks spacing; not whole-world slope acceptance",
+    "maximumAdjacentRiseRatio": 5.261224489795918,
+    "maximumAdjacentRiseTouchingLand": 5.261224489795918
+  },
+  {
+    "case": "cubic-geography-revision3",
+    "scope": "central west-east transect only; 512 sampled pixels, about489blocks spacing; not whole-world slope acceptance",
+    "maximumAdjacentRiseRatio": 3.342857142857143,
+    "maximumAdjacentRiseTouchingLand": 1.0879345603271984
+  }
+]

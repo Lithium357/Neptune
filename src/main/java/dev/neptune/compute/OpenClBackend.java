@@ -168,7 +168,7 @@ public final class OpenClBackend implements ComputeBackend {
     @Override
     public synchronized ComputeResult geography(GeographicPlan plan, GridRequest request) {
         return execute(geographyKernel, plan.packed(), new int[]{request.originX(), request.originZ(),
-            request.spacing(), request.width()}, request.outputElements());
+            request.spacing(), request.width(), plan.settings().cubic() ? 1 : 0}, request.outputElements());
     }
 
     private ComputeResult execute(long activeKernel, int[] inputValues, int[] arguments, int outputElements) {

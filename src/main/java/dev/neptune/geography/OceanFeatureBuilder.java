@@ -33,11 +33,11 @@ final class OceanFeatureBuilder {
                     speed = 1;
                 }
                 int islands = 4 + (int) (random.unit() * 4);
-                int step = Math.max(256, (int) ((4000 + random.unit() * 2000) * scale / 1000));
+                int step = Math.max(256, (int) (((settings.cubic() ? 9000 : 4000) + random.unit() * 2000) * scale / 1000));
                 for (int age = 0; age < islands; age++) {
                     int cx = x + (int) (vx * step * age / speed);
                     int cz = z + (int) (vz * step * age / speed);
-                    int peak = (int) (650 + random.unit() * 250 - age * 160);
+                    int peak = (int) ((settings.cubic() ? 1900 : 650) + random.unit() * 250 - age * (settings.cubic() ? 400 : 160));
                     int radius = Math.max(256, (int) ((4200 - age * 180 + random.unit() * 600) * scale / 1000));
                     addVolcano(settings, plan, volcanoes, cx, cz, radius, peak, 1, age, random);
                 }
@@ -70,7 +70,8 @@ final class OceanFeatureBuilder {
                 x = curved[0];
                 z = curved[1];
                 int radius = Math.max(256, (int) ((type == 3 ? 3000 : 3600) * scale / 1000));
-                int peak = type == 3 ? (int) (200 + random.unit() * 650) : (int) (-250 + random.unit() * 400);
+                int peak = type == 3 ? (int) ((settings.cubic() ? 600 : 200) + random.unit() * (settings.cubic() ? 1600 : 650))
+                    : (int) ((settings.cubic() ? -1200 : -250) + random.unit() * (settings.cubic() ? 1400 : 400));
                 int before = volcanoes.size();
                 addVolcano(settings, plan, volcanoes, x, z, radius, peak, type == 3 ? 2 : 3, island, random);
                 if (volcanoes.size() > before) {
@@ -117,9 +118,9 @@ final class OceanFeatureBuilder {
                     long segmentZ = (long) z - previousZ;
                     int segmentLength = (int) FixedMath.squareRoot(segmentX * segmentX + segmentZ * segmentZ);
                     if (segmentLength > 0) {
-                        int width = Math.max(64, (150 + section * 120) * scale / 1000);
-                        int firstDepth = section == 1 ? 0 : 200;
-                        int lastDepth = section == 4 ? 0 : 200;
+                        int width = Math.max(64, (150 + section * 120) * scale / 1000) * (settings.cubic() ? 3 : 1);
+                        int firstDepth = section == 1 ? 0 : settings.cubic() ? 800 : 200;
+                        int lastDepth = section == 4 ? 0 : settings.cubic() ? 800 : 200;
                         for (int value : new int[]{previousX, previousZ, x, z, segmentLength, width, firstDepth, lastDepth}) {
                             canyons.add(value);
                         }
@@ -164,7 +165,7 @@ final class OceanFeatureBuilder {
             || GeographicPlan.continentalScore(plan, x, z) < plan[5] + 80) {
             return;
         }
-        radius = Math.max(128, radius * settings.ocean().islandScalePermille() / 1000);
+        radius = Math.max(128, radius * settings.ocean().islandScalePermille() / 1000) * (settings.cubic() ? 3 : 1);
         int calderaRadius = peak > 200 && random.unit() < 0.18 ? radius / 8 : 0;
         int calderaDepth = calderaRadius > 0 ? peak / 2 + 200 : 0;
         for (int value : new int[]{x, z, radius, peak, kind, calderaRadius, calderaDepth, age, Integer.MIN_VALUE}) {

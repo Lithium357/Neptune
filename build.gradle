@@ -257,9 +257,11 @@ tasks.register('geographyPreview', JavaExec) {
     mainClass = 'dev.neptune.preview.GeographyPreview'
     maxHeapSize = '1G'
     args '--seed', providers.gradleProperty('geographySeed').getOrElse('1313165396'),
+         '--cubic', providers.gradleProperty('geographyCubic').getOrElse('false'),
          '--output', providers.gradleProperty('previewOutput').getOrElse('build/geography-preview'),
          '--backend', providers.gradleProperty('computeMode').getOrElse('auto'),
-         '--pixels', providers.gradleProperty('previewPixels').getOrElse('1024')
+         '--pixels', providers.gradleProperty('previewPixels').getOrElse('1024'),
+         '--spacing', providers.gradleProperty('previewSpacing').getOrElse('256')
 }
 tasks.register('geographyCorrectness', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
@@ -377,6 +379,14 @@ tasks.register('geographyToolsJar', Jar) {
         attributes 'Main-Class': 'dev.neptune.preview.GeographyPreview',
                    'Class-Path': configurations.geographyRuntime.files.sort().collect { 'lib/' + it.name }.join(' ')
     }
+}
+
+tasks.register('cubicGeographyBenchmark', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.neptune.benchmark.CubicGeographyBenchmark'
+    maxHeapSize = '1G'
+    args providers.gradleProperty('computeMode').getOrElse('auto'),
+         providers.gradleProperty('cubicGeographyOutput').getOrElse('build/cubic-geography-benchmark.json')
 }
 tasks.register('geographyToolsDistribution', Zip) {
     archiveBaseName = 'neptune-geography-tools'

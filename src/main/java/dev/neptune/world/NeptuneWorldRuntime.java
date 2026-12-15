@@ -88,6 +88,7 @@ public final class NeptuneWorldRuntime implements AutoCloseable {
     }
 
     private NeptuneWorldRuntime(Path directory, NeptuneConfig config, long seed) throws IOException {
+        if (config.generation().cubic()) { throw new IOException("Cubic geography requires an independent cube controller; the column generator cannot activate it"); }
         long start = System.nanoTime();
         maximumVegetationWrites = config.maximumVegetationWrites();
         referenceCacheBytes = config.referenceCacheMiB() * 1048576L;
@@ -108,6 +109,7 @@ public final class NeptuneWorldRuntime implements AutoCloseable {
                 Files.move(temporary, manifest, StandardCopyOption.ATOMIC_MOVE);
             } finally { Files.deleteIfExists(temporary); }
         }
+        if (saved.generation().cubic()) { throw new IOException("A cubic geographic dataset cannot be opened by the column generator"); }
         settings = saved.generation();
         surfaceSettings = saved.surface();
         plan = GeographicPlan.create(settings);

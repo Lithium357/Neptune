@@ -35,12 +35,12 @@ public final class GlacialDataset {
         }
         var settings = landscape.plan().settings();
         var network = IceFlowNetwork.calculate(landscape.width(), landscape.height(), landscape.spacing(), settings.seaLevel(),
-            elevation, temperature, rain, settings.workingMiB() * 1048576L);
+            elevation, temperature, rain, settings.workingMiB() * 1048576L, settings.minY(), settings.maximumY());
         int[][] fields = new int[FIELDS][count];
-        int[] buckets = new int[4064], links = new int[count];
+        int[] buckets = new int[settings.height()], links = new int[count];
         Arrays.fill(buckets, -1);
         for (int cell = 0; cell < count; cell++) {
-            int bucket = elevation[cell] + 2032;
+            int bucket = elevation[cell] - settings.minY();
             links[cell] = buckets[bucket]; buckets[bucket] = cell;
             fields[BED][cell] = Math.max(settings.minY() + 32, elevation[cell] - network.erosion(cell));
             fields[HEAD][cell] = network.thickness(cell) > 0
