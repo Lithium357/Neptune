@@ -1,0 +1,1515 @@
+Compiled from "ClientConnection.java"
+public class net.minecraft.network.ClientConnection extends io.netty.channel.SimpleChannelInboundHandler<net.minecraft.network.packet.Packet<?>> {
+  private static final float CURRENT_PACKET_COUNTER_WEIGHT;
+
+  private static final org.slf4j.Logger LOGGER;
+
+  public static final org.slf4j.Marker NETWORK_MARKER;
+
+  public static final org.slf4j.Marker NETWORK_PACKETS_MARKER;
+
+  public static final org.slf4j.Marker PACKET_RECEIVED_MARKER;
+
+  public static final org.slf4j.Marker PACKET_SENT_MARKER;
+
+  private static final net.minecraft.network.state.NetworkState<net.minecraft.network.listener.ServerHandshakePacketListener> C2S_HANDSHAKE_STATE;
+
+  private final net.minecraft.network.NetworkSide side;
+
+  private volatile boolean duringLogin;
+
+  private final java.util.Queue<java.util.function.Consumer<net.minecraft.network.ClientConnection>> queuedTasks;
+
+  private io.netty.channel.Channel channel;
+
+  private java.net.SocketAddress address;
+
+  private volatile net.minecraft.network.listener.PacketListener prePlayStateListener;
+
+  private volatile net.minecraft.network.listener.PacketListener packetListener;
+
+  private net.minecraft.network.DisconnectionInfo disconnectionInfo;
+
+  private boolean encrypted;
+
+  private boolean disconnected;
+
+  private int packetsReceivedCounter;
+
+  private int packetsSentCounter;
+
+  private float averagePacketsReceived;
+
+  private float averagePacketsSent;
+
+  private int ticks;
+
+  private boolean errored;
+
+  private volatile net.minecraft.network.DisconnectionInfo pendingDisconnectionInfo;
+
+  net.minecraft.network.handler.PacketSizeLogger packetSizeLogger;
+
+  public net.minecraft.network.ClientConnection(net.minecraft.network.NetworkSide);
+    Code:
+       0: aload_0
+       1: invokespecial #78                 // Method io/netty/channel/SimpleChannelInboundHandler."<init>":()V
+       4: aload_0
+       5: iconst_1
+       6: putfield      #80                 // Field duringLogin:Z
+       9: aload_0
+      10: invokestatic  #86                 // Method com/google/common/collect/Queues.newConcurrentLinkedQueue:()Ljava/util/concurrent/ConcurrentLinkedQueue;
+      13: putfield      #88                 // Field queuedTasks:Ljava/util/Queue;
+      16: aload_0
+      17: aload_1
+      18: putfield      #90                 // Field side:Lnet/minecraft/network/NetworkSide;
+      21: return
+
+  public void channelActive(io.netty.channel.ChannelHandlerContext) throws java.lang.Exception;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #99                 // Method io/netty/channel/SimpleChannelInboundHandler.channelActive:(Lio/netty/channel/ChannelHandlerContext;)V
+       5: aload_0
+       6: aload_1
+       7: invokeinterface #104,  1          // InterfaceMethod io/netty/channel/ChannelHandlerContext.channel:()Lio/netty/channel/Channel;
+      12: putfield      #106                // Field channel:Lio/netty/channel/Channel;
+      15: aload_0
+      16: aload_0
+      17: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      20: invokeinterface #112,  1          // InterfaceMethod io/netty/channel/Channel.remoteAddress:()Ljava/net/SocketAddress;
+      25: putfield      #114                // Field address:Ljava/net/SocketAddress;
+      28: aload_0
+      29: getfield      #116                // Field pendingDisconnectionInfo:Lnet/minecraft/network/DisconnectionInfo;
+      32: ifnull        43
+      35: aload_0
+      36: aload_0
+      37: getfield      #116                // Field pendingDisconnectionInfo:Lnet/minecraft/network/DisconnectionInfo;
+      40: invokevirtual #120                // Method disconnect:(Lnet/minecraft/network/DisconnectionInfo;)V
+      43: return
+
+  public void channelInactive(io.netty.channel.ChannelHandlerContext);
+    Code:
+       0: aload_0
+       1: ldc           #124                // String disconnect.endOfStream
+       3: invokestatic  #130                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+       6: invokevirtual #133                // Method disconnect:(Lnet/minecraft/text/Text;)V
+       9: return
+
+  public void exceptionCaught(io.netty.channel.ChannelHandlerContext, java.lang.Throwable);
+    Code:
+       0: aload_2
+       1: instanceof    #138                // class net/minecraft/network/handler/PacketException
+       4: ifeq          22
+       7: getstatic     #140                // Field LOGGER:Lorg/slf4j/Logger;
+      10: ldc           #142                // String Skipping packet due to errors
+      12: aload_2
+      13: invokevirtual #148                // Method java/lang/Throwable.getCause:()Ljava/lang/Throwable;
+      16: invokeinterface #154,  3          // InterfaceMethod org/slf4j/Logger.debug:(Ljava/lang/String;Ljava/lang/Throwable;)V
+      21: return
+      22: aload_0
+      23: getfield      #156                // Field errored:Z
+      26: ifne          33
+      29: iconst_1
+      30: goto          34
+      33: iconst_0
+      34: istore_3
+      35: aload_0
+      36: iconst_1
+      37: putfield      #156                // Field errored:Z
+      40: aload_0
+      41: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      44: invokeinterface #160,  1          // InterfaceMethod io/netty/channel/Channel.isOpen:()Z
+      49: ifne          53
+      52: return
+      53: aload_2
+      54: instanceof    #162                // class io/netty/handler/timeout/TimeoutException
+      57: ifeq          83
+      60: getstatic     #140                // Field LOGGER:Lorg/slf4j/Logger;
+      63: ldc           #164                // String Timeout
+      65: aload_2
+      66: invokeinterface #154,  3          // InterfaceMethod org/slf4j/Logger.debug:(Ljava/lang/String;Ljava/lang/Throwable;)V
+      71: aload_0
+      72: ldc           #166                // String disconnect.timeout
+      74: invokestatic  #130                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      77: invokevirtual #133                // Method disconnect:(Lnet/minecraft/text/Text;)V
+      80: goto          248
+      83: ldc           #168                // String disconnect.genericReason
+      85: iconst_1
+      86: anewarray     #170                // class java/lang/Object
+      89: dup
+      90: iconst_0
+      91: aload_2
+      92: invokestatic  #176                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+      95: invokedynamic #188,  0            // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     100: aastore
+     101: invokestatic  #191                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/text/MutableText;
+     104: astore        4
+     106: aload_0
+     107: getfield      #193                // Field packetListener:Lnet/minecraft/network/listener/PacketListener;
+     110: astore        6
+     112: aload         6
+     114: ifnull        132
+     117: aload         6
+     119: aload         4
+     121: aload_2
+     122: invokeinterface #199,  3          // InterfaceMethod net/minecraft/network/listener/PacketListener.createDisconnectionInfo:(Lnet/minecraft/text/Text;Ljava/lang/Throwable;)Lnet/minecraft/network/DisconnectionInfo;
+     127: astore        5
+     129: goto          143
+     132: new           #203                // class net/minecraft/network/DisconnectionInfo
+     135: dup
+     136: aload         4
+     138: invokespecial #205                // Method net/minecraft/network/DisconnectionInfo."<init>":(Lnet/minecraft/text/Text;)V
+     141: astore        5
+     143: iload_3
+     144: ifeq          231
+     147: getstatic     #140                // Field LOGGER:Lorg/slf4j/Logger;
+     150: ldc           #207                // String Failed to sent packet
+     152: aload_2
+     153: invokeinterface #154,  3          // InterfaceMethod org/slf4j/Logger.debug:(Ljava/lang/String;Ljava/lang/Throwable;)V
+     158: aload_0
+     159: invokevirtual #211                // Method getOppositeSide:()Lnet/minecraft/network/NetworkSide;
+     162: getstatic     #216                // Field net/minecraft/network/NetworkSide.CLIENTBOUND:Lnet/minecraft/network/NetworkSide;
+     165: if_acmpne     218
+     168: aload_0
+     169: getfield      #80                 // Field duringLogin:Z
+     172: ifeq          187
+     175: new           #218                // class net/minecraft/network/packet/s2c/login/LoginDisconnectS2CPacket
+     178: dup
+     179: aload         4
+     181: invokespecial #219                // Method net/minecraft/network/packet/s2c/login/LoginDisconnectS2CPacket."<init>":(Lnet/minecraft/text/Text;)V
+     184: goto          196
+     187: new           #221                // class net/minecraft/network/packet/s2c/common/DisconnectS2CPacket
+     190: dup
+     191: aload         4
+     193: invokespecial #222                // Method net/minecraft/network/packet/s2c/common/DisconnectS2CPacket."<init>":(Lnet/minecraft/text/Text;)V
+     196: astore        7
+     198: aload_0
+     199: aload         7
+     201: aload_0
+     202: aload         5
+     204: invokedynamic #240,  0            // InvokeDynamic #1:run:(Lnet/minecraft/network/ClientConnection;Lnet/minecraft/network/DisconnectionInfo;)Ljava/lang/Runnable;
+     209: invokestatic  #246                // Method net/minecraft/network/PacketCallbacks.always:(Ljava/lang/Runnable;)Lio/netty/channel/ChannelFutureListener;
+     212: invokevirtual #250                // Method send:(Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;)V
+     215: goto          224
+     218: aload_0
+     219: aload         5
+     221: invokevirtual #120                // Method disconnect:(Lnet/minecraft/network/DisconnectionInfo;)V
+     224: aload_0
+     225: invokevirtual #253                // Method tryDisableAutoRead:()V
+     228: goto          248
+     231: getstatic     #140                // Field LOGGER:Lorg/slf4j/Logger;
+     234: ldc           #255                // String Double fault
+     236: aload_2
+     237: invokeinterface #154,  3          // InterfaceMethod org/slf4j/Logger.debug:(Ljava/lang/String;Ljava/lang/Throwable;)V
+     242: aload_0
+     243: aload         5
+     245: invokevirtual #120                // Method disconnect:(Lnet/minecraft/network/DisconnectionInfo;)V
+     248: return
+
+  protected void channelRead0(io.netty.channel.ChannelHandlerContext, net.minecraft.network.packet.Packet<?>);
+    Code:
+       0: aload_0
+       1: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       4: invokeinterface #160,  1          // InterfaceMethod io/netty/channel/Channel.isOpen:()Z
+       9: ifne          13
+      12: return
+      13: aload_0
+      14: getfield      #193                // Field packetListener:Lnet/minecraft/network/listener/PacketListener;
+      17: astore_3
+      18: aload_3
+      19: ifnonnull     33
+      22: new           #276                // class java/lang/IllegalStateException
+      25: dup
+      26: ldc_w         #278                // String Received a packet before the packet listener was initialized
+      29: invokespecial #281                // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      32: athrow
+      33: aload_3
+      34: aload_2
+      35: invokeinterface #285,  2          // InterfaceMethod net/minecraft/network/listener/PacketListener.accepts:(Lnet/minecraft/network/packet/Packet;)Z
+      40: ifeq          112
+      43: aload_2
+      44: aload_3
+      45: invokestatic  #289                // Method handlePacket:(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/listener/PacketListener;)V
+      48: goto          102
+      51: astore        4
+      53: goto          102
+      56: astore        4
+      58: aload_0
+      59: ldc_w         #291                // String multiplayer.disconnect.server_shutdown
+      62: invokestatic  #130                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      65: invokevirtual #133                // Method disconnect:(Lnet/minecraft/text/Text;)V
+      68: goto          102
+      71: astore        4
+      73: getstatic     #140                // Field LOGGER:Lorg/slf4j/Logger;
+      76: ldc_w         #293                // String Received {} that couldn\'t be processed
+      79: aload_2
+      80: invokeinterface #297,  1          // InterfaceMethod net/minecraft/network/packet/Packet.getClass:()Ljava/lang/Class;
+      85: aload         4
+      87: invokeinterface #301,  4          // InterfaceMethod org/slf4j/Logger.error:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+      92: aload_0
+      93: ldc_w         #303                // String multiplayer.disconnect.invalid_packet
+      96: invokestatic  #130                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      99: invokevirtual #133                // Method disconnect:(Lnet/minecraft/text/Text;)V
+     102: aload_0
+     103: dup
+     104: getfield      #305                // Field packetsReceivedCounter:I
+     107: iconst_1
+     108: iadd
+     109: putfield      #305                // Field packetsReceivedCounter:I
+     112: return
+    Exception table:
+       from    to  target type
+          43    48    51   Class net/minecraft/network/OffThreadException
+          43    48    56   Class java/util/concurrent/RejectedExecutionException
+          43    48    71   Class java/lang/ClassCastException
+
+  private static <T extends net.minecraft.network.listener.PacketListener> void handlePacket(net.minecraft.network.packet.Packet<T>, net.minecraft.network.listener.PacketListener);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokeinterface #315,  2          // InterfaceMethod net/minecraft/network/packet/Packet.apply:(Lnet/minecraft/network/listener/PacketListener;)V
+       7: return
+
+  private void setPacketListener(net.minecraft.network.state.NetworkState<?>, net.minecraft.network.listener.PacketListener);
+    Code:
+       0: aload_2
+       1: ldc_w         #321                // String packetListener
+       4: invokestatic  #327                // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
+       7: pop
+       8: aload_2
+       9: invokeinterface #330,  1          // InterfaceMethod net/minecraft/network/listener/PacketListener.getSide:()Lnet/minecraft/network/NetworkSide;
+      14: astore_3
+      15: aload_3
+      16: aload_0
+      17: getfield      #90                 // Field side:Lnet/minecraft/network/NetworkSide;
+      20: if_acmpeq     47
+      23: new           #276                // class java/lang/IllegalStateException
+      26: dup
+      27: aload_0
+      28: getfield      #90                 // Field side:Lnet/minecraft/network/NetworkSide;
+      31: invokestatic  #176                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+      34: aload_3
+      35: invokestatic  #176                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+      38: invokedynamic #335,  0            // InvokeDynamic #2:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      43: invokespecial #281                // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      46: athrow
+      47: aload_2
+      48: invokeinterface #341,  1          // InterfaceMethod net/minecraft/network/listener/PacketListener.getPhase:()Lnet/minecraft/network/NetworkPhase;
+      53: astore        4
+      55: aload_1
+      56: invokeinterface #344,  1          // InterfaceMethod net/minecraft/network/state/NetworkState.id:()Lnet/minecraft/network/NetworkPhase;
+      61: aload         4
+      63: if_acmpeq     88
+      66: new           #276                // class java/lang/IllegalStateException
+      69: dup
+      70: aload         4
+      72: invokestatic  #176                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+      75: aload_1
+      76: invokestatic  #176                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+      79: invokedynamic #347,  0            // InvokeDynamic #3:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      84: invokespecial #281                // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      87: athrow
+      88: return
+
+  private static void syncUninterruptibly(io.netty.channel.ChannelFuture);
+    Code:
+       0: aload_0
+       1: invokeinterface #359,  1          // InterfaceMethod io/netty/channel/ChannelFuture.syncUninterruptibly:()Lio/netty/channel/ChannelFuture;
+       6: pop
+       7: goto          32
+      10: astore_1
+      11: aload_1
+      12: instanceof    #361                // class java/nio/channels/ClosedChannelException
+      15: ifeq          30
+      18: getstatic     #140                // Field LOGGER:Lorg/slf4j/Logger;
+      21: ldc_w         #363                // String Connection closed during protocol change
+      24: invokeinterface #366,  2          // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;)V
+      29: return
+      30: aload_1
+      31: athrow
+      32: return
+    Exception table:
+       from    to  target type
+           0     7    10   Class java/lang/Exception
+
+  public <T extends net.minecraft.network.listener.PacketListener> void transitionInbound(net.minecraft.network.state.NetworkState<T>, T);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokevirtual #373                // Method setPacketListener:(Lnet/minecraft/network/state/NetworkState;Lnet/minecraft/network/listener/PacketListener;)V
+       6: aload_1
+       7: invokeinterface #375,  1          // InterfaceMethod net/minecraft/network/state/NetworkState.side:()Lnet/minecraft/network/NetworkSide;
+      12: aload_0
+      13: invokevirtual #376                // Method getSide:()Lnet/minecraft/network/NetworkSide;
+      16: if_acmpeq     41
+      19: new           #276                // class java/lang/IllegalStateException
+      22: dup
+      23: aload_1
+      24: invokeinterface #344,  1          // InterfaceMethod net/minecraft/network/state/NetworkState.id:()Lnet/minecraft/network/NetworkPhase;
+      29: invokestatic  #176                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+      32: invokedynamic #379,  0            // InvokeDynamic #4:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      37: invokespecial #281                // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      40: athrow
+      41: aload_0
+      42: aload_2
+      43: putfield      #193                // Field packetListener:Lnet/minecraft/network/listener/PacketListener;
+      46: aload_0
+      47: aconst_null
+      48: putfield      #381                // Field prePlayStateListener:Lnet/minecraft/network/listener/PacketListener;
+      51: aload_1
+      52: invokestatic  #385                // Method net/minecraft/network/handler/NetworkStateTransitions.decoderTransitioner:(Lnet/minecraft/network/state/NetworkState;)Lnet/minecraft/network/handler/NetworkStateTransitions$DecoderTransitioner;
+      55: astore_3
+      56: aload_1
+      57: invokeinterface #389,  1          // InterfaceMethod net/minecraft/network/state/NetworkState.bundleHandler:()Lnet/minecraft/network/handler/PacketBundleHandler;
+      62: astore        4
+      64: aload         4
+      66: ifnull        94
+      69: new           #391                // class net/minecraft/network/handler/PacketBundler
+      72: dup
+      73: aload         4
+      75: invokespecial #394                // Method net/minecraft/network/handler/PacketBundler."<init>":(Lnet/minecraft/network/handler/PacketBundleHandler;)V
+      78: astore        5
+      80: aload_3
+      81: aload         5
+      83: invokedynamic #403,  0            // InvokeDynamic #5:run:(Lnet/minecraft/network/handler/PacketBundler;)Lnet/minecraft/network/handler/NetworkStateTransitions$DecoderTransitioner;
+      88: invokeinterface #407,  2          // InterfaceMethod net/minecraft/network/handler/NetworkStateTransitions$DecoderTransitioner.andThen:(Lnet/minecraft/network/handler/NetworkStateTransitions$DecoderTransitioner;)Lnet/minecraft/network/handler/NetworkStateTransitions$DecoderTransitioner;
+      93: astore_3
+      94: aload_0
+      95: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      98: aload_3
+      99: invokeinterface #411,  2          // InterfaceMethod io/netty/channel/Channel.writeAndFlush:(Ljava/lang/Object;)Lio/netty/channel/ChannelFuture;
+     104: invokestatic  #413                // Method syncUninterruptibly:(Lio/netty/channel/ChannelFuture;)V
+     107: return
+
+  public void transitionOutbound(net.minecraft.network.state.NetworkState<?>);
+    Code:
+       0: aload_1
+       1: invokeinterface #375,  1          // InterfaceMethod net/minecraft/network/state/NetworkState.side:()Lnet/minecraft/network/NetworkSide;
+       6: aload_0
+       7: invokevirtual #211                // Method getOppositeSide:()Lnet/minecraft/network/NetworkSide;
+      10: if_acmpeq     35
+      13: new           #276                // class java/lang/IllegalStateException
+      16: dup
+      17: aload_1
+      18: invokeinterface #344,  1          // InterfaceMethod net/minecraft/network/state/NetworkState.id:()Lnet/minecraft/network/NetworkPhase;
+      23: invokestatic  #176                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+      26: invokedynamic #427,  0            // InvokeDynamic #6:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      31: invokespecial #281                // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      34: athrow
+      35: aload_1
+      36: invokestatic  #431                // Method net/minecraft/network/handler/NetworkStateTransitions.encoderTransitioner:(Lnet/minecraft/network/state/NetworkState;)Lnet/minecraft/network/handler/NetworkStateTransitions$EncoderTransitioner;
+      39: astore_2
+      40: aload_1
+      41: invokeinterface #389,  1          // InterfaceMethod net/minecraft/network/state/NetworkState.bundleHandler:()Lnet/minecraft/network/handler/PacketBundleHandler;
+      46: astore_3
+      47: aload_3
+      48: ifnull        75
+      51: new           #433                // class net/minecraft/network/handler/PacketUnbundler
+      54: dup
+      55: aload_3
+      56: invokespecial #434                // Method net/minecraft/network/handler/PacketUnbundler."<init>":(Lnet/minecraft/network/handler/PacketBundleHandler;)V
+      59: astore        4
+      61: aload_2
+      62: aload         4
+      64: invokedynamic #442,  0            // InvokeDynamic #7:run:(Lnet/minecraft/network/handler/PacketUnbundler;)Lnet/minecraft/network/handler/NetworkStateTransitions$EncoderTransitioner;
+      69: invokeinterface #445,  2          // InterfaceMethod net/minecraft/network/handler/NetworkStateTransitions$EncoderTransitioner.andThen:(Lnet/minecraft/network/handler/NetworkStateTransitions$EncoderTransitioner;)Lnet/minecraft/network/handler/NetworkStateTransitions$EncoderTransitioner;
+      74: astore_2
+      75: aload_1
+      76: invokeinterface #344,  1          // InterfaceMethod net/minecraft/network/state/NetworkState.id:()Lnet/minecraft/network/NetworkPhase;
+      81: getstatic     #450                // Field net/minecraft/network/NetworkPhase.LOGIN:Lnet/minecraft/network/NetworkPhase;
+      84: if_acmpne     91
+      87: iconst_1
+      88: goto          92
+      91: iconst_0
+      92: istore        4
+      94: aload_0
+      95: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      98: aload_2
+      99: aload_0
+     100: iload         4
+     102: invokedynamic #458,  0            // InvokeDynamic #8:run:(Lnet/minecraft/network/ClientConnection;Z)Lnet/minecraft/network/handler/NetworkStateTransitions$EncoderTransitioner;
+     107: invokeinterface #445,  2          // InterfaceMethod net/minecraft/network/handler/NetworkStateTransitions$EncoderTransitioner.andThen:(Lnet/minecraft/network/handler/NetworkStateTransitions$EncoderTransitioner;)Lnet/minecraft/network/handler/NetworkStateTransitions$EncoderTransitioner;
+     112: invokeinterface #411,  2          // InterfaceMethod io/netty/channel/Channel.writeAndFlush:(Ljava/lang/Object;)Lio/netty/channel/ChannelFuture;
+     117: invokestatic  #413                // Method syncUninterruptibly:(Lio/netty/channel/ChannelFuture;)V
+     120: return
+
+  public void setInitialPacketListener(net.minecraft.network.listener.PacketListener);
+    Code:
+       0: aload_0
+       1: getfield      #193                // Field packetListener:Lnet/minecraft/network/listener/PacketListener;
+       4: ifnull        18
+       7: new           #276                // class java/lang/IllegalStateException
+      10: dup
+      11: ldc_w         #464                // String Listener already set
+      14: invokespecial #281                // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      17: athrow
+      18: aload_0
+      19: getfield      #90                 // Field side:Lnet/minecraft/network/NetworkSide;
+      22: getstatic     #467                // Field net/minecraft/network/NetworkSide.SERVERBOUND:Lnet/minecraft/network/NetworkSide;
+      25: if_acmpne     57
+      28: aload_1
+      29: invokeinterface #330,  1          // InterfaceMethod net/minecraft/network/listener/PacketListener.getSide:()Lnet/minecraft/network/NetworkSide;
+      34: getstatic     #467                // Field net/minecraft/network/NetworkSide.SERVERBOUND:Lnet/minecraft/network/NetworkSide;
+      37: if_acmpne     57
+      40: aload_1
+      41: invokeinterface #341,  1          // InterfaceMethod net/minecraft/network/listener/PacketListener.getPhase:()Lnet/minecraft/network/NetworkPhase;
+      46: getstatic     #469                // Field C2S_HANDSHAKE_STATE:Lnet/minecraft/network/state/NetworkState;
+      49: invokeinterface #344,  1          // InterfaceMethod net/minecraft/network/state/NetworkState.id:()Lnet/minecraft/network/NetworkPhase;
+      54: if_acmpeq     68
+      57: new           #276                // class java/lang/IllegalStateException
+      60: dup
+      61: ldc_w         #471                // String Invalid initial listener
+      64: invokespecial #281                // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      67: athrow
+      68: aload_0
+      69: aload_1
+      70: putfield      #193                // Field packetListener:Lnet/minecraft/network/listener/PacketListener;
+      73: return
+
+  public void connect(java.lang.String, int, net.minecraft.network.listener.ClientQueryPacketListener);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iload_2
+       3: getstatic     #479                // Field net/minecraft/network/state/QueryStates.C2S:Lnet/minecraft/network/state/NetworkState;
+       6: getstatic     #482                // Field net/minecraft/network/state/QueryStates.S2C:Lnet/minecraft/network/state/NetworkState;
+       9: aload_3
+      10: getstatic     #488                // Field net/minecraft/network/packet/c2s/handshake/ConnectionIntent.STATUS:Lnet/minecraft/network/packet/c2s/handshake/ConnectionIntent;
+      13: invokevirtual #491                // Method connect:(Ljava/lang/String;ILnet/minecraft/network/state/NetworkState;Lnet/minecraft/network/state/NetworkState;Lnet/minecraft/network/listener/ClientPacketListener;Lnet/minecraft/network/packet/c2s/handshake/ConnectionIntent;)V
+      16: return
+
+  public void connect(java.lang.String, int, net.minecraft.network.listener.ClientLoginPacketListener);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iload_2
+       3: getstatic     #497                // Field net/minecraft/network/state/LoginStates.C2S:Lnet/minecraft/network/state/NetworkState;
+       6: getstatic     #498                // Field net/minecraft/network/state/LoginStates.S2C:Lnet/minecraft/network/state/NetworkState;
+       9: aload_3
+      10: getstatic     #500                // Field net/minecraft/network/packet/c2s/handshake/ConnectionIntent.LOGIN:Lnet/minecraft/network/packet/c2s/handshake/ConnectionIntent;
+      13: invokevirtual #491                // Method connect:(Ljava/lang/String;ILnet/minecraft/network/state/NetworkState;Lnet/minecraft/network/state/NetworkState;Lnet/minecraft/network/listener/ClientPacketListener;Lnet/minecraft/network/packet/c2s/handshake/ConnectionIntent;)V
+      16: return
+
+  public <S extends net.minecraft.network.listener.ServerPacketListener, C extends net.minecraft.network.listener.ClientPacketListener> void connect(java.lang.String, int, net.minecraft.network.state.NetworkState<S>, net.minecraft.network.state.NetworkState<C>, C, boolean);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iload_2
+       3: aload_3
+       4: aload         4
+       6: aload         5
+       8: iload         6
+      10: ifeq          19
+      13: getstatic     #509                // Field net/minecraft/network/packet/c2s/handshake/ConnectionIntent.TRANSFER:Lnet/minecraft/network/packet/c2s/handshake/ConnectionIntent;
+      16: goto          22
+      19: getstatic     #500                // Field net/minecraft/network/packet/c2s/handshake/ConnectionIntent.LOGIN:Lnet/minecraft/network/packet/c2s/handshake/ConnectionIntent;
+      22: invokevirtual #491                // Method connect:(Ljava/lang/String;ILnet/minecraft/network/state/NetworkState;Lnet/minecraft/network/state/NetworkState;Lnet/minecraft/network/listener/ClientPacketListener;Lnet/minecraft/network/packet/c2s/handshake/ConnectionIntent;)V
+      25: return
+
+  private <S extends net.minecraft.network.listener.ServerPacketListener, C extends net.minecraft.network.listener.ClientPacketListener> void connect(java.lang.String, int, net.minecraft.network.state.NetworkState<S>, net.minecraft.network.state.NetworkState<C>, C, net.minecraft.network.packet.c2s.handshake.ConnectionIntent);
+    Code:
+       0: aload_3
+       1: invokeinterface #344,  1          // InterfaceMethod net/minecraft/network/state/NetworkState.id:()Lnet/minecraft/network/NetworkPhase;
+       6: aload         4
+       8: invokeinterface #344,  1          // InterfaceMethod net/minecraft/network/state/NetworkState.id:()Lnet/minecraft/network/NetworkPhase;
+      13: if_acmpeq     27
+      16: new           #276                // class java/lang/IllegalStateException
+      19: dup
+      20: ldc_w         #519                // String Mismatched initial protocols
+      23: invokespecial #281                // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      26: athrow
+      27: aload_0
+      28: aload         5
+      30: putfield      #381                // Field prePlayStateListener:Lnet/minecraft/network/listener/PacketListener;
+      33: aload_0
+      34: aload_0
+      35: aload         4
+      37: aload         5
+      39: aload_1
+      40: iload_2
+      41: aload         6
+      43: aload_3
+      44: invokedynamic #532,  0            // InvokeDynamic #9:accept:(Lnet/minecraft/network/ClientConnection;Lnet/minecraft/network/state/NetworkState;Lnet/minecraft/network/listener/ClientPacketListener;Ljava/lang/String;ILnet/minecraft/network/packet/c2s/handshake/ConnectionIntent;Lnet/minecraft/network/state/NetworkState;)Ljava/util/function/Consumer;
+      49: invokevirtual #536                // Method submit:(Ljava/util/function/Consumer;)V
+      52: return
+
+  public void send(net.minecraft.network.packet.Packet<?>);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aconst_null
+       3: invokevirtual #250                // Method send:(Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;)V
+       6: return
+
+  public void send(net.minecraft.network.packet.Packet<?>, io.netty.channel.ChannelFutureListener);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: iconst_1
+       4: invokevirtual #542                // Method send:(Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;Z)V
+       7: return
+
+  public void send(net.minecraft.network.packet.Packet<?>, io.netty.channel.ChannelFutureListener, boolean);
+    Code:
+       0: aload_0
+       1: invokevirtual #546                // Method isOpen:()Z
+       4: ifeq          21
+       7: aload_0
+       8: invokevirtual #549                // Method handleQueuedTasks:()V
+      11: aload_0
+      12: aload_1
+      13: aload_2
+      14: iload_3
+      15: invokevirtual #552                // Method sendImmediately:(Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;Z)V
+      18: goto          39
+      21: aload_0
+      22: getfield      #88                 // Field queuedTasks:Ljava/util/Queue;
+      25: aload_1
+      26: aload_2
+      27: iload_3
+      28: invokedynamic #560,  0            // InvokeDynamic #10:accept:(Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;Z)Ljava/util/function/Consumer;
+      33: invokeinterface #566,  2          // InterfaceMethod java/util/Queue.add:(Ljava/lang/Object;)Z
+      38: pop
+      39: return
+
+  public void submit(java.util.function.Consumer<net.minecraft.network.ClientConnection>);
+    Code:
+       0: aload_0
+       1: invokevirtual #546                // Method isOpen:()Z
+       4: ifeq          21
+       7: aload_0
+       8: invokevirtual #549                // Method handleQueuedTasks:()V
+      11: aload_1
+      12: aload_0
+      13: invokeinterface #572,  2          // InterfaceMethod java/util/function/Consumer.accept:(Ljava/lang/Object;)V
+      18: goto          32
+      21: aload_0
+      22: getfield      #88                 // Field queuedTasks:Ljava/util/Queue;
+      25: aload_1
+      26: invokeinterface #566,  2          // InterfaceMethod java/util/Queue.add:(Ljava/lang/Object;)Z
+      31: pop
+      32: return
+
+  private void sendImmediately(net.minecraft.network.packet.Packet<?>, io.netty.channel.ChannelFutureListener, boolean);
+    Code:
+       0: aload_0
+       1: dup
+       2: getfield      #576                // Field packetsSentCounter:I
+       5: iconst_1
+       6: iadd
+       7: putfield      #576                // Field packetsSentCounter:I
+      10: aload_0
+      11: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      14: invokeinterface #580,  1          // InterfaceMethod io/netty/channel/Channel.eventLoop:()Lio/netty/channel/EventLoop;
+      19: invokeinterface #585,  1          // InterfaceMethod io/netty/channel/EventLoop.inEventLoop:()Z
+      24: ifeq          37
+      27: aload_0
+      28: aload_1
+      29: aload_2
+      30: iload_3
+      31: invokevirtual #588                // Method sendInternal:(Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;Z)V
+      34: goto          60
+      37: aload_0
+      38: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      41: invokeinterface #580,  1          // InterfaceMethod io/netty/channel/Channel.eventLoop:()Lio/netty/channel/EventLoop;
+      46: aload_0
+      47: aload_1
+      48: aload_2
+      49: iload_3
+      50: invokedynamic #595,  0            // InvokeDynamic #11:run:(Lnet/minecraft/network/ClientConnection;Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;Z)Ljava/lang/Runnable;
+      55: invokeinterface #599,  2          // InterfaceMethod io/netty/channel/EventLoop.execute:(Ljava/lang/Runnable;)V
+      60: return
+
+  private void sendInternal(net.minecraft.network.packet.Packet<?>, io.netty.channel.ChannelFutureListener, boolean);
+    Code:
+       0: aload_2
+       1: ifnull        45
+       4: iload_3
+       5: ifeq          21
+       8: aload_0
+       9: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      12: aload_1
+      13: invokeinterface #411,  2          // InterfaceMethod io/netty/channel/Channel.writeAndFlush:(Ljava/lang/Object;)Lio/netty/channel/ChannelFuture;
+      18: goto          31
+      21: aload_0
+      22: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      25: aload_1
+      26: invokeinterface #602,  2          // InterfaceMethod io/netty/channel/Channel.write:(Ljava/lang/Object;)Lio/netty/channel/ChannelFuture;
+      31: astore        4
+      33: aload         4
+      35: aload_2
+      36: invokeinterface #608,  2          // InterfaceMethod io/netty/channel/ChannelFuture.addListener:(Lio/netty/util/concurrent/GenericFutureListener;)Lio/netty/channel/ChannelFuture;
+      41: pop
+      42: goto          92
+      45: iload_3
+      46: ifeq          72
+      49: aload_0
+      50: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      53: aload_1
+      54: aload_0
+      55: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      58: invokeinterface #612,  1          // InterfaceMethod io/netty/channel/Channel.voidPromise:()Lio/netty/channel/ChannelPromise;
+      63: invokeinterface #615,  3          // InterfaceMethod io/netty/channel/Channel.writeAndFlush:(Ljava/lang/Object;Lio/netty/channel/ChannelPromise;)Lio/netty/channel/ChannelFuture;
+      68: pop
+      69: goto          92
+      72: aload_0
+      73: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      76: aload_1
+      77: aload_0
+      78: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      81: invokeinterface #612,  1          // InterfaceMethod io/netty/channel/Channel.voidPromise:()Lio/netty/channel/ChannelPromise;
+      86: invokeinterface #617,  3          // InterfaceMethod io/netty/channel/Channel.write:(Ljava/lang/Object;Lio/netty/channel/ChannelPromise;)Lio/netty/channel/ChannelFuture;
+      91: pop
+      92: return
+
+  public void flush();
+    Code:
+       0: aload_0
+       1: invokevirtual #546                // Method isOpen:()Z
+       4: ifeq          14
+       7: aload_0
+       8: invokevirtual #621                // Method flushInternal:()V
+      11: goto          29
+      14: aload_0
+      15: getfield      #88                 // Field queuedTasks:Ljava/util/Queue;
+      18: invokedynamic #625,  0            // InvokeDynamic #12:accept:()Ljava/util/function/Consumer;
+      23: invokeinterface #566,  2          // InterfaceMethod java/util/Queue.add:(Ljava/lang/Object;)Z
+      28: pop
+      29: return
+
+  private void flushInternal();
+    Code:
+       0: aload_0
+       1: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       4: invokeinterface #580,  1          // InterfaceMethod io/netty/channel/Channel.eventLoop:()Lio/netty/channel/EventLoop;
+       9: invokeinterface #585,  1          // InterfaceMethod io/netty/channel/EventLoop.inEventLoop:()Z
+      14: ifeq          30
+      17: aload_0
+      18: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      21: invokeinterface #627,  1          // InterfaceMethod io/netty/channel/Channel.flush:()Lio/netty/channel/Channel;
+      26: pop
+      27: goto          50
+      30: aload_0
+      31: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      34: invokeinterface #580,  1          // InterfaceMethod io/netty/channel/Channel.eventLoop:()Lio/netty/channel/EventLoop;
+      39: aload_0
+      40: invokedynamic #634,  0            // InvokeDynamic #13:run:(Lnet/minecraft/network/ClientConnection;)Ljava/lang/Runnable;
+      45: invokeinterface #599,  2          // InterfaceMethod io/netty/channel/EventLoop.execute:(Ljava/lang/Runnable;)V
+      50: return
+
+  private void handleQueuedTasks();
+    Code:
+       0: aload_0
+       1: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       4: ifnull        19
+       7: aload_0
+       8: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      11: invokeinterface #160,  1          // InterfaceMethod io/netty/channel/Channel.isOpen:()Z
+      16: ifne          20
+      19: return
+      20: aload_0
+      21: getfield      #88                 // Field queuedTasks:Ljava/util/Queue;
+      24: dup
+      25: astore_1
+      26: monitorenter
+      27: aload_0
+      28: getfield      #88                 // Field queuedTasks:Ljava/util/Queue;
+      31: invokeinterface #638,  1          // InterfaceMethod java/util/Queue.poll:()Ljava/lang/Object;
+      36: checkcast     #570                // class java/util/function/Consumer
+      39: dup
+      40: astore_2
+      41: ifnull        54
+      44: aload_2
+      45: aload_0
+      46: invokeinterface #572,  2          // InterfaceMethod java/util/function/Consumer.accept:(Ljava/lang/Object;)V
+      51: goto          27
+      54: aload_1
+      55: monitorexit
+      56: goto          64
+      59: astore_3
+      60: aload_1
+      61: monitorexit
+      62: aload_3
+      63: athrow
+      64: return
+    Exception table:
+       from    to  target type
+          27    56    59   any
+          59    62    59   any
+
+  public void tick();
+    Code:
+       0: aload_0
+       1: invokevirtual #549                // Method handleQueuedTasks:()V
+       4: aload_0
+       5: getfield      #193                // Field packetListener:Lnet/minecraft/network/listener/PacketListener;
+       8: astore_2
+       9: aload_2
+      10: instanceof    #642                // class net/minecraft/network/listener/TickablePacketListener
+      13: ifeq          27
+      16: aload_2
+      17: checkcast     #642                // class net/minecraft/network/listener/TickablePacketListener
+      20: astore_1
+      21: aload_1
+      22: invokeinterface #644,  1          // InterfaceMethod net/minecraft/network/listener/TickablePacketListener.tick:()V
+      27: aload_0
+      28: invokevirtual #546                // Method isOpen:()Z
+      31: ifne          45
+      34: aload_0
+      35: getfield      #646                // Field disconnected:Z
+      38: ifne          45
+      41: aload_0
+      42: invokevirtual #649                // Method handleDisconnection:()V
+      45: aload_0
+      46: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      49: ifnull        62
+      52: aload_0
+      53: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      56: invokeinterface #627,  1          // InterfaceMethod io/netty/channel/Channel.flush:()Lio/netty/channel/Channel;
+      61: pop
+      62: aload_0
+      63: dup
+      64: getfield      #651                // Field ticks:I
+      67: dup_x1
+      68: iconst_1
+      69: iadd
+      70: putfield      #651                // Field ticks:I
+      73: bipush        20
+      75: irem
+      76: ifne          83
+      79: aload_0
+      80: invokevirtual #654                // Method updateStats:()V
+      83: aload_0
+      84: getfield      #656                // Field packetSizeLogger:Lnet/minecraft/network/handler/PacketSizeLogger;
+      87: ifnull        97
+      90: aload_0
+      91: getfield      #656                // Field packetSizeLogger:Lnet/minecraft/network/handler/PacketSizeLogger;
+      94: invokevirtual #661                // Method net/minecraft/network/handler/PacketSizeLogger.push:()V
+      97: return
+
+  protected void updateStats();
+    Code:
+       0: aload_0
+       1: ldc           #34                 // float 0.75f
+       3: aload_0
+       4: getfield      #576                // Field packetsSentCounter:I
+       7: i2f
+       8: aload_0
+       9: getfield      #665                // Field averagePacketsSent:F
+      12: invokestatic  #671                // Method net/minecraft/util/math/MathHelper.lerp:(FFF)F
+      15: putfield      #665                // Field averagePacketsSent:F
+      18: aload_0
+      19: ldc           #34                 // float 0.75f
+      21: aload_0
+      22: getfield      #305                // Field packetsReceivedCounter:I
+      25: i2f
+      26: aload_0
+      27: getfield      #673                // Field averagePacketsReceived:F
+      30: invokestatic  #671                // Method net/minecraft/util/math/MathHelper.lerp:(FFF)F
+      33: putfield      #673                // Field averagePacketsReceived:F
+      36: aload_0
+      37: iconst_0
+      38: putfield      #576                // Field packetsSentCounter:I
+      41: aload_0
+      42: iconst_0
+      43: putfield      #305                // Field packetsReceivedCounter:I
+      46: return
+
+  public java.net.SocketAddress getAddress();
+    Code:
+       0: aload_0
+       1: getfield      #114                // Field address:Ljava/net/SocketAddress;
+       4: areturn
+
+  public java.lang.String getAddressAsString(boolean);
+    Code:
+       0: aload_0
+       1: getfield      #114                // Field address:Ljava/net/SocketAddress;
+       4: ifnonnull     11
+       7: ldc_w         #679                // String local
+      10: areturn
+      11: iload_1
+      12: ifeq          23
+      15: aload_0
+      16: getfield      #114                // Field address:Ljava/net/SocketAddress;
+      19: invokevirtual #683                // Method java/lang/Object.toString:()Ljava/lang/String;
+      22: areturn
+      23: ldc_w         #685                // String IP hidden
+      26: areturn
+
+  public void disconnect(net.minecraft.text.Text);
+    Code:
+       0: aload_0
+       1: new           #203                // class net/minecraft/network/DisconnectionInfo
+       4: dup
+       5: aload_1
+       6: invokespecial #205                // Method net/minecraft/network/DisconnectionInfo."<init>":(Lnet/minecraft/text/Text;)V
+       9: invokevirtual #120                // Method disconnect:(Lnet/minecraft/network/DisconnectionInfo;)V
+      12: return
+
+  public void disconnect(net.minecraft.network.DisconnectionInfo);
+    Code:
+       0: aload_0
+       1: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       4: ifnonnull     12
+       7: aload_0
+       8: aload_1
+       9: putfield      #116                // Field pendingDisconnectionInfo:Lnet/minecraft/network/DisconnectionInfo;
+      12: aload_0
+      13: invokevirtual #546                // Method isOpen:()Z
+      16: ifeq          39
+      19: aload_0
+      20: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      23: invokeinterface #689,  1          // InterfaceMethod io/netty/channel/Channel.close:()Lio/netty/channel/ChannelFuture;
+      28: invokeinterface #692,  1          // InterfaceMethod io/netty/channel/ChannelFuture.awaitUninterruptibly:()Lio/netty/channel/ChannelFuture;
+      33: pop
+      34: aload_0
+      35: aload_1
+      36: putfield      #694                // Field disconnectionInfo:Lnet/minecraft/network/DisconnectionInfo;
+      39: return
+
+  public boolean isLocal();
+    Code:
+       0: aload_0
+       1: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       4: instanceof    #697                // class io/netty/channel/local/LocalChannel
+       7: ifne          20
+      10: aload_0
+      11: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      14: instanceof    #699                // class io/netty/channel/local/LocalServerChannel
+      17: ifeq          24
+      20: iconst_1
+      21: goto          25
+      24: iconst_0
+      25: ireturn
+
+  public net.minecraft.network.NetworkSide getSide();
+    Code:
+       0: aload_0
+       1: getfield      #90                 // Field side:Lnet/minecraft/network/NetworkSide;
+       4: areturn
+
+  public net.minecraft.network.NetworkSide getOppositeSide();
+    Code:
+       0: aload_0
+       1: getfield      #90                 // Field side:Lnet/minecraft/network/NetworkSide;
+       4: invokevirtual #702                // Method net/minecraft/network/NetworkSide.getOpposite:()Lnet/minecraft/network/NetworkSide;
+       7: areturn
+
+  public static net.minecraft.network.ClientConnection connect(java.net.InetSocketAddress, net.minecraft.network.NetworkingBackend, net.minecraft.util.profiler.MultiValueDebugSampleLogImpl);
+    Code:
+       0: new           #2                  // class net/minecraft/network/ClientConnection
+       3: dup
+       4: getstatic     #216                // Field net/minecraft/network/NetworkSide.CLIENTBOUND:Lnet/minecraft/network/NetworkSide;
+       7: invokespecial #707                // Method "<init>":(Lnet/minecraft/network/NetworkSide;)V
+      10: astore_3
+      11: aload_2
+      12: ifnull        20
+      15: aload_3
+      16: aload_2
+      17: invokevirtual #711                // Method resetPacketSizeLog:(Lnet/minecraft/util/profiler/MultiValueDebugSampleLogImpl;)V
+      20: aload_0
+      21: aload_1
+      22: aload_3
+      23: invokestatic  #718                // Method connect:(Ljava/net/InetSocketAddress;Lnet/minecraft/network/NetworkingBackend;Lnet/minecraft/network/ClientConnection;)Lio/netty/channel/ChannelFuture;
+      26: astore        4
+      28: aload         4
+      30: invokeinterface #359,  1          // InterfaceMethod io/netty/channel/ChannelFuture.syncUninterruptibly:()Lio/netty/channel/ChannelFuture;
+      35: pop
+      36: aload_3
+      37: areturn
+
+  public static io.netty.channel.ChannelFuture connect(java.net.InetSocketAddress, net.minecraft.network.NetworkingBackend, net.minecraft.network.ClientConnection);
+    Code:
+       0: new           #725                // class io/netty/bootstrap/Bootstrap
+       3: dup
+       4: invokespecial #726                // Method io/netty/bootstrap/Bootstrap."<init>":()V
+       7: aload_1
+       8: invokevirtual #730                // Method net/minecraft/network/NetworkingBackend.getEventLoopGroup:()Lio/netty/channel/EventLoopGroup;
+      11: invokevirtual #734                // Method io/netty/bootstrap/Bootstrap.group:(Lio/netty/channel/EventLoopGroup;)Lio/netty/bootstrap/AbstractBootstrap;
+      14: checkcast     #725                // class io/netty/bootstrap/Bootstrap
+      17: new           #12                 // class net/minecraft/network/ClientConnection$1
+      20: dup
+      21: aload_2
+      22: invokespecial #736                // Method net/minecraft/network/ClientConnection$1."<init>":(Lnet/minecraft/network/ClientConnection;)V
+      25: invokevirtual #740                // Method io/netty/bootstrap/Bootstrap.handler:(Lio/netty/channel/ChannelHandler;)Lio/netty/bootstrap/AbstractBootstrap;
+      28: checkcast     #725                // class io/netty/bootstrap/Bootstrap
+      31: aload_1
+      32: invokevirtual #743                // Method net/minecraft/network/NetworkingBackend.getChannelClass:()Ljava/lang/Class;
+      35: invokevirtual #746                // Method io/netty/bootstrap/Bootstrap.channel:(Ljava/lang/Class;)Lio/netty/bootstrap/AbstractBootstrap;
+      38: checkcast     #725                // class io/netty/bootstrap/Bootstrap
+      41: aload_0
+      42: invokevirtual #749                // Method java/net/InetSocketAddress.getAddress:()Ljava/net/InetAddress;
+      45: aload_0
+      46: invokevirtual #753                // Method java/net/InetSocketAddress.getPort:()I
+      49: invokevirtual #756                // Method io/netty/bootstrap/Bootstrap.connect:(Ljava/net/InetAddress;I)Lio/netty/channel/ChannelFuture;
+      52: areturn
+
+  private static java.lang.String getOutboundHandlerName(boolean);
+    Code:
+       0: iload_0
+       1: ifeq          10
+       4: ldc_w         #760                // String encoder
+       7: goto          13
+      10: ldc_w         #762                // String outbound_config
+      13: areturn
+
+  private static java.lang.String getInboundHandlerName(boolean);
+    Code:
+       0: iload_0
+       1: ifeq          10
+       4: ldc_w         #766                // String decoder
+       7: goto          13
+      10: ldc_w         #768                // String inbound_config
+      13: areturn
+
+  public void addFlowControlHandler(io.netty.channel.ChannelPipeline);
+    Code:
+       0: aload_1
+       1: ldc_w         #773                // String hackfix
+       4: new           #10                 // class net/minecraft/network/ClientConnection$2
+       7: dup
+       8: aload_0
+       9: invokespecial #774                // Method net/minecraft/network/ClientConnection$2."<init>":(Lnet/minecraft/network/ClientConnection;)V
+      12: invokeinterface #780,  3          // InterfaceMethod io/netty/channel/ChannelPipeline.addLast:(Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+      17: ldc_w         #782                // String packet_handler
+      20: aload_0
+      21: invokeinterface #780,  3          // InterfaceMethod io/netty/channel/ChannelPipeline.addLast:(Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+      26: pop
+      27: return
+
+  public static void addHandlers(io.netty.channel.ChannelPipeline, net.minecraft.network.NetworkSide, boolean, net.minecraft.network.handler.PacketSizeLogger);
+    Code:
+       0: aload_1
+       1: invokevirtual #702                // Method net/minecraft/network/NetworkSide.getOpposite:()Lnet/minecraft/network/NetworkSide;
+       4: astore        4
+       6: aload_1
+       7: getstatic     #467                // Field net/minecraft/network/NetworkSide.SERVERBOUND:Lnet/minecraft/network/NetworkSide;
+      10: if_acmpne     17
+      13: iconst_1
+      14: goto          18
+      17: iconst_0
+      18: istore        5
+      20: aload         4
+      22: getstatic     #467                // Field net/minecraft/network/NetworkSide.SERVERBOUND:Lnet/minecraft/network/NetworkSide;
+      25: if_acmpne     32
+      28: iconst_1
+      29: goto          33
+      32: iconst_0
+      33: istore        6
+      35: aload_0
+      36: ldc_w         #787                // String splitter
+      39: aload_3
+      40: iload_2
+      41: invokestatic  #791                // Method getSplitter:(Lnet/minecraft/network/handler/PacketSizeLogger;Z)Lio/netty/channel/ChannelInboundHandler;
+      44: invokeinterface #780,  3          // InterfaceMethod io/netty/channel/ChannelPipeline.addLast:(Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+      49: iconst_1
+      50: anewarray     #793                // class io/netty/channel/ChannelHandler
+      53: dup
+      54: iconst_0
+      55: new           #795                // class io/netty/handler/flow/FlowControlHandler
+      58: dup
+      59: invokespecial #796                // Method io/netty/handler/flow/FlowControlHandler."<init>":()V
+      62: aastore
+      63: invokeinterface #799,  2          // InterfaceMethod io/netty/channel/ChannelPipeline.addLast:([Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+      68: iload         5
+      70: invokestatic  #801                // Method getInboundHandlerName:(Z)Ljava/lang/String;
+      73: iload         5
+      75: ifeq          91
+      78: new           #803                // class net/minecraft/network/handler/DecoderHandler
+      81: dup
+      82: getstatic     #469                // Field C2S_HANDSHAKE_STATE:Lnet/minecraft/network/state/NetworkState;
+      85: invokespecial #805                // Method net/minecraft/network/handler/DecoderHandler."<init>":(Lnet/minecraft/network/state/NetworkState;)V
+      88: goto          98
+      91: new           #22                 // class net/minecraft/network/handler/NetworkStateTransitions$InboundConfigurer
+      94: dup
+      95: invokespecial #806                // Method net/minecraft/network/handler/NetworkStateTransitions$InboundConfigurer."<init>":()V
+      98: invokeinterface #780,  3          // InterfaceMethod io/netty/channel/ChannelPipeline.addLast:(Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+     103: ldc_w         #810                // String prepender
+     106: iload_2
+     107: invokestatic  #814                // Method getPrepender:(Z)Lio/netty/channel/ChannelOutboundHandler;
+     110: invokeinterface #780,  3          // InterfaceMethod io/netty/channel/ChannelPipeline.addLast:(Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+     115: iload         6
+     117: invokestatic  #816                // Method getOutboundHandlerName:(Z)Ljava/lang/String;
+     120: iload         6
+     122: ifeq          138
+     125: new           #818                // class net/minecraft/network/handler/EncoderHandler
+     128: dup
+     129: getstatic     #469                // Field C2S_HANDSHAKE_STATE:Lnet/minecraft/network/state/NetworkState;
+     132: invokespecial #819                // Method net/minecraft/network/handler/EncoderHandler."<init>":(Lnet/minecraft/network/state/NetworkState;)V
+     135: goto          145
+     138: new           #25                 // class net/minecraft/network/handler/NetworkStateTransitions$OutboundConfigurer
+     141: dup
+     142: invokespecial #820                // Method net/minecraft/network/handler/NetworkStateTransitions$OutboundConfigurer."<init>":()V
+     145: invokeinterface #780,  3          // InterfaceMethod io/netty/channel/ChannelPipeline.addLast:(Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+     150: pop
+     151: return
+
+  private static io.netty.channel.ChannelOutboundHandler getPrepender(boolean);
+    Code:
+       0: iload_0
+       1: ifeq          14
+       4: new           #825                // class net/minecraft/network/handler/LocalBufPacker
+       7: dup
+       8: invokespecial #826                // Method net/minecraft/network/handler/LocalBufPacker."<init>":()V
+      11: goto          21
+      14: new           #828                // class net/minecraft/network/handler/SizePrepender
+      17: dup
+      18: invokespecial #829                // Method net/minecraft/network/handler/SizePrepender."<init>":()V
+      21: areturn
+
+  private static io.netty.channel.ChannelInboundHandler getSplitter(net.minecraft.network.handler.PacketSizeLogger, boolean);
+    Code:
+       0: iload_1
+       1: ifne          13
+       4: new           #831                // class net/minecraft/network/handler/SplitterHandler
+       7: dup
+       8: aload_0
+       9: invokespecial #834                // Method net/minecraft/network/handler/SplitterHandler."<init>":(Lnet/minecraft/network/handler/PacketSizeLogger;)V
+      12: areturn
+      13: aload_0
+      14: ifnull        26
+      17: new           #836                // class net/minecraft/network/handler/PacketSizeLogHandler
+      20: dup
+      21: aload_0
+      22: invokespecial #837                // Method net/minecraft/network/handler/PacketSizeLogHandler."<init>":(Lnet/minecraft/network/handler/PacketSizeLogger;)V
+      25: areturn
+      26: new           #839                // class net/minecraft/network/handler/LocalBufUnpacker
+      29: dup
+      30: invokespecial #840                // Method net/minecraft/network/handler/LocalBufUnpacker."<init>":()V
+      33: areturn
+
+  public static void addLocalValidator(io.netty.channel.ChannelPipeline, net.minecraft.network.NetworkSide);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iconst_1
+       3: aconst_null
+       4: invokestatic  #844                // Method addHandlers:(Lio/netty/channel/ChannelPipeline;Lnet/minecraft/network/NetworkSide;ZLnet/minecraft/network/handler/PacketSizeLogger;)V
+       7: return
+
+  public static net.minecraft.network.ClientConnection connectLocal(java.net.SocketAddress);
+    Code:
+       0: new           #2                  // class net/minecraft/network/ClientConnection
+       3: dup
+       4: getstatic     #216                // Field net/minecraft/network/NetworkSide.CLIENTBOUND:Lnet/minecraft/network/NetworkSide;
+       7: invokespecial #707                // Method "<init>":(Lnet/minecraft/network/NetworkSide;)V
+      10: astore_1
+      11: new           #725                // class io/netty/bootstrap/Bootstrap
+      14: dup
+      15: invokespecial #726                // Method io/netty/bootstrap/Bootstrap."<init>":()V
+      18: invokestatic  #849                // Method net/minecraft/network/NetworkingBackend.local:()Lnet/minecraft/network/NetworkingBackend;
+      21: invokevirtual #730                // Method net/minecraft/network/NetworkingBackend.getEventLoopGroup:()Lio/netty/channel/EventLoopGroup;
+      24: invokevirtual #734                // Method io/netty/bootstrap/Bootstrap.group:(Lio/netty/channel/EventLoopGroup;)Lio/netty/bootstrap/AbstractBootstrap;
+      27: checkcast     #725                // class io/netty/bootstrap/Bootstrap
+      30: new           #8                  // class net/minecraft/network/ClientConnection$3
+      33: dup
+      34: aload_1
+      35: invokespecial #850                // Method net/minecraft/network/ClientConnection$3."<init>":(Lnet/minecraft/network/ClientConnection;)V
+      38: invokevirtual #740                // Method io/netty/bootstrap/Bootstrap.handler:(Lio/netty/channel/ChannelHandler;)Lio/netty/bootstrap/AbstractBootstrap;
+      41: checkcast     #725                // class io/netty/bootstrap/Bootstrap
+      44: invokestatic  #849                // Method net/minecraft/network/NetworkingBackend.local:()Lnet/minecraft/network/NetworkingBackend;
+      47: invokevirtual #743                // Method net/minecraft/network/NetworkingBackend.getChannelClass:()Ljava/lang/Class;
+      50: invokevirtual #746                // Method io/netty/bootstrap/Bootstrap.channel:(Ljava/lang/Class;)Lio/netty/bootstrap/AbstractBootstrap;
+      53: checkcast     #725                // class io/netty/bootstrap/Bootstrap
+      56: aload_0
+      57: invokevirtual #853                // Method io/netty/bootstrap/Bootstrap.connect:(Ljava/net/SocketAddress;)Lio/netty/channel/ChannelFuture;
+      60: invokeinterface #359,  1          // InterfaceMethod io/netty/channel/ChannelFuture.syncUninterruptibly:()Lio/netty/channel/ChannelFuture;
+      65: pop
+      66: aload_1
+      67: areturn
+
+  public void setupEncryption(javax.crypto.Cipher, javax.crypto.Cipher);
+    Code:
+       0: aload_0
+       1: iconst_1
+       2: putfield      #859                // Field encrypted:Z
+       5: aload_0
+       6: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       9: invokeinterface #862,  1          // InterfaceMethod io/netty/channel/Channel.pipeline:()Lio/netty/channel/ChannelPipeline;
+      14: ldc_w         #787                // String splitter
+      17: ldc_w         #864                // String decrypt
+      20: new           #866                // class net/minecraft/network/encryption/PacketDecryptor
+      23: dup
+      24: aload_1
+      25: invokespecial #869                // Method net/minecraft/network/encryption/PacketDecryptor."<init>":(Ljavax/crypto/Cipher;)V
+      28: invokeinterface #873,  4          // InterfaceMethod io/netty/channel/ChannelPipeline.addBefore:(Ljava/lang/String;Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+      33: pop
+      34: aload_0
+      35: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      38: invokeinterface #862,  1          // InterfaceMethod io/netty/channel/Channel.pipeline:()Lio/netty/channel/ChannelPipeline;
+      43: ldc_w         #810                // String prepender
+      46: ldc_w         #875                // String encrypt
+      49: new           #877                // class net/minecraft/network/encryption/PacketEncryptor
+      52: dup
+      53: aload_2
+      54: invokespecial #878                // Method net/minecraft/network/encryption/PacketEncryptor."<init>":(Ljavax/crypto/Cipher;)V
+      57: invokeinterface #873,  4          // InterfaceMethod io/netty/channel/ChannelPipeline.addBefore:(Ljava/lang/String;Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+      62: pop
+      63: return
+
+  public boolean isEncrypted();
+    Code:
+       0: aload_0
+       1: getfield      #859                // Field encrypted:Z
+       4: ireturn
+
+  public boolean isOpen();
+    Code:
+       0: aload_0
+       1: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       4: ifnull        23
+       7: aload_0
+       8: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      11: invokeinterface #160,  1          // InterfaceMethod io/netty/channel/Channel.isOpen:()Z
+      16: ifeq          23
+      19: iconst_1
+      20: goto          24
+      23: iconst_0
+      24: ireturn
+
+  public boolean isChannelAbsent();
+    Code:
+       0: aload_0
+       1: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       4: ifnonnull     11
+       7: iconst_1
+       8: goto          12
+      11: iconst_0
+      12: ireturn
+
+  public net.minecraft.network.listener.PacketListener getPacketListener();
+    Code:
+       0: aload_0
+       1: getfield      #193                // Field packetListener:Lnet/minecraft/network/listener/PacketListener;
+       4: areturn
+
+  public net.minecraft.network.DisconnectionInfo getDisconnectionInfo();
+    Code:
+       0: aload_0
+       1: getfield      #694                // Field disconnectionInfo:Lnet/minecraft/network/DisconnectionInfo;
+       4: areturn
+
+  public void tryDisableAutoRead();
+    Code:
+       0: aload_0
+       1: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       4: ifnull        23
+       7: aload_0
+       8: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      11: invokeinterface #889,  1          // InterfaceMethod io/netty/channel/Channel.config:()Lio/netty/channel/ChannelConfig;
+      16: iconst_0
+      17: invokeinterface #895,  2          // InterfaceMethod io/netty/channel/ChannelConfig.setAutoRead:(Z)Lio/netty/channel/ChannelConfig;
+      22: pop
+      23: return
+
+  public void setCompressionThreshold(int, boolean);
+    Code:
+       0: iload_1
+       1: iflt          149
+       4: aload_0
+       5: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       8: invokeinterface #862,  1          // InterfaceMethod io/netty/channel/Channel.pipeline:()Lio/netty/channel/ChannelPipeline;
+      13: ldc_w         #901                // String decompress
+      16: invokeinterface #905,  2          // InterfaceMethod io/netty/channel/ChannelPipeline.get:(Ljava/lang/String;)Lio/netty/channel/ChannelHandler;
+      21: astore        4
+      23: aload         4
+      25: instanceof    #907                // class net/minecraft/network/handler/PacketInflater
+      28: ifeq          46
+      31: aload         4
+      33: checkcast     #907                // class net/minecraft/network/handler/PacketInflater
+      36: astore_3
+      37: aload_3
+      38: iload_1
+      39: iload_2
+      40: invokevirtual #909                // Method net/minecraft/network/handler/PacketInflater.setCompressionThreshold:(IZ)V
+      43: goto          76
+      46: aload_0
+      47: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      50: invokeinterface #862,  1          // InterfaceMethod io/netty/channel/Channel.pipeline:()Lio/netty/channel/ChannelPipeline;
+      55: ldc_w         #787                // String splitter
+      58: ldc_w         #901                // String decompress
+      61: new           #907                // class net/minecraft/network/handler/PacketInflater
+      64: dup
+      65: iload_1
+      66: iload_2
+      67: invokespecial #911                // Method net/minecraft/network/handler/PacketInflater."<init>":(IZ)V
+      70: invokeinterface #914,  4          // InterfaceMethod io/netty/channel/ChannelPipeline.addAfter:(Ljava/lang/String;Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+      75: pop
+      76: aload_0
+      77: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      80: invokeinterface #862,  1          // InterfaceMethod io/netty/channel/Channel.pipeline:()Lio/netty/channel/ChannelPipeline;
+      85: ldc_w         #916                // String compress
+      88: invokeinterface #905,  2          // InterfaceMethod io/netty/channel/ChannelPipeline.get:(Ljava/lang/String;)Lio/netty/channel/ChannelHandler;
+      93: astore        4
+      95: aload         4
+      97: instanceof    #918                // class net/minecraft/network/handler/PacketDeflater
+     100: ifeq          117
+     103: aload         4
+     105: checkcast     #918                // class net/minecraft/network/handler/PacketDeflater
+     108: astore_3
+     109: aload_3
+     110: iload_1
+     111: invokevirtual #921                // Method net/minecraft/network/handler/PacketDeflater.setCompressionThreshold:(I)V
+     114: goto          231
+     117: aload_0
+     118: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+     121: invokeinterface #862,  1          // InterfaceMethod io/netty/channel/Channel.pipeline:()Lio/netty/channel/ChannelPipeline;
+     126: ldc_w         #810                // String prepender
+     129: ldc_w         #916                // String compress
+     132: new           #918                // class net/minecraft/network/handler/PacketDeflater
+     135: dup
+     136: iload_1
+     137: invokespecial #923                // Method net/minecraft/network/handler/PacketDeflater."<init>":(I)V
+     140: invokeinterface #914,  4          // InterfaceMethod io/netty/channel/ChannelPipeline.addAfter:(Ljava/lang/String;Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+     145: pop
+     146: goto          231
+     149: aload_0
+     150: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+     153: invokeinterface #862,  1          // InterfaceMethod io/netty/channel/Channel.pipeline:()Lio/netty/channel/ChannelPipeline;
+     158: ldc_w         #901                // String decompress
+     161: invokeinterface #905,  2          // InterfaceMethod io/netty/channel/ChannelPipeline.get:(Ljava/lang/String;)Lio/netty/channel/ChannelHandler;
+     166: instanceof    #907                // class net/minecraft/network/handler/PacketInflater
+     169: ifeq          190
+     172: aload_0
+     173: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+     176: invokeinterface #862,  1          // InterfaceMethod io/netty/channel/Channel.pipeline:()Lio/netty/channel/ChannelPipeline;
+     181: ldc_w         #901                // String decompress
+     184: invokeinterface #926,  2          // InterfaceMethod io/netty/channel/ChannelPipeline.remove:(Ljava/lang/String;)Lio/netty/channel/ChannelHandler;
+     189: pop
+     190: aload_0
+     191: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+     194: invokeinterface #862,  1          // InterfaceMethod io/netty/channel/Channel.pipeline:()Lio/netty/channel/ChannelPipeline;
+     199: ldc_w         #916                // String compress
+     202: invokeinterface #905,  2          // InterfaceMethod io/netty/channel/ChannelPipeline.get:(Ljava/lang/String;)Lio/netty/channel/ChannelHandler;
+     207: instanceof    #918                // class net/minecraft/network/handler/PacketDeflater
+     210: ifeq          231
+     213: aload_0
+     214: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+     217: invokeinterface #862,  1          // InterfaceMethod io/netty/channel/Channel.pipeline:()Lio/netty/channel/ChannelPipeline;
+     222: ldc_w         #916                // String compress
+     225: invokeinterface #926,  2          // InterfaceMethod io/netty/channel/ChannelPipeline.remove:(Ljava/lang/String;)Lio/netty/channel/ChannelHandler;
+     230: pop
+     231: return
+
+  public void handleDisconnection();
+    Code:
+       0: aload_0
+       1: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       4: ifnull        19
+       7: aload_0
+       8: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+      11: invokeinterface #160,  1          // InterfaceMethod io/netty/channel/Channel.isOpen:()Z
+      16: ifeq          20
+      19: return
+      20: aload_0
+      21: getfield      #646                // Field disconnected:Z
+      24: ifeq          39
+      27: getstatic     #140                // Field LOGGER:Lorg/slf4j/Logger;
+      30: ldc_w         #932                // String handleDisconnection() called twice
+      33: invokeinterface #935,  2          // InterfaceMethod org/slf4j/Logger.warn:(Ljava/lang/String;)V
+      38: return
+      39: aload_0
+      40: iconst_1
+      41: putfield      #646                // Field disconnected:Z
+      44: aload_0
+      45: invokevirtual #937                // Method getPacketListener:()Lnet/minecraft/network/listener/PacketListener;
+      48: astore_1
+      49: aload_1
+      50: ifnull        57
+      53: aload_1
+      54: goto          61
+      57: aload_0
+      58: getfield      #381                // Field prePlayStateListener:Lnet/minecraft/network/listener/PacketListener;
+      61: astore_2
+      62: aload_2
+      63: ifnull        89
+      66: aload_0
+      67: invokevirtual #939                // Method getDisconnectionInfo:()Lnet/minecraft/network/DisconnectionInfo;
+      70: invokedynamic #948,  0            // InvokeDynamic #14:get:()Ljava/util/function/Supplier;
+      75: invokestatic  #952                // Method java/util/Objects.requireNonNullElseGet:(Ljava/lang/Object;Ljava/util/function/Supplier;)Ljava/lang/Object;
+      78: checkcast     #203                // class net/minecraft/network/DisconnectionInfo
+      81: astore_3
+      82: aload_2
+      83: aload_3
+      84: invokeinterface #955,  2          // InterfaceMethod net/minecraft/network/listener/PacketListener.onDisconnected:(Lnet/minecraft/network/DisconnectionInfo;)V
+      89: return
+
+  public float getAveragePacketsReceived();
+    Code:
+       0: aload_0
+       1: getfield      #673                // Field averagePacketsReceived:F
+       4: freturn
+
+  public float getAveragePacketsSent();
+    Code:
+       0: aload_0
+       1: getfield      #665                // Field averagePacketsSent:F
+       4: freturn
+
+  public void resetPacketSizeLog(net.minecraft.util.profiler.MultiValueDebugSampleLogImpl);
+    Code:
+       0: aload_0
+       1: new           #658                // class net/minecraft/network/handler/PacketSizeLogger
+       4: dup
+       5: aload_1
+       6: invokespecial #962                // Method net/minecraft/network/handler/PacketSizeLogger."<init>":(Lnet/minecraft/util/profiler/MultiValueDebugSampleLogImpl;)V
+       9: putfield      #656                // Field packetSizeLogger:Lnet/minecraft/network/handler/PacketSizeLogger;
+      12: return
+
+  protected void channelRead0(io.netty.channel.ChannelHandlerContext, java.lang.Object) throws java.lang.Exception;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: checkcast     #274                // class net/minecraft/network/packet/Packet
+       6: invokevirtual #965                // Method channelRead0:(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/packet/Packet;)V
+       9: return
+
+  private static net.minecraft.network.DisconnectionInfo method_52919();
+    Code:
+       0: new           #203                // class net/minecraft/network/DisconnectionInfo
+       3: dup
+       4: ldc_w         #968                // String multiplayer.disconnect.generic
+       7: invokestatic  #130                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      10: invokespecial #205                // Method net/minecraft/network/DisconnectionInfo."<init>":(Lnet/minecraft/text/Text;)V
+      13: areturn
+
+  private void method_52920();
+    Code:
+       0: aload_0
+       1: getfield      #106                // Field channel:Lio/netty/channel/Channel;
+       4: invokeinterface #627,  1          // InterfaceMethod io/netty/channel/Channel.flush:()Lio/netty/channel/Channel;
+       9: pop
+      10: return
+
+  private void method_52917(net.minecraft.network.packet.Packet, io.netty.channel.ChannelFutureListener, boolean);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: iload_3
+       4: invokevirtual #588                // Method sendInternal:(Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;Z)V
+       7: return
+
+  private static void method_52907(net.minecraft.network.packet.Packet, io.netty.channel.ChannelFutureListener, boolean, net.minecraft.network.ClientConnection);
+    Code:
+       0: aload_3
+       1: aload_0
+       2: aload_1
+       3: iload_2
+       4: invokevirtual #552                // Method sendImmediately:(Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;Z)V
+       7: return
+
+  private void method_52900(net.minecraft.network.state.NetworkState, net.minecraft.network.listener.ClientPacketListener, java.lang.String, int, net.minecraft.network.packet.c2s.handshake.ConnectionIntent, net.minecraft.network.state.NetworkState, net.minecraft.network.ClientConnection);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokevirtual #977                // Method transitionInbound:(Lnet/minecraft/network/state/NetworkState;Lnet/minecraft/network/listener/PacketListener;)V
+       6: aload         7
+       8: new           #979                // class net/minecraft/network/packet/c2s/handshake/HandshakeC2SPacket
+      11: dup
+      12: invokestatic  #985                // Method net/minecraft/SharedConstants.getGameVersion:()Lnet/minecraft/GameVersion;
+      15: invokeinterface #990,  1          // InterfaceMethod net/minecraft/GameVersion.protocolVersion:()I
+      20: aload_3
+      21: iload         4
+      23: aload         5
+      25: invokespecial #993                // Method net/minecraft/network/packet/c2s/handshake/HandshakeC2SPacket."<init>":(ILjava/lang/String;ILnet/minecraft/network/packet/c2s/handshake/ConnectionIntent;)V
+      28: aconst_null
+      29: iconst_1
+      30: invokevirtual #552                // Method sendImmediately:(Lnet/minecraft/network/packet/Packet;Lio/netty/channel/ChannelFutureListener;Z)V
+      33: aload_0
+      34: aload         6
+      36: invokevirtual #995                // Method transitionOutbound:(Lnet/minecraft/network/state/NetworkState;)V
+      39: return
+
+  private void method_56331(boolean, io.netty.channel.ChannelHandlerContext);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #80                 // Field duringLogin:Z
+       5: return
+
+  private static void method_56328(net.minecraft.network.handler.PacketUnbundler, io.netty.channel.ChannelHandlerContext);
+    Code:
+       0: aload_1
+       1: invokeinterface #996,  1          // InterfaceMethod io/netty/channel/ChannelHandlerContext.pipeline:()Lio/netty/channel/ChannelPipeline;
+       6: ldc_w         #760                // String encoder
+       9: ldc_w         #998                // String unbundler
+      12: aload_0
+      13: invokeinterface #914,  4          // InterfaceMethod io/netty/channel/ChannelPipeline.addAfter:(Ljava/lang/String;Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+      18: pop
+      19: return
+
+  private static void method_56327(net.minecraft.network.handler.PacketBundler, io.netty.channel.ChannelHandlerContext);
+    Code:
+       0: aload_1
+       1: invokeinterface #996,  1          // InterfaceMethod io/netty/channel/ChannelHandlerContext.pipeline:()Lio/netty/channel/ChannelPipeline;
+       6: ldc_w         #766                // String decoder
+       9: ldc_w         #1000               // String bundler
+      12: aload_0
+      13: invokeinterface #914,  4          // InterfaceMethod io/netty/channel/ChannelPipeline.addAfter:(Ljava/lang/String;Ljava/lang/String;Lio/netty/channel/ChannelHandler;)Lio/netty/channel/ChannelPipeline;
+      18: pop
+      19: return
+
+  private void method_60925(net.minecraft.network.DisconnectionInfo);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #120                // Method disconnect:(Lnet/minecraft/network/DisconnectionInfo;)V
+       5: return
+
+  private static void method_40062(org.slf4j.Marker);
+    Code:
+       0: aload_0
+       1: getstatic     #1005               // Field NETWORK_PACKETS_MARKER:Lorg/slf4j/Marker;
+       4: invokeinterface #1009,  2         // InterfaceMethod org/slf4j/Marker.add:(Lorg/slf4j/Marker;)V
+       9: return
+
+  private static void method_40063(org.slf4j.Marker);
+    Code:
+       0: aload_0
+       1: getstatic     #1005               // Field NETWORK_PACKETS_MARKER:Lorg/slf4j/Marker;
+       4: invokeinterface #1009,  2         // InterfaceMethod org/slf4j/Marker.add:(Lorg/slf4j/Marker;)V
+       9: return
+
+  private static void method_40064(org.slf4j.Marker);
+    Code:
+       0: aload_0
+       1: getstatic     #1013               // Field NETWORK_MARKER:Lorg/slf4j/Marker;
+       4: invokeinterface #1009,  2         // InterfaceMethod org/slf4j/Marker.add:(Lorg/slf4j/Marker;)V
+       9: return
+
+  static {};
+    Code:
+       0: invokestatic  #1020               // Method com/mojang/logging/LogUtils.getLogger:()Lorg/slf4j/Logger;
+       3: putstatic     #140                // Field LOGGER:Lorg/slf4j/Logger;
+       6: ldc_w         #1022               // String NETWORK
+       9: invokestatic  #1028               // Method org/slf4j/MarkerFactory.getMarker:(Ljava/lang/String;)Lorg/slf4j/Marker;
+      12: putstatic     #1013               // Field NETWORK_MARKER:Lorg/slf4j/Marker;
+      15: ldc_w         #1030               // String NETWORK_PACKETS
+      18: invokestatic  #1028               // Method org/slf4j/MarkerFactory.getMarker:(Ljava/lang/String;)Lorg/slf4j/Marker;
+      21: invokedynamic #1035,  0           // InvokeDynamic #15:accept:()Ljava/util/function/Consumer;
+      26: invokestatic  #1041               // Method net/minecraft/util/Util.make:(Ljava/lang/Object;Ljava/util/function/Consumer;)Ljava/lang/Object;
+      29: checkcast     #1007               // class org/slf4j/Marker
+      32: putstatic     #1005               // Field NETWORK_PACKETS_MARKER:Lorg/slf4j/Marker;
+      35: ldc_w         #1043               // String PACKET_RECEIVED
+      38: invokestatic  #1028               // Method org/slf4j/MarkerFactory.getMarker:(Ljava/lang/String;)Lorg/slf4j/Marker;
+      41: invokedynamic #1047,  0           // InvokeDynamic #16:accept:()Ljava/util/function/Consumer;
+      46: invokestatic  #1041               // Method net/minecraft/util/Util.make:(Ljava/lang/Object;Ljava/util/function/Consumer;)Ljava/lang/Object;
+      49: checkcast     #1007               // class org/slf4j/Marker
+      52: putstatic     #1049               // Field PACKET_RECEIVED_MARKER:Lorg/slf4j/Marker;
+      55: ldc_w         #1051               // String PACKET_SENT
+      58: invokestatic  #1028               // Method org/slf4j/MarkerFactory.getMarker:(Ljava/lang/String;)Lorg/slf4j/Marker;
+      61: invokedynamic #1055,  0           // InvokeDynamic #17:accept:()Ljava/util/function/Consumer;
+      66: invokestatic  #1041               // Method net/minecraft/util/Util.make:(Ljava/lang/Object;Ljava/util/function/Consumer;)Ljava/lang/Object;
+      69: checkcast     #1007               // class org/slf4j/Marker
+      72: putstatic     #1057               // Field PACKET_SENT_MARKER:Lorg/slf4j/Marker;
+      75: getstatic     #1060               // Field net/minecraft/network/state/HandshakeStates.C2S:Lnet/minecraft/network/state/NetworkState;
+      78: putstatic     #469                // Field C2S_HANDSHAKE_STATE:Lnet/minecraft/network/state/NetworkState;
+      81: return
+}

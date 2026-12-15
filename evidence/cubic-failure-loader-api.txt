@@ -1,0 +1,1077 @@
+Compiled from "IntegratedServerLoader.java"
+public class net.minecraft.server.integrated.IntegratedServerLoader {
+  private static final org.slf4j.Logger LOGGER;
+
+  private static final java.util.UUID WORLD_PACK_ID;
+
+  private final net.minecraft.client.MinecraftClient client;
+
+  private final net.minecraft.world.level.storage.LevelStorage storage;
+
+  public net.minecraft.server.integrated.IntegratedServerLoader(net.minecraft.client.MinecraftClient, net.minecraft.world.level.storage.LevelStorage);
+    Code:
+       0: aload_0
+       1: invokespecial #91                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+       9: aload_0
+      10: aload_2
+      11: putfield      #95                 // Field storage:Lnet/minecraft/world/level/storage/LevelStorage;
+      14: return
+
+  public void createAndStart(java.lang.String, net.minecraft.world.level.LevelInfo, net.minecraft.world.gen.GeneratorOptions, java.util.function.Function<net.minecraft.registry.RegistryWrapper$WrapperLookup, net.minecraft.world.dimension.DimensionOptionsRegistryHolder>, net.minecraft.client.gui.screen.Screen);
+    Code:
+       0: aload_0
+       1: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+       4: new           #109                // class net/minecraft/client/gui/screen/MessageScreen
+       7: dup
+       8: ldc           #111                // String selectWorld.data_read
+      10: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      13: invokespecial #120                // Method net/minecraft/client/gui/screen/MessageScreen."<init>":(Lnet/minecraft/text/Text;)V
+      16: invokevirtual #126                // Method net/minecraft/client/MinecraftClient.setScreenAndRender:(Lnet/minecraft/client/gui/screen/Screen;)V
+      19: aload_0
+      20: aload_1
+      21: invokevirtual #130                // Method createSession:(Ljava/lang/String;)Lnet/minecraft/world/level/storage/LevelStorage$Session;
+      24: astore        6
+      26: aload         6
+      28: ifnonnull     32
+      31: return
+      32: aload         6
+      34: invokestatic  #144                // Method net/minecraft/resource/VanillaDataPackProvider.createManager:(Lnet/minecraft/world/level/storage/LevelStorage$Session;)Lnet/minecraft/resource/ResourcePackManager;
+      37: astore        7
+      39: aload_2
+      40: invokevirtual #148                // Method net/minecraft/world/level/LevelInfo.getDataConfiguration:()Lnet/minecraft/resource/DataConfiguration;
+      43: astore        8
+      45: new           #14                 // class net/minecraft/server/SaveLoading$DataPacks
+      48: dup
+      49: aload         7
+      51: aload         8
+      53: iconst_0
+      54: iconst_0
+      55: invokespecial #151                // Method net/minecraft/server/SaveLoading$DataPacks."<init>":(Lnet/minecraft/resource/ResourcePackManager;Lnet/minecraft/resource/DataConfiguration;ZZ)V
+      58: astore        9
+      60: aload_0
+      61: aload         9
+      63: aload         4
+      65: aload_2
+      66: aload_3
+      67: invokedynamic #169,  0            // InvokeDynamic #0:get:(Ljava/util/function/Function;Lnet/minecraft/world/level/LevelInfo;Lnet/minecraft/world/gen/GeneratorOptions;)Lnet/minecraft/server/SaveLoading$LoadContextSupplier;
+      72: invokedynamic #183,  0            // InvokeDynamic #1:create:()Lnet/minecraft/server/SaveLoading$SaveApplierFactory;
+      77: invokevirtual #187                // Method load:(Lnet/minecraft/server/SaveLoading$DataPacks;Lnet/minecraft/server/SaveLoading$LoadContextSupplier;Lnet/minecraft/server/SaveLoading$SaveApplierFactory;)Ljava/lang/Object;
+      80: checkcast     #173                // class net/minecraft/server/SaveLoader
+      83: astore        10
+      85: aload_0
+      86: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      89: aload         6
+      91: aload         7
+      93: aload         10
+      95: iconst_1
+      96: invokevirtual #191                // Method net/minecraft/client/MinecraftClient.startIntegratedServer:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/resource/ResourcePackManager;Lnet/minecraft/server/SaveLoader;Z)V
+      99: goto          130
+     102: astore        9
+     104: getstatic     #193                // Field LOGGER:Lorg/slf4j/Logger;
+     107: ldc           #195                // String Failed to load datapacks, can\'t proceed with server load
+     109: aload         9
+     111: invokeinterface #201,  3          // InterfaceMethod org/slf4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Throwable;)V
+     116: aload         6
+     118: invokevirtual #204                // Method net/minecraft/world/level/storage/LevelStorage$Session.tryClose:()V
+     121: aload_0
+     122: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+     125: aload         5
+     127: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+     130: return
+    Exception table:
+       from    to  target type
+          45    99   102   Class java/lang/Exception
+
+  private net.minecraft.world.level.storage.LevelStorage$Session createSession(java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #95                 // Field storage:Lnet/minecraft/world/level/storage/LevelStorage;
+       4: aload_1
+       5: invokevirtual #231                // Method net/minecraft/world/level/storage/LevelStorage.createSession:(Ljava/lang/String;)Lnet/minecraft/world/level/storage/LevelStorage$Session;
+       8: areturn
+       9: astore_2
+      10: getstatic     #193                // Field LOGGER:Lorg/slf4j/Logger;
+      13: ldc           #233                // String Failed to read level {} data
+      15: aload_1
+      16: aload_2
+      17: invokeinterface #236,  4          // InterfaceMethod org/slf4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+      22: aload_0
+      23: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      26: aload_1
+      27: invokestatic  #242                // Method net/minecraft/client/toast/SystemToast.addWorldAccessFailureToast:(Lnet/minecraft/client/MinecraftClient;Ljava/lang/String;)V
+      30: aload_0
+      31: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      34: aconst_null
+      35: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+      38: aconst_null
+      39: areturn
+      40: astore_2
+      41: getstatic     #193                // Field LOGGER:Lorg/slf4j/Logger;
+      44: ldc           #244                // String {}
+      46: aload_2
+      47: invokevirtual #248                // Method net/minecraft/util/path/SymlinkValidationException.getMessage:()Ljava/lang/String;
+      50: invokeinterface #251,  3          // InterfaceMethod org/slf4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Object;)V
+      55: aload_0
+      56: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      59: aload_0
+      60: invokedynamic #260,  0            // InvokeDynamic #2:run:(Lnet/minecraft/server/integrated/IntegratedServerLoader;)Ljava/lang/Runnable;
+      65: invokestatic  #266                // Method net/minecraft/client/gui/screen/world/SymlinkWarningScreen.world:(Ljava/lang/Runnable;)Lnet/minecraft/client/gui/screen/Screen;
+      68: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+      71: aconst_null
+      72: areturn
+    Exception table:
+       from    to  target type
+           0     8     9   Class java/io/IOException
+           0     8    40   Class net/minecraft/util/path/SymlinkValidationException
+
+  public void startNewWorld(net.minecraft.world.level.storage.LevelStorage$Session, net.minecraft.server.DataPackContents, net.minecraft.registry.CombinedDynamicRegistries<net.minecraft.registry.ServerDynamicRegistryType>, net.minecraft.world.SaveProperties);
+    Code:
+       0: aload_1
+       1: invokestatic  #144                // Method net/minecraft/resource/VanillaDataPackProvider.createManager:(Lnet/minecraft/world/level/storage/LevelStorage$Session;)Lnet/minecraft/resource/ResourcePackManager;
+       4: astore        5
+       6: new           #14                 // class net/minecraft/server/SaveLoading$DataPacks
+       9: dup
+      10: aload         5
+      12: aload         4
+      14: invokeinterface #278,  1          // InterfaceMethod net/minecraft/world/SaveProperties.getDataConfiguration:()Lnet/minecraft/resource/DataConfiguration;
+      19: iconst_0
+      20: iconst_0
+      21: invokespecial #151                // Method net/minecraft/server/SaveLoading$DataPacks."<init>":(Lnet/minecraft/resource/ResourcePackManager;Lnet/minecraft/resource/DataConfiguration;ZZ)V
+      24: invokevirtual #281                // Method net/minecraft/server/SaveLoading$DataPacks.load:()Lcom/mojang/datafixers/util/Pair;
+      27: invokevirtual #287                // Method com/mojang/datafixers/util/Pair.getSecond:()Ljava/lang/Object;
+      30: checkcast     #289                // class net/minecraft/resource/LifecycledResourceManager
+      33: astore        6
+      35: aload_0
+      36: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      39: aload_1
+      40: aload         5
+      42: new           #173                // class net/minecraft/server/SaveLoader
+      45: dup
+      46: aload         6
+      48: aload_2
+      49: aload_3
+      50: aload         4
+      52: invokespecial #176                // Method net/minecraft/server/SaveLoader."<init>":(Lnet/minecraft/resource/LifecycledResourceManager;Lnet/minecraft/server/DataPackContents;Lnet/minecraft/registry/CombinedDynamicRegistries;Lnet/minecraft/world/SaveProperties;)V
+      55: iconst_1
+      56: invokevirtual #191                // Method net/minecraft/client/MinecraftClient.startIntegratedServer:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/resource/ResourcePackManager;Lnet/minecraft/server/SaveLoader;Z)V
+      59: return
+
+  public net.minecraft.server.SaveLoader load(com.mojang.serialization.Dynamic<?>, boolean, net.minecraft.resource.ResourcePackManager) throws java.lang.Exception;
+    Code:
+       0: aload_1
+       1: aload_3
+       2: iload_2
+       3: invokestatic  #304                // Method net/minecraft/world/level/storage/LevelStorage.parseDataPacks:(Lcom/mojang/serialization/Dynamic;Lnet/minecraft/resource/ResourcePackManager;Z)Lnet/minecraft/server/SaveLoading$DataPacks;
+       6: astore        4
+       8: aload_0
+       9: aload         4
+      11: aload_1
+      12: invokedynamic #312,  0            // InvokeDynamic #3:get:(Lcom/mojang/serialization/Dynamic;)Lnet/minecraft/server/SaveLoading$LoadContextSupplier;
+      17: invokedynamic #315,  0            // InvokeDynamic #4:create:()Lnet/minecraft/server/SaveLoading$SaveApplierFactory;
+      22: invokevirtual #187                // Method load:(Lnet/minecraft/server/SaveLoading$DataPacks;Lnet/minecraft/server/SaveLoading$LoadContextSupplier;Lnet/minecraft/server/SaveLoading$SaveApplierFactory;)Ljava/lang/Object;
+      25: checkcast     #173                // class net/minecraft/server/SaveLoader
+      28: areturn
+
+  public com.mojang.datafixers.util.Pair<net.minecraft.world.level.LevelInfo, net.minecraft.client.world.GeneratorOptionsHolder> loadForRecreation(net.minecraft.world.level.storage.LevelStorage$Session) throws java.lang.Exception;
+    Code:
+       0: aload_1
+       1: invokestatic  #144                // Method net/minecraft/resource/VanillaDataPackProvider.createManager:(Lnet/minecraft/world/level/storage/LevelStorage$Session;)Lnet/minecraft/resource/ResourcePackManager;
+       4: astore_2
+       5: aload_1
+       6: invokevirtual #325                // Method net/minecraft/world/level/storage/LevelStorage$Session.readLevelProperties:()Lcom/mojang/serialization/Dynamic;
+       9: astore_3
+      10: aload_3
+      11: aload_2
+      12: iconst_0
+      13: invokestatic  #304                // Method net/minecraft/world/level/storage/LevelStorage.parseDataPacks:(Lcom/mojang/serialization/Dynamic;Lnet/minecraft/resource/ResourcePackManager;Z)Lnet/minecraft/server/SaveLoading$DataPacks;
+      16: astore        4
+      18: aload_0
+      19: aload         4
+      21: aload_3
+      22: invokedynamic #330,  0            // InvokeDynamic #5:get:(Lcom/mojang/serialization/Dynamic;)Lnet/minecraft/server/SaveLoading$LoadContextSupplier;
+      27: invokedynamic #337,  0            // InvokeDynamic #6:create:()Lnet/minecraft/server/SaveLoading$SaveApplierFactory;
+      32: invokevirtual #187                // Method load:(Lnet/minecraft/server/SaveLoading$DataPacks;Lnet/minecraft/server/SaveLoading$LoadContextSupplier;Lnet/minecraft/server/SaveLoading$SaveApplierFactory;)Ljava/lang/Object;
+      35: checkcast     #283                // class com/mojang/datafixers/util/Pair
+      38: areturn
+
+  private <D, R> R load(net.minecraft.server.SaveLoading$DataPacks, net.minecraft.server.SaveLoading$LoadContextSupplier<D>, net.minecraft.server.SaveLoading$SaveApplierFactory<D, R>) throws java.lang.Exception;
+    Code:
+       0: new           #25                 // class net/minecraft/server/SaveLoading$ServerConfig
+       3: dup
+       4: aload_1
+       5: getstatic     #345                // Field net/minecraft/server/command/CommandManager$RegistrationEnvironment.INTEGRATED:Lnet/minecraft/server/command/CommandManager$RegistrationEnvironment;
+       8: getstatic     #351                // Field net/minecraft/command/permission/LeveledPermissionPredicate.GAMEMASTERS:Lnet/minecraft/command/permission/LeveledPermissionPredicate;
+      11: invokespecial #354                // Method net/minecraft/server/SaveLoading$ServerConfig."<init>":(Lnet/minecraft/server/SaveLoading$DataPacks;Lnet/minecraft/server/command/CommandManager$RegistrationEnvironment;Lnet/minecraft/command/permission/PermissionPredicate;)V
+      14: astore        4
+      16: aload         4
+      18: aload_2
+      19: aload_3
+      20: invokestatic  #360                // Method net/minecraft/util/Util.getMainWorkerExecutor:()Lnet/minecraft/util/thread/NameableExecutor;
+      23: aload_0
+      24: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      27: invokestatic  #363                // Method net/minecraft/server/SaveLoading.load:(Lnet/minecraft/server/SaveLoading$ServerConfig;Lnet/minecraft/server/SaveLoading$LoadContextSupplier;Lnet/minecraft/server/SaveLoading$SaveApplierFactory;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;
+      30: astore        5
+      32: aload_0
+      33: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      36: aload         5
+      38: dup
+      39: invokestatic  #369                // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;
+      42: pop
+      43: invokedynamic #381,  0            // InvokeDynamic #7:getAsBoolean:(Ljava/util/concurrent/CompletableFuture;)Ljava/util/function/BooleanSupplier;
+      48: invokevirtual #385                // Method net/minecraft/client/MinecraftClient.runTasks:(Ljava/util/function/BooleanSupplier;)V
+      51: aload         5
+      53: invokevirtual #387                // Method java/util/concurrent/CompletableFuture.get:()Ljava/lang/Object;
+      56: areturn
+
+  private void showBackupPromptScreen(net.minecraft.world.level.storage.LevelStorage$Session, boolean, java.lang.Runnable, java.lang.Runnable);
+    Code:
+       0: iload_2
+       1: ifeq          23
+       4: ldc_w         #403                // String selectWorld.backupQuestion.customized
+       7: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      10: astore        5
+      12: ldc_w         #405                // String selectWorld.backupWarning.customized
+      15: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      18: astore        6
+      20: goto          39
+      23: ldc_w         #409                // String selectWorld.backupQuestion.experimental
+      26: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      29: astore        5
+      31: ldc_w         #411                // String selectWorld.backupWarning.experimental
+      34: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      37: astore        6
+      39: aload_0
+      40: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      43: new           #35                 // class net/minecraft/client/gui/screen/world/BackupPromptScreen
+      46: dup
+      47: aload         4
+      49: aload_1
+      50: aload_3
+      51: invokedynamic #424,  0            // InvokeDynamic #8:proceed:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Ljava/lang/Runnable;)Lnet/minecraft/client/gui/screen/world/BackupPromptScreen$Callback;
+      56: aload         5
+      58: aload         6
+      60: iconst_0
+      61: invokespecial #427                // Method net/minecraft/client/gui/screen/world/BackupPromptScreen."<init>":(Ljava/lang/Runnable;Lnet/minecraft/client/gui/screen/world/BackupPromptScreen$Callback;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;Z)V
+      64: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+      67: return
+
+  public static void tryLoad(net.minecraft.client.MinecraftClient, net.minecraft.client.gui.screen.world.CreateWorldScreen, com.mojang.serialization.Lifecycle, java.lang.Runnable, boolean);
+    Code:
+       0: aload_3
+       1: aload_0
+       2: aload_1
+       3: invokedynamic #448,  0            // InvokeDynamic #9:accept:(Ljava/lang/Runnable;Lnet/minecraft/client/MinecraftClient;Lnet/minecraft/client/gui/screen/world/CreateWorldScreen;)Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;
+       8: astore        5
+      10: iload         4
+      12: ifne          22
+      15: aload_2
+      16: invokestatic  #454                // Method com/mojang/serialization/Lifecycle.stable:()Lcom/mojang/serialization/Lifecycle;
+      19: if_acmpne     31
+      22: aload_3
+      23: invokeinterface #456,  1          // InterfaceMethod java/lang/Runnable.run:()V
+      28: goto          91
+      31: aload_2
+      32: invokestatic  #461                // Method com/mojang/serialization/Lifecycle.experimental:()Lcom/mojang/serialization/Lifecycle;
+      35: if_acmpne     66
+      38: aload_0
+      39: new           #463                // class net/minecraft/client/gui/screen/ConfirmScreen
+      42: dup
+      43: aload         5
+      45: ldc_w         #465                // String selectWorld.warning.experimental.title
+      48: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      51: ldc_w         #467                // String selectWorld.warning.experimental.question
+      54: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      57: invokespecial #470                // Method net/minecraft/client/gui/screen/ConfirmScreen."<init>":(Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;)V
+      60: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+      63: goto          91
+      66: aload_0
+      67: new           #463                // class net/minecraft/client/gui/screen/ConfirmScreen
+      70: dup
+      71: aload         5
+      73: ldc_w         #472                // String selectWorld.warning.deprecated.title
+      76: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      79: ldc_w         #474                // String selectWorld.warning.deprecated.question
+      82: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      85: invokespecial #470                // Method net/minecraft/client/gui/screen/ConfirmScreen."<init>":(Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;)V
+      88: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+      91: return
+
+  public void start(java.lang.String, java.lang.Runnable);
+    Code:
+       0: aload_0
+       1: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+       4: new           #109                // class net/minecraft/client/gui/screen/MessageScreen
+       7: dup
+       8: ldc           #111                // String selectWorld.data_read
+      10: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      13: invokespecial #120                // Method net/minecraft/client/gui/screen/MessageScreen."<init>":(Lnet/minecraft/text/Text;)V
+      16: invokevirtual #126                // Method net/minecraft/client/MinecraftClient.setScreenAndRender:(Lnet/minecraft/client/gui/screen/Screen;)V
+      19: aload_0
+      20: aload_1
+      21: invokevirtual #130                // Method createSession:(Ljava/lang/String;)Lnet/minecraft/world/level/storage/LevelStorage$Session;
+      24: astore_3
+      25: aload_3
+      26: ifnonnull     30
+      29: return
+      30: aload_0
+      31: aload_3
+      32: aload_2
+      33: invokevirtual #484                // Method start:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Ljava/lang/Runnable;)V
+      36: return
+
+  private void start(net.minecraft.world.level.storage.LevelStorage$Session, java.lang.Runnable);
+    Code:
+       0: aload_0
+       1: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+       4: new           #109                // class net/minecraft/client/gui/screen/MessageScreen
+       7: dup
+       8: ldc           #111                // String selectWorld.data_read
+      10: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      13: invokespecial #120                // Method net/minecraft/client/gui/screen/MessageScreen."<init>":(Lnet/minecraft/text/Text;)V
+      16: invokevirtual #126                // Method net/minecraft/client/MinecraftClient.setScreenAndRender:(Lnet/minecraft/client/gui/screen/Screen;)V
+      19: aload_1
+      20: invokevirtual #325                // Method net/minecraft/world/level/storage/LevelStorage$Session.readLevelProperties:()Lcom/mojang/serialization/Dynamic;
+      23: astore_3
+      24: aload_1
+      25: aload_3
+      26: invokevirtual #494                // Method net/minecraft/world/level/storage/LevelStorage$Session.getLevelSummary:(Lcom/mojang/serialization/Dynamic;)Lnet/minecraft/world/level/storage/LevelSummary;
+      29: astore        4
+      31: goto          155
+      34: astore        5
+      36: aload_0
+      37: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      40: new           #496                // class net/minecraft/client/gui/screen/world/RecoverWorldScreen
+      43: dup
+      44: aload_0
+      45: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      48: aload_0
+      49: aload_1
+      50: aload_2
+      51: invokedynamic #504,  0            // InvokeDynamic #10:accept:(Lnet/minecraft/server/integrated/IntegratedServerLoader;Lnet/minecraft/world/level/storage/LevelStorage$Session;Ljava/lang/Runnable;)Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;
+      56: aload_1
+      57: invokespecial #507                // Method net/minecraft/client/gui/screen/world/RecoverWorldScreen."<init>":(Lnet/minecraft/client/MinecraftClient;Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;Lnet/minecraft/world/level/storage/LevelStorage$Session;)V
+      60: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+      63: return
+      64: astore        5
+      66: invokestatic  #512                // Method net/minecraft/util/crash/CrashMemoryReserve.releaseMemory:()V
+      69: aload_1
+      70: invokevirtual #515                // Method net/minecraft/world/level/storage/LevelStorage$Session.getDirectoryName:()Ljava/lang/String;
+      73: invokedynamic #527,  0            // InvokeDynamic #11:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      78: astore        6
+      80: getstatic     #193                // Field LOGGER:Lorg/slf4j/Logger;
+      83: getstatic     #533                // Field com/mojang/logging/LogUtils.FATAL_MARKER:Lorg/slf4j/Marker;
+      86: aload         6
+      88: invokeinterface #537,  3          // InterfaceMethod org/slf4j/Logger.error:(Lorg/slf4j/Marker;Ljava/lang/String;)V
+      93: new           #490                // class java/lang/OutOfMemoryError
+      96: dup
+      97: ldc_w         #539                // String Ran out of memory reading level data
+     100: invokespecial #542                // Method java/lang/OutOfMemoryError."<init>":(Ljava/lang/String;)V
+     103: astore        7
+     105: aload         7
+     107: aload         5
+     109: invokevirtual #546                // Method java/lang/OutOfMemoryError.initCause:(Ljava/lang/Throwable;)Ljava/lang/Throwable;
+     112: pop
+     113: aload         7
+     115: aload         6
+     117: invokestatic  #551                // Method net/minecraft/util/crash/CrashReport.create:(Ljava/lang/Throwable;Ljava/lang/String;)Lnet/minecraft/util/crash/CrashReport;
+     120: astore        8
+     122: aload         8
+     124: ldc_w         #553                // String World details
+     127: invokevirtual #557                // Method net/minecraft/util/crash/CrashReport.addElement:(Ljava/lang/String;)Lnet/minecraft/util/crash/CrashReportSection;
+     130: astore        9
+     132: aload         9
+     134: ldc_w         #559                // String World folder
+     137: aload_1
+     138: invokevirtual #515                // Method net/minecraft/world/level/storage/LevelStorage$Session.getDirectoryName:()Ljava/lang/String;
+     141: invokevirtual #565                // Method net/minecraft/util/crash/CrashReportSection.add:(Ljava/lang/String;Ljava/lang/Object;)Lnet/minecraft/util/crash/CrashReportSection;
+     144: pop
+     145: new           #567                // class net/minecraft/util/crash/CrashException
+     148: dup
+     149: aload         8
+     151: invokespecial #570                // Method net/minecraft/util/crash/CrashException."<init>":(Lnet/minecraft/util/crash/CrashReport;)V
+     154: athrow
+     155: aload_0
+     156: aload_1
+     157: aload         4
+     159: aload_3
+     160: aload_2
+     161: invokevirtual #575                // Method start:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/world/level/storage/LevelSummary;Lcom/mojang/serialization/Dynamic;Ljava/lang/Runnable;)V
+     164: return
+    Exception table:
+       from    to  target type
+          19    31    34   Class java/io/IOException
+          19    31    34   Class net/minecraft/nbt/NbtException
+          19    31    34   Class net/minecraft/nbt/NbtCrashException
+          19    31    64   Class java/lang/OutOfMemoryError
+
+  private void start(net.minecraft.world.level.storage.LevelStorage$Session, net.minecraft.world.level.storage.LevelSummary, com.mojang.serialization.Dynamic<?>, java.lang.Runnable);
+    Code:
+       0: aload_2
+       1: invokevirtual #590                // Method net/minecraft/world/level/storage/LevelSummary.isVersionAvailable:()Z
+       4: ifne          57
+       7: aload_1
+       8: invokevirtual #204                // Method net/minecraft/world/level/storage/LevelStorage$Session.tryClose:()V
+      11: aload_0
+      12: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      15: new           #592                // class net/minecraft/client/gui/screen/NoticeScreen
+      18: dup
+      19: aload         4
+      21: ldc_w         #594                // String selectWorld.incompatible.title
+      24: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      27: ldc_w         #595                // int -65536
+      30: invokevirtual #599                // Method net/minecraft/text/MutableText.withColor:(I)Lnet/minecraft/text/MutableText;
+      33: ldc_w         #601                // String selectWorld.incompatible.description
+      36: iconst_1
+      37: anewarray     #4                  // class java/lang/Object
+      40: dup
+      41: iconst_0
+      42: aload_2
+      43: invokevirtual #605                // Method net/minecraft/world/level/storage/LevelSummary.getVersion:()Lnet/minecraft/text/MutableText;
+      46: aastore
+      47: invokestatic  #608                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/text/MutableText;
+      50: invokespecial #611                // Method net/minecraft/client/gui/screen/NoticeScreen."<init>":(Ljava/lang/Runnable;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;)V
+      53: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+      56: return
+      57: aload_2
+      58: invokevirtual #615                // Method net/minecraft/world/level/storage/LevelSummary.getConversionWarning:()Lnet/minecraft/world/level/storage/LevelSummary$ConversionWarning;
+      61: astore        5
+      63: aload         5
+      65: invokevirtual #618                // Method net/minecraft/world/level/storage/LevelSummary$ConversionWarning.promptsBackup:()Z
+      68: ifeq          188
+      71: aload         5
+      73: invokevirtual #621                // Method net/minecraft/world/level/storage/LevelSummary$ConversionWarning.getTranslationKeySuffix:()Ljava/lang/String;
+      76: invokedynamic #624,  0            // InvokeDynamic #12:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      81: astore        6
+      83: aload         5
+      85: invokevirtual #621                // Method net/minecraft/world/level/storage/LevelSummary$ConversionWarning.getTranslationKeySuffix:()Ljava/lang/String;
+      88: invokedynamic #627,  0            // InvokeDynamic #13:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      93: astore        7
+      95: aload         6
+      97: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+     100: astore        8
+     102: aload         5
+     104: invokevirtual #630                // Method net/minecraft/world/level/storage/LevelSummary$ConversionWarning.isDangerous:()Z
+     107: ifeq          119
+     110: aload         8
+     112: ldc_w         #631                // int -2142128
+     115: invokevirtual #599                // Method net/minecraft/text/MutableText.withColor:(I)Lnet/minecraft/text/MutableText;
+     118: pop
+     119: aload         7
+     121: iconst_2
+     122: anewarray     #4                  // class java/lang/Object
+     125: dup
+     126: iconst_0
+     127: aload_2
+     128: invokevirtual #605                // Method net/minecraft/world/level/storage/LevelSummary.getVersion:()Lnet/minecraft/text/MutableText;
+     131: aastore
+     132: dup
+     133: iconst_1
+     134: invokestatic  #639                // Method net/minecraft/SharedConstants.getGameVersion:()Lnet/minecraft/GameVersion;
+     137: invokeinterface #643,  1          // InterfaceMethod net/minecraft/GameVersion.name:()Ljava/lang/String;
+     142: aastore
+     143: invokestatic  #608                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/text/MutableText;
+     146: astore        9
+     148: aload_0
+     149: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+     152: new           #35                 // class net/minecraft/client/gui/screen/world/BackupPromptScreen
+     155: dup
+     156: aload_1
+     157: aload         4
+     159: invokedynamic #650,  0            // InvokeDynamic #14:run:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Ljava/lang/Runnable;)Ljava/lang/Runnable;
+     164: aload_0
+     165: aload_1
+     166: aload_3
+     167: aload         4
+     169: invokedynamic #658,  0            // InvokeDynamic #15:proceed:(Lnet/minecraft/server/integrated/IntegratedServerLoader;Lnet/minecraft/world/level/storage/LevelStorage$Session;Lcom/mojang/serialization/Dynamic;Ljava/lang/Runnable;)Lnet/minecraft/client/gui/screen/world/BackupPromptScreen$Callback;
+     174: aload         8
+     176: aload         9
+     178: iconst_0
+     179: invokespecial #427                // Method net/minecraft/client/gui/screen/world/BackupPromptScreen."<init>":(Ljava/lang/Runnable;Lnet/minecraft/client/gui/screen/world/BackupPromptScreen$Callback;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;Z)V
+     182: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+     185: goto          197
+     188: aload_0
+     189: aload_1
+     190: aload_3
+     191: iconst_0
+     192: aload         4
+     194: invokevirtual #661                // Method start:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lcom/mojang/serialization/Dynamic;ZLjava/lang/Runnable;)V
+     197: return
+
+  private void start(net.minecraft.world.level.storage.LevelStorage$Session, com.mojang.serialization.Dynamic<?>, boolean, java.lang.Runnable);
+    Code:
+       0: aload_0
+       1: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+       4: new           #109                // class net/minecraft/client/gui/screen/MessageScreen
+       7: dup
+       8: ldc_w         #669                // String selectWorld.resource_load
+      11: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      14: invokespecial #120                // Method net/minecraft/client/gui/screen/MessageScreen."<init>":(Lnet/minecraft/text/Text;)V
+      17: invokevirtual #126                // Method net/minecraft/client/MinecraftClient.setScreenAndRender:(Lnet/minecraft/client/gui/screen/Screen;)V
+      20: aload_1
+      21: invokestatic  #144                // Method net/minecraft/resource/VanillaDataPackProvider.createManager:(Lnet/minecraft/world/level/storage/LevelStorage$Session;)Lnet/minecraft/resource/ResourcePackManager;
+      24: astore        5
+      26: aload_0
+      27: aload_2
+      28: iload_3
+      29: aload         5
+      31: invokevirtual #671                // Method load:(Lcom/mojang/serialization/Dynamic;ZLnet/minecraft/resource/ResourcePackManager;)Lnet/minecraft/server/SaveLoader;
+      34: astore        6
+      36: aload         6
+      38: invokevirtual #675                // Method net/minecraft/server/SaveLoader.combinedDynamicRegistries:()Lnet/minecraft/registry/CombinedDynamicRegistries;
+      41: invokevirtual #681                // Method net/minecraft/registry/CombinedDynamicRegistries.getCombinedRegistryManager:()Lnet/minecraft/registry/DynamicRegistryManager$Immutable;
+      44: getstatic     #687                // Field net/minecraft/registry/RegistryKeys.DIMENSION:Lnet/minecraft/registry/RegistryKey;
+      47: invokeinterface #691,  2          // InterfaceMethod net/minecraft/registry/DynamicRegistryManager$Immutable.getOrThrow:(Lnet/minecraft/registry/RegistryKey;)Lnet/minecraft/registry/Registry;
+      52: invokeinterface #697,  1          // InterfaceMethod net/minecraft/registry/Registry.iterator:()Ljava/util/Iterator;
+      57: astore        7
+      59: aload         7
+      61: invokeinterface #704,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      66: ifeq          92
+      69: aload         7
+      71: invokeinterface #707,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      76: checkcast     #709                // class net/minecraft/world/dimension/DimensionOptions
+      79: astore        8
+      81: aload         8
+      83: invokevirtual #713                // Method net/minecraft/world/dimension/DimensionOptions.chunkGenerator:()Lnet/minecraft/world/gen/chunk/ChunkGenerator;
+      86: invokevirtual #718                // Method net/minecraft/world/gen/chunk/ChunkGenerator.initializeIndexedFeaturesList:()V
+      89: goto          59
+      92: goto          186
+      95: astore        7
+      97: getstatic     #193                // Field LOGGER:Lorg/slf4j/Logger;
+     100: ldc_w         #720                // String Failed to load level data or datapacks, can\'t proceed with server load
+     103: aload         7
+     105: invokeinterface #201,  3          // InterfaceMethod org/slf4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Throwable;)V
+     110: iload_3
+     111: ifne          149
+     114: aload_0
+     115: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+     118: new           #722                // class net/minecraft/client/gui/screen/world/DataPackFailureScreen
+     121: dup
+     122: aload_1
+     123: aload         4
+     125: invokedynamic #727,  0            // InvokeDynamic #16:run:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Ljava/lang/Runnable;)Ljava/lang/Runnable;
+     130: aload_0
+     131: aload_1
+     132: aload_2
+     133: aload         4
+     135: invokedynamic #735,  0            // InvokeDynamic #17:run:(Lnet/minecraft/server/integrated/IntegratedServerLoader;Lnet/minecraft/world/level/storage/LevelStorage$Session;Lcom/mojang/serialization/Dynamic;Ljava/lang/Runnable;)Ljava/lang/Runnable;
+     140: invokespecial #738                // Method net/minecraft/client/gui/screen/world/DataPackFailureScreen."<init>":(Ljava/lang/Runnable;Ljava/lang/Runnable;)V
+     143: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+     146: goto          185
+     149: aload_1
+     150: invokevirtual #204                // Method net/minecraft/world/level/storage/LevelStorage$Session.tryClose:()V
+     153: aload_0
+     154: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+     157: new           #592                // class net/minecraft/client/gui/screen/NoticeScreen
+     160: dup
+     161: aload         4
+     163: ldc_w         #740                // String datapackFailure.safeMode.failed.title
+     166: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+     169: ldc_w         #742                // String datapackFailure.safeMode.failed.description
+     172: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+     175: getstatic     #747                // Field net/minecraft/screen/ScreenTexts.BACK:Lnet/minecraft/text/Text;
+     178: iconst_1
+     179: invokespecial #750                // Method net/minecraft/client/gui/screen/NoticeScreen."<init>":(Ljava/lang/Runnable;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;Z)V
+     182: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+     185: return
+     186: aload_0
+     187: aload_1
+     188: aload         6
+     190: aload         5
+     192: aload         4
+     194: invokevirtual #754                // Method checkBackupAndStart:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/server/SaveLoader;Lnet/minecraft/resource/ResourcePackManager;Ljava/lang/Runnable;)V
+     197: return
+    Exception table:
+       from    to  target type
+          26    92    95   Class java/lang/Exception
+
+  private void checkBackupAndStart(net.minecraft.world.level.storage.LevelStorage$Session, net.minecraft.server.SaveLoader, net.minecraft.resource.ResourcePackManager, java.lang.Runnable);
+    Code:
+       0: aload_2
+       1: invokevirtual #759                // Method net/minecraft/server/SaveLoader.saveProperties:()Lnet/minecraft/world/SaveProperties;
+       4: astore        5
+       6: aload         5
+       8: invokeinterface #763,  1          // InterfaceMethod net/minecraft/world/SaveProperties.getGeneratorOptions:()Lnet/minecraft/world/gen/GeneratorOptions;
+      13: invokevirtual #766                // Method net/minecraft/world/gen/GeneratorOptions.isLegacyCustomizedType:()Z
+      16: istore        6
+      18: aload         5
+      20: invokeinterface #769,  1          // InterfaceMethod net/minecraft/world/SaveProperties.getLifecycle:()Lcom/mojang/serialization/Lifecycle;
+      25: invokestatic  #454                // Method com/mojang/serialization/Lifecycle.stable:()Lcom/mojang/serialization/Lifecycle;
+      28: if_acmpeq     35
+      31: iconst_1
+      32: goto          36
+      35: iconst_0
+      36: istore        7
+      38: iload         6
+      40: ifne          48
+      43: iload         7
+      45: ifeq          76
+      48: aload_0
+      49: aload_1
+      50: iload         6
+      52: aload_0
+      53: aload_1
+      54: aload_2
+      55: aload_3
+      56: aload         4
+      58: invokedynamic #776,  0            // InvokeDynamic #18:run:(Lnet/minecraft/server/integrated/IntegratedServerLoader;Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/server/SaveLoader;Lnet/minecraft/resource/ResourcePackManager;Ljava/lang/Runnable;)Ljava/lang/Runnable;
+      63: aload_2
+      64: aload_1
+      65: aload         4
+      67: invokedynamic #784,  0            // InvokeDynamic #19:run:(Lnet/minecraft/server/SaveLoader;Lnet/minecraft/world/level/storage/LevelStorage$Session;Ljava/lang/Runnable;)Ljava/lang/Runnable;
+      72: invokevirtual #786                // Method showBackupPromptScreen:(Lnet/minecraft/world/level/storage/LevelStorage$Session;ZLjava/lang/Runnable;Ljava/lang/Runnable;)V
+      75: return
+      76: aload_0
+      77: aload_1
+      78: aload_2
+      79: aload_3
+      80: aload         4
+      82: invokevirtual #788                // Method start:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/server/SaveLoader;Lnet/minecraft/resource/ResourcePackManager;Ljava/lang/Runnable;)V
+      85: return
+
+  private void start(net.minecraft.world.level.storage.LevelStorage$Session, net.minecraft.server.SaveLoader, net.minecraft.resource.ResourcePackManager, java.lang.Runnable);
+    Code:
+       0: aload_0
+       1: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+       4: invokevirtual #794                // Method net/minecraft/client/MinecraftClient.getServerResourcePackProvider:()Lnet/minecraft/client/resource/server/ServerResourcePackLoader;
+       7: astore        5
+       9: aload_0
+      10: aload         5
+      12: aload_1
+      13: invokevirtual #798                // Method applyWorldPack:(Lnet/minecraft/client/resource/server/ServerResourcePackLoader;Lnet/minecraft/world/level/storage/LevelStorage$Session;)Ljava/util/concurrent/CompletableFuture;
+      16: invokedynamic #809,  0            // InvokeDynamic #20:apply:()Ljava/util/function/Function;
+      21: invokevirtual #813                // Method java/util/concurrent/CompletableFuture.thenApply:(Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture;
+      24: aload_0
+      25: invokedynamic #822,  0            // InvokeDynamic #21:apply:(Lnet/minecraft/server/integrated/IntegratedServerLoader;)Ljava/util/function/Function;
+      30: aload_0
+      31: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      34: invokevirtual #826                // Method java/util/concurrent/CompletableFuture.exceptionallyComposeAsync:(Ljava/util/function/Function;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;
+      37: aload_0
+      38: aload_1
+      39: aload_2
+      40: aload         5
+      42: aload_3
+      43: aload         4
+      45: invokedynamic #838,  0            // InvokeDynamic #22:accept:(Lnet/minecraft/server/integrated/IntegratedServerLoader;Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/server/SaveLoader;Lnet/minecraft/client/resource/server/ServerResourcePackLoader;Lnet/minecraft/resource/ResourcePackManager;Ljava/lang/Runnable;)Ljava/util/function/Consumer;
+      50: aload_0
+      51: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      54: invokevirtual #842                // Method java/util/concurrent/CompletableFuture.thenAcceptAsync:(Ljava/util/function/Consumer;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;
+      57: aload_0
+      58: invokedynamic #849,  0            // InvokeDynamic #23:apply:(Lnet/minecraft/server/integrated/IntegratedServerLoader;)Ljava/util/function/Function;
+      63: invokevirtual #852                // Method java/util/concurrent/CompletableFuture.exceptionally:(Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture;
+      66: pop
+      67: return
+
+  private void start(net.minecraft.world.level.storage.LevelStorage$Session, net.minecraft.server.SaveLoader, net.minecraft.client.resource.server.ServerResourcePackLoader, net.minecraft.resource.ResourcePackManager, java.lang.Runnable);
+    Code:
+       0: aload_1
+       1: invokevirtual #859                // Method net/minecraft/world/level/storage/LevelStorage$Session.shouldShowLowDiskSpaceWarning:()Z
+       4: ifeq          61
+       7: aload_0
+       8: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      11: new           #463                // class net/minecraft/client/gui/screen/ConfirmScreen
+      14: dup
+      15: aload_0
+      16: aload_1
+      17: aload_2
+      18: aload         4
+      20: aload_3
+      21: aload         5
+      23: invokedynamic #867,  0            // InvokeDynamic #24:accept:(Lnet/minecraft/server/integrated/IntegratedServerLoader;Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/server/SaveLoader;Lnet/minecraft/resource/ResourcePackManager;Lnet/minecraft/client/resource/server/ServerResourcePackLoader;Ljava/lang/Runnable;)Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;
+      28: ldc_w         #869                // String selectWorld.warning.lowDiskSpace.title
+      31: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      34: getstatic     #875                // Field net/minecraft/util/Formatting.RED:Lnet/minecraft/util/Formatting;
+      37: invokevirtual #879                // Method net/minecraft/text/MutableText.formatted:(Lnet/minecraft/util/Formatting;)Lnet/minecraft/text/MutableText;
+      40: ldc_w         #881                // String selectWorld.warning.lowDiskSpace.description
+      43: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      46: getstatic     #884                // Field net/minecraft/screen/ScreenTexts.CONTINUE:Lnet/minecraft/text/Text;
+      49: getstatic     #747                // Field net/minecraft/screen/ScreenTexts.BACK:Lnet/minecraft/text/Text;
+      52: invokespecial #887                // Method net/minecraft/client/gui/screen/ConfirmScreen."<init>":(Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;)V
+      55: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+      58: goto          69
+      61: aload_0
+      62: aload_1
+      63: aload_2
+      64: aload         4
+      66: invokevirtual #890                // Method start:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/server/SaveLoader;Lnet/minecraft/resource/ResourcePackManager;)V
+      69: return
+
+  private void start(net.minecraft.world.level.storage.LevelStorage$Session, net.minecraft.server.SaveLoader, net.minecraft.resource.ResourcePackManager);
+    Code:
+       0: aload_0
+       1: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+       4: aload_1
+       5: aload_3
+       6: aload_2
+       7: iconst_0
+       8: invokevirtual #191                // Method net/minecraft/client/MinecraftClient.startIntegratedServer:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/resource/ResourcePackManager;Lnet/minecraft/server/SaveLoader;Z)V
+      11: return
+
+  private java.util.concurrent.CompletableFuture<java.lang.Void> applyWorldPack(net.minecraft.client.resource.server.ServerResourcePackLoader, net.minecraft.world.level.storage.LevelStorage$Session);
+    Code:
+       0: aload_2
+       1: getstatic     #897                // Field net/minecraft/util/WorldSavePath.RESOURCES_ZIP:Lnet/minecraft/util/WorldSavePath;
+       4: invokevirtual #901                // Method net/minecraft/world/level/storage/LevelStorage$Session.getDirectory:(Lnet/minecraft/util/WorldSavePath;)Ljava/nio/file/Path;
+       7: astore_3
+       8: aload_3
+       9: iconst_0
+      10: anewarray     #903                // class java/nio/file/LinkOption
+      13: invokestatic  #909                // Method java/nio/file/Files.exists:(Ljava/nio/file/Path;[Ljava/nio/file/LinkOption;)Z
+      16: ifeq          54
+      19: aload_3
+      20: iconst_0
+      21: anewarray     #903                // class java/nio/file/LinkOption
+      24: invokestatic  #912                // Method java/nio/file/Files.isDirectory:(Ljava/nio/file/Path;[Ljava/nio/file/LinkOption;)Z
+      27: ifne          54
+      30: aload_1
+      31: invokevirtual #917                // Method net/minecraft/client/resource/server/ServerResourcePackLoader.initWorldPack:()V
+      34: aload_1
+      35: getstatic     #919                // Field WORLD_PACK_ID:Ljava/util/UUID;
+      38: invokevirtual #923                // Method net/minecraft/client/resource/server/ServerResourcePackLoader.getPackLoadFuture:(Ljava/util/UUID;)Ljava/util/concurrent/CompletableFuture;
+      41: astore        4
+      43: aload_1
+      44: getstatic     #919                // Field WORLD_PACK_ID:Ljava/util/UUID;
+      47: aload_3
+      48: invokevirtual #927                // Method net/minecraft/client/resource/server/ServerResourcePackLoader.addResourcePack:(Ljava/util/UUID;Ljava/nio/file/Path;)V
+      51: aload         4
+      53: areturn
+      54: aconst_null
+      55: invokestatic  #931                // Method java/util/concurrent/CompletableFuture.completedFuture:(Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+      58: areturn
+
+  private java.util.concurrent.CompletableFuture<java.lang.Boolean> showPackLoadFailureScreen();
+    Code:
+       0: new           #373                // class java/util/concurrent/CompletableFuture
+       3: dup
+       4: invokespecial #938                // Method java/util/concurrent/CompletableFuture."<init>":()V
+       7: astore_1
+       8: aload_0
+       9: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+      12: new           #463                // class net/minecraft/client/gui/screen/ConfirmScreen
+      15: dup
+      16: aload_1
+      17: dup
+      18: invokestatic  #369                // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;
+      21: pop
+      22: invokedynamic #946,  0            // InvokeDynamic #25:accept:(Ljava/util/concurrent/CompletableFuture;)Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;
+      27: ldc_w         #948                // String multiplayer.texturePrompt.failure.line1
+      30: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      33: ldc_w         #950                // String multiplayer.texturePrompt.failure.line2
+      36: invokestatic  #117                // InterfaceMethod net/minecraft/text/Text.translatable:(Ljava/lang/String;)Lnet/minecraft/text/MutableText;
+      39: getstatic     #953                // Field net/minecraft/screen/ScreenTexts.PROCEED:Lnet/minecraft/text/Text;
+      42: getstatic     #956                // Field net/minecraft/screen/ScreenTexts.CANCEL:Lnet/minecraft/text/Text;
+      45: invokespecial #887                // Method net/minecraft/client/gui/screen/ConfirmScreen."<init>":(Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;Lnet/minecraft/text/Text;)V
+      48: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+      51: aload_1
+      52: areturn
+
+  private void method_57774(net.minecraft.world.level.storage.LevelStorage$Session, net.minecraft.server.SaveLoader, net.minecraft.resource.ResourcePackManager, net.minecraft.client.resource.server.ServerResourcePackLoader, java.lang.Runnable, boolean);
+    Code:
+       0: iload         6
+       2: ifeq          15
+       5: aload_0
+       6: aload_1
+       7: aload_2
+       8: aload_3
+       9: invokevirtual #890                // Method start:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/server/SaveLoader;Lnet/minecraft/resource/ResourcePackManager;)V
+      12: goto          35
+      15: aload         4
+      17: invokevirtual #962                // Method net/minecraft/client/resource/server/ServerResourcePackLoader.removeAll:()V
+      20: aload_2
+      21: invokevirtual #965                // Method net/minecraft/server/SaveLoader.close:()V
+      24: aload_1
+      25: invokevirtual #204                // Method net/minecraft/world/level/storage/LevelStorage$Session.tryClose:()V
+      28: aload         5
+      30: invokeinterface #456,  1          // InterfaceMethod java/lang/Runnable.run:()V
+      35: return
+
+  private java.lang.Void method_57785(java.lang.Throwable);
+    Code:
+       0: aload_0
+       1: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+       4: aload_1
+       5: ldc_w         #968                // String Load world
+       8: invokestatic  #551                // Method net/minecraft/util/crash/CrashReport.create:(Ljava/lang/Throwable;Ljava/lang/String;)Lnet/minecraft/util/crash/CrashReport;
+      11: invokevirtual #971                // Method net/minecraft/client/MinecraftClient.setCrashReportSupplierAndAddDetails:(Lnet/minecraft/util/crash/CrashReport;)V
+      14: aconst_null
+      15: areturn
+
+  private void method_57777(net.minecraft.world.level.storage.LevelStorage$Session, net.minecraft.server.SaveLoader, net.minecraft.client.resource.server.ServerResourcePackLoader, net.minecraft.resource.ResourcePackManager, java.lang.Runnable, java.lang.Boolean);
+    Code:
+       0: aload         6
+       2: invokevirtual #978                // Method java/lang/Boolean.booleanValue:()Z
+       5: ifeq          22
+       8: aload_0
+       9: aload_1
+      10: aload_2
+      11: aload_3
+      12: aload         4
+      14: aload         5
+      16: invokevirtual #980                // Method start:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/server/SaveLoader;Lnet/minecraft/client/resource/server/ServerResourcePackLoader;Lnet/minecraft/resource/ResourcePackManager;Ljava/lang/Runnable;)V
+      19: goto          41
+      22: aload_3
+      23: invokevirtual #962                // Method net/minecraft/client/resource/server/ServerResourcePackLoader.removeAll:()V
+      26: aload_2
+      27: invokevirtual #965                // Method net/minecraft/server/SaveLoader.close:()V
+      30: aload_1
+      31: invokevirtual #204                // Method net/minecraft/world/level/storage/LevelStorage$Session.tryClose:()V
+      34: aload         5
+      36: invokeinterface #456,  1          // InterfaceMethod java/lang/Runnable.run:()V
+      41: return
+
+  private java.util.concurrent.CompletionStage method_57789(java.lang.Throwable);
+    Code:
+       0: getstatic     #193                // Field LOGGER:Lorg/slf4j/Logger;
+       3: ldc_w         #983                // String Failed to load pack:
+       6: aload_1
+       7: invokeinterface #201,  3          // InterfaceMethod org/slf4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Throwable;)V
+      12: aload_0
+      13: invokevirtual #985                // Method showPackLoadFailureScreen:()Ljava/util/concurrent/CompletableFuture;
+      16: areturn
+
+  private static java.lang.Boolean method_57786(java.lang.Void);
+    Code:
+       0: iconst_1
+       1: invokestatic  #990                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+       4: areturn
+
+  private static void method_57772(net.minecraft.server.SaveLoader, net.minecraft.world.level.storage.LevelStorage$Session, java.lang.Runnable);
+    Code:
+       0: aload_0
+       1: invokevirtual #965                // Method net/minecraft/server/SaveLoader.close:()V
+       4: aload_1
+       5: invokevirtual #204                // Method net/minecraft/world/level/storage/LevelStorage$Session.tryClose:()V
+       8: aload_2
+       9: invokeinterface #456,  1          // InterfaceMethod java/lang/Runnable.run:()V
+      14: return
+
+  private void method_57790(net.minecraft.world.level.storage.LevelStorage$Session, net.minecraft.server.SaveLoader, net.minecraft.resource.ResourcePackManager, java.lang.Runnable);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: aload_3
+       4: aload         4
+       6: invokevirtual #788                // Method start:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lnet/minecraft/server/SaveLoader;Lnet/minecraft/resource/ResourcePackManager;Ljava/lang/Runnable;)V
+       9: return
+
+  private void method_57778(net.minecraft.world.level.storage.LevelStorage$Session, com.mojang.serialization.Dynamic, java.lang.Runnable);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: iconst_1
+       4: aload_3
+       5: invokevirtual #661                // Method start:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lcom/mojang/serialization/Dynamic;ZLjava/lang/Runnable;)V
+       8: return
+
+  private static void method_57788(net.minecraft.world.level.storage.LevelStorage$Session, java.lang.Runnable);
+    Code:
+       0: aload_0
+       1: invokevirtual #204                // Method net/minecraft/world/level/storage/LevelStorage$Session.tryClose:()V
+       4: aload_1
+       5: invokeinterface #456,  1          // InterfaceMethod java/lang/Runnable.run:()V
+      10: return
+
+  private void method_57779(net.minecraft.world.level.storage.LevelStorage$Session, com.mojang.serialization.Dynamic, java.lang.Runnable, boolean, boolean);
+    Code:
+       0: iload         4
+       2: ifeq          10
+       5: aload_1
+       6: invokestatic  #999                // Method net/minecraft/client/gui/screen/world/EditWorldScreen.backupLevel:(Lnet/minecraft/world/level/storage/LevelStorage$Session;)Z
+       9: pop
+      10: aload_0
+      11: aload_1
+      12: aload_2
+      13: iconst_0
+      14: aload_3
+      15: invokevirtual #661                // Method start:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lcom/mojang/serialization/Dynamic;ZLjava/lang/Runnable;)V
+      18: return
+
+  private static void method_57791(net.minecraft.world.level.storage.LevelStorage$Session, java.lang.Runnable);
+    Code:
+       0: aload_0
+       1: invokevirtual #204                // Method net/minecraft/world/level/storage/LevelStorage$Session.tryClose:()V
+       4: aload_1
+       5: invokeinterface #456,  1          // InterfaceMethod java/lang/Runnable.run:()V
+      10: return
+
+  private void method_57783(net.minecraft.world.level.storage.LevelStorage$Session, java.lang.Runnable, boolean);
+    Code:
+       0: iload_3
+       1: ifeq          13
+       4: aload_0
+       5: aload_1
+       6: aload_2
+       7: invokevirtual #484                // Method start:(Lnet/minecraft/world/level/storage/LevelStorage$Session;Ljava/lang/Runnable;)V
+      10: goto          23
+      13: aload_1
+      14: invokevirtual #204                // Method net/minecraft/world/level/storage/LevelStorage$Session.tryClose:()V
+      17: aload_2
+      18: invokeinterface #456,  1          // InterfaceMethod java/lang/Runnable.run:()V
+      23: return
+
+  private static void method_41893(java.lang.Runnable, net.minecraft.client.MinecraftClient, net.minecraft.client.gui.screen.world.CreateWorldScreen, boolean);
+    Code:
+       0: iload_3
+       1: ifeq          13
+       4: aload_0
+       5: invokeinterface #456,  1          // InterfaceMethod java/lang/Runnable.run:()V
+      10: goto          18
+      13: aload_1
+      14: aload_2
+      15: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+      18: return
+
+  private static void method_54617(net.minecraft.world.level.storage.LevelStorage$Session, java.lang.Runnable, boolean, boolean);
+    Code:
+       0: iload_2
+       1: ifeq          9
+       4: aload_0
+       5: invokestatic  #999                // Method net/minecraft/client/gui/screen/world/EditWorldScreen.backupLevel:(Lnet/minecraft/world/level/storage/LevelStorage$Session;)Z
+       8: pop
+       9: aload_1
+      10: invokeinterface #456,  1          // InterfaceMethod java/lang/Runnable.run:()V
+      15: return
+
+  private static com.mojang.datafixers.util.Pair method_45695(net.minecraft.resource.LifecycledResourceManager, net.minecraft.server.DataPackContents, net.minecraft.registry.CombinedDynamicRegistries, net.minecraft.server.integrated.IntegratedServerLoader$CurrentSettings);
+    Code:
+       0: aload_0
+       1: invokeinterface #1007,  1         // InterfaceMethod net/minecraft/resource/LifecycledResourceManager.close:()V
+       6: new           #1009               // class net/minecraft/client/gui/screen/world/InitialWorldOptions
+       9: dup
+      10: getstatic     #1013               // Field net/minecraft/client/gui/screen/world/WorldCreator$Mode.SURVIVAL:Lnet/minecraft/client/gui/screen/world/WorldCreator$Mode;
+      13: invokestatic  #1019               // Method net/minecraft/world/rule/ServerGameRules.of:()Lnet/minecraft/world/rule/ServerGameRules;
+      16: aconst_null
+      17: invokespecial #1022               // Method net/minecraft/client/gui/screen/world/InitialWorldOptions."<init>":(Lnet/minecraft/client/gui/screen/world/WorldCreator$Mode;Lnet/minecraft/world/rule/ServerGameRules;Lnet/minecraft/registry/RegistryKey;)V
+      20: astore        4
+      22: aload_3
+      23: getfield      #1024               // Field net/minecraft/server/integrated/IntegratedServerLoader$CurrentSettings.levelInfo:Lnet/minecraft/world/level/LevelInfo;
+      26: new           #1026               // class net/minecraft/client/world/GeneratorOptionsHolder
+      29: dup
+      30: aload_3
+      31: getfield      #1029               // Field net/minecraft/server/integrated/IntegratedServerLoader$CurrentSettings.options:Lnet/minecraft/world/gen/GeneratorOptions;
+      34: new           #67                 // class net/minecraft/world/dimension/DimensionOptionsRegistryHolder
+      37: dup
+      38: aload_3
+      39: getfield      #1033               // Field net/minecraft/server/integrated/IntegratedServerLoader$CurrentSettings.existingDimensionRegistry:Lnet/minecraft/registry/Registry;
+      42: invokespecial #1036               // Method net/minecraft/world/dimension/DimensionOptionsRegistryHolder."<init>":(Lnet/minecraft/registry/Registry;)V
+      45: aload_2
+      46: aload_1
+      47: aload_3
+      48: getfield      #1024               // Field net/minecraft/server/integrated/IntegratedServerLoader$CurrentSettings.levelInfo:Lnet/minecraft/world/level/LevelInfo;
+      51: invokevirtual #148                // Method net/minecraft/world/level/LevelInfo.getDataConfiguration:()Lnet/minecraft/resource/DataConfiguration;
+      54: aload         4
+      56: invokespecial #1039               // Method net/minecraft/client/world/GeneratorOptionsHolder."<init>":(Lnet/minecraft/world/gen/GeneratorOptions;Lnet/minecraft/world/dimension/DimensionOptionsRegistryHolder;Lnet/minecraft/registry/CombinedDynamicRegistries;Lnet/minecraft/server/DataPackContents;Lnet/minecraft/resource/DataConfiguration;Lnet/minecraft/client/gui/screen/world/InitialWorldOptions;)V
+      59: invokestatic  #1042               // Method com/mojang/datafixers/util/Pair.of:(Ljava/lang/Object;Ljava/lang/Object;)Lcom/mojang/datafixers/util/Pair;
+      62: areturn
+
+  private static net.minecraft.server.SaveLoading$LoadContext method_54609(com.mojang.serialization.Dynamic, net.minecraft.server.SaveLoading$LoadContextSupplierContext);
+    Code:
+       0: new           #1048               // class net/minecraft/registry/SimpleRegistry
+       3: dup
+       4: getstatic     #687                // Field net/minecraft/registry/RegistryKeys.DIMENSION:Lnet/minecraft/registry/RegistryKey;
+       7: invokestatic  #454                // Method com/mojang/serialization/Lifecycle.stable:()Lcom/mojang/serialization/Lifecycle;
+      10: invokespecial #1051               // Method net/minecraft/registry/SimpleRegistry."<init>":(Lnet/minecraft/registry/RegistryKey;Lcom/mojang/serialization/Lifecycle;)V
+      13: invokevirtual #1055               // Method net/minecraft/registry/SimpleRegistry.freeze:()Lnet/minecraft/registry/Registry;
+      16: astore_2
+      17: aload_0
+      18: aload_1
+      19: invokevirtual #1057               // Method net/minecraft/server/SaveLoading$LoadContextSupplierContext.dataConfiguration:()Lnet/minecraft/resource/DataConfiguration;
+      22: aload_2
+      23: aload_1
+      24: invokevirtual #1061               // Method net/minecraft/server/SaveLoading$LoadContextSupplierContext.worldGenRegistryManager:()Lnet/minecraft/registry/RegistryWrapper$WrapperLookup;
+      27: invokestatic  #1065               // Method net/minecraft/world/level/storage/LevelStorage.parseSaveProperties:(Lcom/mojang/serialization/Dynamic;Lnet/minecraft/resource/DataConfiguration;Lnet/minecraft/registry/Registry;Lnet/minecraft/registry/RegistryWrapper$WrapperLookup;)Lnet/minecraft/world/level/storage/ParsedSaveProperties;
+      30: astore_3
+      31: new           #62                 // class net/minecraft/server/SaveLoading$LoadContext
+      34: dup
+      35: new           #7                  // class net/minecraft/server/integrated/IntegratedServerLoader$CurrentSettings
+      38: dup
+      39: aload_3
+      40: invokevirtual #1070               // Method net/minecraft/world/level/storage/ParsedSaveProperties.properties:()Lnet/minecraft/world/SaveProperties;
+      43: invokeinterface #1074,  1         // InterfaceMethod net/minecraft/world/SaveProperties.getLevelInfo:()Lnet/minecraft/world/level/LevelInfo;
+      48: aload_3
+      49: invokevirtual #1070               // Method net/minecraft/world/level/storage/ParsedSaveProperties.properties:()Lnet/minecraft/world/SaveProperties;
+      52: invokeinterface #763,  1          // InterfaceMethod net/minecraft/world/SaveProperties.getGeneratorOptions:()Lnet/minecraft/world/gen/GeneratorOptions;
+      57: aload_3
+      58: invokevirtual #1078               // Method net/minecraft/world/level/storage/ParsedSaveProperties.dimensions:()Lnet/minecraft/world/dimension/DimensionOptionsRegistryHolder$DimensionsConfig;
+      61: invokevirtual #1080               // Method net/minecraft/world/dimension/DimensionOptionsRegistryHolder$DimensionsConfig.dimensions:()Lnet/minecraft/registry/Registry;
+      64: invokespecial #1083               // Method net/minecraft/server/integrated/IntegratedServerLoader$CurrentSettings."<init>":(Lnet/minecraft/world/level/LevelInfo;Lnet/minecraft/world/gen/GeneratorOptions;Lnet/minecraft/registry/Registry;)V
+      67: aload_1
+      68: invokevirtual #1086               // Method net/minecraft/server/SaveLoading$LoadContextSupplierContext.dimensionsRegistryManager:()Lnet/minecraft/registry/DynamicRegistryManager$Immutable;
+      71: invokespecial #1089               // Method net/minecraft/server/SaveLoading$LoadContext."<init>":(Ljava/lang/Object;Lnet/minecraft/registry/DynamicRegistryManager$Immutable;)V
+      74: areturn
+
+  private static net.minecraft.server.SaveLoading$LoadContext method_54622(com.mojang.serialization.Dynamic, net.minecraft.server.SaveLoading$LoadContextSupplierContext);
+    Code:
+       0: aload_1
+       1: invokevirtual #1086               // Method net/minecraft/server/SaveLoading$LoadContextSupplierContext.dimensionsRegistryManager:()Lnet/minecraft/registry/DynamicRegistryManager$Immutable;
+       4: getstatic     #687                // Field net/minecraft/registry/RegistryKeys.DIMENSION:Lnet/minecraft/registry/RegistryKey;
+       7: invokeinterface #691,  2          // InterfaceMethod net/minecraft/registry/DynamicRegistryManager$Immutable.getOrThrow:(Lnet/minecraft/registry/RegistryKey;)Lnet/minecraft/registry/Registry;
+      12: astore_2
+      13: aload_0
+      14: aload_1
+      15: invokevirtual #1057               // Method net/minecraft/server/SaveLoading$LoadContextSupplierContext.dataConfiguration:()Lnet/minecraft/resource/DataConfiguration;
+      18: aload_2
+      19: aload_1
+      20: invokevirtual #1061               // Method net/minecraft/server/SaveLoading$LoadContextSupplierContext.worldGenRegistryManager:()Lnet/minecraft/registry/RegistryWrapper$WrapperLookup;
+      23: invokestatic  #1065               // Method net/minecraft/world/level/storage/LevelStorage.parseSaveProperties:(Lcom/mojang/serialization/Dynamic;Lnet/minecraft/resource/DataConfiguration;Lnet/minecraft/registry/Registry;Lnet/minecraft/registry/RegistryWrapper$WrapperLookup;)Lnet/minecraft/world/level/storage/ParsedSaveProperties;
+      26: astore_3
+      27: new           #62                 // class net/minecraft/server/SaveLoading$LoadContext
+      30: dup
+      31: aload_3
+      32: invokevirtual #1070               // Method net/minecraft/world/level/storage/ParsedSaveProperties.properties:()Lnet/minecraft/world/SaveProperties;
+      35: aload_3
+      36: invokevirtual #1078               // Method net/minecraft/world/level/storage/ParsedSaveProperties.dimensions:()Lnet/minecraft/world/dimension/DimensionOptionsRegistryHolder$DimensionsConfig;
+      39: invokevirtual #1097               // Method net/minecraft/world/dimension/DimensionOptionsRegistryHolder$DimensionsConfig.toDynamicRegistryManager:()Lnet/minecraft/registry/DynamicRegistryManager$Immutable;
+      42: invokespecial #1089               // Method net/minecraft/server/SaveLoading$LoadContext."<init>":(Ljava/lang/Object;Lnet/minecraft/registry/DynamicRegistryManager$Immutable;)V
+      45: areturn
+
+  private void method_54621();
+    Code:
+       0: aload_0
+       1: getfield      #93                 // Field client:Lnet/minecraft/client/MinecraftClient;
+       4: aconst_null
+       5: invokevirtual #207                // Method net/minecraft/client/MinecraftClient.setScreen:(Lnet/minecraft/client/gui/screen/Screen;)V
+       8: return
+
+  private static net.minecraft.server.SaveLoading$LoadContext method_45698(java.util.function.Function, net.minecraft.world.level.LevelInfo, net.minecraft.world.gen.GeneratorOptions, net.minecraft.server.SaveLoading$LoadContextSupplierContext);
+    Code:
+       0: aload_0
+       1: aload_3
+       2: invokevirtual #1061               // Method net/minecraft/server/SaveLoading$LoadContextSupplierContext.worldGenRegistryManager:()Lnet/minecraft/registry/RegistryWrapper$WrapperLookup;
+       5: invokeinterface #1101,  2         // InterfaceMethod java/util/function/Function.apply:(Ljava/lang/Object;)Ljava/lang/Object;
+      10: checkcast     #67                 // class net/minecraft/world/dimension/DimensionOptionsRegistryHolder
+      13: aload_3
+      14: invokevirtual #1086               // Method net/minecraft/server/SaveLoading$LoadContextSupplierContext.dimensionsRegistryManager:()Lnet/minecraft/registry/DynamicRegistryManager$Immutable;
+      17: getstatic     #687                // Field net/minecraft/registry/RegistryKeys.DIMENSION:Lnet/minecraft/registry/RegistryKey;
+      20: invokeinterface #691,  2          // InterfaceMethod net/minecraft/registry/DynamicRegistryManager$Immutable.getOrThrow:(Lnet/minecraft/registry/RegistryKey;)Lnet/minecraft/registry/Registry;
+      25: invokevirtual #1105               // Method net/minecraft/world/dimension/DimensionOptionsRegistryHolder.toConfig:(Lnet/minecraft/registry/Registry;)Lnet/minecraft/world/dimension/DimensionOptionsRegistryHolder$DimensionsConfig;
+      28: astore        4
+      30: new           #62                 // class net/minecraft/server/SaveLoading$LoadContext
+      33: dup
+      34: new           #72                 // class net/minecraft/world/level/LevelProperties
+      37: dup
+      38: aload_1
+      39: aload_2
+      40: aload         4
+      42: invokevirtual #1109               // Method net/minecraft/world/dimension/DimensionOptionsRegistryHolder$DimensionsConfig.specialWorldProperty:()Lnet/minecraft/world/level/LevelProperties$SpecialProperty;
+      45: aload         4
+      47: invokevirtual #1110               // Method net/minecraft/world/dimension/DimensionOptionsRegistryHolder$DimensionsConfig.getLifecycle:()Lcom/mojang/serialization/Lifecycle;
+      50: invokespecial #1113               // Method net/minecraft/world/level/LevelProperties."<init>":(Lnet/minecraft/world/level/LevelInfo;Lnet/minecraft/world/gen/GeneratorOptions;Lnet/minecraft/world/level/LevelProperties$SpecialProperty;Lcom/mojang/serialization/Lifecycle;)V
+      53: aload         4
+      55: invokevirtual #1097               // Method net/minecraft/world/dimension/DimensionOptionsRegistryHolder$DimensionsConfig.toDynamicRegistryManager:()Lnet/minecraft/registry/DynamicRegistryManager$Immutable;
+      58: invokespecial #1089               // Method net/minecraft/server/SaveLoading$LoadContext."<init>":(Ljava/lang/Object;Lnet/minecraft/registry/DynamicRegistryManager$Immutable;)V
+      61: areturn
+
+  static {};
+    Code:
+       0: invokestatic  #1120               // Method com/mojang/logging/LogUtils.getLogger:()Lorg/slf4j/Logger;
+       3: putstatic     #193                // Field LOGGER:Lorg/slf4j/Logger;
+       6: ldc_w         #1122               // String 640a6a92-b6cb-48a0-b391-831586500359
+       9: invokestatic  #1128               // Method java/util/UUID.fromString:(Ljava/lang/String;)Ljava/util/UUID;
+      12: putstatic     #919                // Field WORLD_PACK_ID:Ljava/util/UUID;
+      15: return
+}

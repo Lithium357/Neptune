@@ -4,6 +4,11 @@ import dev.neptune.NeptuneMod;
 import dev.neptune.cubic.CubePosition;
 import dev.neptune.cubic.CubeWorldDefinition;
 import dev.neptune.world.cubic.NativeCubeSnapshot;
+import dev.neptune.mixin.CubeBootstrapConnectionAccess;
+import dev.neptune.mixin.CubeConnectionChannelAccess;
+import net.minecraft.network.ClientConnection;
+import net.minecraft.network.packet.Packet;
+import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
@@ -47,7 +52,9 @@ public final class ServerCubeStreams {
         void releaseDelivery() { release(deliveryReleased); }
         void releaseWork() { release(workReleased); }
         private void release(AtomicBoolean released) {
-            if (released.compareAndSet(false, true) && owners.decrementAndGet() == 0) { pendingBytes.addAndGet(-bytes); }
+            if (released.compareAndSet(false, true) && owners.decrementAndGet() == 0) {
+                if (pendingBytes.addAndGet(-bytes) == 0) { synchronized (chargeGate) { chargeGate.notifyAll(); } }
+            }
         }
     }
     private static final class Pending {
@@ -56,7 +63,7 @@ public final class ServerCubeStreams {
         final long deadline;
         final boolean end;
         EncodeTask task;
-        boolean sent;
+        volatile boolean sent;
         Pending(CompletableFuture<Void> future, Charge charge, long deadline, boolean end) {
             this.future = future; this.charge = charge; this.deadline = deadline; this.end = end;
         }
@@ -68,7 +75,9 @@ public final class ServerCubeStreams {
     private static ThreadPoolExecutor encoder;
     private static CubeStreamLimits limits;
     private static final AtomicLong pendingBytes = new AtomicLong();
-    private static long sentWireBytes, acknowledgments;
+    private static final Object chargeGate = new Object();
+    private static final AtomicLong sentWireBytes = new AtomicLong();
+    private static long acknowledgments;
     private static boolean initialized;
 
     private ServerCubeStreams() { }
@@ -122,7 +131,7 @@ public final class ServerCubeStreams {
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             if (encoder != null && !encoder.isTerminated()) { throw new IllegalStateException("Previous cube encoder has not stopped"); }
             if (pendingBytes.get() != 0) { throw new IllegalStateException("Previous cube encoding reservations have not been released"); }
-            connections.clear(); sessions.clear(); sentWireBytes = 0; acknowledgments = 0;
+            connections.clear(); sessions.clear(); sentWireBytes.set(0); acknowledgments = 0;
             encoder = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(limits.maximumPendingMessages()),
                 task -> { var thread = new Thread(task, "neptune-cube-encode"); thread.setDaemon(true); return thread; }, new ThreadPoolExecutor.AbortPolicy());
         });
@@ -134,6 +143,15 @@ public final class ServerCubeStreams {
                 try {
                     if (!encoder.awaitTermination(5, TimeUnit.SECONDS)) { NeptuneMod.LOGGER.error("Cube encoder did not stop within shutdown budget"); }
                 } catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+            }
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            synchronized (chargeGate) {
+                while (pendingBytes.get() != 0) {
+                    long remaining = deadline - System.nanoTime();
+                    if (remaining <= 0) { NeptuneMod.LOGGER.error("Cube packet ownership did not drain within shutdown budget: {} bytes", pendingBytes.get()); break; }
+                    try { TimeUnit.NANOSECONDS.timedWait(chargeGate, remaining); }
+                    catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); break; }
+                }
             }
         });
     }
@@ -176,7 +194,7 @@ public final class ServerCubeStreams {
         if (!server.isOnThread()) { throw new IllegalStateException("Cube stream control belongs to the server thread"); }
     }
     public static Metrics metrics() {
-        return new Metrics(connections.size(), sessions.values().stream().mapToInt(session -> session.pending.size()).sum(), pendingBytes.get(), sentWireBytes, acknowledgments);
+        return new Metrics(connections.size(), sessions.values().stream().mapToInt(session -> session.pending.size()).sum(), pendingBytes.get(), sentWireBytes.get(), acknowledgments);
     }
 
     /** Owns captured inputs through encoding, then the encoded payload through owning-thread send/discard. */
@@ -234,16 +252,14 @@ public final class ServerCubeStreams {
             }
             boolean submitted = false;
             try {
-                ServerPlayNetworking.getSender(owner.player).sendPacket(ServerPlayNetworking.createS2CPacket(sending), future -> {
-                    synchronized (this) {
-                        networkOwned = false;
-                        if (!delivering) { delivery.charge.releaseWork(); }
-                    }
-                    if (!future.isSuccess()) { reportFailure(new IOException("Cube packet write failed", future.cause())); }
-                });
+                var sender = ServerPlayNetworking.getSender(owner.player);
+                var connection = ((CubeBootstrapConnectionAccess) owner.player.networkHandler).neptune$bootstrapConnection();
+                var channel = ((CubeConnectionChannelAccess) connection).neptune$cubeChannel();
+                if (channel == null) { throw new IllegalStateException("Cube packet has no established network channel"); }
+                var packet = ServerPlayNetworking.createS2CPacket(sending);
+                long wireBytes = sending instanceof CubeStreamPayload.Data data ? data.wireBytes() : 0;
+                channel.eventLoop().execute(() -> writeOnNetworkThread(sender, connection, packet, wireBytes));
                 submitted = true;
-                delivery.sent = true;
-                if (sending instanceof CubeStreamPayload.Data data) { sentWireBytes += data.wireBytes(); }
             } catch (RuntimeException failure) { owner.fail(failure); }
             finally {
                 sending = null;
@@ -252,6 +268,35 @@ public final class ServerCubeStreams {
                     if (!submitted) { networkOwned = false; }
                     if (!networkOwned) { delivery.charge.releaseWork(); }
                 }
+            }
+        }
+        private void writeOnNetworkThread(PacketSender sender, ClientConnection connection, Packet<?> packet, long wireBytes) {
+            synchronized (this) {
+                if (cancelled || owner.closed || !connection.isOpen()) {
+                    packet = null; networkOwned = false;
+                    if (!delivering) { delivery.charge.releaseWork(); }
+                    if (!cancelled && !owner.closed) { reportFailure(new LifecycleException("Cube packet connection closed before network submission")); }
+                    return;
+                }
+                // The channel's event loop serializes this check with close. Native send must not queue onto a closed connection.
+                delivery.sent = true;
+            }
+            try {
+                sentWireBytes.addAndGet(wireBytes);
+                sender.sendPacket(packet, future -> {
+                    synchronized (this) {
+                        networkOwned = false;
+                        if (!delivering) { delivery.charge.releaseWork(); }
+                    }
+                    if (!future.isSuccess()) { reportFailure(new IOException("Cube packet write failed", future.cause())); }
+                });
+            } catch (RuntimeException | Error failure) {
+                synchronized (this) {
+                    networkOwned = false;
+                    if (!delivering) { delivery.charge.releaseWork(); }
+                }
+                reportFailure(failure);
+                if (failure instanceof Error error) { throw error; }
             }
         }
         private void reportFailure(Throwable failure) {

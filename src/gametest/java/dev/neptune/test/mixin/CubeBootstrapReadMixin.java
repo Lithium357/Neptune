@@ -16,5 +16,8 @@ import java.util.Optional;
 public abstract class CubeBootstrapReadMixin {
     @Shadow @Final private Path directory;
     @Inject(method = "read", at = @At("HEAD"), remap = false)
-    private void neptune$gateSavedCubeRead(CubePosition position, CallbackInfoReturnable<Optional<byte[]>> cir) { CubeBootstrapReadGate.beforeRead(directory, position); }
+    private void neptune$gateSavedCubeRead(CubePosition position, CallbackInfoReturnable<Optional<byte[]>> cir) throws java.io.IOException {
+        dev.neptune.test.CubeBootstrapFailureProbe.beforeRead(directory, position);
+        CubeBootstrapReadGate.beforeRead(directory, position);
+    }
 }

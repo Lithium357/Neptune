@@ -211,6 +211,27 @@ public final class CubeBootstrapGameTest implements FabricClientGameTest {
                 context.waitFor(client -> client.player.isOnGround() && Math.abs(client.player.getY() - elevation) < 0.01, 1200);
                 context.runOnClient(client -> require(CubeWorldAuthority.of(client.world) != null && !CubeActorHolds.held(client.player)
                     && client.player.isAlive(), "Reopened client resumes actual survival on received cube support"));
+                var entityTracked = new AtomicBoolean();
+                for (int tick = 0; tick < 1200 && !entityTracked.get(); tick++) {
+                    int waitedTicks = tick;
+                    reopened.getServer().runOnServer(server -> {
+                        var entity = server.getOverworld().getEntity(savedEntity.get());
+                        if (entity != null) {
+                            require(entity instanceof net.minecraft.entity.decoration.ArmorStandEntity && entity.getY() == 52
+                                && entity.hasCustomName() && entity.getCustomName().getString().equals("Neptune saved entity restoration probe"),
+                                "Published native entity retains exact saved type/name/position");
+                            entityTracked.set(true);
+                            NeptuneMod.LOGGER.info("CUBE NATIVE ENTITY TRACKING PASS: Y={}, publicationWaitTicks={}, UUID/name/position exact", elevation, waitedTicks);
+                        } else if (waitedTicks == 0 || waitedTicks == 1199) {
+                            var manager = ((dev.neptune.mixin.CubeWorldEntityManagerAccess) server.getOverworld()).neptune$entityManager();
+                            var access = (dev.neptune.mixin.CubeEntityManagerAccess) manager;
+                            NeptuneMod.LOGGER.info("CUBE NATIVE ENTITY TRACKING WAIT: Y={}, ticks={}, managerHasUUID={}, columnLoaded={}, tracking={}, pendingUnload={}",
+                                elevation, waitedTicks, manager.has(savedEntity.get()), manager.isLoaded(0), access.neptune$trackingStatuses().get(0), access.neptune$pendingUnloads().contains(0));
+                        }
+                    });
+                    if (!entityTracked.get()) { context.waitTicks(1); }
+                }
+                require(entityTracked.get(), "Native restored entity becomes tracked within the bounded publication wait");
                 reopened.getServer().runOnServer(server -> {
                     var repository = CubeSavedBootstrap.repository(server).orElseThrow(); reopenedStore.set(repository);
                     var player = server.getPlayerManager().getPlayerList().getFirst();
