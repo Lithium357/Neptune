@@ -52,6 +52,19 @@ public final class NativeGeographicCubeGenerator implements NativeCubeRepository
         TerrainBlockPalette.rock(0);
     }
     public CubeWorldDefinition definition() { return definition; }
+    /** Version-bound upper bound for every base-terrain material, including water, moraine, ice and snow. */
+    public int[] highestPotentialBlocks(int cubeX, int cubeZ) throws java.io.IOException {
+        int x = Math.multiplyExact(cubeX, 16), z = Math.multiplyExact(cubeZ, 16); var result = new int[256];
+        for (int cell = 0; cell < 256; cell++) {
+            int wx = Math.addExact(x, cell % 16), wz = Math.addExact(z, cell / 16);
+            if (!terrain.settings().contains(wx, wz)) { result[cell] = definition.minimumY() - 1; continue; }
+            var column = terrain.column(wx, wz); var surface = terrain.surface(wx, wz);
+            int water = Math.max(column.sample().potentialWaterLevel(), column.bed() < definition.seaLevel() ? definition.seaLevel() : Integer.MIN_VALUE);
+            result[cell] = Math.min(definition.maxYInclusive(), Math.max(definition.minimumY(), Math.max(water,
+                Math.max(column.bed(), Math.max(column.ice(), Math.max(surface.surface(), surface.highestSolid()))))));
+        }
+        return result;
+    }
     private String fingerprint() {
         try {
             var bytes = new ByteArrayOutputStream();

@@ -149,6 +149,162 @@ public final class CubeGeographyGameTest implements FabricClientGameTest {
             model.gpu().name(), Arrays.toString(model.high()), high, Arrays.toString(model.deep()), deep, keys.size(), keys.size() * 4096L,
             keys.size() * 64L, solids, waters, air, mud, selected.metrics(), reference.metrics(), model.selected().metrics());
         verifyGeographicLight(root, palettes, selected, model.deep(), deep.bed());
+        verifySkyColumns(root, palettes, selected, model.high());
+    }
+    private static void verifySkyColumns(Path root, PalettesFactory palettes, NativeGeographicCubeGenerator source, int[] site) throws Exception {
+        int cx = Math.floorDiv(site[0], 16), cz = Math.floorDiv(site[1], 16), potential = Integer.MIN_VALUE;
+        for (int z = -1; z <= 1; z++) { for (int x = -1; x <= 1; x++) {
+            for (int value : source.highestPotentialBlocks(cx + x, cz + z)) { potential = Math.max(potential, value); }
+        } }
+        int sampleY = potential + 4; var center = CubePosition.fromBlock(site[0], sampleY, site[1]);
+        var bounds = new CubeLightEngine.Bounds(center.minBlockX() - 15, center.minBlockY() - 15, center.minBlockZ() - 15, 46, 46, 46);
+        var core = new CubeLightEngine.Bounds(center.minBlockX() - 1, center.minBlockY() - 1, center.minBlockZ() - 1, 18, 18, 18);
+        var roof = new BlockPos(site[0], 11000, site[1]); var roofCube = CubePosition.fromBlock(roof.getX(), roof.getY(), roof.getZ());
+        require(roof.getY() > bounds.y() + bounds.height() + 1000, "Real sky proof detects an occluder far outside the local light halo");
+        NativeCubeSkyColumns.Certificate retained;
+        NativeCubeSkyColumns.BoundarySnapshot before;
+        var path = root.resolve("sky-cubes");
+        try (var store = repository(path, source, palettes)) {
+            var snapshots = new HashMap<CubePosition, NativeCubeSnapshot>();
+            for (var key : CubeInterestWindow.around(source.definition(), center, 1, 1, 27)) {
+                try (var lease = store.acquire(key).get(60, TimeUnit.SECONDS)) { snapshots.put(key, lease.value()); }
+            }
+            var sky = new NativeCubeSkyColumns(store, source);
+            try { sky.scan(cx, cz, NativeCubeSkyColumns.WORKING_BYTES - 1); throw new AssertionError("Unreserved sky scan accepted"); }
+            catch (IllegalArgumentException expected) { }
+            var columns = skyColumns(sky, cx, cz); retained = columns.get(4); before = sky.capture(bounds, columns).orElseThrow();
+            require(sky.current(retained) && before.current(), "Actual untouched terrain produces a current sky certificate");
+            int voidX = source.definition().width() / 2 + 64, voidY = source.definition().minimumY() - 32;
+            var voidBounds = new CubeLightEngine.Bounds(voidX, voidY, site[1], 46, 46, 46);
+            var voidCore = new CubeLightEngine.Bounds(voidX + 14, voidY + 14, site[1] + 14, 18, 18, 18);
+            var voidExterior = sky.capture(voidBounds, List.of(retained)).orElseThrow();
+            var voidInput = NativeCubeLightInput.prepareCertified(source.definition(), voidBounds, voidCore, Map.of(), voidExterior.exterior(), 14, 8L * 1048576);
+            require(voidInput.supportCubes() == 0 && voidInput.solve().result().field().orElseThrow().sky(voidCore.x(), voidCore.y(), voidCore.z()) == 15,
+                "Finite horizontal exterior remains explicit void air with clear sky even below the world floor, without requiring nonexistent footprints");
+            var lit = NativeCubeLightInput.prepareCertified(source.definition(), bounds, core, snapshots, before.exterior(), 10, 8L * 1048576).solve();
+            require(lit.result().field().orElseThrow().sky(site[0], sampleY, site[1]) == 15, "Actual geographic ceilings prove open surface sky without a synthetic boundary");
+            try { sky.capture(bounds, columns.subList(0, 1)); throw new AssertionError("Missing exterior footprints accepted"); }
+            catch (IllegalArgumentException expected) { }
+            try (var lease = store.acquire(roofCube).get(60, TimeUnit.SECONDS)) {
+                var stableBeforeWrite = sky.scan(cx, cz, NativeCubeSkyColumns.WORKING_BYTES).orElseThrow();
+                require(sky.current(stableBeforeWrite), "Current ray is established after loading the initial air roof cube");
+                CompletableFuture<NativeCubeSnapshot> pending;
+                try (var gate = CubeSkyWriteGate.arm(path, roofCube, false)) {
+                    pending = store.setBlock(lease, roof, Blocks.STONE.getDefaultState());
+                    require(gate.awaitEntered(), "Actual durable write enters the scoped physical IO gate");
+                    require(!sky.current(stableBeforeWrite) && sky.scan(cx, cz, NativeCubeSkyColumns.WORKING_BYTES).isEmpty(),
+                        "A physically pending write prevents both retained and new sky certificates");
+                }
+                pending.get(60, TimeUnit.SECONDS);
+            }
+            require(!sky.current(retained) && !before.current() && sky.capture(bounds, columns).isEmpty(), "Durable distant edits invalidate old rays and boundary snapshots");
+            var roofColumns = skyColumns(sky, cx, cz); var covered = sky.capture(bounds, roofColumns).orElseThrow();
+            var mixed = new ArrayList<>(roofColumns); mixed.set(0, columns.getFirst());
+            require(sky.capture(bounds, mixed).isEmpty(), "Sky boundary cannot mix footprints from before and after a persisted edit");
+            require(roofColumns.get(4).highestBlockingY(Math.floorMod(site[0], 16), Math.floorMod(site[1], 16)) == roof.getY(), "Stored distant roof replaces the generated sky ceiling");
+            var shadow = NativeCubeLightInput.prepareCertified(source.definition(), bounds, core, snapshots, covered.exterior(), 11, 8L * 1048576).solve();
+            require(shadow.result().field().orElseThrow().sky(site[0], sampleY, site[1]) == 14, "A roof thousands of blocks above the unchanged local palettes casts the correct local sky shadow");
+            require(lit.result().field().orElseThrow().sky(site[0], sampleY, site[1]) == 15, "Prior frozen sky field remains immutable after the edit");
+            NeptuneMod.LOGGER.info("GEOGRAPHIC SKY COLUMN PASS: sample=[{},{},{}], distantRoofY={}, beforeSky15/afterSky14, beforeMetrics={}, roofMetrics={}, light={}",
+                site[0], sampleY, site[1], roof.getY(), retained.metrics(), roofColumns.get(4).metrics(), shadow.result());
+            require(store.storageMetrics().cubeCount() == 28 && store.generatedCubes() == 28, "Sky scans keep absent base cubes virtual; only27 support cubes and the requested roof are persisted");
+        }
+        require(!before.current(), "Repository shutdown invalidates outstanding sky provenance");
+        try (var store = repository(path, source, palettes)) {
+            var sky = new NativeCubeSkyColumns(store, source);
+            require(!sky.current(retained), "A reopened repository cannot adopt the previous instance's ray certificate");
+            var loaded = skyColumns(sky, cx, cz);
+            require(loaded.get(4).highestBlockingY(Math.floorMod(site[0], 16), Math.floorMod(site[1], 16)) == roof.getY(), "Far roof occlusion survives actual disk reopen");
+            try (var lease = store.acquire(roofCube).get(60, TimeUnit.SECONDS)) {
+                store.setBlock(lease, roof, Blocks.AIR.getDefaultState()).get(60, TimeUnit.SECONDS);
+            }
+            require(sky.capture(bounds, loaded).isEmpty(), "Roof removal invalidates the persisted roof proof");
+            var removed = skyColumns(sky, cx, cz); var exterior = sky.capture(bounds, removed).orElseThrow();
+            require(removed.get(4).highestBlockingY(Math.floorMod(site[0], 16), Math.floorMod(site[1], 16)) < sampleY, "Removed roof returns to the actual geographic blocker");
+            var snapshots = new HashMap<CubePosition, NativeCubeSnapshot>();
+            for (var key : CubeInterestWindow.around(source.definition(), center, 1, 1, 27)) {
+                try (var lease = store.acquire(key).get(60, TimeUnit.SECONDS)) { snapshots.put(key, lease.value()); }
+            }
+            var restored = NativeCubeLightInput.prepareCertified(source.definition(), bounds, core, snapshots, exterior.exterior(), 12, 8L * 1048576).solve();
+            require(restored.result().field().orElseThrow().sky(site[0], sampleY, site[1]) == 15, "Removing the far persisted roof restores actual certified surface sky");
+            try (var lease = store.acquire(roofCube).get(60, TimeUnit.SECONDS)) {
+                CompletableFuture<NativeCubeSnapshot> pending;
+                try (var gate = CubeSkyWriteGate.arm(path, roofCube, true)) {
+                    pending = store.setBlock(lease, roof, Blocks.STONE.getDefaultState());
+                    require(gate.awaitEntered() && sky.scan(cx, cz, NativeCubeSkyColumns.WORKING_BYTES).isEmpty(), "Fault-injected pending writes also prevent sky publication");
+                }
+                try { pending.get(60, TimeUnit.SECONDS); throw new AssertionError("Injected sky commit unexpectedly succeeded"); }
+                catch (ExecutionException expected) { require(expected.getCause() instanceof java.io.IOException, "Original sky IO failure reaches the caller"); }
+                var recovered = sky.scan(cx, cz, NativeCubeSkyColumns.WORKING_BYTES).orElseThrow();
+                require(recovered.highestBlockingY(Math.floorMod(site[0], 16), Math.floorMod(site[1], 16)) < sampleY,
+                    "Failed commits release write admission and preserve the actual pre-write sky geometry");
+            }
+            NeptuneMod.LOGGER.info("GEOGRAPHIC SKY REOPEN REMOVE PASS: durable roof restored from disk, then removal returns sky15; metrics={}", removed.get(4).metrics());
+        }
+        try (var store = repository(path, source, palettes)) {
+            var sky = new NativeCubeSkyColumns(store, source); var again = skyColumns(sky, cx, cz);
+            require(again.get(4).highestBlockingY(Math.floorMod(site[0], 16), Math.floorMod(site[1], 16)) < sampleY, "Roof removal survives another actual disk reopen");
+        }
+        Path record;
+        try (var files = Files.walk(path)) { record = files.filter(value -> value.getFileName().toString().equals("c." + roofCube.x() + "." + roofCube.y() + "." + roofCube.z() + ".ncube")).findFirst().orElseThrow(); }
+        byte[] original = Files.readAllBytes(record), corrupt = original.clone(); corrupt[0] ^= 1;
+        try {
+            Files.write(record, corrupt);
+            try (var store = repository(path, source, palettes)) {
+                try { new NativeCubeSkyColumns(store, source).scan(cx, cz, NativeCubeSkyColumns.WORKING_BYTES); throw new AssertionError("Corrupt saved cube was replaced by a base sky assumption"); }
+                catch (java.io.IOException expected) { }
+            }
+        } finally { Files.write(record, original); }
+        try (var store = repository(path, source, palettes)) {
+            var sky = new NativeCubeSkyColumns(store, source);
+            require(sky.scan(cx, cz, NativeCubeSkyColumns.WORKING_BYTES).orElseThrow()
+                .highestBlockingY(Math.floorMod(site[0], 16), Math.floorMod(site[1], 16)) < sampleY, "Restored workspace record retains the durable removed-roof result");
+            verifySkyShaft(store, source, sky, site);
+        }
+        NeptuneMod.LOGGER.info("GEOGRAPHIC SKY FAILURE PASS: pending IO excludes publication, failed commit retains geometry, corrupt records fail closed, restored data reopens");
+    }
+    private static void verifySkyShaft(NativeCubeRepository store, NativeGeographicCubeGenerator source, NativeCubeSkyColumns sky, int[] site) throws Exception {
+        int cx = Math.floorDiv(site[0], 16), cz = Math.floorDiv(site[1], 16), lx = Math.floorMod(site[0], 16), lz = Math.floorMod(site[1], 16);
+        var original = sky.scan(cx, cz, NativeCubeSkyColumns.WORKING_BYTES).orElseThrow(); int blocker = original.highestBlockingY(lx, lz);
+        int top = source.highestPotentialBlocks(cx, cz)[lz * 16 + lx], bottom = blocker - 31, probeY = blocker - 16;
+        var backups = new LinkedHashMap<CubePosition, List<NativeCubeRepository.BlockEdit>>(); boolean probedSolid = false;
+        for (int cy = Math.floorDiv(top, 16); cy >= Math.floorDiv(bottom, 16); cy--) {
+            var key = new CubePosition(cx, cy, cz);
+            try (var lease = store.acquire(key).get(60, TimeUnit.SECONDS)) {
+                var backup = new ArrayList<NativeCubeRepository.BlockEdit>(); var removal = new ArrayList<NativeCubeRepository.BlockEdit>();
+                for (int y = Math.max(bottom, key.minBlockY()); y <= Math.min(top, key.minBlockY() + 15); y++) {
+                    var state = lease.value().blockState(lx, Math.floorMod(y, 16), lz);
+                    if (y == probeY) { probedSolid = state.getOpacity() > 0; }
+                    backup.add(new NativeCubeRepository.BlockEdit(lx, Math.floorMod(y, 16), lz, state));
+                    removal.add(new NativeCubeRepository.BlockEdit(lx, Math.floorMod(y, 16), lz, Blocks.AIR.getDefaultState()));
+                }
+                backups.put(key, List.copyOf(backup)); store.setBlocks(lease, removal).get(60, TimeUnit.SECONDS);
+            }
+        }
+        require(probedSolid && backups.size() >= 2, "The shaft actually removes light-blocking generated material across independent vertical cubes");
+        var center = CubePosition.fromBlock(site[0], probeY, site[1]); var snapshots = new HashMap<CubePosition, NativeCubeSnapshot>();
+        for (var key : CubeInterestWindow.around(source.definition(), center, 1, 1, 27)) {
+            try (var lease = store.acquire(key).get(60, TimeUnit.SECONDS)) { snapshots.put(key, lease.value()); }
+        }
+        var opened = skyColumns(sky, cx, cz);
+        require(opened.get(4).highestBlockingY(lx, lz) < bottom && !sky.current(original), "Removed generated blockers are not retained as a stale base ceiling");
+        var bounds = new CubeLightEngine.Bounds(center.minBlockX() - 15, center.minBlockY() - 15, center.minBlockZ() - 15, 46, 46, 46);
+        var core = new CubeLightEngine.Bounds(center.minBlockX() - 1, center.minBlockY() - 1, center.minBlockZ() - 1, 18, 18, 18);
+        var exterior = sky.capture(bounds, opened).orElseThrow();
+        var solved = NativeCubeLightInput.prepareCertified(source.definition(), bounds, core, snapshots, exterior.exterior(), 13, 8L * 1048576).solve();
+        require(solved.result().field().orElseThrow().sky(site[0], probeY, site[1]) == 15, "Actual removed shaft carries direct sky into previously opaque generated terrain");
+        for (var entry : backups.entrySet()) {
+            try (var lease = store.acquire(entry.getKey()).get(60, TimeUnit.SECONDS)) { store.setBlocks(lease, entry.getValue()).get(60, TimeUnit.SECONDS); }
+        }
+        require(sky.scan(cx, cz, NativeCubeSkyColumns.WORKING_BYTES).orElseThrow().highestBlockingY(lx, lz) == blocker
+            && !exterior.current(), "Restoring the actual native shaft materials restores the original ray blocker and invalidates its open-sky proof");
+        NeptuneMod.LOGGER.info("GEOGRAPHIC SKY SHAFT PASS: oldBlockerY={}, removedRange={}..{}, independentEditedCubes={}, priorOpaqueProbeY={}, newSky15, restoredBlockerY={}, light={}",
+            blocker, bottom, top, backups.size(), probeY, blocker, solved.result());
+    }
+    private static List<NativeCubeSkyColumns.Certificate> skyColumns(NativeCubeSkyColumns sky, int cx, int cz) throws Exception {
+        var result = new ArrayList<NativeCubeSkyColumns.Certificate>();
+        for (int z = -1; z <= 1; z++) { for (int x = -1; x <= 1; x++) { result.add(sky.scan(cx + x, cz + z, NativeCubeSkyColumns.WORKING_BYTES).orElseThrow()); } }
+        return List.copyOf(result);
     }
     private static void verifyGeographicLight(Path root, PalettesFactory palettes, NativeGeographicCubeGenerator source, int[] site, int bed) throws Exception {
         var center = CubePosition.fromBlock(site[0], bed, site[1]); var snapshots = new HashMap<CubePosition, NativeCubeSnapshot>();

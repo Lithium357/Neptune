@@ -1,0 +1,15 @@
+{
+  "jarBytes": 4640147,
+  "sha256": "93beab5ec75eb3ea937c0760d0487d09e3dbdc86801e90fc88e462e664fd41e9",
+  "skySourcePresent": true,
+  "bundledJars": [
+    "META-INF/jars/fabric-api-0.141.7+1.21.11.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-linux.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-windows.jar",
+    "META-INF/jars/lwjgl-3.3.3.jar",
+    "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+  ],
+  "ownGameTestEntries": [],
+  "public041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a",
+  "scope": "Unpublished sky-source build; source terrain fingerprint and public artifact unchanged"
+}

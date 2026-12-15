@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.nio.file.Path;
 import java.util.Optional;
 
@@ -19,5 +20,9 @@ public abstract class CubeBootstrapReadMixin {
     private void neptune$gateSavedCubeRead(CubePosition position, CallbackInfoReturnable<Optional<byte[]>> cir) throws java.io.IOException {
         dev.neptune.test.CubeBootstrapFailureProbe.beforeRead(directory, position);
         CubeBootstrapReadGate.beforeRead(directory, position);
+    }
+    @Inject(method = "write", at = @At("HEAD"), remap = false)
+    private void neptune$gateSkyCubeWrite(CubePosition position, byte[] payload, CallbackInfo ci) throws java.io.IOException {
+        dev.neptune.test.CubeSkyWriteGate.beforeWrite(directory, position);
     }
 }

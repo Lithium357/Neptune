@@ -1,0 +1,19 @@
+{
+  "fixtureRoot": "C:\\Users\\turli\\Documents\\Codex\\2026-12-04\\read-specification-md-in-its-entirety\\outputs\\neptune\\build\\geographic-cube-diagnostics\\native-10504864381121862943",
+  "skyRecords": 55,
+  "recordBytes": 14193.0,
+  "definition": {
+    "format": 1,
+    "cubeSize": 16,
+    "definition": {
+      "seed": 1313165396,
+      "width": 250000,
+      "length": 250000,
+      "minimumY": -12288,
+      "height": 24576,
+      "seaLevel": 48,
+      "generatorFingerprint": "geographic-base-v1:88289356bccaf62759957e238547b76842086b2d79e5621bd49a742cb194b0c4"
+    }
+  },
+  "scope": "Requested sky/shaft support palettes plus durable roof record after restoration; virtual base samples are not persisted; excludes model/components/filesystem allocation"
+}
