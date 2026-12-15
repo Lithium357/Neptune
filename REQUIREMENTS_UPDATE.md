@@ -32,3 +32,9 @@ These are additional/revised gates, not declarations that any cubic or new-conte
 ## Verified version conflict and resolution
 
 The exact1.21.10 named game JAR contains copper nuggets and nautilus shells but no nautilus entity. Mojang lists the nautilus as newly added in [Java 1.21.11](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-11). The user explicitly approved retargeting to1.21.11, resolving that conflict. This approval does not authorize automatic world conversion, other version changes or extra unlisted mobs.
+
+## Continental geometry refinement — December15 user direction
+
+The user reviewed the expanded atlas and explicitly requested a future geometry revision: continents currently appear too potato-shaped, evenly distributed, similarly sized and isolated. Required refinement includes more irregular continental outlines, peninsulas, inland seas, elongated continents and occasional interconnected landmasses, with stronger variation in size and spacing. Major oceans and geographic coherence remain required; uniform isolation is not a goal. Tectonic boundaries and associated trenches must have more natural irregularity at the continental map scale instead of visibly polygonal edges.
+
+Continue the native geographic cube-source integration already underway, then revise these geographic models under a new dataset identity. Preserve existing worlds and the current reproducible checkpoints; no silent reseeding or reshaping. This direction refines the authoritative geographic requirements without removing any unchanged engine/content/performance requirements.

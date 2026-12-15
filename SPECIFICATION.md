@@ -12,6 +12,8 @@ The former four-mob limit and particle-only plankton requirement are superseded:
 
 See [REQUIREMENTS_UPDATE.md](REQUIREMENTS_UPDATE.md) for the implementation gates, supersession map and exact attachment provenance. Historical passing benchmarks establish only the version and engine they actually tested; they do not prove1.21.11 or cubic compatibility.
 
+Additional December15 atlas review requires more irregular continental geometry, peninsulas, inland seas, elongated continents and occasional interconnected landmasses, with more varied sizes and spacing. Uniform ring-like distribution and isolation are not desired. Tectonic boundary paths and associated trenches must look less polygonal at continental scale. Complete the native geographic cube-source integration already underway, then revise these models under a new dataset identity; do not silently reshape existing worlds. This supplements the geographic realism requirements without removing any unchanged scope.
+
 Master Project Specification — V1.0
 
 ## 1. Project Objective

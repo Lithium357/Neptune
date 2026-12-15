@@ -1,0 +1,10 @@
+{
+  "source": "Actual successful CubeGeographyGameTest generated records, after durable edit and reopen",
+  "recordCount": 13,
+  "recordBytes": 3588.0,
+  "uniformWaterCube": "c.-1542.-32.-838.ncube",
+  "uniformWaterBytes": 190,
+  "topSkyCube": "c.-390.767.5562.ncube",
+  "topSkyBytes": 168,
+  "scope": "Native palette records only; excludes model datasets, entity/BEs/ticks/light and whole save size"
+}

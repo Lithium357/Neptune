@@ -154,7 +154,11 @@ public final class RegionalTerrainStore implements AutoCloseable {
             elevation[cell] = sample.elevation();
             water[cell] = sample.waterLevel();
         }
-        var erosion = backend.thermal(new ErosionRequest(elevation, water, side, side, settings.spacing(), settings.erosionPasses(), landscape.plan().settings().seaLevel()));
+        var bounds = landscape.plan().settings();
+        var request = bounds.cubic()
+            ? new ErosionRequest(elevation, water, side, side, settings.spacing(), settings.erosionPasses(), bounds.seaLevel(), bounds.minY(), bounds.maximumY())
+            : new ErosionRequest(elevation, water, side, side, settings.spacing(), settings.erosionPasses(), bounds.seaLevel());
+        var erosion = backend.thermal(request);
         record(erosion);
         int[] delta = new int[(settings.tileCells() + 1) * (settings.tileCells() + 1)];
         for (int z = 0; z <= settings.tileCells(); z++) {
@@ -227,6 +231,7 @@ public final class RegionalTerrainStore implements AutoCloseable {
         return new Metrics(generated, loaded, resident, peakResident, stored, working.peak(), peakDevice,
             hostMilliseconds, kernelMilliseconds, transferMilliseconds);
     }
+    public RegionalSettings settings() { return settings; }
 
     @Override
     public synchronized void close() throws IOException {

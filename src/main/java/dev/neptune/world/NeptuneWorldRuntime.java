@@ -39,6 +39,7 @@ public final class NeptuneWorldRuntime implements AutoCloseable {
     public final LandscapeDataset landscape;
     public final GlacialDataset glaciers;
     public final RegionalTerrainStore regional;
+    public final dev.neptune.geography.GeographicTerrain terrain;
     public final ComputeBackend backend;
     public final ThreadPoolExecutor workers;
     public final BlockPos spawn;
@@ -121,6 +122,8 @@ public final class NeptuneWorldRuntime implements AutoCloseable {
             glaciers = GlacialStore.open(directory.resolve("glaciers.npi.gz"), landscape);
             opened = new RegionalTerrainStore(directory.resolve("regional"), landscape, saved.regional(), backend);
             regional = opened;
+            terrain = new dev.neptune.geography.GeographicTerrain(landscape, glaciers, regional, backend, surfaceSettings,
+                dev.neptune.geography.GeographicTerrain.Limits.forBudget(settings.cacheMiB() * 1048576L));
             spawn = findSpawn();
             workers = executor(Math.min(4, settings.workers()), 512, "neptune-chunk");
         } catch (IOException | RuntimeException | Error failure) {

@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "cubeSize": 16,
+  "definition": {
+    "seed": 1313165396,
+    "width": 250000,
+    "length": 250000,
+    "minimumY": -12288,
+    "height": 24576,
+    "seaLevel": 48,
+    "generatorFingerprint": "geographic-base-v1:6c9df3bb41a138b8e46fbd89bb29422f1eac05f3a693d6ffc5a328a9d005ddfd"
+  }
+}

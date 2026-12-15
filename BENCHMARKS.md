@@ -915,3 +915,39 @@ A separate [actual Minecraft regression](evidence/cubic-geography-native-regress
 
 Remaining product work: real native geographic cube assembly with bounded vertical requests, production exterior/direct-sky source and automatic world-owned meshing, runtime column replacement, complete edits/components/entity/tick/fluid/light persistence/simulation, amended climate/PET/volumetric habitats and all revised mobs/content/structures/weather/performance/release requirements. No full milestone or product completion is claimed from these maps or compute gates.
 The9040..9055 geology probes lie above these sampled peaks, so they also exercise known-empty upper sky. They are not evidence of non-air native peak blocks at9048. Actual high terrain/biome/surface assembly and its geology coverage remain required in the native cube-source gate.
+## December15 real geographic native base-cube source
+
+[Final build](evidence/cubic-geographic-source-final-build.txt): offline Java21 `build geographyToolsJar` passes35s,243 unit tests with zero failures/errors. [Focused native source gate](evidence/cubic-geographic-source-native-regional.txt): `build runClientGameTest -PcubeGeographySmoke` passes1m8s with ordinary Fabric synchronization. The test opens an isolated technical world for native registries and generates independent geographic palette records outside its native columns. It is not a playable-world activation or renderer acceptance test.
+
+Source discovery uses immutable actual expanded geography, not hand-placed floors. Selected high XZ[-6240,88992] has refined elevation8642, glacial bed8584 and ice surface8665; selected deep XZ[-24672,-13408] has seabed-10002 and sea48. The model uses a512-block coarse global lattice plus16-block regional erosion and block-scale geographic/surface sampling; spacing is included in cube identity.13 requested cubes cover both real surfaces and adjacent/vertical neighbors,9048/-10952 intervals, uniform ocean water, bottom and upper headroom. [Actual definition](evidence/cubic-geographic-source-definition.json) retains250000-square dimensions, min-12288/height24576/sea48 and a backend-independent geographic-base-v1 fingerprint.
+
+| Native source result | Measured value |
+|---|---:|
+| Requested/generated cubes per backend |13|
+| Exact block states compared CPU/selected |53248|
+| Exact native biome entries compared |832|
+| Solid/water/air states across those palettes |26357/13323/13568|
+| Mud states in this steep-site fixture |0|
+| Geology voxels per source call |4096|
+| Selected backend |OpenCL: gfx1101|
+| Maximum selected geology device buffers |28672bytes|
+| Maximum selected generator call |99.9116ms|
+| Maximum CPU reference generator call |196.4229ms|
+| Cached columns/surfaces/footprints after gate |2752/1024/4|
+| Default logical terrain-cache limit |7340032bytes|
+| Selected regional tiles generated |2|
+| Selected regional peak resident/work/device bytes |33800/1898692/595960|
+
+All selected requests are admitted before their futures are collected, exercising the repository's two-worker execution. The reference repository requests the same keys serially in reverse order, with separate CPU regional storage and caches. Every resulting block state and biome entry matches. Two actual reopen cycles load persisted records with zero generator calls; the second retains a durable diamond-block test marker, and the prior immutable generation snapshot remains unchanged. Only the13 requested cubes are persisted. This is bounded native palette generation/save/edit acceptance, not entities/BEs/ticks/light/full-world save acceptance.
+
+[Storage measurement](evidence/cubic-geographic-source-storage.json):13 native records total3588bytes after edit/reopen; the real uniform-water record is190bytes and the top-sky record168bytes, including their record envelopes. These figures exclude geographic models, manifests/locks, filesystem allocation, other components and whole-save size. Native palettes supply compact uniform storage without allocating the full vertical world. The thirteen-cube generation timings have different request orders/cache warm states/concurrency; they are maxima, not a controlled CPU/GPU speedup benchmark or proof of20TPS/60FPS.
+
+The pure GeographicTerrain test uses a retained actual revision3 mountain site, compares cold point sampling with bulk/overlapping regions, changes cache limits, forces eviction and verifies copied context immutability. A new erosion test conserves mass over an explicit9048..-10952 request while retaining the old constructor's rejection of that range. Limits.forBudget keeps valid smaller geography cache configurations usable; the final build tests the1MiB derived limit. Existing default limits remain7MiB. These are logical cache reservations, not JVM/native RSS measurements.
+
+The [first combined native attempt](evidence/cubic-geographic-source-native-first.txt),3m22s, passes the standard height/content/fluid/entity/inventory/template/network save/reopen and Normal geography/natural-surface reload gates, then fails source preparation with `Erosion heights outside supported range`. Regional erosion had retained a hidden +/-4096 validator; it now receives explicit cubic bounds, preserving the seven-argument legacy validation unchanged. CPU/OpenCL thermal arithmetic itself did not change. [Initial build](evidence/cubic-geographic-source-build-first.txt) had passed57s before the new native path reached that validator. [Next build](evidence/cubic-geographic-source-native-erosion.txt),36s, correctly stops at a new unit test using a stale pre-revision3 mountain coordinate. The test now uses the recorded revision3 location[19896,-64072], aligned to a16-square footprint, keeping its height assertion. No failing assertion was removed or weakened. The successful focused flag skips standard legacy worlds only for that diagnostic; ordinary tests remain enabled.
+
+[Legacy habitat regression](evidence/cubic-geographic-source-habitat-regression.txt): standalone tools packaging plus `runClientGameTest -PhabitatSmoke` passes2m42s after the shared sampler/block-rule refactor. Jungle/desert/taiga/deep-ocean each compare9363456 full-height block states in reverse against forward generation,37453824 comparisons total, with identical atomic candidate catalogs and zero invalid plants. Retained log counts: jungle960 logs/3047 plants (2897 vines), desert77 plants, taiga388 logs/119 plants, deep ocean1003 aquatic plants. The rocky-taiga negative planting control remains. This is the existing column engine regression, not cubic feature placement; the new source still lacks those feature passes. Accumulated running-behind warnings reach10631/8623ms during the habitat test, and8217ms in the earlier combined standard run. These do not establish frame/tick targets or an isolated per-task cause.
+
+[Package audit](evidence/cubic-geographic-source-package.json): unpublished source JAR4608512bytes, SHA256 `1a4b1ca1291709268df3ca1f698dbb822d1b563753c2480b2bb2e838dfe70a48`, real geographic generator/shared sampler present, five bundled dependencies, no own gametest classes/resources. Public0.4.1 remains SHA256 `7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a`. No original launcher save/profile, public release or four user-deleted JARs were changed.
+
+The source is base geography/geology/snow/ice/water only. Cubic cave/ore, vegetation and structure passes, volumetric habitats, automatic world-owned light/render/physics/source activation, complete component simulation/persistence and all revised content/performance/release requirements remain required. The user reviewed the atlas during this work; more varied continental geometry and irregular boundary/trench paths are recorded in SPECIFICATION.md/REQUIREMENTS_UPDATE.md as the next geography revision. Current morphology is not accepted by the compute/storage results. No full milestone or product completion is claimed.

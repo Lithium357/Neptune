@@ -27,7 +27,8 @@
       "dev.neptune.client.cubic.CubeBootstrapGameTest",
       "dev.neptune.client.cubic.CubeRespawnGameTest",
       "dev.neptune.client.cubic.CubeBootstrapFailureGameTest",
-      "dev.neptune.client.cubic.CubeLightGameTest"
+      "dev.neptune.client.cubic.CubeLightGameTest",
+      "dev.neptune.test.CubeGeographyGameTest"
     ]
   }
 }

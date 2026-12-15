@@ -11,6 +11,15 @@ import java.util.Arrays;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ErosionTest {
+    @Test void expandedAdmissionRetainsLegacyBoundsAndConservesWideRangeSediment() {
+        int[] heights = {9048, 9000, -10952, -10900}, water = {Integer.MIN_VALUE, Integer.MIN_VALUE, 48, 48};
+        assertThrows(IllegalArgumentException.class, () -> new ErosionRequest(heights, water, 2, 2, 16, 8, 48));
+        var request = new ErosionRequest(heights, water, 2, 2, 16, 8, 48, -12288, 12287);
+        int[] result = ThermalErosion.apply(request);
+        assertEquals(java.util.Arrays.stream(heights).asLongStream().sum(), java.util.Arrays.stream(result).asLongStream().sum());
+        assertTrue(result[0] < heights[0]); assertTrue(result[2] > heights[2]);
+        assertThrows(IllegalArgumentException.class, () -> new ErosionRequest(new int[]{12288, 0, 0, 0}, water, 2, 2, 16, 8, 48, -12288, 12287));
+    }
     @Test
     void shoreProtectionAndWetBedsPreserveWaterContainmentAndMass() {
         int[] height = new int[81];
