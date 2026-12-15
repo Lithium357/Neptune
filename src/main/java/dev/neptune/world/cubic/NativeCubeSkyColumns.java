@@ -1,6 +1,8 @@
 package dev.neptune.world.cubic;
 
 import dev.neptune.cubic.CubePosition;
+import dev.neptune.cubic.CubeColumnRevisions;
+import dev.neptune.cubic.CubeWorldDefinition;
 import dev.neptune.lighting.CubeLightEngine;
 import dev.neptune.lighting.CubeLightEnvelope;
 import net.minecraft.block.BlockState;
@@ -20,11 +22,11 @@ public final class NativeCubeSkyColumns {
     public record Metrics(int recordProbes, int decodedRecords, int generatedBaseCubes, long sampledVoxels, long elapsedNanos, long workingBytes) { }
     public static final class Certificate {
         private final NativeCubeSkyColumns owner;
-        private final NativeCubeRepository.StableEpoch epoch;
+        private final CubeColumnRevisions.Token epoch;
         private final int x, z;
         private final int[] blockers;
         private final Metrics metrics;
-        private Certificate(NativeCubeSkyColumns owner, NativeCubeRepository.StableEpoch epoch, int x, int z, int[] blockers, Metrics metrics) {
+        private Certificate(NativeCubeSkyColumns owner, CubeColumnRevisions.Token epoch, int x, int z, int[] blockers, Metrics metrics) {
             this.owner = owner; this.epoch = epoch; this.x = x; this.z = z; this.blockers = blockers; this.metrics = metrics;
         }
         public int cubeX() { return x; }
@@ -45,25 +47,27 @@ public final class NativeCubeSkyColumns {
     public boolean current(Certificate certificate) {
         return certificate != null && certificate.owner == this && repository.current(certificate.epoch);
     }
+    public CubeWorldDefinition definition() { return repository.definition(); }
     public static final class BoundarySnapshot {
         private final NativeCubeSkyColumns owner;
-        private final NativeCubeRepository.StableEpoch epoch;
+        private final List<CubeColumnRevisions.Token> epochs;
         private final CubeLightEnvelope.Exterior exterior;
-        private BoundarySnapshot(NativeCubeSkyColumns owner, NativeCubeRepository.StableEpoch epoch, CubeLightEnvelope.Exterior exterior) {
-            this.owner = owner; this.epoch = epoch; this.exterior = exterior;
+        private BoundarySnapshot(NativeCubeSkyColumns owner, List<CubeColumnRevisions.Token> epochs, CubeLightEnvelope.Exterior exterior) {
+            this.owner = owner; this.epochs = epochs; this.exterior = exterior;
         }
         public CubeLightEnvelope.Exterior exterior() { return exterior; }
-        public boolean current() { return owner.repository.current(epoch); }
+        public boolean current() { return owner.repository.current(epochs); }
     }
-    /** All horizontal rays required by the six faces must belong to this same stable world revision. */
+    /** Required horizontal rays must be simultaneously current; unrelated footprints may have independent revisions. */
     public Optional<BoundarySnapshot> capture(CubeLightEngine.Bounds bounds, List<Certificate> columns) {
         if (columns.isEmpty() || columns.size() > 100) { throw new IllegalArgumentException("Sky exterior requires1..100 certified footprints"); }
-        var epoch = columns.getFirst().epoch; var footprints = new HashMap<Long, Certificate>();
+        var footprints = new HashMap<Long, Certificate>(); var epochs = new java.util.ArrayList<CubeColumnRevisions.Token>();
         for (var column : columns) {
-            if (column.owner != this || !column.epoch.equals(epoch)) { return Optional.empty(); }
+            if (column.owner != this) { return Optional.empty(); }
+            epochs.add(column.epoch);
             if (footprints.put(footprint(column.x, column.z), column) != null) { throw new IllegalArgumentException("Duplicate sky footprint"); }
         }
-        if (!repository.current(epoch)) { return Optional.empty(); }
+        if (!repository.current(epochs)) { return Optional.empty(); }
         CubeLightEngine.Samples directSky = (x, y, z) -> {
             if (!repository.definition().containsBlock(x, repository.definition().minimumY(), z)) { return 15; }
             var column = footprints.get(footprint(Math.floorDiv(x, 16), Math.floorDiv(z, 16)));
@@ -72,8 +76,8 @@ public final class NativeCubeSkyColumns {
         };
         var minimum = CubeLightEngine.Boundary.capture(bounds, directSky, (x, y, z) -> 0);
         var maximum = CubeLightEngine.Boundary.capture(bounds, (x, y, z) -> directSky.at(x, y, z) == 15 ? 15 : 14, (x, y, z) -> 15);
-        if (!repository.current(epoch)) { return Optional.empty(); }
-        return Optional.of(new BoundarySnapshot(this, epoch, new CubeLightEnvelope.Exterior(minimum, maximum)));
+        if (!repository.current(epochs)) { return Optional.empty(); }
+        return Optional.of(new BoundarySnapshot(this, List.copyOf(epochs), new CubeLightEnvelope.Exterior(minimum, maximum)));
     }
     private static long footprint(int x, int z) { return (long) x << 32 | Integer.toUnsignedLong(z); }
     /** Caller owns a bounded background worker and this working reservation. Concurrent writes return no proof. */
@@ -82,7 +86,7 @@ public final class NativeCubeSkyColumns {
         var definition = repository.definition();
         int bottom = Math.floorDiv(definition.minimumY(), 16), top = Math.floorDiv(definition.maxYInclusive(), 16);
         if (!definition.contains(new CubePosition(cubeX, bottom, cubeZ))) { throw new IllegalArgumentException("Sky footprint outside finite dataset"); }
-        var stable = repository.stableEpoch(); if (stable.isEmpty()) { return Optional.empty(); }
+        var stable = repository.stableEpoch(cubeX, cubeZ); if (stable.isEmpty()) { return Optional.empty(); }
         long started = System.nanoTime(), sampled = 0; int probes = 0, records = 0, generated = 0, remaining = 256;
         int[] potential = base.highestPotentialBlocks(cubeX, cubeZ), blockers = new int[256];
         Arrays.fill(blockers, Integer.MIN_VALUE); var above = new BlockState[256]; Arrays.fill(above, Blocks.VOID_AIR.getDefaultState());

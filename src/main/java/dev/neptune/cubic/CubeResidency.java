@@ -35,7 +35,7 @@ public final class CubeResidency<T> implements AutoCloseable {
     }
     public record Metrics(int residentCubes, long residentBytes, long reservedResidentBytes, long peakResidentAndReservedBytes,
                           int pendingLoads, int pendingRequests, int activeLeases, long loadedCubes, long peakWorkingBytes,
-                          int pendingWrites, long committedWrites) { }
+                          int pendingWrites, long committedWrites, long metadataReplacements) { }
     public static final class CapacityException extends IllegalStateException {
         public CapacityException(String message) { super(message); }
     }
@@ -83,7 +83,7 @@ public final class CubeResidency<T> implements AutoCloseable {
     private final ThreadLocal<Boolean> insideLoader = ThreadLocal.withInitial(() -> false);
     private final LinkedHashMap<CubePosition, Entry<T>> resident = new LinkedHashMap<>(16, 0.75f, true);
     private final Map<CubePosition, Pending<T>> pending = new java.util.HashMap<>();
-    private long residentBytes, reservedBytes, peakResidentBytes, loadedCubes, committedWrites;
+    private long residentBytes, reservedBytes, peakResidentBytes, loadedCubes, committedWrites, metadataReplacements;
     private int requests, activeLeases, pendingWrites;
     private boolean closed, closeFinished;
 
@@ -141,10 +141,18 @@ public final class CubeResidency<T> implements AutoCloseable {
 
     /** FIFO durable immutable replacement. Cancellation does not abort an accepted write. */
     public CompletableFuture<T> update(Lease<T> lease, Mutation<T> mutation, Committer<T> committer) {
+        java.util.Objects.requireNonNull(committer, "Cube committer");
+        return enqueueReplacement(lease, mutation, committer);
+    }
+    /** Rebuildable metadata only. Its working reservation owns the new value; retained consumers own old values. */
+    public CompletableFuture<T> replaceMetadata(Lease<T> lease, Mutation<T> mutation) {
+        if (limits.workingPerLoad() < limits.maximumCubeBytes()) { throw new IllegalArgumentException("Metadata working reservation must cover its full replacement"); }
+        return enqueueReplacement(lease, mutation, null);
+    }
+    private CompletableFuture<T> enqueueReplacement(Lease<T> lease, Mutation<T> mutation, Committer<T> committer) {
         if (insideLoader.get()) { throw new IllegalStateException("Cube worker callbacks must not acquire or update cubes"); }
         java.util.Objects.requireNonNull(lease, "Cube lease");
         java.util.Objects.requireNonNull(mutation, "Cube mutation");
-        java.util.Objects.requireNonNull(committer, "Cube committer");
         synchronized (gate) {
             checkOpen();
             if (lease.owner != this || lease.released.get()) { throw new IllegalArgumentException("Update requires an open lease from this residency"); }
@@ -196,13 +204,15 @@ public final class CubeResidency<T> implements AutoCloseable {
         }
         @Override public void run() {
             boolean reserved = false;
+            long reservedCharge = 0;
             T replacement = null;
             Throwable failure = null;
             try {
                 T current;
                 synchronized (gate) {
                     // Accepted writes drain after admission closes, retaining their internal pin.
-                    reserveResident(); reserved = true; current = entry.value;
+                    reservedCharge = committer == null ? limits.maximumCubeBytes() - entry.bytes : limits.maximumCubeBytes();
+                    reserveResident(reservedCharge); reserved = true; current = entry.value;
                 }
                 long bytes;
                 try (var reservation = working.reserve(limits.workingPerLoad())) {
@@ -211,12 +221,13 @@ public final class CubeResidency<T> implements AutoCloseable {
                         replacement = java.util.Objects.requireNonNull(mutation.apply(current), "Replacement cube");
                         bytes = weight.applyAsLong(replacement);
                         if (bytes < 1 || bytes > limits.maximumCubeBytes()) { throw new IOException("Replacement cube exceeds declared residency bound"); }
-                        committer.commit(entry.position, replacement);
+                        if (committer != null) { committer.commit(entry.position, replacement); }
                     } finally { insideLoader.remove(); }
                     synchronized (gate) {
                         residentBytes += bytes - entry.bytes;
-                        entry.value = replacement; entry.bytes = bytes; committedWrites++;
-                        reservedBytes -= limits.maximumCubeBytes(); reserved = false;
+                        entry.value = replacement; entry.bytes = bytes;
+                        if (committer == null) { metadataReplacements++; } else { committedWrites++; }
+                        reservedBytes -= reservedCharge; reserved = false;
                     }
                 }
             } catch (Throwable caught) {
@@ -224,7 +235,7 @@ public final class CubeResidency<T> implements AutoCloseable {
                 if (caught instanceof InterruptedException) { Thread.currentThread().interrupt(); }
             } finally {
                 synchronized (gate) {
-                    if (reserved) { reservedBytes -= limits.maximumCubeBytes(); }
+                    if (reserved) { reservedBytes -= reservedCharge; }
                     entry.pins--; pendingWrites--;
                 }
             }
@@ -238,15 +249,18 @@ public final class CubeResidency<T> implements AutoCloseable {
 
     /** Caller holds gate. Existing pinned data and every concurrent reservation remain charged. */
     private void reserveResident() {
+        reserveResident(limits.maximumCubeBytes());
+    }
+    private void reserveResident(long charge) {
         var iterator = resident.entrySet().iterator();
-        while (residentBytes + reservedBytes > limits.residentBytes() - limits.maximumCubeBytes() && iterator.hasNext()) {
+        while (residentBytes + reservedBytes > limits.residentBytes() - charge && iterator.hasNext()) {
             var entry = iterator.next().getValue();
             if (entry.pins == 0) { residentBytes -= entry.bytes; iterator.remove(); }
         }
-        if (residentBytes + reservedBytes > limits.residentBytes() - limits.maximumCubeBytes()) {
+        if (residentBytes + reservedBytes > limits.residentBytes() - charge) {
             throw new CapacityException("Live cube leases/loads/writes exhaust the resident budget");
         }
-        reservedBytes += limits.maximumCubeBytes();
+        reservedBytes += charge;
         peakResidentBytes = Math.max(peakResidentBytes, residentBytes + reservedBytes);
     }
     private final class LoadTask implements LoadJob {
@@ -308,13 +322,16 @@ public final class CubeResidency<T> implements AutoCloseable {
     public Metrics metrics() {
         synchronized (gate) {
             return new Metrics(resident.size(), residentBytes, reservedBytes, peakResidentBytes, pending.size(), requests,
-                activeLeases, loadedCubes, working.peak(), pendingWrites, committedWrites);
+                activeLeases, loadedCubes, working.peak(), pendingWrites, committedWrites, metadataReplacements);
         }
     }
     private void checkOpen() { if (closed) { throw new IllegalStateException("Cube residency is closed"); } }
 
-    @Override public void close() throws IOException {
+    public void requireCloseOwner() throws IOException {
         if (ownedWorkers.contains(Thread.currentThread())) { throw new IOException("Cube residency must close from its owning controller, not its I/O worker"); }
+    }
+    @Override public void close() throws IOException {
+        requireCloseOwner();
         synchronized (gate) { if (closeFinished) { return; } closed = true; }
         executor.shutdown();
         writer.shutdown();

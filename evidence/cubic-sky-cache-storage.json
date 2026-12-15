@@ -1,0 +1,6 @@
+{
+  "fixtureRoot": "C:\\Users\\turli\\Documents\\Codex\\2026-12-04\\read-specification-md-in-its-entirety\\outputs\\neptune\\build\\geographic-cube-diagnostics\\native-11193292815859520043",
+  "storedRecords": 3,
+  "recordBytes": 544.0,
+  "scope": "Two requested roof cubes plus one explicitly requested canonical base save in the target footprint; metadata and transient base samples are not persisted"
+}

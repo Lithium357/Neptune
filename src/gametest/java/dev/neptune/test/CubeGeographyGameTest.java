@@ -150,6 +150,96 @@ public final class CubeGeographyGameTest implements FabricClientGameTest {
             keys.size() * 64L, solids, waters, air, mud, selected.metrics(), reference.metrics(), model.selected().metrics());
         verifyGeographicLight(root, palettes, selected, model.deep(), deep.bed());
         verifySkyColumns(root, palettes, selected, model.high());
+        verifySkyCache(root, palettes, selected, model.high());
+    }
+    private static void verifySkyCache(Path root, PalettesFactory palettes, NativeGeographicCubeGenerator source, int[] site) throws Exception {
+        int cx = Math.floorDiv(site[0], 16), cz = Math.floorDiv(site[1], 16); long bytes = NativeCubeSkyCache.CERTIFICATE_BYTES;
+        var path = root.resolve("sky-cache-cubes");
+        try (var store = repository(path, source, palettes)) {
+            var sky = new NativeCubeSkyColumns(store, source);
+            var limits = new CubeResidency.Limits(2 * bytes, bytes, 2 * NativeCubeSkyColumns.WORKING_BYTES, NativeCubeSkyColumns.WORKING_BYTES, 2, 8, 32);
+            try (var cache = new NativeCubeSkyCache(sky, limits, 32 * bytes)) {
+                var held = new ArrayList<RefreshingCubeCache.Lease<NativeCubeSkyColumns.Certificate>>();
+                try {
+                    var shared = new ArrayList<CompletableFuture<Optional<RefreshingCubeCache.Lease<NativeCubeSkyColumns.Certificate>>>>();
+                    for (int count = 0; count < 8; count++) { shared.add(cache.acquire(cx, cz)); }
+                    for (var future : shared) { held.add(future.get(60, TimeUnit.SECONDS).orElseThrow()); }
+                    var original = held.getFirst();
+                    for (var lease : held) { require(lease.value() == original.value(), "Shared actual geographic requests return one immutable ray certificate"); }
+                    for (int count = 1; count < held.size(); count++) { held.get(count).close(); }
+                    require(cache.metrics().scans() == 1, "Only one physical sky scan supplies eight requests");
+                    var baseCube = CubePosition.fromBlock(cx * 16, 10400, cz * 16);
+                    CompletableFuture<CubeResidency.Lease<NativeCubeSnapshot>> baseSave;
+                    try (var gate = CubeSkyWriteGate.arm(path, baseCube, false)) {
+                        baseSave = store.acquire(baseCube); require(gate.awaitEntered(), "Canonical base save is physically paused before publication");
+                        try (var warm = cache.acquire(cx, cz).get(60, TimeUnit.SECONDS).orElseThrow()) {
+                            require(warm.current() && warm.value() == original.value() && cache.metrics().scans() == 1,
+                                "Saving the same immutable geographic base in this footprint does not invalidate virtual-terrain sky knowledge");
+                            require(store.skyRevisionMetrics().activeWrites() == 0 && store.residencyMetrics().pendingLoads() > 0,
+                                "Unchanged-base sky validity is distinct from actual pending terrain IO ownership");
+                        }
+                    }
+                    try (var saved = baseSave.get(60, TimeUnit.SECONDS)) { require(saved.value().position().equals(baseCube), "Canonical base save completes normally"); }
+                    var elsewhere = new BlockPos((cx + 8) * 16, 11000, (cz + 5) * 16);
+                    var elsewhereCube = CubePosition.fromBlock(elsewhere.getX(), elsewhere.getY(), elsewhere.getZ());
+                    try (var lease = store.acquire(elsewhereCube).get(60, TimeUnit.SECONDS)) {
+                        CompletableFuture<NativeCubeSnapshot> pending;
+                        try (var gate = CubeSkyWriteGate.arm(path, elsewhereCube, false)) {
+                            pending = store.setBlock(lease, elsewhere, Blocks.STONE.getDefaultState()); require(gate.awaitEntered(), "Unrelated physical write is actually pending");
+                            try (var warm = cache.acquire(cx, cz).get(60, TimeUnit.SECONDS).orElseThrow()) {
+                                require(warm.current() && warm.value() == original.value() && cache.metrics().scans() == 1, "A cached unrelated footprint stays usable while another column holds the physical IO gate");
+                                var small = new CubeLightEngine.Bounds(cx * 16 + 4, 10000, cz * 16 + 4, 1, 1, 1);
+                                require(cache.capture(small, List.of(warm)).orElseThrow().current(), "Cached native sky exterior remains current through unrelated pending IO");
+                            }
+                        }
+                        pending.get(60, TimeUnit.SECONDS);
+                    }
+                    require(original.current(), "A durable unrelated-column write retains this cached sky proof");
+                    try (var warm = cache.acquire(cx, cz).get(60, TimeUnit.SECONDS).orElseThrow()) {
+                        require(warm.value() == original.value() && cache.metrics().scans() == 1, "Unrelated edits do not trigger a hidden ray rescan");
+                    }
+                    var roof = new BlockPos(cx * 16, 11000, cz * 16); var roofCube = CubePosition.fromBlock(roof.getX(), roof.getY(), roof.getZ());
+                    try (var lease = store.acquire(roofCube).get(60, TimeUnit.SECONDS)) {
+                        CompletableFuture<NativeCubeSnapshot> pending;
+                        try (var gate = CubeSkyWriteGate.arm(path, roofCube, false)) {
+                            pending = store.setBlock(lease, roof, Blocks.STONE.getDefaultState()); require(gate.awaitEntered(), "Cached sky sees actual pending target-column IO");
+                            require(cache.acquire(cx, cz).get(60, TimeUnit.SECONDS).isEmpty() && !original.current(), "Pending source writes defer cached refreshes rather than returning stale values");
+                        }
+                        pending.get(60, TimeUnit.SECONDS);
+                    }
+                    var refresh = new ArrayList<CompletableFuture<Optional<RefreshingCubeCache.Lease<NativeCubeSkyColumns.Certificate>>>>();
+                    for (int count = 0; count < 6; count++) { refresh.add(cache.acquire(cx, cz)); }
+                    for (var future : refresh) { held.add(future.get(60, TimeUnit.SECONDS).orElseThrow()); }
+                    var fresh = held.get(8);
+                    require(fresh.value().highestBlockingY(0, 0) == 11000 && original.value().highestBlockingY(0, 0) < 11000 && !original.current(),
+                        "Refresh replaces cached metadata without mutating the prior retained certificate");
+                    for (int count = 9; count < held.size(); count++) { require(held.get(count).value() == fresh.value(), "Concurrent refresh consumers share one new certificate"); held.get(count).close(); }
+                    require(cache.metrics().scans() == 3 && cache.metrics().refreshes() == 2, "One deferred scan and one successful scan refresh the shared actual footprint");
+                    var other = cache.acquire(cx + 8, cz + 5).get(60, TimeUnit.SECONDS).orElseThrow(); held.add(other);
+                    try (var lease = store.acquire(roofCube).get(60, TimeUnit.SECONDS)) {
+                        store.setBlock(lease, roof, Blocks.AIR.getDefaultState()).get(60, TimeUnit.SECONDS);
+                    }
+                    try (var restored = cache.acquire(cx, cz).get(60, TimeUnit.SECONDS).orElseThrow()) {
+                        require(restored.value().highestBlockingY(0, 0) < 11000 && restored.current() && !fresh.current(),
+                            "A fully pinned two-slot metadata cache refreshes an edited footprint without requiring another resident slot");
+                        require(fresh.value().highestBlockingY(0, 0) == 11000 && other.current(), "Retained old values stay immutable and unrelated pinned certificates remain current");
+                    }
+                    try {
+                        var rejected = cache.acquire(cx + 1, cz + 1);
+                        try { rejected.get(60, TimeUnit.SECONDS); throw new AssertionError("Pinned sky metadata exceeded its resident budget"); }
+                        catch (ExecutionException expected) { require(expected.getCause() instanceof CubeResidency.CapacityException, "Pinned cache admission reports capacity failure"); }
+                    } finally { other.close(); }
+                    try (var replacement = cache.acquire(cx + 1, cz + 1).get(60, TimeUnit.SECONDS).orElseThrow()) { require(replacement.current(), "Released metadata can be evicted and a new real footprint scanned"); }
+                    require(cache.metrics().residency().peakResidentAndReservedBytes() <= 2 * bytes && cache.metrics().peakRetainedBytes() <= 32 * bytes,
+                        "Actual source cache honors resident and retained certificate budgets");
+                    require(cache.metrics().residency().committedWrites() == 0 && cache.metrics().residency().metadataReplacements() == 2,
+                        "Metadata replacements are accounted separately from durable palette writes");
+                    NeptuneMod.LOGGER.info("GEOGRAPHIC SKY CACHE PASS: eight shared loads, unrelated edit no-rescan, pending write deferral, six shared refresh consumers, pinned capacity/eviction; cache={}, revisions={}",
+                        cache.metrics(), store.skyRevisionMetrics());
+                } finally { for (var lease : held) { lease.close(); } }
+                require(cache.metrics().activeLeases() == 0 && cache.metrics().retainedBytes() == 0, "All native cache consumers release retained ownership");
+            }
+        }
     }
     private static void verifySkyColumns(Path root, PalettesFactory palettes, NativeGeographicCubeGenerator source, int[] site) throws Exception {
         int cx = Math.floorDiv(site[0], 16), cz = Math.floorDiv(site[1], 16), potential = Integer.MIN_VALUE;
@@ -199,8 +289,10 @@ public final class CubeGeographyGameTest implements FabricClientGameTest {
             }
             require(!sky.current(retained) && !before.current() && sky.capture(bounds, columns).isEmpty(), "Durable distant edits invalidate old rays and boundary snapshots");
             var roofColumns = skyColumns(sky, cx, cz); var covered = sky.capture(bounds, roofColumns).orElseThrow();
-            var mixed = new ArrayList<>(roofColumns); mixed.set(0, columns.getFirst());
-            require(sky.capture(bounds, mixed).isEmpty(), "Sky boundary cannot mix footprints from before and after a persisted edit");
+            var mixed = new ArrayList<>(roofColumns); mixed.set(4, columns.get(4));
+            require(sky.capture(bounds, mixed).isEmpty(), "Sky boundary rejects the stale footprint affected by a persisted edit");
+            mixed.set(4, roofColumns.get(4)); mixed.set(0, columns.getFirst());
+            require(sky.capture(bounds, mixed).isPresent() && sky.current(columns.getFirst()), "Unrelated horizontal sky certificates survive a distant edit in another footprint");
             require(roofColumns.get(4).highestBlockingY(Math.floorMod(site[0], 16), Math.floorMod(site[1], 16)) == roof.getY(), "Stored distant roof replaces the generated sky ceiling");
             var shadow = NativeCubeLightInput.prepareCertified(source.definition(), bounds, core, snapshots, covered.exterior(), 11, 8L * 1048576).solve();
             require(shadow.result().field().orElseThrow().sky(site[0], sampleY, site[1]) == 14, "A roof thousands of blocks above the unchanged local palettes casts the correct local sky shadow");

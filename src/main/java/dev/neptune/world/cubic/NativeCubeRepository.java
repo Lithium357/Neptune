@@ -4,6 +4,7 @@ import dev.neptune.cubic.CubeFileStore;
 import dev.neptune.cubic.CubePosition;
 import dev.neptune.cubic.CubeResidency;
 import dev.neptune.cubic.CubeWorldDefinition;
+import dev.neptune.cubic.CubeColumnRevisions;
 import net.minecraft.world.chunk.PalettesFactory;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -34,22 +35,15 @@ public final class NativeCubeRepository implements AutoCloseable {
     private final CubePaletteView view;
     private final AtomicLong diskLoads = new AtomicLong();
     private final AtomicLong generated = new AtomicLong();
-    private final Object mutationGate = new Object();
-    private long mutationEpoch;
-    private int activeMutations;
-    private boolean skyClosed;
-    /** Optimistic read token: no certificate may publish across a persisted palette replacement. */
-    record StableEpoch(long value) { }
-    java.util.Optional<StableEpoch> stableEpoch() {
-        synchronized (mutationGate) { return !skyClosed && activeMutations == 0 ? java.util.Optional.of(new StableEpoch(mutationEpoch)) : java.util.Optional.empty(); }
-    }
-    boolean current(StableEpoch epoch) {
-        synchronized (mutationGate) { return !skyClosed && activeMutations == 0 && mutationEpoch == epoch.value(); }
-    }
-    private void write(CubePosition position, NativeCubeSnapshot snapshot) throws IOException {
-        synchronized (mutationGate) { mutationEpoch = Math.incrementExact(mutationEpoch); activeMutations++; }
-        try { store.write(position, snapshot.encode(palettes)); }
-        finally { synchronized (mutationGate) { activeMutations--; mutationEpoch = Math.incrementExact(mutationEpoch); } }
+    private final CubeColumnRevisions skyRevisions;
+    private final boolean immutableGeographicBase;
+    java.util.Optional<CubeColumnRevisions.Token> stableEpoch(int x, int z) { return skyRevisions.stable(new CubeColumnRevisions.Column(x, z)); }
+    boolean current(CubeColumnRevisions.Token epoch) { return skyRevisions.current(epoch); }
+    boolean current(java.util.Collection<CubeColumnRevisions.Token> epochs) { return skyRevisions.current(epochs); }
+    public CubeColumnRevisions.Metrics skyRevisionMetrics() { return skyRevisions.metrics(); }
+    private void write(CubePosition position, NativeCubeSnapshot snapshot, boolean baseSave) throws IOException {
+        if (baseSave && immutableGeographicBase) { store.write(position, snapshot.encode(palettes)); return; }
+        try (var revision = skyRevisions.beginWrite(new CubeColumnRevisions.Column(position.x(), position.z()))) { store.write(position, snapshot.encode(palettes)); }
     }
     /** Bounded background sky scan only; does not acquire residency or generate a missing record. */
     java.util.Optional<NativeCubeSnapshot> savedForSky(CubePosition position) throws IOException {
@@ -62,10 +56,16 @@ public final class NativeCubeRepository implements AutoCloseable {
 
     public NativeCubeRepository(Path directory, CubeWorldDefinition definition, long diskBytes,
                                 CubeResidency.Limits limits, PalettesFactory palettes, Generator generator) throws IOException {
+        this(directory, definition, diskBytes, limits, palettes, generator, Math.max(128, limits.pendingRequests()));
+    }
+    public NativeCubeRepository(Path directory, CubeWorldDefinition definition, long diskBytes,
+                                CubeResidency.Limits limits, PalettesFactory palettes, Generator generator, int maximumSkyColumns) throws IOException {
         java.util.Objects.requireNonNull(palettes);
         java.util.Objects.requireNonNull(generator);
         this.definition = java.util.Objects.requireNonNull(definition);
         this.palettes = palettes;
+        immutableGeographicBase = generator instanceof NativeGeographicCubeGenerator geographic && definition.equals(geographic.definition());
+        skyRevisions = new CubeColumnRevisions(maximumSkyColumns, limits.workers() + 1);
         if (limits.maximumCubeBytes() < 1048576 || limits.workingPerLoad() < 32L * 1048576) {
             throw new IllegalArgumentException("Native cube decoding requires a 1MiB maximum cache charge and 32MiB working reservation");
         }
@@ -83,7 +83,7 @@ public final class NativeCubeRepository implements AutoCloseable {
                 if (!snapshot.position().equals(position)) { throw new IOException("Native payload cube identity differs from requested record"); }
                 if (snapshot.estimatedResidentBytes() > limits.maximumCubeBytes()) { throw new IOException("Native palette exceeds maximum residency charge"); }
                 if (saved.isEmpty()) {
-                    write(position, snapshot);
+                    write(position, snapshot, true);
                     generated.incrementAndGet();
                 }
                 return snapshot;
@@ -123,7 +123,7 @@ public final class NativeCubeRepository implements AutoCloseable {
             return new NativeCubeSnapshot(current.position(), section);
         }, (position, replacement) -> {
             if (!replacement.position().equals(position)) { throw new IOException("Edited native cube identity mismatch"); }
-            write(position, replacement);
+            write(position, replacement, false);
         });
     }
     public boolean evict(CubePosition position) { return residency.evict(position); }
@@ -133,7 +133,8 @@ public final class NativeCubeRepository implements AutoCloseable {
     public long diskLoads() { return diskLoads.get(); }
     public long generatedCubes() { return generated.get(); }
     @Override public void close() throws IOException {
-        synchronized (mutationGate) { skyClosed = true; }
+        residency.requireCloseOwner();
+        skyRevisions.close();
         // Keep the file lock if workers cannot stop: they may still be writing an atomic record.
         residency.close();
         store.close();

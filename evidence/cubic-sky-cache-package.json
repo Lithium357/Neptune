@@ -1,0 +1,17 @@
+{
+  "jarBytes": 4660150,
+  "sha256": "f435ed41ceb818d15487336e397c9686d90809ccf5629d19767509a2d35af4ab",
+  "selectiveRevisionsPresent": true,
+  "refreshingCachePresent": true,
+  "nativeSkyCachePresent": true,
+  "bundledJars": [
+    "META-INF/jars/fabric-api-0.141.7+1.21.11.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-linux.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-windows.jar",
+    "META-INF/jars/lwjgl-3.3.3.jar",
+    "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+  ],
+  "ownGameTestEntries": [],
+  "public041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a",
+  "scope": "Final selective sky cache with metadata replacement, detached leases and immutable-base save preservation; unpublished; terrain format/public artifact unchanged"
+}
