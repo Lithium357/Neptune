@@ -97,6 +97,15 @@ public final class CubeSceneRenderer {
         var previous = scene; scene = List.of();
         for (var mesh : previous) { mesh.close(); }
     }
+    public static void invalidateSky(int x, int z) {
+        RenderSystem.assertOnRenderThread();
+        var retained = new java.util.ArrayList<CubeGpuMesh>();
+        for (var mesh : scene) {
+            if (Math.abs((long) mesh.position().x() - x) <= 1 && Math.abs((long) mesh.position().z() - z) <= 1) { mesh.close(); }
+            else { retained.add(mesh); }
+        }
+        if (retained.size() != scene.size()) { revision++; frame = null; scene = List.copyOf(retained); }
+    }
     private static double distance(CubeGpuMesh mesh, Vec3d camera) {
         return camera.squaredDistanceTo(mesh.position().minBlockX() + 8, mesh.position().minBlockY() + 8, mesh.position().minBlockZ() + 8);
     }

@@ -24,6 +24,8 @@ final class CubeNetworkCodecChecks {
             var data = CubeTransferCodec.encode(1, 1, snapshot, PalettesFactory.fromRegistryManager(registries));
             var definition = CubeWorldDefinition.proposedPrimary(1, "network-codec-check-v1");
             var actor = UUID.fromString("57d79c1c-3d29-4059-aa96-45ef6a62e1a7");
+            int[] skyHeights = new int[256];
+            for (int i = 0; i < 256; i++) { skyHeights[i] = i % 2 == 0 ? 11000 : -10952; }
             for (var message : List.of(new CubeStreamPayload.Begin(1, 0, World.OVERWORLD.getValue(), definition), data,
                 new CubeStreamPayload.Forget(1, 2, snapshot.position()), new CubeStreamPayload.End(1, 3),
                 CubeTransferCodec.encode(1, 4, snapshot, PalettesFactory.fromRegistryManager(registries), dev.neptune.cubic.CubeRole.PHYSICS),
@@ -31,7 +33,9 @@ final class CubeNetworkCodecChecks {
                 new CubeStreamPayload.ActorControl(1, 6, actor, 17, CubeStreamPayload.ActorControl.Action.HOLD, -17.5, 9048.25, -1.5),
                 new CubeStreamPayload.ActorControl(1, 7, actor, 17, CubeStreamPayload.ActorControl.Action.BIND, -17.5, -10952.25, -1.5),
                 new CubeStreamPayload.ActorControl(1, 8, actor, 17, CubeStreamPayload.ActorControl.Action.RELEASE, -17.5, 9048.25, -1.5),
-                new CubeStreamPayload.ActorControl(1, 9, actor, 17, CubeStreamPayload.ActorControl.Action.DETACH, -17.5, -10952.25, -1.5))) {
+                new CubeStreamPayload.ActorControl(1, 9, actor, 17, CubeStreamPayload.ActorControl.Action.DETACH, -17.5, -10952.25, -1.5),
+                new CubeStreamPayload.Sky(1, 10, new dev.neptune.cubic.CubeSkyColumn(-3014, 4666, skyHeights)),
+                new CubeStreamPayload.ForgetSky(1, 11, -3014, 4666))) {
                 var buffer = new RegistryByteBuf(Unpooled.buffer(), registries);
                 var repeated = new RegistryByteBuf(Unpooled.buffer(), registries);
                 try {
@@ -61,6 +65,8 @@ final class CubeNetworkCodecChecks {
                 require(rejectedByLimit, "Oversized compressed envelope rejected by its length limit, rather than truncated metadata");
             } finally { oversized.release(); }
             reject(registries, buffer -> { header(buffer, 1); buffer.writeInt(0); }, "Truncated signed position");
+            reject(registries, buffer -> { header(buffer, 5); buffer.writeInt(-3014); buffer.writeInt(4666); buffer.writeInt(11000); }, "Truncated fixed256-ray sky record");
+            reject(registries, buffer -> { header(buffer, 6); buffer.writeInt(-3014); }, "Truncated sky invalidation");
             verifyActorControls(registries, actor);
             verifyRespawnFence(registries, actor);
             var wrong = new CubePosition(snapshot.position().x(), snapshot.position().y() + 1, snapshot.position().z());
@@ -69,7 +75,7 @@ final class CubeNetworkCodecChecks {
                     PalettesFactory.fromRegistryManager(registries));
                 throw new AssertionError("Mismatched inner/outer cube must fail");
             } catch (IOException expected) { }
-            NeptuneMod.LOGGER.info("CUBE NETWORK CODEC PASS: ten visual/physics/control envelopes exact roundtrip; unknown protocol/op/action, explicit length-limit rejection, truncated input, invalid actor metadata/coordinates and inner/outer identity mismatch rejected");
+            NeptuneMod.LOGGER.info("CUBE NETWORK CODEC PASS: twelve visual/physics/control/sky envelopes exact roundtrip; unknown protocol/op/action, explicit length-limit rejection, truncated input/sky, invalid actor metadata/coordinates and inner/outer identity mismatch rejected");
             NeptuneMod.LOGGER.info("CUBE RESPAWN FENCE CODEC PASS: exact32-byte session/transition/UUID roundtrip; nonpositive IDs, null actor and truncated fields rejected");
         } catch (IOException failure) { throw new AssertionError("Native cube network codec", failure); }
     }

@@ -102,7 +102,8 @@ public final class ClientCubeStreams {
 
     private static void enqueue(CubeStreamPayload payload) {
         if (failed) { receipt(payload, false, "Cube scene is closed after an earlier stream failure"); return; }
-        long bytes = payload instanceof CubeStreamPayload.Data data ? 128L + data.wireBytes() : 1024L;
+        long bytes = payload instanceof CubeStreamPayload.Data data ? 128L + data.wireBytes()
+            : payload instanceof CubeStreamPayload.Sky ? 4096L : 1024L;
         if (payload instanceof CubeStreamPayload.Begin begin) {
             bytes += 2L * begin.dimension().toString().length() + 2L * begin.definition().generatorFingerprint().length();
         }
@@ -181,12 +182,21 @@ public final class ClientCubeStreams {
                 if (applied) {
                     var authority = dev.neptune.world.cubic.CubeWorldAuthority.of(client.world);
                     if (authority != null && data.role() == dev.neptune.cubic.CubeRole.PHYSICS) { authority.updated(snapshot, state.definition()); }
-                    if (data.role() == dev.neptune.cubic.CubeRole.VISUAL) { CubeMeshScheduler.changed(data.position()); }
+                    if (data.role() == dev.neptune.cubic.CubeRole.VISUAL) {
+                        CubeMeshScheduler.changed(data.position());
+                        CubeMeshScheduler.skyChanged(data.position().x(), data.position().z());
+                    }
                 }
             } else if (payload instanceof CubeStreamPayload.Forget forget) {
                 applied = state.forget(forget.session(), forget.sequence(), forget.role(), forget.position());
                 if (applied && forget.role() == dev.neptune.cubic.CubeRole.PHYSICS) { dev.neptune.world.cubic.CubeWorldAuthority.refresh(client.world); }
                 if (applied && forget.role() == dev.neptune.cubic.CubeRole.VISUAL) { CubeMeshScheduler.changed(forget.position()); }
+            } else if (payload instanceof CubeStreamPayload.Sky sky) {
+                applied = state.putSky(sky.session(), sky.sequence(), sky.column());
+                if (applied) { CubeMeshScheduler.skyChanged(sky.column().x(), sky.column().z()); }
+            } else if (payload instanceof CubeStreamPayload.ForgetSky sky) {
+                applied = state.forgetSky(sky.session(), sky.sequence(), sky.x(), sky.z());
+                if (applied) { CubeMeshScheduler.skyChanged(sky.x(), sky.z()); }
             } else if (payload instanceof CubeStreamPayload.ActorControl control) {
                 ClientCubeActorControl.apply(client, control);
                 applied = state.control(control.session(), control.sequence());

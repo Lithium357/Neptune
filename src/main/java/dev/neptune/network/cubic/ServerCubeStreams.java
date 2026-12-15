@@ -257,7 +257,7 @@ public final class ServerCubeStreams {
                 var channel = ((CubeConnectionChannelAccess) connection).neptune$cubeChannel();
                 if (channel == null) { throw new IllegalStateException("Cube packet has no established network channel"); }
                 var packet = ServerPlayNetworking.createS2CPacket(sending);
-                long wireBytes = sending instanceof CubeStreamPayload.Data data ? data.wireBytes() : 0;
+                long wireBytes = sending instanceof CubeStreamPayload.Data data ? data.wireBytes() : sending instanceof CubeStreamPayload.Sky ? 1032 : 0;
                 channel.eventLoop().execute(() -> writeOnNetworkThread(sender, connection, packet, wireBytes));
                 submitted = true;
             } catch (RuntimeException failure) { owner.fail(failure); }
@@ -326,6 +326,32 @@ public final class ServerCubeStreams {
             this.server = server; this.player = player; this.dimension = dimension; this.definition = definition; this.id = id;
         }
         public long id() { return id; }
+        /** Caller must order invalidation before admitting a mutable footprint edit, then send fresh proofs after palettes. */
+        public CompletableFuture<Void> forgetSky(int x, int z) {
+            requireThread(server);
+            if (!definition.contains(new CubePosition(x, Math.floorDiv(definition.minimumY(), 16), z))) {
+                throw new IllegalArgumentException("Sky footprint outside session bounds");
+            }
+            return enqueue(sequence -> new CubeStreamPayload.ForgetSky(id, sequence, x, z), 1024, false, -1);
+        }
+        public CompletableFuture<Void> sendSky(dev.neptune.world.cubic.NativeCubeSkyColumns source,
+                                                dev.neptune.world.cubic.NativeCubeSkyColumns.Certificate certificate) {
+            requireThread(server);
+            if (!definition.equals(source.definition()) || !source.current(certificate)) {
+                return CompletableFuture.failedFuture(new IOException("Sky proof no longer belongs to current session geometry"));
+            }
+            // The captured source/proof remain charged until encoder and delivery ownership both finish.
+            return enqueue(sequence -> {
+                if (!source.current(certificate)) { throw new IllegalStateException("Sky proof retired before encoding"); }
+                int[] heights = new int[256];
+                for (int z = 0; z < 16; z++) {
+                    for (int x = 0; x < 16; x++) { heights[z * 16 + x] = certificate.highestBlockingY(x, z); }
+                }
+                var column = new dev.neptune.cubic.CubeSkyColumn(certificate.cubeX(), certificate.cubeZ(), heights);
+                column.validate(definition);
+                return new CubeStreamPayload.Sky(id, sequence, column);
+            }, Math.addExact(certificate.residentBytes(), 8192), false, -1);
+        }
         public CompletableFuture<Void> opened() { return opened; }
         public CompletableFuture<Void> control(CubeStreamPayload.ActorControl.Action action, long transition, double x, double y, double z) {
             requireThread(server);

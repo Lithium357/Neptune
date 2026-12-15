@@ -139,6 +139,15 @@ public final class CubeMeshScheduler {
             }
         }
     }
+    /** A sky ray supports every vertical mesh in its horizontal optical halo. */
+    public static void skyChanged(int x, int z) {
+        RenderSystem.assertOnRenderThread();
+        CubeSceneRenderer.invalidateSky(x, z);
+        if (active == null) { return; }
+        for (var key : active.wanted.keySet()) {
+            if (Math.abs((long) key.x() - x) <= 1 && Math.abs((long) key.z() - z) <= 1) { active.invalidate(key); }
+        }
+    }
     private void invalidate(CubePosition key) {
         if (!wanted.containsKey(key)) { return; }
         wanted.put(key, ++serial); cached.remove(key); deferredLight.remove(key);

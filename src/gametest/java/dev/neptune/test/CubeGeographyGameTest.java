@@ -59,6 +59,7 @@ public final class CubeGeographyGameTest implements FabricClientGameTest {
                 try { verify(output, ready, palettes.get(), selected.get(), reference.get()); return true; }
                 catch (Exception error) { throw new CompletionException(error); }
             }, workers));
+            verifySkyTransport(context, game, output, palettes.get(), selected.get(), workers);
         } finally {
             if (model != null) { try { model.close(); } catch (Exception error) { throw new AssertionError("Close geographic model", error); } }
             workers.shutdown();
@@ -94,6 +95,106 @@ public final class CubeGeographyGameTest implements FabricClientGameTest {
     private static NativeCubeRepository repository(Path path, NativeGeographicCubeGenerator generator, PalettesFactory palettes) throws Exception {
         return new NativeCubeRepository(path, generator.definition(), 32L * 1048576,
             new CubeResidency.Limits(16L * 1048576, 1048576, 64L * 1048576, 32L * 1048576, 2, 32, 256), palettes, generator);
+    }
+    private static void verifySkyTransport(ClientGameTestContext context,
+            net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext game,
+            Path root, PalettesFactory palettes, NativeGeographicCubeGenerator generator, ExecutorService workers) {
+        var store = await(context, CompletableFuture.supplyAsync(() -> {
+            try { return repository(root.resolve("sky-transport"), generator, palettes); }
+            catch (Exception error) { throw new CompletionException(error); }
+        }, workers));
+        var source = new NativeCubeSkyColumns(store, generator);
+        int cx = -3014, cz = 4666;
+        var bounds = new CubeLightEngine.Bounds(cx * 16 + 1, 10000, cz * 16 + 1, 8, 8, 8);
+        var sample = CubePosition.fromBlock(bounds.x(), bounds.y(), bounds.z());
+        var roof = CubePosition.fromBlock(bounds.x(), 11000, bounds.z());
+        var session = new AtomicReference<dev.neptune.network.cubic.ServerCubeStreams.Session>();
+        var delivered = new AtomicReference<CompletableFuture<Void>>();
+        try {
+            var certificate = await(context, CompletableFuture.supplyAsync(() -> {
+                try { return source.scan(cx, cz, NativeCubeSkyColumns.WORKING_BYTES).orElseThrow(); }
+                catch (Exception error) { throw new CompletionException(error); }
+            }, workers));
+            var snapshot = await(context, CompletableFuture.supplyAsync(() -> {
+                try (var lease = store.acquire(sample).get(60, TimeUnit.SECONDS)) { return lease.value(); }
+                catch (Exception error) { throw new CompletionException(error); }
+            }, workers));
+            var ready = new java.util.concurrent.atomic.AtomicBoolean();
+            for (int tick = 0; tick < 1200 && !ready.get(); tick++) {
+                game.getServer().runOnServer(server -> ready.set(dev.neptune.network.cubic.ServerCubeStreams.ready(server.getPlayerManager().getPlayerList().getFirst())));
+                if (!ready.get()) { context.waitTicks(1); }
+            }
+            require(ready.get(), "Sky client negotiates actual stream capabilities");
+            game.getServer().runOnServer(server -> {
+                var stream = dev.neptune.network.cubic.ServerCubeStreams.open(server, server.getPlayerManager().getPlayerList().getFirst(),
+                    net.minecraft.world.World.OVERWORLD.getValue(), generator.definition());
+                session.set(stream);
+                delivered.set(CompletableFuture.allOf(stream.opened(), stream.send(snapshot, palettes), stream.sendSky(source, certificate)));
+            });
+            await(context, delivered.get());
+            context.runOnClient(client -> {
+                var state = dev.neptune.client.cubic.ClientCubeStreams.state();
+                require(state.skyColumns() == 1 && state.skyExterior(bounds).orElseThrow().minimum().sky(CubeLightEngine.Face.UP, 0) == 15,
+                    "Actual current geographic sky certificate arrives after palette with exact high-Y rays");
+            });
+            game.getServer().runOnServer(server -> delivered.set(session.get().forgetSky(cx, cz)));
+            await(context, delivered.get());
+            context.runOnClient(client -> require(dev.neptune.client.cubic.ClientCubeStreams.state().skyExterior(bounds).isEmpty(), "Acknowledged invalidation removes exact sky before edit"));
+            await(context, CompletableFuture.supplyAsync(() -> {
+                try (var lease = store.acquire(roof).get(60, TimeUnit.SECONDS)) {
+                    store.setBlock(lease, new BlockPos(bounds.x(), 11000, bounds.z()), Blocks.STONE.getDefaultState()).get(60, TimeUnit.SECONDS);
+                    return true;
+                } catch (Exception error) { throw new CompletionException(error); }
+            }, workers));
+            game.getServer().runOnServer(server -> require(session.get().sendSky(source, certificate).isCompletedExceptionally(), "Retired roof proof cannot enter encoder"));
+            var changed = await(context, CompletableFuture.supplyAsync(() -> {
+                try { return source.scan(cx, cz, NativeCubeSkyColumns.WORKING_BYTES).orElseThrow(); }
+                catch (Exception error) { throw new CompletionException(error); }
+            }, workers));
+            game.getServer().runOnServer(server -> delivered.set(session.get().sendSky(source, changed)));
+            await(context, delivered.get());
+            context.runOnClient(client -> {
+                var exterior = dev.neptune.client.cubic.ClientCubeStreams.state().skyExterior(bounds).orElseThrow();
+                require(exterior.minimum().sky(CubeLightEngine.Face.UP, 0) == 0 && exterior.maximum().sky(CubeLightEngine.Face.UP, 0) == 14,
+                    "RoofY11000 remotely retires direct sky atY10000 without making blocked rays exact dark");
+            });
+            game.getServer().runOnServer(server -> delivered.set(session.get().send(snapshot, palettes)));
+            await(context, delivered.get());
+            context.runOnClient(client -> require(dev.neptune.client.cubic.ClientCubeStreams.state().skyExterior(bounds).isEmpty(), "Visual palette delivery conservatively retires previously received footprint proof"));
+            game.getServer().runOnServer(server -> delivered.set(session.get().sendSky(source, changed)));
+            await(context, delivered.get());
+            game.getServer().runOnServer(server -> delivered.set(CompletableFuture.allOf(session.get().forget(sample), session.get().forgetSky(cx, cz))));
+            await(context, delivered.get());
+            context.runOnClient(client -> require(dev.neptune.client.cubic.ClientCubeStreams.state().skyColumns() == 0
+                && dev.neptune.client.cubic.ClientCubeStreams.state().metrics().residentCubes() == 0, "Explicit cube/sky unload releases both bounded residencies"));
+            game.getServer().runOnServer(server -> delivered.set(session.get().sendSky(source, changed)));
+            await(context, delivered.get());
+            game.getServer().runOnServer(server -> delivered.set(session.get().end()));
+            await(context, delivered.get());
+            context.runOnClient(client -> require(dev.neptune.client.cubic.ClientCubeStreams.state().skyColumns() == 0, "End releases all sky rows"));
+            long retired = session.get().id();
+            game.getServer().runOnServer(server -> {
+                var stream = dev.neptune.network.cubic.ServerCubeStreams.open(server, server.getPlayerManager().getPlayerList().getFirst(),
+                    net.minecraft.world.World.OVERWORLD.getValue(), generator.definition());
+                session.set(stream); delivered.set(stream.opened());
+            });
+            await(context, delivered.get());
+            game.getServer().runOnServer(server -> net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(server.getPlayerManager().getPlayerList().getFirst(),
+                new dev.neptune.network.cubic.CubeStreamPayload.Sky(retired, 999,
+                    new CubeSkyColumn(cx, cz, java.util.stream.IntStream.range(0, 256).map(at -> 11000).toArray()))));
+            context.waitTicks(10);
+            context.runOnClient(client -> require(dev.neptune.client.cubic.ClientCubeStreams.state().session() == session.get().id()
+                && dev.neptune.client.cubic.ClientCubeStreams.state().skyColumns() == 0, "Late prior-session sky cannot populate fresh scene"));
+            game.getServer().runOnServer(server -> delivered.set(session.get().end()));
+            await(context, delivered.get());
+            game.getServer().runOnServer(server -> {
+                var metrics = dev.neptune.network.cubic.ServerCubeStreams.metrics();
+                require(metrics.chargedPendingBytes() == 0 && metrics.outstandingMessages() == 0, "Sky physical encoding and receipts fully drain");
+                NeptuneMod.LOGGER.info("CUBE SKY TRANSPORT PASS: protocol5 actual base ray15, invalidation-before-roof, stale source rejection, roofY11000/probeY10000 range0..14, palette invalidation, cube/sky unload, end, prior-session sky rejection and physical charges drained; metrics={}", metrics);
+            });
+        } finally {
+            await(context, CompletableFuture.supplyAsync(() -> { try { store.close(); return true; } catch (Exception error) { throw new CompletionException(error); } }, workers));
+        }
     }
     private static void verify(Path root, Model model, PalettesFactory palettes, NativeGeographicCubeGenerator selected, NativeGeographicCubeGenerator reference) throws Exception {
         var high = model.terrain().column(model.high()[0], model.high()[1]); var deep = model.terrain().column(model.deep()[0], model.deep()[1]);
