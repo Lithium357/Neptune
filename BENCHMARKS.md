@@ -839,3 +839,46 @@ Retained earlier successful runs: [first build](evidence/cubic-light-build-first
 [Package audit](evidence/cubic-light-package.json): unpublished source JAR4574827bytes, SHA256 `aeda619e84e21155e1bfc5d8450fb2c0f0c9e533ef523192a292436825a0bbfd`, five bundled Fabric API/LWJGL/native/OpenCL dependencies, engine/native optics classes present, no own gametest classes/resources. Public0.4.1 remains SHA256 `7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a`. No release JAR, original launcher save or profile was changed; four user-deleted release files remain unstaged/unrestored.
 
 Remaining: automatic light source/boundaries, versioned bounded publication/cache, cross-region invalidation, light persistence/network/gameplay hooks, automatic mesh activation, native runtime column replacement, amended geography and all broader V1 simulation/content/performance/release gates. No milestone or product completion is claimed.
+
+## December14 frozen optics and computed-light GPU path
+
+[First worker gate](evidence/cubic-light-worker-first.txt): offline Java21 `build runClientGameTest -PcubeLightSmoke` passes1m15s with235 unit tests. NativeCubeLightInput.prepare captures required immutable palette references and explicit boundary values; expensive native optics and numeric solve run on the bounded worker. At each extreme, a controlled worker latch remains pending while actual native world time advances. Preparation also rejects missing support, mismatched snapshot keys and a working budget one byte below its full charge. Clearing/mutating the original source map after preparation does not change the solved result. The snapshot source itself is immutable by contract.
+
+[Final combined gate](evidence/cubic-light-worker-mesh.txt): `build runClientGameTest -PcubeLightSmoke -PcubeAsyncMeshSmoke` succeeds1m38s with235 JUnit tests, zero failures/errors, ordinary Fabric synchronization retained. The exact native stored-light initial/edit-removal checks still pass442368 SKY/BLOCK comparisons in total. Signed high/low optics match that oracle and actual native CPU block/fluid vertex lightmap values still pass.
+
+| Final48-cubed observation | +9048 | -10952 |
+|---|---:|---:|
+| Owner reference preparation only |0.0958ms|0.0829ms|
+| Worker native optics extraction |18.4387ms|19.0430ms|
+| Worker numeric solve |8.1189ms|4.1787ms|
+| Total logical numeric+snapshot/map charge |1882912bytes|1882912bytes|
+| Retained support cubes |125|125|
+| Fixture construction/known boundary/preparation/negative checks combined |21.5563ms|51.0813ms|
+
+The fixture-total row includes synthetic construction and native oracle boundary reads; it is deliberately separate from fast preparation of already available independent palettes. The live-World reference capture still costs935.8591ms and remains owner-only; it is used for validation, not placed in the production mesh worker. Initial reference solve15.2011ms; removal recompute4.5511ms. The first worker gate had preparation1.0842/0.1579ms and worker capture55.5469/21.6904ms; timings vary with warm state, and those earlier values are retained rather than omitted.
+
+The async renderer fixture first holds its original reference-light job to verify heartbeat/cancellation/retired ownership. Its replacement uses activateComputed: the owner supplies explicit known synthetic boundary values, while existing mesh workers extract optics, solve18-cubed light and mesh actual native block/fluid geometry. Before boundaries become known, a real missing-exterior case has0 submitted/cached/GPU meshes and0 retained CPU bytes after the old job drains. It safely defers. This does not infer exterior values from unknown terrain.
+
+| Computed-light renderer observation | Final measured value |
+|---|---:|
+| Initial published/empty computed meshes |2/7|
+| Computed builds after native resource reload |18|
+| Peak global jobs |2|
+| Peak logical build reservations |101021280bytes|
+| Owned logical GPU buffers while visible |143360bytes|
+| Maximum18-cubed optics capture |26.5350ms|
+| Maximum18-cubed numeric solve |11.5582ms|
+| Maximum combined worker build |48.5131ms|
+| Maximum single GPU upload |7.1008ms|
+| Build/GPU bytes after Forget |0/0|
+| Pending jobs/ready/global claims after Forget |0/0/0|
+
+Native resource reload reconstructs the same two nonempty GPU meshes and seven empty entries, preserving configured upload count per tick. Actual Forget removes geometry and releases input/build/GPU ownership while the session remains active; missing palettes defer with no air fallback. A saved [computed-light native GPU screenshot](evidence/screenshots/cubic-light-worker-async-high.png) was visually inspected: it shows only the deliberately tiny stone/water/vegetation fixture at high Y. It is not geographic terrain, a final lighting appearance review or a whole-world preview. The computed-GPU fixture is high-Y; both signed extremes are independently covered by the full optics/CPU vertex fixture. No new low-Y GPU claim is made here.
+
+[Exact worker API audit](evidence/cubic-light-worker-audit.md) confirms this specific immutable native palette/cached optics path avoids mutable lazy VoxelShape.getFace caches and live World access. Review found no new admission/release or stale-publication defect. Existing session/key/resource epochs fence results, but exterior changes still require explicit candidate invalidation; no independent boundary epoch is implemented. Logical charges exclude process RSS, JVM/native shape scratch and fence-retained driver memory. The7.1008ms upload exceeds the2ms soft target; capture relocation does not establish20TPS/60FPS. The native run contains two accumulated running-behind warnings2133/2252ms during setup; their causes are not isolated as per-task latency.
+
+[Standalone tools rebuild](evidence/cubic-light-worker-tools.txt) passes10s. Its fresh64MiB-heap [numeric benchmark](evidence/cubic-light-worker-headless.json) passes with10 measured solves, min3.849800ms/mean5.398080ms/max8.622200ms, checksum23442413, logical working1141760bytes and estimated output225280bytes. This is the same numeric-only case with unchanged algorithm; it is not evidence of a solver speedup from moving capture or a complete game memory target.
+
+[Package audit](evidence/cubic-light-worker-package.json): source JAR4582225bytes, SHA256 `1791c493450d4ddea97bb6c784085d6621a8183c0c4d0edc43f45b9085ba5457`, Prepared/computed mesh API classes present, five bundled dependencies, no own gametests. Public0.4.1 SHA256 remains `7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a`. No original launcher world/profile, public release or user-deleted JAR was changed.
+
+This completes the frozen optics path and explicit computed-light renderer integration. Automatic world-owned activation, geographic/direct-sky/exterior source, dynamic light persistence/stream/cache/gameplay hooks, amended geographic cube generation, runtime column replacement and all remaining V1 requirements remain open. No complete milestone/product or release readiness is claimed.

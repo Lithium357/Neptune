@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "case": "synthetic-explicit-boundary-roof-water-opaque-emitter",
+  "backend": "CPU reference",
+  "elevations": [9048, -10952],
+  "cellsPerSolve": 110592,
+  "warmupsPerElevation": 3,
+  "measuredSolves": 10,
+  "minimumMilliseconds": 3.849800,
+  "meanMilliseconds": 5.398080,
+  "maximumMilliseconds": 8.622200,
+  "logicalWorkingBytes": 1141760,
+  "estimatedFieldResidentBytes": 225280,
+  "peakQueueCells": 78848,
+  "checksum": 23442413,
+  "heapLimitBytes": 67108864,
+  "scope": "numeric solve only; excludes native capture, persistence, streaming, meshes and GPU; no FPS/TPS claim"
+}

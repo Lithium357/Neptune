@@ -1,6 +1,8 @@
 package dev.neptune.world.cubic;
 
 import dev.neptune.lighting.CubeLightEngine;
+import dev.neptune.cubic.CubePosition;
+import dev.neptune.cubic.CubeWorldDefinition;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShapes;
@@ -8,11 +10,66 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.chunk.light.ChunkLightProvider;
 
 import java.util.Objects;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 
-/** Owner-thread capture of exact native optics. Returned numeric data can be solved without world access. */
+/** Exact native optics: live World capture stays on its owner; frozen palette capture can run on a worker. */
 public final class NativeCubeLightInput {
     private static final CubeLightEngine.Face[] FACES = CubeLightEngine.Face.values();
     private NativeCubeLightInput() { }
+    /** Frozen palette ownership for worker capture. The caller must reserve workingBytes through completion. */
+    public static final class Prepared {
+        private final CubeWorldDefinition definition;
+        private final CubeLightEngine.Bounds bounds;
+        private final CubeLightEngine.Boundary boundary;
+        private final Map<CubePosition, NativeCubeSnapshot> snapshots;
+        private final long sourceVersion, workingBytes;
+        private Prepared(CubeWorldDefinition definition, CubeLightEngine.Bounds bounds, CubeLightEngine.Boundary boundary,
+            Map<CubePosition, NativeCubeSnapshot> snapshots, long sourceVersion, long workingBytes) {
+            this.definition = definition; this.bounds = bounds; this.boundary = boundary; this.snapshots = snapshots;
+            this.sourceVersion = sourceVersion; this.workingBytes = workingBytes;
+        }
+        public long workingBytes() { return workingBytes; }
+        public int supportCubes() { return snapshots.size(); }
+        /** No World, live lookup, IO or mutable section is retained or accessed here. */
+        public Solved solve() {
+            long started = System.nanoTime();
+            var view = new CubePaletteView(definition, cube -> Optional.ofNullable(snapshots.get(cube)));
+            var input = capture(view, bounds, boundary, sourceVersion, CubeLightEngine.workingBytes(bounds));
+            long captured = System.nanoTime() - started;
+            return new Solved(CubeLightEngine.solve(input, input.workingBytes()), captured, workingBytes, supportCubes());
+        }
+    }
+    public record Solved(CubeLightEngine.Field field, long captureNanos, long workingBytes, int supportCubes) { }
+
+    /** Owner copies only required resident palette references; expensive optics extraction is deferred to solve(). */
+    public static Prepared prepare(CubeWorldDefinition definition, CubeLightEngine.Bounds bounds,
+        Map<CubePosition, NativeCubeSnapshot> available, CubeLightEngine.Boundary boundary, long sourceVersion, long maximumWorkingBytes) {
+        Objects.requireNonNull(definition); Objects.requireNonNull(bounds); Objects.requireNonNull(available); Objects.requireNonNull(boundary);
+        if (sourceVersion < 1 || !bounds.equals(boundary.bounds())) { throw new IllegalArgumentException("Light source version/boundary mismatch"); }
+        long bytes = Math.addExact(4096L, CubeLightEngine.workingBytes(bounds));
+        if (bytes > maximumWorkingBytes) { throw new IllegalArgumentException("Frozen cube light input exceeds working budget"); }
+        var first = CubePosition.fromBlock(Math.subtractExact(bounds.x(), 1), Math.subtractExact(bounds.y(), 1), Math.subtractExact(bounds.z(), 1));
+        var last = CubePosition.fromBlock(Math.addExact(bounds.x(), bounds.width()), Math.addExact(bounds.y(), bounds.height()), Math.addExact(bounds.z(), bounds.depth()));
+        var frozen = new HashMap<CubePosition, NativeCubeSnapshot>();
+        for (int y = first.y(); y <= last.y(); y++) {
+            for (int z = first.z(); z <= last.z(); z++) {
+                for (int x = first.x(); x <= last.x(); x++) {
+                    var cube = new CubePosition(x, y, z);
+                    if (!definition.contains(cube)) { continue; }
+                    var snapshot = available.get(cube);
+                    if (snapshot == null) { throw new CubePaletteView.CubeNotResidentException(cube); }
+                    if (!snapshot.position().equals(cube)) { throw new IllegalArgumentException("Frozen light input cube identity mismatch"); }
+                    bytes = Math.addExact(bytes, Math.addExact(128L, snapshot.estimatedResidentBytes()));
+                    if (bytes > maximumWorkingBytes) { throw new IllegalArgumentException("Frozen cube light input exceeds working budget"); }
+                    frozen.put(cube, snapshot);
+                }
+            }
+        }
+        return new Prepared(definition, bounds, boundary, Map.copyOf(frozen), sourceVersion, bytes);
+    }
+
     public static CubeLightEngine.Input capture(BlockView blocks, CubeLightEngine.Bounds bounds,
         CubeLightEngine.Boundary boundary, long sourceVersion, long maximumWorkingBytes) {
         Objects.requireNonNull(blocks); Objects.requireNonNull(bounds); Objects.requireNonNull(boundary);

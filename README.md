@@ -136,3 +136,5 @@ Run `.\gradlew.bat build geographyToolsJar runClientGameTest -PcubeLightSmoke` t
 The standalone numeric benchmark runs without Minecraft:
 `java -Xmx64m -cp build/libs/neptune-geography-tools-0.4.2-cubic-foundation.jar dev.neptune.benchmark.CubeLightBenchmark build/cubic-light-benchmark.json`.
 It uses explicitly synthetic known boundaries and reports numeric solve time/logical memory only; native capture, GPU rendering, streams and save costs are excluded. See BENCHMARKS.md and KNOWN_ISSUES.md for the limits.
+
+The same unreleased lighting gate now freezes palette references on the owner and performs native optics capture plus numeric solve on a bounded worker. To also exercise computed lighting through actual asynchronous GPU upload, resource reload and Forget cleanup, run `.\gradlew.bat build runClientGameTest -PcubeLightSmoke -PcubeAsyncMeshSmoke`. Ordinary Fabric synchronization remains enabled. Fixtures provide explicit known synthetic/oracle exterior light; automatic world activation and actual geographic lighting remain required. Results are in BENCHMARKS.md; this does not publish a new playable release.

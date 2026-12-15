@@ -37,6 +37,7 @@ public final class CubeAsyncMeshGameTest implements FabricClientGameTest {
         var scheduler = new AtomicReference<CubeMeshScheduler>(); var storeClosed = new AtomicBoolean();
         var retired = new AtomicReference<CubeMeshScheduler>();
         var entered = new CountDownLatch(1); var release = new CountDownLatch(1); var blockFirst = new AtomicBoolean(true);
+        var exteriorKnown = new AtomicBoolean();
         var heartbeats = new AtomicInteger(); var uploadViolation = new AtomicBoolean(); var lastPublished = new AtomicLong();
         var definition = CubeWorldDefinition.proposedPrimary(1313165396L, "native-async-mesh-diagnostic-v1");
         try (var game = context.worldBuilder().adjustSettings(creator -> {
@@ -94,14 +95,25 @@ public final class CubeAsyncMeshGameTest implements FabricClientGameTest {
                 require(metrics.globalClaims() >= 1 && metrics.globalClaims() <= NeptuneMod.configuration().cubeMeshing().pendingJobs(), "Cancelled accepted work retains its finite physical admission claim");
                 require(metrics.buildCpuBytes() >= NeptuneMod.configuration().cubeMeshing().workingBytesPerJob(), "Running stale build retains CPU reservation");
                 cache.stop(); retired.set(cache);
-                var replacement = CubeMeshScheduler.activate(position -> {
-                    require(Thread.currentThread().getName().equals("neptune-cube-mesh"), "Replacement still builds off-thread"); return referenceLight;
+                var replacement = CubeMeshScheduler.activateComputed(bounds -> {
+                    require(client.isOnThread(), "Only immutable exterior values are captured on the render owner");
+                    return exteriorKnown.get() ? java.util.Optional.of(dev.neptune.lighting.CubeLightEngine.Boundary.skyAbove(bounds)) : java.util.Optional.empty();
                 });
                 scheduler.set(replacement); replacement.move(HIGH, 1, 0);
                 require(replacement.metrics().globalClaims() >= 1 && replacement.metrics().buildCpuBytes() >= NeptuneMod.configuration().cubeMeshing().workingBytesPerJob(),
                     "Replacing the cache cannot reset reservations belonging to the blocked prior cache");
             });
             release.countDown();
+            context.waitFor(client -> {
+                var metrics = scheduler.get().metrics(); require(metrics.failure().isEmpty(), "Unknown exterior is a retryable deferral");
+                return metrics.missingLight() > 0 && metrics.globalClaims() == 0 && metrics.jobs() == 0;
+            }, 1200);
+            context.runOnClient(client -> {
+                var metrics = scheduler.get().metrics();
+                require(metrics.cached() == 0 && metrics.gpuMeshes() == 0 && metrics.buildCpuBytes() == 0, "Unknown light neither fabricates full brightness nor retains a build reservation");
+                NeptuneMod.LOGGER.info("CUBE COMPUTED LIGHT UNKNOWN PASS: explicit missing exterior defers; metrics={}", metrics);
+            });
+            exteriorKnown.set(true);
             context.waitFor(client -> {
                 var metrics = scheduler.get().metrics(); require(metrics.failure().isEmpty(), "Async cache must remain healthy: " + metrics);
                 return metrics.cached() == 9 && metrics.globalClaims() == 0 && metrics.ready() == 0 && metrics.jobs() == 0;
@@ -112,6 +124,8 @@ public final class CubeAsyncMeshGameTest implements FabricClientGameTest {
                 require(metrics.peakGlobalClaims() <= NeptuneMod.configuration().cubeMeshing().pendingJobs()
                     && metrics.peakBuildCpuBytes() <= NeptuneMod.configuration().cubeMeshing().buildCpuBytes(), "Global jobs and reservations stay bounded across cache lifecycles");
                 require(metrics.buildCpuBytes() == 0 && metrics.gpuBytes() > 0, "Build reservations release after upload while persistent GPU buffers stay owned");
+                require(metrics.computedLightBuilds() >= 9 && metrics.computedLightBuilds() == metrics.published() + metrics.empty()
+                    && metrics.maximumLightCaptureNanos() > 0 && metrics.maximumLightSolveNanos() > 0, "Every replacement CPU/GPU mesh consumes freshly computed native optics and light");
                 require(!uploadViolation.get(), "Native GPU publication count respects each client tick's configured cap");
                 NeptuneMod.LOGGER.info("CUBE ASYNC MESH WORKER PASS: client heartbeat advances during controlled worker pause, no stale publication, configured upload cap, metrics={}", metrics);
             });

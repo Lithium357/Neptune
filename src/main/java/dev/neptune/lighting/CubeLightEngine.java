@@ -60,6 +60,7 @@ public final class CubeLightEngine {
             Arrays.fill(sky[Face.UP.ordinal()], (byte) 15);
             return new Boundary(bounds, sky, block);
         }
+        public Bounds bounds() { return bounds; }
         public static Boundary capture(Bounds bounds, Samples skySource, Samples blockSource) {
             Objects.requireNonNull(skySource); Objects.requireNonNull(blockSource);
             Math.subtractExact(bounds.x(), 1); Math.subtractExact(bounds.y(), 1); Math.subtractExact(bounds.z(), 1);

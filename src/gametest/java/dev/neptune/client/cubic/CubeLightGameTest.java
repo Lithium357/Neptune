@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class CubeLightGameTest implements FabricClientGameTest {
     private static final long BUDGET = 8L * 1048576;
     private static final CubeLightEngine.Bounds REFERENCE = new CubeLightEngine.Bounds(32, 64, 32, 48, 48, 48);
-    private record Captured(CubeLightEngine.Input input, Map<CubePosition, NativeCubeSnapshot> snapshots, long captureNanos) { }
+    private record Captured(NativeCubeLightInput.Prepared input, Map<CubePosition, NativeCubeSnapshot> snapshots, long fixtureNanos, long prepareNanos) { }
     @Override public void runTest(ClientGameTestContext context) {
         if (!Boolean.getBoolean("neptune.test.cubeLightSmoke")) { return; }
         context.runOnClient(client -> { client.options.getViewDistance().setValue(2); client.options.getSimulationDistance().setValue(5); });
@@ -97,15 +97,26 @@ public final class CubeLightGameTest implements FabricClientGameTest {
                         } } }
                         snapshots.put(cube, new NativeCubeSnapshot(cube, section));
                     }
-                    var frozen = Map.copyOf(snapshots); var view = new CubePaletteView(definition, cube -> Optional.ofNullable(frozen.get(cube)));
+                    var frozen = Map.copyOf(snapshots);
                     var bounds = new CubeLightEngine.Bounds(-16, 64 + shiftY, -16, 48, 48, 48);
                     var boundary = CubeLightEngine.Boundary.capture(bounds,
                         (x, y, z) -> world.getLightLevel(LightType.SKY, new BlockPos(x + 48, y - shiftY, z + 48)),
                         (x, y, z) -> world.getLightLevel(LightType.BLOCK, new BlockPos(x + 48, y - shiftY, z + 48)));
-                    var input = NativeCubeLightInput.capture(view, bounds, boundary, elevation > 0 ? 2 : 3, BUDGET);
-                    captured.set(new Captured(input, frozen, System.nanoTime() - started));
+                    long prepareStarted = System.nanoTime();
+                    var input = NativeCubeLightInput.prepare(definition, bounds, snapshots, boundary, elevation > 0 ? 2 : 3, BUDGET);
+                    long prepareNanos = System.nanoTime() - prepareStarted;
+                    expectRejected(() -> NativeCubeLightInput.prepare(definition, bounds, snapshots, boundary, 2, input.workingBytes() - 1),
+                        "Frozen snapshot ownership is included in light budget admission");
+                    snapshots.remove(center);
+                    expectRejected(() -> NativeCubeLightInput.prepare(definition, bounds, snapshots, boundary, 2, BUDGET), "Missing light support is rejected during owner preparation");
+                    snapshots.put(center, frozen.get(center));
+                    snapshots.put(center, frozen.values().stream().filter(value -> !value.position().equals(center)).findFirst().orElseThrow());
+                    expectRejected(() -> NativeCubeLightInput.prepare(definition, bounds, snapshots, boundary, 2, BUDGET), "Mismatched light support identity is rejected");
+                    snapshots.clear();
+                    captured.set(new Captured(input, frozen, System.nanoTime() - started, prepareNanos));
                 });
-                var field = solve(context, worker, captured.get().input());
+                var solved = solvePrepared(context, worker, captured.get().input(), game);
+                var field = solved.field();
                 for (int y = 64; y < 112; y++) { for (int z = 32; z < 80; z++) { for (int x = 32; x < 80; x++) {
                     require(field.sky(x - 48, y + shiftY, z - 48) == reference.sky(x, y, z)
                         && field.block(x - 48, y + shiftY, z - 48) == reference.block(x, y, z), "Signed cube lighting matches exact native-oracle geometry");
@@ -133,7 +144,8 @@ public final class CubeLightGameTest implements FabricClientGameTest {
                             }
                         }
                         require(minimumSky < maximumSky && maximumBlock > 0, "Computed shadows and emission reach actual native vertex lightmap data");
-                        NeptuneMod.LOGGER.info("CUBE SIGNED LIGHT MESH PASS: Y={}, light={}, captureNanos={}, mesh={}", elevation, field.metrics(), captured.get().captureNanos(), mesh.metrics());
+                        NeptuneMod.LOGGER.info("CUBE SIGNED LIGHT MESH PASS: Y={}, light={}, fixtureNanos={}, ownerPrepareNanos={}, workerCaptureNanos={}, totalWorkingBytes={}, supportCubes={}, mesh={}",
+                            elevation, field.metrics(), captured.get().fixtureNanos(), captured.get().prepareNanos(), solved.captureNanos(), solved.workingBytes(), solved.supportCubes(), mesh.metrics());
                         NeptuneMod.LOGGER.info("CUBE VERTEX LIGHT DATA PASS: Y={}, skyRange={}..{}, maximumBlock={}", elevation, minimumSky, maximumSky, maximumBlock);
                     }
                 });
@@ -171,6 +183,32 @@ public final class CubeLightGameTest implements FabricClientGameTest {
             return CubeLightEngine.solve(input, BUDGET);
         }, worker);
         context.waitFor(client -> future.isDone(), 1200); return future.join();
+    }
+    private static NativeCubeLightInput.Solved solvePrepared(ClientGameTestContext context, ThreadPoolExecutor worker,
+        NativeCubeLightInput.Prepared input, net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext game) {
+        var entered = new java.util.concurrent.CountDownLatch(1); var release = new java.util.concurrent.CountDownLatch(1);
+        var future = CompletableFuture.supplyAsync(() -> {
+            require(Thread.currentThread().getName().equals("neptune-light-proof"), "Frozen native optics and numeric solve execute on bounded worker");
+            entered.countDown();
+            try { require(release.await(10, TimeUnit.SECONDS), "Owner releases light worker delay"); }
+            catch (InterruptedException error) { Thread.currentThread().interrupt(); throw new AssertionError(error); }
+            return input.solve();
+        }, worker);
+        try {
+            context.waitFor(client -> entered.getCount() == 0, 1200);
+            var before = new java.util.concurrent.atomic.AtomicLong();
+            game.getServer().runOnServer(server -> before.set(server.getOverworld().getTime()));
+            context.waitTicks(5);
+            game.getServer().runOnServer(server -> require(server.getOverworld().getTime() > before.get(), "Native world ticks while lighting waits on its worker"));
+            require(!future.isDone(), "Worker delay does not force owner completion");
+        } finally { release.countDown(); }
+        context.waitFor(client -> future.isDone(), 1200);
+        return future.join();
+    }
+    private static void expectRejected(Runnable operation, String message) {
+        try { operation.run(); }
+        catch (IllegalArgumentException | CubePaletteView.CubeNotResidentException expected) { return; }
+        throw new AssertionError(message);
     }
     private static void compareNative(net.minecraft.server.world.ServerWorld world, CubeLightEngine.Field field) {
         for (int y = 64; y < 112; y++) { for (int z = 32; z < 80; z++) { for (int x = 32; x < 80; x++) {
