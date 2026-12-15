@@ -1,0 +1,99 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources UP-TO-DATE
+> Task :jar
+> Task :processIncludeJars UP-TO-DATE
+> Task :geographyToolsJar
+> Task :clientClasses UP-TO-DATE
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :remapJar
+> Task :test
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+> Task :build
+
+> Task :cubicGeographyBenchmark
+Selected OpenCL: gfx1101
+PASS expanded geography seed=1313165396 Y=-10952..8917 capped=0
+PASS expanded geography seed=177 Y=-10195..9038 capped=0
+PASS expanded geography seed=-123456789012345 Y=-10264..8712 capped=0
+
+> Task :geographyPreview
+Global plan 1039229100d89d3594b6e74cbb9dd962242b5cadfd3c7f6112377a7aa5383568; 1562.0509 ms
+Selected OpenCL: gfx1101
+{
+  "settings": {
+    "seed": 1313165396,
+    "width": 250000,
+    "length": 250000,
+    "minY": -12288,
+    "height": 24576,
+    "seaLevel": 48,
+    "continents": 5,
+    "plates": 24,
+    "oceanPermille": 750,
+    "tileCells": 128,
+    "cacheMiB": 256,
+    "workingMiB": 256,
+    "systemBudgetMiB": 24576,
+    "workers": 6,
+    "storageBudgetMiB": 16384,
+    "ocean": {
+      "shelfPermille": 150,
+      "slopePermille": 200,
+      "abyssPermille": 250,
+      "basinPermille": 250,
+      "deepPermille": 130,
+      "trenchPermille": 20,
+      "maximumDepth": 11000,
+      "hotspotChains": 5,
+      "islandScalePermille": 1000
+    },
+    "cubic": true
+  },
+  "planFingerprint": "1039229100d89d3594b6e74cbb9dd962242b5cadfd3c7f6112377a7aa5383568",
+  "backend": "OpenCL: gfx1101",
+  "planMilliseconds": 1562.0509,
+  "initializationMilliseconds": 236.3025,
+  "previewMilliseconds": 494.513,
+  "sampledOceanFraction": 0.740264892578125,
+  "sampledMinimumElevation": -10745,
+  "sampledMaximumElevation": 8914,
+  "store": {
+    "generatedTiles": 16,
+    "loadedTiles": 0,
+    "residentBytes": 15975360,
+    "peakResidentBytes": 15975360,
+    "peakWorkingReservationBytes": 24356256,
+    "storedBytes": 3834476,
+    "peakDeviceBufferBytes": 1006028,
+    "computeHostMilliseconds": 43.8342,
+    "kernelMilliseconds": 20.89164,
+    "transferMilliseconds": 5.51291
+  },
+  "heapUsedAfterBytes": 117722072,
+  "heapMaximumBytes": 1073741824,
+  "memoryCaveat": "Managed cache/working reservations and post-run JVM heap; not whole-process peak RSS or total GPU memory"
+}
+Preview written to C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\build\morphology13-r3\index.html
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 9s
+12 actionable tasks: 8 executed, 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html

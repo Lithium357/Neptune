@@ -21,10 +21,11 @@ final class OceanFeatureBuilder {
             for (int attempt = 0; attempt < 200; attempt++) {
                 int x = (int) ((random.unit() - 0.5) * settings.width() * 0.85);
                 int z = (int) ((random.unit() - 0.5) * settings.length() * 0.85);
-                if (GeographicPlan.continentalScore(plan, x, z) < plan[5] + 120) {
+                if (GeographicPlan.continentalScore(plan, x, z, settings.cubic()) < plan[5] + 120) {
                     continue;
                 }
-                int plate = nearestPlate(plan, plateStart, x, z);
+                int[] origin = GeographicPlan.boundarySpace(x, z, settings.seed(), settings.cubic());
+                int plate = nearestPlate(plan, plateStart, settings.cubic() ? origin[0] : x, settings.cubic() ? origin[1] : z);
                 double vx = plan[plate + 2];
                 double vz = plan[plate + 3];
                 double speed = StrictMath.hypot(vx, vz);
@@ -37,6 +38,11 @@ final class OceanFeatureBuilder {
                 for (int age = 0; age < islands; age++) {
                     int cx = x + (int) (vx * step * age / speed);
                     int cz = z + (int) (vz * step * age / speed);
+                    if (settings.cubic()) {
+                        int[] point = GeographicPlan.worldFromBoundarySpace(origin[0] + (int) (vx * step * age / speed),
+                            origin[1] + (int) (vz * step * age / speed), settings.seed(), true);
+                        cx = point[0]; cz = point[1];
+                    }
                     int peak = (int) ((settings.cubic() ? 1900 : 650) + random.unit() * 250 - age * (settings.cubic() ? 400 : 160));
                     int radius = Math.max(256, (int) ((4200 - age * 180 + random.unit() * 600) * scale / 1000));
                     addVolcano(settings, plan, volcanoes, cx, cz, radius, peak, 1, age, random);
@@ -66,7 +72,7 @@ final class OceanFeatureBuilder {
                 int shift = type == 3 ? (int) ((3500 + random.unit() * 1500) * scale / 1000) : 0;
                 x += (int) (-dz * shift / length);
                 z += (int) (dx * shift / length);
-                int[] curved = GeographicPlan.worldFromBoundarySpace(x, z, settings.seed());
+                int[] curved = GeographicPlan.worldFromBoundarySpace(x, z, settings.seed(), settings.cubic());
                 x = curved[0];
                 z = curved[1];
                 int radius = Math.max(256, (int) ((type == 3 ? 3000 : 3600) * scale / 1000));
@@ -84,9 +90,14 @@ final class OceanFeatureBuilder {
             }
         }
         for (int continent = 0; continent < settings.continents(); continent++) {
-            int lobe = GeographicPlan.HEADER + continent * 4 * 5;
+            int lobe = GeographicPlan.HEADER + continent * GeographicPlan.lobesPerContinent(settings) * 5;
             int centerX = plan[lobe];
             int centerZ = plan[lobe + 1];
+            if (settings.cubic()) {
+                var center = CubicMorphology.landAnchor(settings, plan, continent, settings.seed());
+                if (center == null) { continue; }
+                centerX = center[0]; centerZ = center[1];
+            }
             for (int channel = 0; channel < 3; channel++) {
                 double angle = random.unit() * StrictMath.PI * 2;
                 double dx = StrictMath.cos(angle);
@@ -94,12 +105,12 @@ final class OceanFeatureBuilder {
                 int inside = 0;
                 int outside = Math.max(plan[lobe + 2], plan[lobe + 3]);
                 while (outside < Math.max(settings.width(), settings.length())
-                    && GeographicPlan.continentalScore(plan, centerX + (int) (dx * outside), centerZ + (int) (dz * outside)) < plan[5]) {
+                    && GeographicPlan.continentalScore(plan, centerX + (int) (dx * outside), centerZ + (int) (dz * outside), settings.cubic()) < plan[5]) {
                     outside *= 2;
                 }
                 for (int iteration = 0; iteration < 20; iteration++) {
                     int middle = inside + (outside - inside) / 2;
-                    if (GeographicPlan.continentalScore(plan, centerX + (int) (dx * middle), centerZ + (int) (dz * middle)) < plan[5]) {
+                    if (GeographicPlan.continentalScore(plan, centerX + (int) (dx * middle), centerZ + (int) (dz * middle), settings.cubic()) < plan[5]) {
                         inside = middle;
                     } else {
                         outside = middle;
@@ -162,7 +173,7 @@ final class OceanFeatureBuilder {
     private static void addVolcano(GenerationSettings settings, int[] plan, ArrayList<Integer> volcanoes,
                                    int x, int z, int radius, int peak, int kind, int age, SeedStream random) {
         if (volcanoes.size() / VOLCANO_STRIDE >= 256 || !settings.contains(x, z)
-            || GeographicPlan.continentalScore(plan, x, z) < plan[5] + 80) {
+            || GeographicPlan.continentalScore(plan, x, z, settings.cubic()) < plan[5] + 80) {
             return;
         }
         radius = Math.max(128, radius * settings.ocean().islandScalePermille() / 1000) * (settings.cubic() ? 3 : 1);

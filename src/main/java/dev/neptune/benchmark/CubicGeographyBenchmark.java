@@ -78,6 +78,7 @@ public final class CubicGeographyBenchmark {
                 report.put("deepestXZ", new int[]{minX, minZ}); report.put("highestXZ", new int[]{maxX, maxZ}); report.put("oceanFraction", ocean / (double) (489 * 489));
                 report.put("oceanDepthBandCounts", bands); report.put("depthBandUpperBounds", new int[]{50, 200, 1000, 4000, 6000, 11000});
                 report.put("samplesAboveY6000", peaks); report.put("samplesAtTerrainCeiling", caps);
+                report.put("morphology", MorphologyMetrics.measure(plan, grid, actual.values()));
                 report.put("cpuGlobalHostMilliseconds", expected.hostMilliseconds()); report.put("selectedGlobalHostMilliseconds", actual.hostMilliseconds());
                 report.put("globalKernelMilliseconds", actual.kernelMilliseconds()); report.put("globalTransferMilliseconds", actual.uploadMilliseconds() + actual.downloadMilliseconds());
                 report.put("globalDeviceBytes", actual.deviceBytes()); report.put("landscape", landscape.metrics()); report.put("glacialFlow", glaciers.flowMetrics());

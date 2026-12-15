@@ -24,12 +24,21 @@ class GeographicTerrainTest {
                 var smallBudget = GeographicTerrain.Limits.forBudget(1048576);
                 assertTrue(smallBudget.estimatedBytes() <= 1048576);
                 var second = new GeographicTerrain(landscape, glaciers, secondStore, cpu, SurfaceSettings.defaults(), smallBudget);
-                var grid = new GridRequest(19888, -64080, 1, 16, 16); var region = first.region(grid);
+                int best = -1;
+                for (int cell = 0; cell < landscape.width() * landscape.height(); cell++) {
+                    int cx = -125000 + cell % landscape.width() * landscape.spacing(), cz = -125000 + cell / landscape.width() * landscape.spacing();
+                    if (!landscape.plan().settings().contains(cx - 32, cz - 32) || !landscape.plan().settings().contains(cx + 32, cz + 32)) { continue; }
+                    if (best < 0 || landscape.value(dev.neptune.landscape.LandscapeField.BASE_ELEVATION, cell)
+                        > landscape.value(dev.neptune.landscape.LandscapeField.BASE_ELEVATION, best)) { best = cell; }
+                }
+                assertTrue(best >= 0);
+                int px = -125000 + best % landscape.width() * landscape.spacing(), pz = -125000 + best / landscape.width() * landscape.spacing();
+                var grid = new GridRequest(Math.floorDiv(px, 16) * 16, Math.floorDiv(pz, 16) * 16, 1, 16, 16); var region = first.region(grid);
                 assertTrue(region.column(0).ground() > 6000);
                 for (int z : new int[]{0, 5, 15}) { for (int x : new int[]{0, 5, 15}) {
-                    int px = grid.originX() + x, pz = grid.originZ() + z;
-                    assertEquals(second.column(px, pz), region.column(z * 16 + x));
-                    assertEquals(second.surface(px, pz), first.surface(px, pz));
+                    int qx = grid.originX() + x, qz = grid.originZ() + z;
+                    assertEquals(second.column(qx, qz), region.column(z * 16 + x));
+                    assertEquals(second.surface(qx, qz), first.surface(qx, qz));
                 } }
                 var overlap = first.region(new GridRequest(grid.originX() + 8, grid.originZ() + 8, 1, 16, 16));
                 for (int z = 0; z < 8; z++) { for (int x = 0; x < 8; x++) {

@@ -270,6 +270,11 @@ tasks.register('geographyPreview', JavaExec) {
          '--backend', providers.gradleProperty('computeMode').getOrElse('auto'),
          '--pixels', providers.gradleProperty('previewPixels').getOrElse('1024'),
          '--spacing', providers.gradleProperty('previewSpacing').getOrElse('256')
+    [previewX: 'x', previewZ: 'z', previewWidth: 'regionWidth', previewLength: 'regionLength'].each { property, option ->
+        if (providers.gradleProperty(property).isPresent()) {
+            args '--' + option, providers.gradleProperty(property).get()
+        }
+    }
 }
 tasks.register('geographyCorrectness', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath

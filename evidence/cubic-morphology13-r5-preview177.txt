@@ -1,0 +1,72 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :geographyPreview
+Global plan 51f340fa12ee6df79fb20080b900bdb5d26db61018f0e4301948c9e1b487e741; 2798.6648 ms
+Selected OpenCL: gfx1101
+{
+  "settings": {
+    "seed": 177,
+    "width": 250000,
+    "length": 250000,
+    "minY": -12288,
+    "height": 24576,
+    "seaLevel": 48,
+    "continents": 5,
+    "plates": 24,
+    "oceanPermille": 750,
+    "tileCells": 128,
+    "cacheMiB": 256,
+    "workingMiB": 256,
+    "systemBudgetMiB": 24576,
+    "workers": 6,
+    "storageBudgetMiB": 16384,
+    "ocean": {
+      "shelfPermille": 150,
+      "slopePermille": 200,
+      "abyssPermille": 250,
+      "basinPermille": 250,
+      "deepPermille": 130,
+      "trenchPermille": 20,
+      "maximumDepth": 11000,
+      "hotspotChains": 5,
+      "islandScalePermille": 1000
+    },
+    "cubic": true
+  },
+  "planFingerprint": "51f340fa12ee6df79fb20080b900bdb5d26db61018f0e4301948c9e1b487e741",
+  "backend": "OpenCL: gfx1101",
+  "planMilliseconds": 2798.6648,
+  "initializationMilliseconds": 239.2061,
+  "previewMilliseconds": 497.227,
+  "sampledOceanFraction": 0.7411270141601562,
+  "sampledMinimumElevation": -10443,
+  "sampledMaximumElevation": 8786,
+  "store": {
+    "generatedTiles": 16,
+    "loadedTiles": 0,
+    "residentBytes": 15975360,
+    "peakResidentBytes": 15975360,
+    "peakWorkingReservationBytes": 24356256,
+    "storedBytes": 3827927,
+    "peakDeviceBufferBytes": 1006652,
+    "computeHostMilliseconds": 47.5733,
+    "kernelMilliseconds": 28.06936,
+    "transferMilliseconds": 3.62343
+  },
+  "heapUsedAfterBytes": 122069512,
+  "heapMaximumBytes": 1073741824,
+  "memoryCaveat": "Managed cache/working reservations and post-run JVM heap; not whole-process peak RSS or total GPU memory"
+}
+Preview written to C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\build\morphology13-r5-seed177\index.html
+
+BUILD SUCCESSFUL in 13s
+3 actionable tasks: 1 executed, 2 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html

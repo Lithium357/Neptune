@@ -57,20 +57,22 @@ class CubicGeographyTest {
         }
     }
 
-    @Test void expandedReliefIsReproducibleWithoutChangingHorizontalContinentalIdentity() {
+    @Test void revisedReliefIsReproducibleWithAnExplicitNewGeographicIdentity() {
         var old = GeographicPlan.create(GenerationSettings.defaults(1313165396));
         var plan = GeographicPlan.create(GenerationSettings.cubicDefaults(1313165396));
-        assertEquals(12, plan.algorithmVersion()); assertNotEquals(old.fingerprint(), plan.fingerprint());
+        assertEquals(13, plan.algorithmVersion()); assertNotEquals(old.fingerprint(), plan.fingerprint());
+        var repeat = GeographicPlan.create(GenerationSettings.cubicDefaults(1313165396));
+        assertArrayEquals(plan.packed(), repeat.packed()); assertEquals(plan.fingerprint(), repeat.fingerprint());
         var grid = new GridRequest(-125000, -125000, 1953, 128, 128);
         try (var cpu = new CpuBackend()) {
-            int[] expected = cpu.geography(plan, grid).values(); var point = new int[GeoField.COUNT]; var original = new int[GeoField.COUNT];
+            int[] expected = cpu.geography(plan, grid).values(); var point = new int[GeoField.COUNT];
             int minimum = Integer.MAX_VALUE, maximum = Integer.MIN_VALUE;
             for (int cell = 128 * 128 - 1; cell >= 0; cell--) {
                 int x = grid.originX() + cell % 128 * grid.spacing(), z = grid.originZ() + cell / 128 * grid.spacing();
-                plan.sample(x, z, point, 0); old.sample(x, z, original, 0);
+                plan.sample(x, z, point, 0);
                 for (int field = 0; field < GeoField.COUNT; field++) { assertEquals(expected[cell * GeoField.COUNT + field], point[field]); }
-                assertEquals(original[GeoField.CONTINENT.ordinal()], point[GeoField.CONTINENT.ordinal()]);
-                assertEquals(original[GeoField.PLATE.ordinal()], point[GeoField.PLATE.ordinal()]);
+                assertTrue(point[GeoField.CONTINENT.ordinal()] >= -1 && point[GeoField.CONTINENT.ordinal()] < plan.settings().continents());
+                assertTrue(point[GeoField.PLATE.ordinal()] >= 0 && point[GeoField.PLATE.ordinal()] < plan.settings().plates());
                 if (point[GeoField.CONTINENT.ordinal()] < 0 && point[0] >= plan.settings().seaLevel()) {
                     assertNotEquals(0, point[GeoField.VOLCANIC_FEATURE.ordinal()], "Ocean land has an actual volcanic foundation, not detail-noise speckles");
                 }

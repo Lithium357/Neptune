@@ -1,0 +1,480 @@
+{
+  "backend": "OpenCL: gfx1101",
+  "checkedValues": 12790626,
+  "mismatches": 0,
+  "seeds": [
+    {
+      "seed": 1313165396,
+      "algorithmVersion": 13,
+      "reliefRevision": 2,
+      "fingerprint": "666da853af63aa4d6a7543ba2fbe49490a045be3e573f03a39bd26a85834e86e",
+      "planMilliseconds": 1570.2743,
+      "minimumY": -10952,
+      "maximumY": 9048,
+      "deepestXZ": [
+        8120,
+        123320
+      ],
+      "highestXZ": [
+        5560,
+        7608
+      ],
+      "oceanFraction": 0.7472242086642328,
+      "oceanDepthBandCounts": [
+        25995,
+        35463,
+        46768,
+        48588,
+        19641,
+        2222
+      ],
+      "depthBandUpperBounds": [
+        50,
+        200,
+        1000,
+        4000,
+        6000,
+        11000
+      ],
+      "samplesAboveY6000": 9411,
+      "samplesAtTerrainCeiling": 1,
+      "morphology": {
+        "majorLandComponents": [
+          {
+            "cells": 46606,
+            "areaSquareKilometres": 12217.483264,
+            "momentAxisRatio": 1.4703320321090336,
+            "rasterPerimeterSquaredOverArea": 118.29172209586748,
+            "continentalMemberships": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "touchesWorldBorder": false
+          },
+          {
+            "cells": 6251,
+            "areaSquareKilometres": 1638.662144,
+            "momentAxisRatio": 2.2282712761248313,
+            "rasterPerimeterSquaredOverArea": 39.67429211326188,
+            "continentalMemberships": [
+              4
+            ],
+            "touchesWorldBorder": false
+          },
+          {
+            "cells": 2684,
+            "areaSquareKilometres": 703.594496,
+            "momentAxisRatio": 1.4544360337422975,
+            "rasterPerimeterSquaredOverArea": 26.760059612518628,
+            "continentalMemberships": [
+              2,
+              3
+            ],
+            "touchesWorldBorder": true
+          },
+          {
+            "cells": 2525,
+            "areaSquareKilometres": 661.9136,
+            "momentAxisRatio": 1.437737737854831,
+            "rasterPerimeterSquaredOverArea": 24.3580198019802,
+            "continentalMemberships": [
+              2
+            ],
+            "touchesWorldBorder": false
+          },
+          {
+            "cells": 927,
+            "areaSquareKilometres": 243.007488,
+            "momentAxisRatio": 1.2241447561751064,
+            "rasterPerimeterSquaredOverArea": 20.54368932038835,
+            "continentalMemberships": [
+              1
+            ],
+            "touchesWorldBorder": true
+          },
+          {
+            "cells": 679,
+            "areaSquareKilometres": 177.995776,
+            "momentAxisRatio": 1.6229215102305128,
+            "rasterPerimeterSquaredOverArea": 20.506627393225333,
+            "continentalMemberships": [
+              0
+            ],
+            "touchesWorldBorder": true
+          },
+          {
+            "cells": 66,
+            "areaSquareKilometres": 17.301504,
+            "momentAxisRatio": 1.0320011247217078,
+            "rasterPerimeterSquaredOverArea": 19.636363636363637,
+            "continentalMemberships": [],
+            "touchesWorldBorder": false
+          }
+        ],
+        "enclosedWaterComponentCells": [
+          543,
+          413,
+          351,
+          263,
+          183,
+          31,
+          20
+        ],
+        "gridSpacingBlocks": 512,
+        "landConnectivity": "four-neighbour; major \u003e\u003d64 cells; enclosed water \u003e\u003d4 cells; sampled elevation \u003e\u003dsea; no feature-placement inference"
+      },
+      "cpuGlobalHostMilliseconds": 4115.7423,
+      "selectedGlobalHostMilliseconds": 19.8658,
+      "globalKernelMilliseconds": 10.56588,
+      "globalTransferMilliseconds": 2.30116,
+      "globalDeviceBytes": 14355332,
+      "landscape": {
+        "geographyMilliseconds": 15.098900000000002,
+        "climateMilliseconds": 7.0587,
+        "drainageMilliseconds": 67.3382,
+        "kernelMilliseconds": 12.136479999999999,
+        "transferMilliseconds": 1.4918700000000003,
+        "peakDeviceBytes": 480392,
+        "payloadBytes": 2420640,
+        "conservativeWorkingBytes": 24523264,
+        "runoff": 144662,
+        "outletRunoff": 144662,
+        "lakeCells": 270,
+        "riverCells": 1845
+      },
+      "glacialFlow": {
+        "snowfallMass": 13194231,
+        "meltedMass": 2956736,
+        "calvedMass": 7625789,
+        "retainedMass": 2611706,
+        "icyCells": 9649,
+        "accumulationCells": 7927,
+        "ablationCells": 1722,
+        "maximumThickness": 192,
+        "maximumFlux": 508369,
+        "conservativeWorkingBytes": 21618496,
+        "hostMilliseconds": 9.7514
+      }
+    },
+    {
+      "seed": 177,
+      "algorithmVersion": 13,
+      "reliefRevision": 2,
+      "fingerprint": "c43d965d76f49ae6a7dbb96999f2c32c2e4a7dcf90b4f139ed23ac8381129572",
+      "planMilliseconds": 1490.2751,
+      "minimumY": -10752,
+      "maximumY": 9048,
+      "deepestXZ": [
+        -125000,
+        50104
+      ],
+      "highestXZ": [
+        -72,
+        -87112
+      ],
+      "oceanFraction": 0.7469691076902488,
+      "oceanDepthBandCounts": [
+        26069,
+        35779,
+        46495,
+        47059,
+        21271,
+        1943
+      ],
+      "depthBandUpperBounds": [
+        50,
+        200,
+        1000,
+        4000,
+        6000,
+        11000
+      ],
+      "samplesAboveY6000": 9374,
+      "samplesAtTerrainCeiling": 9,
+      "morphology": {
+        "majorLandComponents": [
+          {
+            "cells": 45778,
+            "areaSquareKilometres": 12000.428032,
+            "momentAxisRatio": 2.2169709845175825,
+            "rasterPerimeterSquaredOverArea": 79.1912272270523,
+            "continentalMemberships": [
+              0,
+              1,
+              2
+            ],
+            "touchesWorldBorder": true
+          },
+          {
+            "cells": 9646,
+            "areaSquareKilometres": 2528.641024,
+            "momentAxisRatio": 2.5625401377112715,
+            "rasterPerimeterSquaredOverArea": 75.60812772133526,
+            "continentalMemberships": [
+              3,
+              4
+            ],
+            "touchesWorldBorder": true
+          },
+          {
+            "cells": 3297,
+            "areaSquareKilometres": 864.288768,
+            "momentAxisRatio": 3.965414557699609,
+            "rasterPerimeterSquaredOverArea": 56.08128601759175,
+            "continentalMemberships": [
+              4
+            ],
+            "touchesWorldBorder": false
+          },
+          {
+            "cells": 544,
+            "areaSquareKilometres": 142.606336,
+            "momentAxisRatio": 1.236702230395555,
+            "rasterPerimeterSquaredOverArea": 20.654411764705884,
+            "continentalMemberships": [
+              3
+            ],
+            "touchesWorldBorder": false
+          },
+          {
+            "cells": 418,
+            "areaSquareKilometres": 109.576192,
+            "momentAxisRatio": 1.173083811567095,
+            "rasterPerimeterSquaredOverArea": 22.047846889952154,
+            "continentalMemberships": [
+              4
+            ],
+            "touchesWorldBorder": false
+          }
+        ],
+        "enclosedWaterComponentCells": [
+          142,
+          87,
+          62,
+          46,
+          16,
+          11,
+          6,
+          6,
+          5
+        ],
+        "gridSpacingBlocks": 512,
+        "landConnectivity": "four-neighbour; major \u003e\u003d64 cells; enclosed water \u003e\u003d4 cells; sampled elevation \u003e\u003dsea; no feature-placement inference"
+      },
+      "cpuGlobalHostMilliseconds": 3998.7969,
+      "selectedGlobalHostMilliseconds": 17.0884,
+      "globalKernelMilliseconds": 10.38564,
+      "globalTransferMilliseconds": 2.5324,
+      "globalDeviceBytes": 14354984,
+      "landscape": {
+        "geographyMilliseconds": 14.6791,
+        "climateMilliseconds": 7.1504,
+        "drainageMilliseconds": 21.5284,
+        "kernelMilliseconds": 11.96864,
+        "transferMilliseconds": 1.4936599999999998,
+        "peakDeviceBytes": 480044,
+        "payloadBytes": 2420640,
+        "conservativeWorkingBytes": 24523264,
+        "runoff": 109011,
+        "outletRunoff": 109011,
+        "lakeCells": 293,
+        "riverCells": 1286
+      },
+      "glacialFlow": {
+        "snowfallMass": 17338291,
+        "meltedMass": 939986,
+        "calvedMass": 11388524,
+        "retainedMass": 5009781,
+        "icyCells": 11946,
+        "accumulationCells": 10839,
+        "ablationCells": 1107,
+        "maximumThickness": 192,
+        "maximumFlux": 1161528,
+        "conservativeWorkingBytes": 21618496,
+        "hostMilliseconds": 7.9969
+      }
+    },
+    {
+      "seed": -123456789012345,
+      "algorithmVersion": 13,
+      "reliefRevision": 2,
+      "fingerprint": "62dddb018765d5b9392b5def0c511d89674be736e3d39b29a1077ce415de9d55",
+      "planMilliseconds": 1516.8993,
+      "minimumY": -10947,
+      "maximumY": 9048,
+      "deepestXZ": [
+        -124488,
+        42936
+      ],
+      "highestXZ": [
+        78776,
+        36792
+      ],
+      "oceanFraction": 0.7466554589517441,
+      "oceanDepthBandCounts": [
+        25725,
+        36092,
+        47255,
+        49148,
+        18224,
+        2097
+      ],
+      "depthBandUpperBounds": [
+        50,
+        200,
+        1000,
+        4000,
+        6000,
+        11000
+      ],
+      "samplesAboveY6000": 6701,
+      "samplesAtTerrainCeiling": 5,
+      "morphology": {
+        "majorLandComponents": [
+          {
+            "cells": 40632,
+            "areaSquareKilometres": 10651.435008,
+            "momentAxisRatio": 1.4046137759282857,
+            "rasterPerimeterSquaredOverArea": 150.88048828509548,
+            "continentalMemberships": [
+              0,
+              1,
+              2,
+              4
+            ],
+            "touchesWorldBorder": true
+          },
+          {
+            "cells": 11883,
+            "areaSquareKilometres": 3115.057152,
+            "momentAxisRatio": 2.4247229431371085,
+            "rasterPerimeterSquaredOverArea": 56.58503744845578,
+            "continentalMemberships": [
+              3
+            ],
+            "touchesWorldBorder": false
+          },
+          {
+            "cells": 1630,
+            "areaSquareKilometres": 427.29472,
+            "momentAxisRatio": 1.6335099562216444,
+            "rasterPerimeterSquaredOverArea": 24.051533742331287,
+            "continentalMemberships": [
+              3
+            ],
+            "touchesWorldBorder": false
+          },
+          {
+            "cells": 1487,
+            "areaSquareKilometres": 389.808128,
+            "momentAxisRatio": 1.127344052547407,
+            "rasterPerimeterSquaredOverArea": 21.788836583725622,
+            "continentalMemberships": [
+              0
+            ],
+            "touchesWorldBorder": false
+          },
+          {
+            "cells": 1021,
+            "areaSquareKilometres": 267.649024,
+            "momentAxisRatio": 1.82604361417144,
+            "rasterPerimeterSquaredOverArea": 25.70421155729677,
+            "continentalMemberships": [
+              3
+            ],
+            "touchesWorldBorder": false
+          },
+          {
+            "cells": 980,
+            "areaSquareKilometres": 256.90112,
+            "momentAxisRatio": 1.258282982231387,
+            "rasterPerimeterSquaredOverArea": 21.751020408163264,
+            "continentalMemberships": [
+              1
+            ],
+            "touchesWorldBorder": false
+          },
+          {
+            "cells": 874,
+            "areaSquareKilometres": 229.113856,
+            "momentAxisRatio": 1.7597383228144545,
+            "rasterPerimeterSquaredOverArea": 25.06178489702517,
+            "continentalMemberships": [
+              1
+            ],
+            "touchesWorldBorder": false
+          },
+          {
+            "cells": 795,
+            "areaSquareKilometres": 208.40448,
+            "momentAxisRatio": 1.978631788388161,
+            "rasterPerimeterSquaredOverArea": 23.265408805031445,
+            "continentalMemberships": [
+              3
+            ],
+            "touchesWorldBorder": true
+          },
+          {
+            "cells": 383,
+            "areaSquareKilometres": 100.401152,
+            "momentAxisRatio": 1.846447896527236,
+            "rasterPerimeterSquaredOverArea": 25.075718015665796,
+            "continentalMemberships": [
+              4
+            ],
+            "touchesWorldBorder": true
+          }
+        ],
+        "enclosedWaterComponentCells": [
+          553,
+          222,
+          152,
+          122,
+          110,
+          80,
+          67,
+          65,
+          49,
+          7
+        ],
+        "gridSpacingBlocks": 512,
+        "landConnectivity": "four-neighbour; major \u003e\u003d64 cells; enclosed water \u003e\u003d4 cells; sampled elevation \u003e\u003dsea; no feature-placement inference"
+      },
+      "cpuGlobalHostMilliseconds": 4277.5153,
+      "selectedGlobalHostMilliseconds": 18.0864,
+      "globalKernelMilliseconds": 11.26316,
+      "globalTransferMilliseconds": 2.38752,
+      "globalDeviceBytes": 14356040,
+      "landscape": {
+        "geographyMilliseconds": 15.317,
+        "climateMilliseconds": 6.837600000000001,
+        "drainageMilliseconds": 10.4823,
+        "kernelMilliseconds": 12.552040000000002,
+        "transferMilliseconds": 1.5558299999999998,
+        "peakDeviceBytes": 481100,
+        "payloadBytes": 2420640,
+        "conservativeWorkingBytes": 24523264,
+        "runoff": 126771,
+        "outletRunoff": 126771,
+        "lakeCells": 147,
+        "riverCells": 1169
+      },
+      "glacialFlow": {
+        "snowfallMass": 13999067,
+        "meltedMass": 1337070,
+        "calvedMass": 8769332,
+        "retainedMass": 3892665,
+        "icyCells": 10757,
+        "accumulationCells": 9442,
+        "ablationCells": 1315,
+        "maximumThickness": 192,
+        "maximumFlux": 731374,
+        "conservativeWorkingBytes": 21618496,
+        "hostMilliseconds": 1.5673
+      }
+    }
+  ],
+  "scope": "expanded geographic fields and bounded geology; not generated Minecraft cubes, complete habitats, visual acceptance, FPS or TPS"
+}

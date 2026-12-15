@@ -71,6 +71,29 @@ int geo_depth(int severity, __global const int *plan, int cubic) {
     return plan[17];
 }
 
+int morph_shear_x(int z, uint low, uint high) {
+    return geo_precise_noise(z, 0, 65536, 211u, low, high) / 2 + geo_precise_noise(z, 0, 16384, 223u, low, high) / 6
+        + geo_precise_noise(z, 0, 8192, 251u, low, high) / 8;
+}
+int morph_shear_z(int x, uint low, uint high) {
+    return geo_precise_noise(x, 0, 65536, 227u, low, high) / 2 + geo_precise_noise(x, 0, 24576, 239u, low, high) / 7
+        + geo_precise_noise(x, 0, 8192, 253u, low, high) / 8;
+}
+
+int morph_segment_distance(__global const int *plan, int from, int to, int x, int z) {
+    long dx = (long)plan[to] - plan[from], dz = (long)plan[to + 1] - plan[from + 1];
+    long squared = dx * dx + dz * dz;
+    if (squared == 0) { return 2147483647; }
+    long dot = clamp(((long)x - plan[from]) * dx + ((long)z - plan[from + 1]) * dz, (long)0, squared);
+    long fraction = squared <= 140737488355327L ? dot * 65536 / squared : dot / max((long)1, squared / 65536);
+    fraction = min((long)65536, fraction);
+    long rx = plan[from + 2] + ((long)plan[to + 2] - plan[from + 2]) * fraction / 65536;
+    long rz = plan[from + 3] + ((long)plan[to + 3] - plan[from + 3]) * fraction / 65536;
+    long nx = clamp(((long)x - plan[from] - dx * fraction / 65536) * 65536 / rx, (long)-1000000000, (long)1000000000);
+    long nz = clamp(((long)z - plan[from + 1] - dz * fraction / 65536) * 65536 / rz, (long)-1000000000, (long)1000000000);
+    return (int)geo_sqrt(nx * nx + nz * nz);
+}
+
 __kernel void geographic_grid(__global const int *plan, __global int *output,
                               int origin_x, int origin_z, int spacing, int width, int cubic) {
     size_t index = get_global_id(0);
@@ -78,17 +101,31 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
     int z = origin_z + (int)(index / width) * spacing;
     int score = 2147483647;
     int nearest_lobe = -1;
+    int shape_x = cubic ? x + morph_shear_x(z, (uint)plan[0] ^ 0x494e454eu, (uint)plan[1] ^ 0x434f4e54u) / 2 : x;
+    int shape_z = cubic ? z + morph_shear_z(shape_x, (uint)plan[0] ^ 0x494e454eu, (uint)plan[1] ^ 0x434f4e54u) / 2 : z;
+    int hole = (-2147483647 - 1);
     for (int lobe = 0; lobe < plan[6]; lobe++) {
         int offset = GEO_HEADER + lobe * 5;
-        long nx = clamp(((long)x - plan[offset]) * 65536 / plan[offset + 2], (long)-1000000000, (long)1000000000);
-        long nz = clamp(((long)z - plan[offset + 1]) * 65536 / plan[offset + 3], (long)-1000000000, (long)1000000000);
+        if (cubic && (plan[offset + 2] == 0 || plan[offset + 3] == 0)) { continue; }
+        long nx = clamp(((long)shape_x - plan[offset]) * 65536 / plan[offset + 2], (long)-1000000000, (long)1000000000);
+        long nz = clamp(((long)shape_z - plan[offset + 1]) * 65536 / plan[offset + 3], (long)-1000000000, (long)1000000000);
         int distance = (int)geo_sqrt(nx * nx + nz * nz);
-        if (distance < score) {
-            score = distance;
-            nearest_lobe = offset;
+        if (cubic && plan[offset + 4] < 0) { hole = max(hole, 196608 - distance); }
+        else {
+            if (cubic) {
+                int local_lobe = lobe % 14;
+                int previous = (local_lobe >= 2 && local_lobe <= 7) || (local_lobe >= 9 && local_lobe <= 11) ? offset - 5 : local_lobe == 8 ? offset - 40 : -1;
+                if (previous >= 0) { distance = min(distance, morph_segment_distance(plan, previous, offset, shape_x, shape_z)); }
+            }
+            if (distance < score) { score = distance; nearest_lobe = offset; }
         }
     }
-    score -= geo_precise_noise(x, z, 4096, 17u, (uint)plan[0], (uint)plan[1]) / 4;
+    if (cubic) { score = max(score, hole); }
+    if (cubic) {
+        score -= geo_precise_noise(x, z, 49152, 257u, (uint)plan[0], (uint)plan[1]) / 2
+            + geo_precise_noise(x, z, 16384, 263u, (uint)plan[0], (uint)plan[1]) / 3
+            + geo_precise_noise(x, z, 4096, 17u, (uint)plan[0], (uint)plan[1]) / 6;
+    } else { score -= geo_precise_noise(x, z, 4096, 17u, (uint)plan[0], (uint)plan[1]) / 4; }
     int fine_margin = plan[5] * 64 - score;
     int margin = fine_margin / 64;
     int first = -1;
@@ -98,6 +135,7 @@ __kernel void geographic_grid(__global const int *plan, __global int *output,
         + geo_precise_noise(x, z, 65536, 229u, (uint)plan[0], (uint)plan[1]) / 40;
     int warped_z = z + geo_precise_noise(x, z, 16384, 89u, (uint)plan[0], (uint)plan[1]) / 20
         + geo_precise_noise(x, z, 65536, 233u, (uint)plan[0], (uint)plan[1]) / 40;
+    if (cubic) { warped_x = x + morph_shear_x(z, (uint)plan[0], (uint)plan[1]); warped_z = z + morph_shear_z(warped_x, (uint)plan[0], (uint)plan[1]); }
     for (int plate = 0; plate < plan[7]; plate++) {
         int offset = plate_start + plate * 5;
         long dx = (long)warped_x - plan[offset];

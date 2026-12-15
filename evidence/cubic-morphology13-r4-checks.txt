@@ -1,0 +1,83 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources UP-TO-DATE
+> Task :jar
+> Task :processIncludeJars UP-TO-DATE
+> Task :geographyToolsJar
+> Task :clientClasses UP-TO-DATE
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+> Task :remapJar
+> Task :test
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+> Task :build
+
+> Task :cubicGeographyBenchmark FAILED
+Exception in thread "main" java.lang.IllegalStateException: An actual OpenCL device is required: CPU reference
+OpenCL unavailable; using CPU reference: java.lang.IllegalStateException: OpenCL build error -11: C:\Users\turli\AppData\Local\Temp\comgr-10756-6-1efea3\input\CompileSource:130:27: error: expected identifier or '('
+  130 |                 int local = lobe % 14;
+	at dev.neptune.benchmark.CubicGeographyBenchmark.requireDevice(CubicGeographyBenchmark.java:97)
+	at dev.neptune.benchmark.CubicGeographyBenchmark.main(CubicGeographyBenchmark.java:24)
+      |                           ^
+C:\Users\turli\AppData\Local\Temp\comgr-10756-6-1efea3\input\CompileSource:131:39: error: expected ')'
+  131 |                 int previous = (local >= 2 && local <= 7) || (local >= 9 && local <= 11) ? offset - 5 : local == 8 ? offset - 40 : -1;
+      |                                       ^
+C:\Users\turli\AppData\Local\Temp\comgr-10756-6-1efea3\input\CompileSource:131:32: note: to match this '('
+  131 |                 int previous = (local >= 2 && local <= 7) || (local >= 9 && local <= 11) ? offset - 5 : local == 8 ? offset - 40 : -1;
+      |                                ^
+C:\Users\turli\AppData\Local\Temp\comgr-10756-6-1efea3\input\CompileSource:131:59: error: expected expression
+  131 |                 int previous = (local >= 2 && local <= 7) || (local >= 9 && local <= 11) ? offset - 5 : local == 8 ? offset - 40 : -1;
+      |                                                           ^
+C:\Users\turli\AppData\Local\Temp\comgr-10756-6-1efea3\input\CompileSource:131:69: error: expected ')'
+  131 |                 int previous = (local >= 2 && local <= 7) || (local >= 9 && local <= 11) ? offset - 5 : local == 8 ? offset - 40 : -1;
+      |                                                                     ^
+C:\Users\turli\AppData\Local\Temp\comgr-10756-6-1efea3\input\CompileSource:131:62: note: to match this '('
+  131 |                 int previous = (local >= 2 && local <= 7) || (local >= 9 && local <= 11) ? offset - 5 : local == 8 ? offset - 40 : -1;
+      |                                                              ^
+C:\Users\turli\AppData\Local\Temp\comgr-10756-6-1efea3\input\CompileSource:131:90: error: expected expression
+  131 |                 int previous = (local >= 2 && local <= 7) || (local >= 9 && local <= 11) ? offset - 5 : local == 8 ? offset - 40 : -1;
+      |                                                                                          ^
+C:\Users\turli\AppData\Local\Temp\comgr-10756-6-1efea3\input\CompileSource:131:105: error: expected expression
+  131 |                 int previous = (local >= 2 && local <= 7) || (local >= 9 && local <= 11) ? offset - 5 : local == 8 ? offset - 40 : -1;
+      |                                                                                                         ^
+6 errors generated.
+Error: Failed to compile source (from CL or HIP source to LLVM IR).
+
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':cubicGeographyBenchmark'.
+> Process 'command 'C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\work\verification\jdk21\jdk-21.0.13.1+2\bin\java.exe'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+BUILD FAILED in 53s
+11 actionable tasks: 8 executed, 3 up-to-date

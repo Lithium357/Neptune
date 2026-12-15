@@ -12,8 +12,8 @@ import java.util.ArrayList;
 /** Immutable global continental geometry and moving-plate model, shared by every tile and backend. */
 public final class GeographicPlan {
     public static final int ALGORITHM_VERSION = 11;
-    public static final int CUBIC_ALGORITHM_VERSION = 12;
-    public static final int CUBIC_RELIEF_REVISION = 3;
+    public static final int CUBIC_ALGORITHM_VERSION = 13;
+    public static final int CUBIC_RELIEF_REVISION = 5;
     public static final int HEADER = 18;
     private final GenerationSettings settings;
     private final int[] packed;
@@ -26,7 +26,7 @@ public final class GeographicPlan {
     }
 
     public static GeographicPlan create(GenerationSettings settings) {
-        int lobes = settings.continents() * 4;
+        int lobes = settings.continents() * lobesPerContinent(settings);
         int[] packed = new int[HEADER + lobes * 5 + settings.plates() * 5];
         packed[0] = (int) settings.seed();
         packed[1] = (int) (settings.seed() >>> 32);
@@ -37,6 +37,8 @@ public final class GeographicPlan {
         packed[7] = settings.plates();
         packed[17] = settings.ocean().maximumDepth();
         SeedStream random = new SeedStream(settings.seed());
+        if (settings.cubic()) { CubicMorphology.initialize(settings, packed, random); }
+        else {
         double rotation = random.unit() * StrictMath.PI * 2;
         double baseRadiusX = settings.width() * 0.26 / StrictMath.sqrt(settings.continents());
         double baseRadiusZ = settings.length() * 0.26 / StrictMath.sqrt(settings.continents());
@@ -55,6 +57,7 @@ public final class GeographicPlan {
                 packed[offset + 4] = continent;
             }
         }
+        }
         int calibrationWidth = Math.min(512, Math.max(32, settings.width() / 256));
         int calibrationLength = Math.min(512, Math.max(32, settings.length() / 256));
         int[] scores = new int[calibrationWidth * calibrationLength];
@@ -62,7 +65,7 @@ public final class GeographicPlan {
             for (int x = 0; x < calibrationWidth; x++) {
                 int worldX = (int) (-settings.width() / 2L + (2L * x + 1) * settings.width() / (2L * calibrationWidth));
                 int worldZ = (int) (-settings.length() / 2L + (2L * z + 1) * settings.length() / (2L * calibrationLength));
-                scores[z * calibrationWidth + x] = continentalScore(packed, worldX, worldZ);
+                scores[z * calibrationWidth + x] = continentalScore(packed, worldX, worldZ, settings.cubic());
             }
         }
         Arrays.sort(scores);
@@ -74,7 +77,14 @@ public final class GeographicPlan {
             packed[offset + 1] = (int) ((random.unit() - 0.5) * settings.length());
             packed[offset + 2] = (int) ((random.unit() - 0.5) * 2048);
             packed[offset + 3] = (int) ((random.unit() - 0.5) * 2048);
-            packed[offset + 4] = continentalScore(packed, packed[offset], packed[offset + 1]) < packed[5] ? 1 : 0;
+            int[] world = settings.cubic() ? worldFromBoundarySpace(packed[offset], packed[offset + 1], settings.seed(), true)
+                : new int[]{packed[offset], packed[offset + 1]};
+            packed[offset + 4] = continentalScore(packed, world[0], world[1], settings.cubic()) < packed[5] ? 1 : 0;
+        }
+        if (settings.cubic()) {
+            for (int continent = 0; continent < Math.min(settings.continents(), settings.plates() / 2); continent++) {
+                CubicMorphology.seedContinentalPair(settings, packed, plateStart, continent, random);
+            }
         }
         var edges = new ArrayList<Integer>();
         for (int first = 0; first < settings.plates(); first++) {
@@ -221,6 +231,7 @@ public final class GeographicPlan {
     }
 
     public int algorithmVersion() { return settings.cubic() ? CUBIC_ALGORITHM_VERSION : ALGORITHM_VERSION; }
+    static int lobesPerContinent(GenerationSettings settings) { return settings.cubic() ? CubicMorphology.LOBES : 4; }
 
     static int boundaryDisplacement(int x, int z, boolean northSouth, long seed) {
         return FixedMath.preciseNoise(x, z, 16384, northSouth ? 89 : 71, seed) / 20
@@ -238,6 +249,21 @@ public final class GeographicPlan {
             worldZ = nextZ;
         }
         return new int[]{worldX, worldZ};
+    }
+    static int[] worldFromBoundarySpace(int x, int z, long seed, boolean cubic) {
+        if (!cubic) { return worldFromBoundarySpace(x, z, seed); }
+        int worldZ = z - CubicMorphology.shearZ(x, seed);
+        return new int[]{x - CubicMorphology.shearX(worldZ, seed), worldZ};
+    }
+    static int[] boundarySpace(int x, int z, long seed, boolean cubic) {
+        if (!cubic) { return new int[]{x + boundaryDisplacement(x, z, false, seed), z + boundaryDisplacement(x, z, true, seed)}; }
+        int wx = x + CubicMorphology.shearX(z, seed);
+        return new int[]{wx, z + CubicMorphology.shearZ(wx, seed)};
+    }
+    static int continentalScore(int[] plan, int x, int z, boolean cubic) {
+        if (!cubic) { return continentalScore(plan, x, z); }
+        long seed = Integer.toUnsignedLong(plan[0]) | (long) plan[1] << 32;
+        return Math.floorDiv(CubicMorphology.score(plan, x, z, seed).value(), 64);
     }
 
     static int continentalScore(int[] plan, int x, int z) {
@@ -259,6 +285,9 @@ public final class GeographicPlan {
     private int sampleInternal(int x, int z, int[] target, int outputOffset, boolean calibrating) {
         int nearestLobe = -1;
         int score = Integer.MAX_VALUE;
+        if (settings.cubic()) {
+            var continental = CubicMorphology.score(packed, x, z, settings.seed()); score = continental.value(); nearestLobe = continental.nearest();
+        } else {
         for (int lobe = 0; lobe < packed[6]; lobe++) {
             int offset = HEADER + lobe * 5;
             long normalizedX = Math.max(-1000000000L, Math.min(1000000000L, ((long) x - packed[offset]) * 65536 / packed[offset + 2]));
@@ -270,13 +299,14 @@ public final class GeographicPlan {
             }
         }
         score -= FixedMath.preciseNoise(x, z, 4096, 17, settings.seed()) / 4;
+        }
         int fineMargin = packed[5] * 64 - score;
         int margin = fineMargin / 64;
         int first = -1;
         long firstDistance = Long.MAX_VALUE;
         int plateStart = HEADER + packed[6] * 5;
-        int warpedX = x + boundaryDisplacement(x, z, false, settings.seed());
-        int warpedZ = z + boundaryDisplacement(x, z, true, settings.seed());
+        int warpedX = settings.cubic() ? x + CubicMorphology.shearX(z, settings.seed()) : x + boundaryDisplacement(x, z, false, settings.seed());
+        int warpedZ = settings.cubic() ? z + CubicMorphology.shearZ(warpedX, settings.seed()) : z + boundaryDisplacement(x, z, true, settings.seed());
         for (int plate = 0; plate < packed[7]; plate++) {
             int offset = plateStart + plate * 5;
             long deltaX = (long) warpedX - packed[offset];
