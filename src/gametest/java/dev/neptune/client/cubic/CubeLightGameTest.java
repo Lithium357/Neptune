@@ -5,6 +5,7 @@ import dev.neptune.cubic.CubeInterestWindow;
 import dev.neptune.cubic.CubePosition;
 import dev.neptune.cubic.CubeWorldDefinition;
 import dev.neptune.lighting.CubeLightEngine;
+import dev.neptune.lighting.CubeLightEnvelope;
 import dev.neptune.world.cubic.CubePaletteView;
 import dev.neptune.world.cubic.NativeCubeLightInput;
 import dev.neptune.world.cubic.NativeCubeSnapshot;
@@ -121,9 +122,36 @@ public final class CubeLightGameTest implements FabricClientGameTest {
                     require(field.sky(x - 48, y + shiftY, z - 48) == reference.sky(x, y, z)
                         && field.block(x - 48, y + shiftY, z - 48) == reference.block(x, y, z), "Signed cube lighting matches exact native-oracle geometry");
                 } } }
+                var core = new CubeLightEngine.Bounds(-1, center.minBlockY() - 1, -1, 18, 18, 18);
+                var certifiedBounds = new CubeLightEngine.Bounds(-15, center.minBlockY() - 15, -15, 46, 46, 46);
+                var certified = new AtomicReference<NativeCubeLightInput.PreparedCertified>();
+                game.getServer().runOnServer(server -> {
+                    var world = server.getOverworld();
+                    var lower = CubeLightEngine.Boundary.capture(certifiedBounds,
+                        (x, y, z) -> y == certifiedBounds.y() + certifiedBounds.height() ? world.getLightLevel(LightType.SKY, new BlockPos(x + 48, y - shiftY, z + 48)) : 0,
+                        (x, y, z) -> y == certifiedBounds.y() + certifiedBounds.height() ? world.getLightLevel(LightType.BLOCK, new BlockPos(x + 48, y - shiftY, z + 48)) : 0);
+                    var upper = CubeLightEngine.Boundary.capture(certifiedBounds,
+                        (x, y, z) -> y == certifiedBounds.y() + certifiedBounds.height() ? world.getLightLevel(LightType.SKY, new BlockPos(x + 48, y - shiftY, z + 48)) : 15,
+                        (x, y, z) -> y == certifiedBounds.y() + certifiedBounds.height() ? world.getLightLevel(LightType.BLOCK, new BlockPos(x + 48, y - shiftY, z + 48)) : 15);
+                    certified.set(NativeCubeLightInput.prepareCertified(definition, certifiedBounds, core, captured.get().snapshots(),
+                        new CubeLightEnvelope.Exterior(lower, upper), elevation > 0 ? 5 : 6, BUDGET));
+                    require(certified.get().supportCubes() == 27, "46-cubed optics plus material halo freezes only27 native cubes");
+                    expectRejected(() -> NativeCubeLightInput.prepareCertified(definition, certifiedBounds, core, captured.get().snapshots(),
+                        new CubeLightEnvelope.Exterior(lower, upper), 5, certified.get().workingBytes() - 1), "Certified solves retain numeric and frozen palette charges");
+                });
+                var certifiedFuture = CompletableFuture.supplyAsync(() -> certified.get().solve(), worker);
+                context.waitFor(client -> certifiedFuture.isDone(), 1200);
+                var certifiedResult = certifiedFuture.join(); var certifiedField = certifiedResult.result().field().orElseThrow();
+                for (int y = 0; y < 18; y++) { for (int z = -1; z <= 16; z++) { for (int x = -1; x <= 16; x++) {
+                    int wy = core.y() + y;
+                    require(certifiedField.sky(x, wy, z) == reference.sky(x + 48, wy - shiftY, z + 48)
+                        && certifiedField.block(x, wy, z) == reference.block(x + 48, wy - shiftY, z + 48), "Certified signed interior equals actual native stored light with five unknown exterior faces");
+                } } }
+                NeptuneMod.LOGGER.info("CUBE CERTIFIED NATIVE LIGHT PASS: Y={}, samples={}, ownerFrozenCubes={}, workerCaptureNanos={}, result={}",
+                    elevation, 2 * core.cells(), certified.get().supportCubes(), certifiedResult.captureNanos(), certifiedResult.result());
                 context.runOnClient(client -> {
                     float[] shade = new float[6]; java.util.Arrays.fill(shade, 1);
-                    var render = CubeRenderRegion.capture(definition, center, cube -> Optional.ofNullable(captured.get().snapshots().get(cube)), CubeRenderRegion.lightField(field), shade);
+                    var render = CubeRenderRegion.capture(definition, center, cube -> Optional.ofNullable(captured.get().snapshots().get(cube)), CubeRenderRegion.lightField(certifiedField), shade);
                     for (int y = center.minBlockY() - 1; y <= center.minBlockY() + 16; y++) {
                         for (int z = -1; z <= 16; z++) { for (int x = -1; x <= 16; x++) {
                             var position = new BlockPos(x, y, z);

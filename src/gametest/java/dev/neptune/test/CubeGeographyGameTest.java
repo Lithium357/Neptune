@@ -7,6 +7,8 @@ import dev.neptune.cubic.*;
 import dev.neptune.geography.*;
 import dev.neptune.glaciation.*;
 import dev.neptune.landscape.*;
+import dev.neptune.lighting.CubeLightEngine;
+import dev.neptune.lighting.CubeLightEnvelope;
 import dev.neptune.world.cubic.*;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -146,6 +148,31 @@ public final class CubeGeographyGameTest implements FabricClientGameTest {
         NeptuneMod.LOGGER.info("GEOGRAPHIC CUBE SOURCE PASS: backend={}, highXZ={}, high={}, deepXZ={}, deep={}, cubes={}, exactStates={}, exactBiomes={}, solids={}, water={}, air={}, mud={}, selected={}, reference={}, regional={}",
             model.gpu().name(), Arrays.toString(model.high()), high, Arrays.toString(model.deep()), deep, keys.size(), keys.size() * 4096L,
             keys.size() * 64L, solids, waters, air, mud, selected.metrics(), reference.metrics(), model.selected().metrics());
+        verifyGeographicLight(root, palettes, selected, model.deep(), deep.bed());
+    }
+    private static void verifyGeographicLight(Path root, PalettesFactory palettes, NativeGeographicCubeGenerator source, int[] site, int bed) throws Exception {
+        var center = CubePosition.fromBlock(site[0], bed, site[1]); var snapshots = new HashMap<CubePosition, NativeCubeSnapshot>();
+        try (var store = repository(root.resolve("lighting-cubes"), source, palettes)) {
+            for (var key : CubeInterestWindow.around(source.definition(), center, 1, 1, 27)) {
+                try (var lease = store.acquire(key).get(60, TimeUnit.SECONDS)) { snapshots.put(key, lease.value()); }
+            }
+            require(store.generatedCubes() == 27 && snapshots.size() == 27, "Actual geographic seabed light requires only its27 support palettes");
+        }
+        var bounds = new CubeLightEngine.Bounds(center.minBlockX() - 15, center.minBlockY() - 15, center.minBlockZ() - 15, 46, 46, 46);
+        var core = new CubeLightEngine.Bounds(center.minBlockX() - 1, center.minBlockY() - 1, center.minBlockZ() - 1, 18, 18, 18);
+        var frozen = NativeCubeLightInput.prepareCertified(source.definition(), bounds, core, snapshots, CubeLightEnvelope.Exterior.unknown(bounds), 1, 8L * 1048576);
+        int water = 0, solid = 0;
+        for (var snapshot : snapshots.values()) { for (int y = 0; y < 16; y++) { for (int z = 0; z < 16; z++) { for (int x = 0; x < 16; x++) {
+            var state = snapshot.blockState(x, y, z); if (state.isOf(Blocks.WATER)) { water++; } else if (!state.isAir()) { solid++; }
+        } } } }
+        snapshots.clear(); var solved = frozen.solve(); var field = solved.result().field().orElseThrow();
+        require(water > 0 && solid > 0, "The real source neighborhood contains both deep ocean water and geological seabed");
+        for (int y = 0; y < core.height(); y++) { for (int z = 0; z < core.depth(); z++) { for (int x = 0; x < core.width(); x++) {
+            require(field.sky(core.x() + x, core.y() + y, core.z() + z) == 0 && field.block(core.x() + x, core.y() + y, core.z() + z) == 0,
+                "Actual geographic seabed certifies dark light without any supplied exterior values");
+        } } }
+        NeptuneMod.LOGGER.info("GEOGRAPHIC CERTIFIED LIGHT PASS: center={}, nativeWater={}, nativeSolids={}, supportCubes={}, workerCaptureNanos={}, totalWorkingBytes={}, result={}",
+            center, water, solid, frozen.supportCubes(), solved.captureNanos(), frozen.workingBytes(), solved.result());
     }
     private static void same(NativeCubeSnapshot expected, NativeCubeSnapshot actual) {
         require(expected.position().equals(actual.position()), "Native geographic cube identity");

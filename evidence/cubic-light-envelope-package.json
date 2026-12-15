@@ -1,0 +1,16 @@
+{
+  "jarBytes": 4629979,
+  "sha256": "1448eef8dbfa99143103b4804f8e8c06c4a00dc7dc53f5f52c9a60a31ca64c6f",
+  "envelopePresent": true,
+  "schedulerPresent": true,
+  "bundledJars": [
+    "META-INF/jars/fabric-api-0.141.7+1.21.11.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-linux.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-windows.jar",
+    "META-INF/jars/lwjgl-3.3.3.jar",
+    "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+  ],
+  "ownGameTestEntries": [],
+  "public041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a",
+  "scope": "Unpublished source build; exact public artifact unchanged"
+}

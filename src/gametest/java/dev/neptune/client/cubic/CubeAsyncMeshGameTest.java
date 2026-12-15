@@ -141,6 +141,39 @@ public final class CubeAsyncMeshGameTest implements FabricClientGameTest {
                 require(scheduler.get().metrics().gpuMeshes() == 2 && !uploadViolation.get(), "Reload incrementally rebuilds exactly the nonempty meshes within upload cap");
                 NeptuneMod.LOGGER.info("CUBE ASYNC MESH RELOAD PASS: epoch invalidates old cache, fresh worker results rebuild incrementally; metrics={}", scheduler.get().metrics());
             });
+            var skyProven = new AtomicBoolean();
+            context.runOnClient(client -> {
+                var replacement = CubeMeshScheduler.activateCertified(bounds -> {
+                    require(client.isOnThread(), "Exterior intervals freeze on their owner");
+                    var unknown = dev.neptune.lighting.CubeLightEnvelope.Exterior.unknown(bounds);
+                    return java.util.Optional.of(skyProven.get() ? new dev.neptune.lighting.CubeLightEnvelope.Exterior(
+                        dev.neptune.lighting.CubeLightEngine.Boundary.skyAbove(bounds), unknown.maximum()) : unknown);
+                });
+                scheduler.set(replacement); lastPublished.set(0); replacement.move(HIGH, 1, 0);
+            });
+            context.waitFor(client -> {
+                var metrics = scheduler.get().metrics(); require(metrics.failure().isEmpty(), "Uncertain sky is not a worker failure");
+                return metrics.deferredLight() == 9 && metrics.jobs() == 0 && metrics.globalClaims() == 0;
+            }, 2400);
+            var submittedBefore = new long[1]; context.runOnClient(client -> submittedBefore[0] = scheduler.get().metrics().submitted());
+            context.waitTicks(10);
+            context.runOnClient(client -> {
+                var metrics = scheduler.get().metrics();
+                require(metrics.submitted() == submittedBefore[0] && metrics.buildCpuBytes() == 0 && metrics.gpuMeshes() == 0 && metrics.uncertainLightBuilds() == 9,
+                    "Unresolved interiors release reservations and wait for changed input instead of hot-looping or publishing fabricated light");
+                skyProven.set(true); CubeMeshScheduler.changed(HIGH);
+                NeptuneMod.LOGGER.info("CUBE CERTIFIED UNKNOWN DEFER PASS: no repeated worker submissions during ten owner ticks; metrics={}", metrics);
+            });
+            context.waitFor(client -> {
+                var metrics = scheduler.get().metrics(); require(metrics.failure().isEmpty(), "New exterior proof rebuilds deferred meshes");
+                return metrics.cached() == 9 && metrics.jobs() == 0 && metrics.globalClaims() == 0;
+            }, 2400);
+            context.runOnClient(client -> {
+                var metrics = scheduler.get().metrics();
+                require(metrics.certifiedLightBuilds() == 9 && metrics.deferredLight() == 0 && metrics.gpuMeshes() == 2 && metrics.empty() == 7
+                    && metrics.buildCpuBytes() == 0 && !uploadViolation.get(), "Only certified interiors reach actual native GPU publication under existing budgets");
+                NeptuneMod.LOGGER.info("CUBE CERTIFIED GPU MESH PASS: unknown sides, known synthetic top, exact bounds, native workers and buffers; metrics={}", metrics);
+            });
             game.getServer().runCommand("gamemode spectator @a"); game.getServer().runCommand("tp @a 10 9064 -18 0 30");
             context.waitFor(client -> client.player != null && client.player.getY() > 9063, 1200);
             var frame = new long[1]; context.runOnClient(client -> frame[0] = CubeSceneRenderer.frames());

@@ -1,6 +1,7 @@
 package dev.neptune.world.cubic;
 
 import dev.neptune.lighting.CubeLightEngine;
+import dev.neptune.lighting.CubeLightEnvelope;
 import dev.neptune.cubic.CubePosition;
 import dev.neptune.cubic.CubeWorldDefinition;
 import net.minecraft.util.math.BlockPos;
@@ -35,20 +36,52 @@ public final class NativeCubeLightInput {
         /** No World, live lookup, IO or mutable section is retained or accessed here. */
         public Solved solve() {
             long started = System.nanoTime();
-            var view = new CubePaletteView(definition, cube -> Optional.ofNullable(snapshots.get(cube)));
-            var input = capture(view, bounds, boundary, sourceVersion, CubeLightEngine.workingBytes(bounds));
+            var input = captureInput();
             long captured = System.nanoTime() - started;
             return new Solved(CubeLightEngine.solve(input, input.workingBytes()), captured, workingBytes, supportCubes());
         }
+        private CubeLightEngine.Input captureInput() {
+            var view = new CubePaletteView(definition, cube -> Optional.ofNullable(snapshots.get(cube)));
+            return capture(view, bounds, boundary, sourceVersion, CubeLightEngine.workingBytes(bounds));
+        }
     }
     public record Solved(CubeLightEngine.Field field, long captureNanos, long workingBytes, int supportCubes) { }
+    public static final class PreparedCertified {
+        private final Prepared frozen;
+        private final CubeLightEnvelope.Exterior exterior;
+        private final CubeLightEngine.Bounds interior;
+        private PreparedCertified(Prepared frozen, CubeLightEnvelope.Exterior exterior, CubeLightEngine.Bounds interior) {
+            this.frozen = frozen; this.exterior = exterior; this.interior = interior;
+        }
+        public long workingBytes() { return frozen.workingBytes(); }
+        public int supportCubes() { return frozen.supportCubes(); }
+        public SolvedCertified solve() {
+            long started = System.nanoTime(); var input = frozen.captureInput(); long captured = System.nanoTime() - started;
+            return new SolvedCertified(CubeLightEnvelope.solve(input, exterior, interior, CubeLightEnvelope.workingBytes(input.bounds())),
+                captured, workingBytes(), supportCubes());
+        }
+    }
+    public record SolvedCertified(CubeLightEnvelope.Result result, long captureNanos, long workingBytes, int supportCubes) { }
+
+    public static PreparedCertified prepareCertified(CubeWorldDefinition definition, CubeLightEngine.Bounds bounds,
+        CubeLightEngine.Bounds interior, Map<CubePosition, NativeCubeSnapshot> available, CubeLightEnvelope.Exterior exterior,
+        long sourceVersion, long maximumWorkingBytes) {
+        Objects.requireNonNull(exterior); CubeLightEnvelope.requireContained(bounds, interior);
+        if (!bounds.equals(exterior.bounds())) { throw new IllegalArgumentException("Certified exterior differs from captured bounds"); }
+        var frozen = prepare(definition, bounds, available, exterior.minimum(), sourceVersion, maximumWorkingBytes, CubeLightEnvelope.workingBytes(bounds));
+        return new PreparedCertified(frozen, exterior, interior);
+    }
 
     /** Owner copies only required resident palette references; expensive optics extraction is deferred to solve(). */
     public static Prepared prepare(CubeWorldDefinition definition, CubeLightEngine.Bounds bounds,
         Map<CubePosition, NativeCubeSnapshot> available, CubeLightEngine.Boundary boundary, long sourceVersion, long maximumWorkingBytes) {
+        return prepare(definition, bounds, available, boundary, sourceVersion, maximumWorkingBytes, CubeLightEngine.workingBytes(bounds));
+    }
+    private static Prepared prepare(CubeWorldDefinition definition, CubeLightEngine.Bounds bounds,
+        Map<CubePosition, NativeCubeSnapshot> available, CubeLightEngine.Boundary boundary, long sourceVersion, long maximumWorkingBytes, long numericBytes) {
         Objects.requireNonNull(definition); Objects.requireNonNull(bounds); Objects.requireNonNull(available); Objects.requireNonNull(boundary);
         if (sourceVersion < 1 || !bounds.equals(boundary.bounds())) { throw new IllegalArgumentException("Light source version/boundary mismatch"); }
-        long bytes = Math.addExact(4096L, CubeLightEngine.workingBytes(bounds));
+        long bytes = Math.addExact(4096L, numericBytes);
         if (bytes > maximumWorkingBytes) { throw new IllegalArgumentException("Frozen cube light input exceeds working budget"); }
         var first = CubePosition.fromBlock(Math.subtractExact(bounds.x(), 1), Math.subtractExact(bounds.y(), 1), Math.subtractExact(bounds.z(), 1));
         var last = CubePosition.fromBlock(Math.addExact(bounds.x(), bounds.width()), Math.addExact(bounds.y(), bounds.height()), Math.addExact(bounds.z(), bounds.depth()));

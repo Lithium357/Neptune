@@ -61,6 +61,8 @@ public final class CubeLightEngine {
             return new Boundary(bounds, sky, block);
         }
         public Bounds bounds() { return bounds; }
+        public int sky(Face face, int offset) { return sky[face.ordinal()][offset] & 15; }
+        public int block(Face face, int offset) { return block[face.ordinal()][offset] & 15; }
         public static Boundary capture(Bounds bounds, Samples skySource, Samples blockSource) {
             Objects.requireNonNull(skySource); Objects.requireNonNull(blockSource);
             Math.subtractExact(bounds.x(), 1); Math.subtractExact(bounds.y(), 1); Math.subtractExact(bounds.z(), 1);
@@ -115,6 +117,13 @@ public final class CubeLightEngine {
             }
         }
         private boolean closed(int cell, Face face) { return (blocked[cell] & (1 << face.ordinal())) != 0; }
+        public Bounds bounds() { return bounds; }
+        private Input(Input original, Boundary replacement) {
+            if (!original.bounds.equals(replacement.bounds())) { throw new IllegalArgumentException("Replacement light boundary differs from optics"); }
+            bounds = original.bounds; boundary = replacement; sourceVersion = original.sourceVersion;
+            opacity = original.opacity; emission = original.emission; blocked = original.blocked;
+        }
+        Input withBoundary(Boundary replacement) { return new Input(this, Objects.requireNonNull(replacement)); }
         /** Logical conservative primitive-array charge including immutable input, output and bounded queue; not JVM RSS. */
         public long workingBytes() {
             return CubeLightEngine.workingBytes(bounds);
@@ -139,6 +148,16 @@ public final class CubeLightEngine {
         public Metrics metrics() { return metrics; }
         public long sourceVersion() { return sourceVersion; }
         public long residentBytes() { return 4096L + sky.length + block.length; }
+        /** Owns only the requested samples; metrics retain the original full solver-domain measurements. */
+        public Field crop(Bounds target) {
+            CubeLightEnvelope.requireContained(bounds, target);
+            var croppedSky = new byte[target.cells()]; var croppedBlock = new byte[target.cells()];
+            for (int y = 0; y < target.height(); y++) { for (int z = 0; z < target.depth(); z++) { for (int x = 0; x < target.width(); x++) {
+                int at = target.index(x, y, z), from = index(target.x() + x, target.y() + y, target.z() + z);
+                croppedSky[at] = sky[from]; croppedBlock[at] = block[from];
+            } } }
+            return new Field(target, croppedSky, croppedBlock, metrics, sourceVersion);
+        }
     }
     private CubeLightEngine() { }
     public static long workingBytes(Bounds bounds) {
