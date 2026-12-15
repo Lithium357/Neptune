@@ -811,3 +811,31 @@ Retained unsuccessful attempts: cubic-bootstrap-failures-first.txt accidentally 
 The final synchronized run includes12 native running-behind warnings, up to3720ms behind, plus encoder admission deferrals, and is slower than the earlier2m59s checkpoint. The warning reports accumulated lateness, not a sampled per-tick duration; its exact cause is not isolated by this run. It does not establish20TPS/60FPS or absence of stalls. Native runtime columns, independent entity saves, automatic meshing and actual lighting, full geographic cube generation, unsupported saved components, ready-stage/partial-play shutdown fault injection and all remaining amended content/performance/release gates stay open. The new tests are separate from the unchanged prototype's manual fixture geometry.
 
 Package audit [cubic-packet-close-package.json](evidence/cubic-packet-close-package.json): unpublished JAR4555645bytes, SHA256 `c78131cb221f1efcac0f33ef9eb8be940c722b925da8755c00d22b602edc28c2`, five bundled dependencies, channel accessor present and no own gametest classes/resources. Public0.4.1 remains SHA256 `7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a`. No original launcher saves/profiles or release JARs were modified; four user-deleted release artifacts remain unstaged/unrestored. No full milestone/product completion or new public release is claimed.
+
+## December14 bounded independent lighting (unreleased0.4.2)
+
+Final gate: Java21/offline Gradle `build geographyToolsJar runClientGameTest -PcubeLightSmoke`, ordinary Fabric synchronization retained. [Final native log](evidence/cubic-light-final.txt) reports BUILD SUCCESSFUL in1m12s.235 JUnit tests pass with zero failures/errors, including10 CubeLightEngine cases. Unit coverage includes full signed coordinates/alias rejection, water attenuation, opaque emission, exact paired face masks, finite roof side lighting, immutable input/removal versions, queue/admission bounds, exterior validation, bottom-face direct-sky cutoff and opposite-order neighboring fields against a common known exterior. These tests do not establish dynamic whole-world seam acceptance.
+
+The native fixture places actual roofs, leaves, glass, contained water, complementary stone slabs, torch and opaque glowstone. A48x48x48 region contains110592 cells. Every actual stored SKY and BLOCK value matches the new independent solver:221184 comparisons. Removing glowstone also changes its opacity; after native light settles, a fresh version4 solve passes another221184 stored-light comparisons. The earlier source1 field remains unchanged. Exact1.21.11 named Minecraft optics were used; no packed long block key or native light storage is used for expanded-Y fields.
+
+| Final native observation | Measured value |
+|---|---:|
+| Native optics capture on owner |984.6452ms|
+| Initial reference numeric solve |37.7966ms|
+| +9048 immutable fixture preparation/capture |95.6310ms|
+| +9048 numeric solve |14.1781ms|
+| -10952 immutable fixture preparation/capture |44.9953ms|
+| -10952 numeric solve |11.1543ms|
+| After emitter/opacity removal numeric solve |3.9455ms|
+| Logical working reservation per solve |1141760bytes|
+| Initial reference peak queue |107593 cells|
+
+Independent125-cube palette fixtures at each extreme translate the same test geometry, using native reference exterior values translated into their signed coordinates. Both fields match the complete reference. Each then feeds the actual native render-region halo and native CPU block/fluid mesh:3 layers,3248 vertices,4872 indices,103936 vertex bytes,267 model blocks and150 fluid blocks. Actual UV2 sky values span144..240, with maximum block light240, at both elevations. These are real block/water vertex lightmap checks, not GPU draw/screenshot or final generated-landscape acceptance. The old geometry renderer has separate GPU evidence; this gate does not combine it with automatic gameplay activation.
+
+Standalone [headless result](evidence/cubic-light-headless.json): `java -Xmx64m -cp build/libs/neptune-geography-tools-0.4.2-cubic-foundation.jar dev.neptune.benchmark.CubeLightBenchmark evidence/cubic-light-headless.json` succeeds without Minecraft. A synthetic known-boundary roof/water/opaque-emitter case uses110592 cells per solve at9048/-10952;3 warmups per elevation,10 measured solves total. Minimum5.163900ms, mean10.066080ms, maximum14.442200ms; logical working1141760bytes, estimated output residency225280bytes, peak78848 queued cells, repeat/height checksum23442413. Actual maximum heap67108864bytes. This measures numeric solve only, excluding caller data capture, Minecraft/world residency, persistence, streams, meshes and GPU. It establishes no game memory/FPS/TPS target.
+
+Retained earlier successful runs: [first build](evidence/cubic-light-build-first.txt),32s with the first8 light tests/233 total; [initial native gate](evidence/cubic-light-native-first.txt),1m16s before the second water fixture/vertex assertions; [vertex gate](evidence/cubic-light-native-vertices.txt),1m7s with water geometry and actual UV2 assertions before the final edit-recompute test. Their timings differ; final values above come from the final gate, not selected best samples. The final native log includes a3431ms running-behind warning during setup. Its accumulated lateness is not an isolated per-tick or light capture measurement. The capture costs require amortization/frozen optics before live integration.
+
+[Package audit](evidence/cubic-light-package.json): unpublished source JAR4574827bytes, SHA256 `aeda619e84e21155e1bfc5d8450fb2c0f0c9e533ef523192a292436825a0bbfd`, five bundled Fabric API/LWJGL/native/OpenCL dependencies, engine/native optics classes present, no own gametest classes/resources. Public0.4.1 remains SHA256 `7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a`. No release JAR, original launcher save or profile was changed; four user-deleted release files remain unstaged/unrestored.
+
+Remaining: automatic light source/boundaries, versioned bounded publication/cache, cross-region invalidation, light persistence/network/gameplay hooks, automatic mesh activation, native runtime column replacement, amended geography and all broader V1 simulation/content/performance/release gates. No milestone or product completion is claimed.

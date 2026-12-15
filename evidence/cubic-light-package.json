@@ -1,0 +1,19 @@
+{
+  "sourceJar": "neptune-0.4.2-cubic-foundation.jar",
+  "bytes": 4574827,
+  "sha256": "aeda619e84e21155e1bfc5d8450fb2c0f0c9e533ef523192a292436825a0bbfd",
+  "bundledDependencies": [
+    "META-INF/jars/fabric-api-0.141.7+1.21.11.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-linux.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-windows.jar",
+    "META-INF/jars/lwjgl-3.3.3.jar",
+    "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+  ],
+  "lightEnginePresent": true,
+  "nativeOpticsPresent": true,
+  "ownGametestEntries": [],
+  "public041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a",
+  "tests": 235,
+  "failures": 0,
+  "errors": 0
+}

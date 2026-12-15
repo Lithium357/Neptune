@@ -128,3 +128,11 @@ The unreleased native death/respawn gate is `gradlew.bat build runClientGameTest
 ### Cubic startup failure diagnostics (unreleased development source)
 
 Run `.\gradlew.bat build runClientGameTest -PcubeBootstrapFailureSmoke` for actual synthetic singleplayer read-error, clock-timeout and interrupted-startup recovery checks. This opt-in test explicitly permits asynchronous network delivery for expected disconnects; use the separate ordinary `-PcubeBootstrapSmoke -PcubeRespawnSmoke -PcubeNetworkSmoke` run for synchronized success regressions. All fixtures and copies stay under the project build directory; original launcher saves/profiles are not used. These diagnostics are not included in the mod JAR and do not complete the normal expanded-height world or its remaining content.
+
+### Independent light validation (unreleased development source)
+
+Run `.\gradlew.bat build geographyToolsJar runClientGameTest -PcubeLightSmoke` to compare a bounded light solve against actual Minecraft1.21.11 stored SKY/BLOCK values, recompute after removing an opaque emitter, and verify native block/water CPU vertex lightmaps at+9048/-10952. This gate retains ordinary Fabric packet synchronization. It does not enable an expanded-height world or automatic rendering in Normal worlds.
+
+The standalone numeric benchmark runs without Minecraft:
+`java -Xmx64m -cp build/libs/neptune-geography-tools-0.4.2-cubic-foundation.jar dev.neptune.benchmark.CubeLightBenchmark build/cubic-light-benchmark.json`.
+It uses explicitly synthetic known boundaries and reports numeric solve time/logical memory only; native capture, GPU rendering, streams and save costs are excluded. See BENCHMARKS.md and KNOWN_ISSUES.md for the limits.

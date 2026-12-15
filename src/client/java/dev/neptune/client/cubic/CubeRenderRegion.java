@@ -28,6 +28,11 @@ public final class CubeRenderRegion implements BlockRenderView {
         }
     }
     @FunctionalInterface public interface LightSource { Light sample(BlockPos position); }
+    public static LightSource lightField(dev.neptune.lighting.CubeLightEngine.Field field) {
+        Objects.requireNonNull(field);
+        return position -> new Light(field.sky(position.getX(), position.getY(), position.getZ()),
+            field.block(position.getX(), position.getY(), position.getZ()), field.visibleSky(position.getX(), position.getY(), position.getZ()));
+    }
     public static final int SIDE = 18, SAMPLES = SIDE * SIDE * SIDE;
     private final CubeWorldDefinition definition;
     private final CubePosition center;

@@ -67,6 +67,11 @@ if (providers.gradleProperty('cubeRespawnSmoke').isPresent()) {
         }
     }
 }
+if (providers.gradleProperty('cubeLightSmoke').isPresent()) {
+    loom.runs.configureEach {
+        if (name == 'clientGameTest') { vmArg '-Dneptune.test.cubeLightSmoke=true' }
+    }
+}
 if (providers.gradleProperty('cubeBootstrapFailureSmoke').isPresent()) {
     loom.runs.configureEach {
         if (name == 'clientGameTest') {
@@ -366,7 +371,7 @@ tasks.register('geographyToolsJar', Jar) {
                 'dev/neptune/network/cubic/CubeStreamLimits*', 'dev/neptune/cubic/**',
                 'dev/neptune/storage/**', 'dev/neptune/preview/**', 'dev/neptune/benchmark/**', 'neptune/kernels/**',
                 'dev/neptune/climate/**', 'dev/neptune/hydrology/**', 'dev/neptune/erosion/**', 'dev/neptune/landscape/**', 'dev/neptune/geology/**',
-                'dev/neptune/glaciation/**'
+                'dev/neptune/glaciation/**', 'dev/neptune/lighting/**'
     }
     manifest {
         attributes 'Main-Class': 'dev.neptune.preview.GeographyPreview',
