@@ -35,5 +35,6 @@ public final class NativeCubeSkyCache implements AutoCloseable {
     private CubePosition key(int x, int z) { return new CubePosition(x, Math.floorDiv(source.definition().minimumY(), 16), z); }
     public boolean evict(int x, int z) { return cache.evict(key(x, z)); }
     public RefreshingCubeCache.Metrics metrics() { return cache.metrics(); }
+    public NativeCubeSkyColumns source() { return source; }
     @Override public void close() throws IOException { cache.close(); }
 }

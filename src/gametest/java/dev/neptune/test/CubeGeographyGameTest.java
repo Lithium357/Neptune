@@ -60,6 +60,7 @@ public final class CubeGeographyGameTest implements FabricClientGameTest {
                 catch (Exception error) { throw new CompletionException(error); }
             }, workers));
             verifySkyTransport(context, game, output, palettes.get(), selected.get(), workers);
+            GeographicCubeActorChecks.verify(context, game, output.resolve("actor-cubes"), selected.get(), palettes.get(), workers);
         } finally {
             if (model != null) { try { model.close(); } catch (Exception error) { throw new AssertionError("Close geographic model", error); } }
             workers.shutdown();
@@ -190,7 +191,7 @@ public final class CubeGeographyGameTest implements FabricClientGameTest {
             game.getServer().runOnServer(server -> {
                 var metrics = dev.neptune.network.cubic.ServerCubeStreams.metrics();
                 require(metrics.chargedPendingBytes() == 0 && metrics.outstandingMessages() == 0, "Sky physical encoding and receipts fully drain");
-                NeptuneMod.LOGGER.info("CUBE SKY TRANSPORT PASS: protocol5 actual base ray15, invalidation-before-roof, stale source rejection, roofY11000/probeY10000 range0..14, palette invalidation, cube/sky unload, end, prior-session sky rejection and physical charges drained; metrics={}", metrics);
+                NeptuneMod.LOGGER.info("CUBE SKY TRANSPORT PASS: protocol{} actual base ray15, invalidation-before-roof, stale source rejection, roofY11000/probeY10000 range0..14, palette invalidation, cube/sky unload, end, prior-session sky rejection and physical charges drained; metrics={}", dev.neptune.network.cubic.CubeStreamPayload.PROTOCOL, metrics);
             });
         } finally {
             await(context, CompletableFuture.supplyAsync(() -> { try { store.close(); return true; } catch (Exception error) { throw new CompletionException(error); } }, workers));

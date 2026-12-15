@@ -100,13 +100,18 @@ public final class CubeWorldSession implements AutoCloseable {
     }
     public CubeWorldSession(MinecraftServer server, ServerPlayerEntity player, NativeCubeRepository repository,
         PalettesFactory palettes, CubeInterestSettings visual, CubeInterestSettings physics, CubeRoleBudgets budgets, long timeoutNanos) {
+        this(server, player, repository, palettes, visual, physics, budgets, timeoutNanos, null);
+    }
+    public CubeWorldSession(MinecraftServer server, ServerPlayerEntity player, NativeCubeRepository repository,
+        PalettesFactory palettes, CubeInterestSettings visual, CubeInterestSettings physics, CubeRoleBudgets budgets, long timeoutNanos,
+        ServerCubeInterest.Sky sky) {
         if (!server.isOnThread() || !player.getEntityWorld().getRegistryKey().equals(World.OVERWORLD) || timeoutNanos < 1000000000L
             || active.stream().anyMatch(session -> session.server == server) || CubeWorldAuthority.of(player.getEntityWorld()) != null) {
             throw new IllegalStateException("Create one explicit actor coordinator on its unbound Overworld owner");
         }
         this.server = server; this.repository = repository; this.physicsSettings = physics; timeout = timeoutNanos;
         physicsCapacity = budgets.physicsCubes();
-        interest = new ServerCubeInterest(server, player, repository, palettes, visual, physics, budgets);
+        interest = new ServerCubeInterest(server, player, repository, palettes, visual, physics, budgets, sky);
         active.add(this);
     }
     public CompletableFuture<Target> teleport(Target destination) {

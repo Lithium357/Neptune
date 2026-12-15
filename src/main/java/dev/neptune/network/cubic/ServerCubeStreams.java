@@ -326,6 +326,11 @@ public final class ServerCubeStreams {
             this.server = server; this.player = player; this.dimension = dimension; this.definition = definition; this.id = id;
         }
         public long id() { return id; }
+        public CompletableFuture<Void> render(CubePosition center, int horizontal, int vertical, boolean following) {
+            requireThread(server);
+            if (!definition.contains(center)) { throw new IllegalArgumentException("Render center outside session"); }
+            return enqueue(sequence -> new CubeStreamPayload.Render(id, sequence, center, horizontal, vertical, following), 1024, false, -1);
+        }
         /** Caller must order invalidation before admitting a mutable footprint edit, then send fresh proofs after palettes. */
         public CompletableFuture<Void> forgetSky(int x, int z) {
             requireThread(server);

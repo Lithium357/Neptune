@@ -10,8 +10,8 @@ import net.minecraft.util.Identifier;
 
 /** Explicit cube envelopes; no native packed block positions or full-column packet format. */
 public sealed interface CubeStreamPayload extends CustomPayload {
-    int PROTOCOL = 5;
-    Id<CubeStreamPayload> ID = new Id<>(Identifier.of("neptune", "cube_stream_v5"));
+    int PROTOCOL = 6;
+    Id<CubeStreamPayload> ID = new Id<>(Identifier.of("neptune", "cube_stream_v6"));
     long session();
     long sequence();
     @Override default Id<CubeStreamPayload> getId() { return ID; }
@@ -52,6 +52,14 @@ public sealed interface CubeStreamPayload extends CustomPayload {
             if (sequence == 0) { throw new IllegalArgumentException("Invalid sky invalidation"); }
         }
     }
+    record Render(long session, long sequence, CubePosition center, int horizontal, int vertical, boolean following) implements CubeStreamPayload {
+        public Render {
+            check(session, sequence);
+            if (sequence == 0 || center == null || horizontal < 0 || horizontal > 1024 || vertical < 0 || vertical > 1024) {
+                throw new IllegalArgumentException("Invalid certified render window");
+            }
+        }
+    }
     record ActorControl(long session, long sequence, java.util.UUID actor, long transition, Action action, double x, double y, double z) implements CubeStreamPayload {
         public enum Action { HOLD, BIND, RELEASE, DETACH }
         public ActorControl {
@@ -77,7 +85,7 @@ public sealed interface CubeStreamPayload extends CustomPayload {
     }
     PacketCodec<RegistryByteBuf, CubeStreamPayload> CODEC = PacketCodec.ofStatic((buffer, value) -> {
         buffer.writeInt(PROTOCOL);
-        buffer.writeByte(value instanceof Begin ? 0 : value instanceof Data ? 1 : value instanceof Forget ? 2 : value instanceof End ? 3 : value instanceof ActorControl ? 4 : value instanceof Sky ? 5 : 6);
+        buffer.writeByte(value instanceof Begin ? 0 : value instanceof Data ? 1 : value instanceof Forget ? 2 : value instanceof End ? 3 : value instanceof ActorControl ? 4 : value instanceof Sky ? 5 : value instanceof ForgetSky ? 6 : 7);
         buffer.writeLong(value.session()); buffer.writeLong(value.sequence());
         if (value instanceof Begin begin) {
             buffer.writeString(begin.dimension().toString(), 256);
@@ -91,7 +99,9 @@ public sealed interface CubeStreamPayload extends CustomPayload {
             buffer.writeInt(sky.column().x()); buffer.writeInt(sky.column().z());
             for (int height : sky.column().blockers()) { buffer.writeInt(height); }
         } else if (value instanceof ForgetSky sky) { buffer.writeInt(sky.x()); buffer.writeInt(sky.z()); }
-        else if (value instanceof ActorControl control) {
+        else if (value instanceof Render render) {
+            writePosition(buffer, render.center()); buffer.writeInt(render.horizontal()); buffer.writeInt(render.vertical()); buffer.writeBoolean(render.following());
+        } else if (value instanceof ActorControl control) {
             buffer.writeLong(control.actor().getMostSignificantBits()); buffer.writeLong(control.actor().getLeastSignificantBits());
             buffer.writeLong(control.transition()); buffer.writeByte(control.action().ordinal());
             buffer.writeDouble(control.x()); buffer.writeDouble(control.y()); buffer.writeDouble(control.z());
@@ -108,6 +118,7 @@ public sealed interface CubeStreamPayload extends CustomPayload {
             case 4 -> readControl(buffer, session, sequence);
             case 5 -> readSky(buffer, session, sequence);
             case 6 -> new ForgetSky(session, sequence, buffer.readInt(), buffer.readInt());
+            case 7 -> new Render(session, sequence, readPosition(buffer), buffer.readInt(), buffer.readInt(), buffer.readBoolean());
             default -> throw new IllegalArgumentException("Unknown cube stream operation");
         };
     });

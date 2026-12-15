@@ -23,6 +23,11 @@ import java.util.Optional;
 
 /** Owning-client-thread receiver for a separate palette scene; never installs Minecraft world chunks. */
 public final class ClientCubeStreams {
+    private static CubeMeshScheduler streamedMeshes;
+    public static java.util.Optional<CubeMeshScheduler.Metrics> meshMetrics() {
+        com.mojang.blaze3d.systems.RenderSystem.assertOnRenderThread();
+        return streamedMeshes == null ? java.util.Optional.empty() : java.util.Optional.of(streamedMeshes.metrics());
+    }
     private record Queued(CubeStreamPayload payload, long bytes) { }
     private static final ArrayDeque<Queued> queue = new ArrayDeque<>();
     private static CubeStreamLimits limits;
@@ -53,6 +58,7 @@ public final class ClientCubeStreams {
 
     /** Called only from owning-client-thread lifecycle hooks or its controller. */
     public static void reset() {
+        streamedMeshes = null;
         ClientCubeActorControl.reset();
         CubeMeshScheduler.reset();
         CubeSceneRenderer.clear();
@@ -162,7 +168,7 @@ public final class ClientCubeStreams {
                 throw new IllegalArgumentException("Cube session must begin at sequence zero in the current Overworld");
             }
             boolean applied = state.begin(begin.dimension().toString(), begin.session(), begin.definition());
-            if (applied) { ClientCubeActorControl.reset(); CubeMeshScheduler.reset(); CubeSceneRenderer.clear(); }
+            if (applied) { streamedMeshes = null; ClientCubeActorControl.reset(); CubeMeshScheduler.reset(); CubeSceneRenderer.clear(); }
             receipt(payload, applied || duplicate(payload), applied ? "Session opened" : "Stale or duplicate session");
         } else {
             if (payload.session() != state.session()) { receipt(payload, false, "Stale cube session"); return; }
@@ -197,12 +203,18 @@ public final class ClientCubeStreams {
             } else if (payload instanceof CubeStreamPayload.ForgetSky sky) {
                 applied = state.forgetSky(sky.session(), sky.sequence(), sky.x(), sky.z());
                 if (applied) { CubeMeshScheduler.skyChanged(sky.x(), sky.z()); }
+            } else if (payload instanceof CubeStreamPayload.Render render) {
+                if (!state.definition().contains(render.center())) { throw new IllegalArgumentException("Render center outside scene"); }
+                if (streamedMeshes == null) { streamedMeshes = CubeMeshScheduler.activateCertified(state::skyExterior); }
+                streamedMeshes.move(render.center(), render.horizontal(), render.vertical());
+                streamedMeshes.followPlayer(render.following());
+                applied = state.control(render.session(), render.sequence());
             } else if (payload instanceof CubeStreamPayload.ActorControl control) {
                 ClientCubeActorControl.apply(client, control);
                 applied = state.control(control.session(), control.sequence());
             } else if (payload instanceof CubeStreamPayload.End end) {
                 applied = state.end(end.session(), end.sequence());
-                if (applied) { CubeMeshScheduler.reset(); CubeSceneRenderer.clear(); }
+                if (applied) { streamedMeshes = null; CubeMeshScheduler.reset(); CubeSceneRenderer.clear(); }
             } else { throw new IllegalArgumentException("Unknown cube stream operation"); }
             receipt(payload, applied, applied ? "Applied" : "Stale cube operation");
         }
@@ -213,6 +225,7 @@ public final class ClientCubeStreams {
     }
 
     private static void failClosed(CubeStreamPayload rejected, String reason) {
+        streamedMeshes = null;
         failed = true;
         CubeMeshScheduler.reset();
         CubeSceneRenderer.clear();

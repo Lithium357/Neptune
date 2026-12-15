@@ -16,6 +16,47 @@ import java.util.function.BooleanSupplier;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CubeInterestControllerTest {
+    @Test void refreshRetainsOldOwnershipUntilForgetReceiptThenReacquiresWithoutChangingDemand() {
+        try (var fixture = new Fixture(limits(2, 1, 1, 2, 4, 4, 1, 20))) {
+            fixture.controller.request(List.of(HIGH)); fixture.controller.tick();
+            var old = fixture.finishLoad(0, "old");
+            tickUntil(fixture, () -> fixture.puts.size() == 1);
+            fixture.puts.getFirst().future.complete(null); fixture.controller.tick();
+            fixture.controller.invalidate(HIGH); fixture.controller.invalidate(HIGH);
+            tickUntil(fixture, () -> fixture.forgets.size() == 1);
+            assertEquals(0, fixture.controller.metrics().visibleDesiredCubes());
+            assertEquals(1, fixture.controller.metrics().clientCubes()); assertEquals(0, old.closes.get());
+            assertEquals(1, fixture.loads.size());
+            fixture.controller.request(List.of()); fixture.controller.request(List.of(HIGH));
+            fixture.forgets.getFirst().future.complete(null);
+            tickUntil(fixture, () -> fixture.loads.size() == 2);
+            assertEquals(1, old.closes.get());
+            fixture.finishLoad(1, "new"); tickUntil(fixture, () -> fixture.puts.size() == 2);
+            fixture.puts.get(1).future.complete(null); fixture.controller.tick();
+            assertEquals(Optional.of("new"), fixture.controller.appliedValue(HIGH));
+            assertEquals(1, fixture.controller.metrics().visibleDesiredCubes());
+            assertEquals(CubeInterestController.Status.RUNNING, fixture.controller.metrics().status());
+        }
+    }
+    @Test void invalidateDuringLoadingOrSendingDoesNotPublishAnOldValueAgain() {
+        try (var fixture = new Fixture(limits(1, 1, 1, 1, 4, 4, 1, 20))) {
+            fixture.controller.request(List.of(HIGH)); fixture.controller.tick();
+            fixture.controller.invalidate(HIGH);
+            var old = fixture.finishLoad(0, "old load");
+            tickUntil(fixture, () -> fixture.loads.size() == 2);
+            assertEquals(1, old.closes.get()); assertTrue(fixture.puts.isEmpty());
+            var sending = fixture.finishLoad(1, "sending");
+            tickUntil(fixture, () -> fixture.puts.size() == 1);
+            fixture.controller.invalidate(HIGH);
+            fixture.puts.getFirst().future.complete(null);
+            tickUntil(fixture, () -> fixture.forgets.size() == 1);
+            assertEquals(0, sending.closes.get());
+            fixture.forgets.getFirst().future.complete(null);
+            tickUntil(fixture, () -> fixture.loads.size() == 3);
+            assertEquals(1, sending.closes.get());
+            assertEquals(0, fixture.controller.metrics().visibleDesiredCubes());
+        }
+    }
     private static final CubeWorldDefinition WORLD = CubeWorldDefinition.proposedPrimary(47, "cube-interest-controller-test-v1");
     private static final CubePosition HIGH = CubePosition.fromBlock(-17, 9048, -1);
     private static final CubePosition LOW = CubePosition.fromBlock(-17, -10952, -1);
