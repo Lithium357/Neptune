@@ -49,6 +49,94 @@ public final class ServerCubeInterest implements AutoCloseable {
     private record RenderWindow(CubePosition center, int horizontal, int vertical, boolean following) { }
     private RenderWindow wantedRender, sentRender;
     private CompletableFuture<Void> renderReceipt;
+    public record Edit(CompletableFuture<NativeCubeSnapshot> committed, CompletableFuture<Void> applied) { }
+    private final class PendingEdit {
+        final CubePosition position, skyPosition;
+        final List<NativeCubeRepository.BlockEdit> changes;
+        final CompletableFuture<NativeCubeSnapshot> committed = new CompletableFuture<>();
+        final CompletableFuture<Void> applied = new CompletableFuture<>();
+        final long deadline = System.nanoTime() + NeptuneMod.configuration().cubeStreams().receiptTimeoutNanos();
+        final CompletableFuture<Void> invalidated;
+        CompletableFuture<dev.neptune.cubic.CubeResidency.Lease<NativeCubeSnapshot>> loading;
+        dev.neptune.cubic.CubeResidency.Lease<NativeCubeSnapshot> lease;
+        CompletableFuture<NativeCubeSnapshot> writing;
+        CompletableFuture<Void> visual, physics;
+        NativeCubeSnapshot replacement;
+        boolean palettesApplied;
+        PendingEdit(CubePosition position, List<NativeCubeRepository.BlockEdit> changes) {
+            this.position = position; this.changes = changes; skyPosition = skyKey(position);
+            invalidated = skyController.invalidate(skyPosition);
+        }
+    }
+    private PendingEdit edit;
+    private long completedEdits;
+
+    /** One bounded durable palette operation. Commit may complete on the writer; native effects require owner dispatch. */
+    public Edit edit(CubePosition position, List<NativeCubeRepository.BlockEdit> changes) {
+        requireThread(); requirePhysics();
+        if (closing || terminated || edit != null || skyController == null) { throw new dev.neptune.cubic.CubeResidency.CapacityException("Cube edit owner is unavailable or busy"); }
+        var physicsState = physicsController.metrics();
+        if (!visualSettled() || physicsState.pendingLoads() != 0 || physicsState.pendingTransfers() != 0
+            || physicsState.visibleDesiredCubes() != physicsState.desiredCubes()) { throw new dev.neptune.cubic.CubeResidency.CapacityException("Initial terrain transfer is not settled for editing"); }
+        var frozen = List.copyOf(changes);
+        if (frozen.isEmpty() || frozen.size() > CubePosition.VOLUME) { throw new IllegalArgumentException("Cube edit batch must contain1..4096 changes"); }
+        for (var change : frozen) {
+            if (!repository.definition().containsBlock(position.minBlockX() + change.x(), position.minBlockY() + change.y(), position.minBlockZ() + change.z())) {
+                throw new IllegalArgumentException("Edit outside finite source bounds");
+            }
+        }
+        var visual = controller.appliedValue(position).orElseThrow(() -> new dev.neptune.cubic.CubeResidency.CapacityException("Edit visual palette is not applied"));
+        var physics = physicsController.appliedValue(position).orElseThrow(() -> new dev.neptune.cubic.CubeResidency.CapacityException("Edit physics palette is not applied"));
+        if (visual != physics || repository.resident(position).orElse(null) != visual) { throw new IllegalStateException("Edit must start from matching applied/durable palettes"); }
+        edit = new PendingEdit(position, frozen);
+        return new Edit(edit.committed.copy(), edit.applied.copy());
+    }
+    public boolean editing() { requireThread(); return edit != null; }
+    public long completedEdits() { requireThread(); return completedEdits; }
+    private void tickEdit() {
+        var current = edit; if (current == null) { return; }
+        try {
+            if (System.nanoTime() >= current.deadline) {
+                String stage = !current.invalidated.isDone() ? "old sky retirement" : current.loading == null ? "load admission"
+                    : !current.loading.isDone() ? "cube acquisition" : current.writing == null ? "write admission"
+                    : !current.writing.isDone() ? "durable write" : !current.palettesApplied ? "palette publication" : "fresh sky publication";
+                throw new IllegalStateException("Durable cube edit timed out at " + stage + "; position=" + current.position
+                    + "; sky=" + skyController.metrics() + "; visual=" + controller.metrics());
+            }
+            if (!current.invalidated.isDone()) { return; }
+            current.invalidated.join();
+            if (current.loading == null) { current.loading = repository.acquire(current.position); return; }
+            if (!current.loading.isDone()) { return; }
+            if (current.lease == null) { current.lease = current.loading.join(); }
+            if (current.writing == null) {
+                current.writing = repository.setBlocks(current.lease, current.changes);
+                current.writing.whenComplete((value, failure) -> {
+                    if (failure == null) { current.committed.complete(value); } else { current.committed.completeExceptionally(failure); }
+                });
+                return;
+            }
+            if (!current.writing.isDone()) { return; }
+            if (current.replacement == null) { current.replacement = current.writing.join(); }
+            if (current.visual == null) { controller.replace(current.position, current.replacement).ifPresent(result -> current.visual = result); }
+            if (current.physics == null) { physicsController.replace(current.position, current.replacement).ifPresent(result -> current.physics = result); }
+            if (current.visual == null || current.physics == null || !current.visual.isDone() || !current.physics.isDone()) { return; }
+            current.visual.join(); current.physics.join(); current.palettesApplied = true;
+            var proof = skyController.appliedValue(current.skyPosition);
+            if (proof.isEmpty() || !sky.cache().source().current(proof.orElseThrow())) { return; }
+            current.lease.close(); edit = null; completedEdits++; current.applied.complete(null);
+        } catch (RuntimeException failure) {
+            boolean changed = current.writing != null && !current.writing.isCompletedExceptionally();
+            failEdit(failure);
+            if (changed) { forceClose(failure, true); }
+        }
+    }
+    private void failEdit(Throwable failure) {
+        var current = edit; if (current == null) { return; }
+        if (current.lease != null) { current.lease.close(); }
+        else if (current.loading != null) { current.loading.thenAccept(dev.neptune.cubic.CubeResidency.Lease::close); }
+        if (current.writing == null) { current.committed.completeExceptionally(failure); }
+        edit = null; current.applied.completeExceptionally(failure);
+    }
 
     public static void initialize() {
         if (initialized) { throw new IllegalStateException("Cube interest lifecycle already initialized"); }
@@ -133,6 +221,7 @@ public final class ServerCubeInterest implements AutoCloseable {
                 };
             }), new CubeInterestController.Transport<>() {
                 @Override public Optional<CompletableFuture<Void>> put(CubePosition position, NativeCubeSkyColumns.Certificate certificate) {
+                    if (edit != null && edit.skyPosition.equals(position) && !edit.palettesApplied) { return Optional.empty(); }
                     if (!sky.cache().source().current(certificate)) { skyController.invalidate(position); return Optional.empty(); }
                     if (!visualSettled()) { return Optional.empty(); }
                     return admitted(session.sendSky(sky.cache().source(), certificate));
@@ -165,6 +254,7 @@ public final class ServerCubeInterest implements AutoCloseable {
     /** The eventual cubic world controller supplies camera/player centers; this method never moves native players. */
     public void move(CubePosition center, int horizontalDistance, int verticalDistance) {
         requireThread();
+        if (edit != null) { throw new IllegalStateException("Wait for the admitted edit before changing interest"); }
         if (closing || terminated) { throw new IllegalStateException("Cube interest is closing"); }
         controller.move(center, horizontalDistance, verticalDistance);
         if (sky != null) { wantedRender = new RenderWindow(center, horizontalDistance, verticalDistance, following); }
@@ -209,6 +299,7 @@ public final class ServerCubeInterest implements AutoCloseable {
     }
     public void requestPhysics(java.util.List<CubePosition> positions) {
         requireThread(); requirePhysics();
+        if (edit != null) { throw new IllegalStateException("Wait for the admitted edit before changing physics"); }
         if (closing || terminated) { throw new IllegalStateException("Cube interest is closing"); }
         protectCurrentSupport(java.util.Set.copyOf(positions)); requirePhysics().request(positions);
     }
@@ -221,6 +312,7 @@ public final class ServerCubeInterest implements AutoCloseable {
     }
     public void requestVisual(java.util.List<CubePosition> positions) {
         requireThread();
+        if (edit != null) { throw new IllegalStateException("Wait for the admitted edit before changing visuals"); }
         if (closing || terminated) { throw new IllegalStateException("Cube interest is closing"); }
         controller.request(positions);
     }
@@ -228,6 +320,7 @@ public final class ServerCubeInterest implements AutoCloseable {
     public java.util.Set<CubePosition> physicsPositions() { requireThread(); return requirePhysics().positions(); }
     public void movePhysics(CubePosition center, int horizontalDistance, int verticalDistance) {
         requireThread();
+        if (edit != null) { throw new IllegalStateException("Wait for the admitted edit before changing physics"); }
         if (closing || terminated) { throw new IllegalStateException("Cube interest is closing"); }
         requirePhysics();
         protectCurrentSupport(java.util.Set.copyOf(dev.neptune.cubic.CubeInterestWindow.around(repository.definition(), center,
@@ -265,6 +358,7 @@ public final class ServerCubeInterest implements AutoCloseable {
     public CompletableFuture<Void> opened() { requireThread(); return session.opened().copy(); }
     public void closeGracefully() {
         requireThread();
+        if (edit != null) { throw new IllegalStateException("Wait for the admitted edit before graceful close"); }
         if (!terminated) {
             if (physicsController != null) { protectCurrentSupport(java.util.Set.of()); }
             closing = true; controller.drain(); if (physicsController != null) { physicsController.drain(); }
@@ -281,9 +375,11 @@ public final class ServerCubeInterest implements AutoCloseable {
             }
             if (!session.opened().isDone()) { return; }
             session.opened().join();
-            if (following && !closing) { followCurrentActor(); }
+            if (following && !closing && edit == null) { followCurrentActor(); }
             if (physicsController != null) { physicsController.tick(); }
             controller.tick();
+            tickEdit();
+            if (terminated) { return; }
             tickSky();
             if (sky != null && !closing && wantedRender != null) {
                 if (renderReceipt != null && renderReceipt.isDone()) { renderReceipt.join(); renderReceipt = null; }
@@ -338,6 +434,7 @@ public final class ServerCubeInterest implements AutoCloseable {
         requireThread();
         if (terminated) { return; }
         terminated = true; active.remove(this); controller.abort(reason);
+        failEdit(reason);
         if (physicsController != null) { physicsController.abort(reason); }
         if (skyController != null) { skyController.abort(reason); }
         CubeWorldAuthority.refresh(server.getOverworld());

@@ -1095,3 +1095,38 @@ The same born world then derives a real high point from its owned sky cache and 
 [Package/unit audit](evidence/cubic-birth-package.json): unpublished source JAR4704419bytes, SHA256 `98db45fe76d7dbd51a6984996a7436685a07cf9dcf45c4d036990e77441b1e2e`, five nested dependencies and no own gametest entries. Public0.4.1 remains SHA256 `7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a`. The four user-deleted release JARs are untouched/unstaged. Exact1.21.11 PrepareSpawnTask bytecode was inspected locally to verify the dimension/position fallback order; native game bytecode/JARs are not added as source artifacts.
 
 The development preset now supplies actual new-world birth and save/reopen. It is not yet default Normal-world migration or an updated public survival package. Input-driven durable edits, complete components/simulation, vanilla survival feature/ore/cave/vegetation/structure adaptation, ordinary respawn/portal cases, support halos, revised content and sustained20TPS/60FPS/system-memory acceptance remain open. Metadata/spawn proof cancellation and crash injection, broad spawn-search seeds/custom extents and client distance profiling remain to be tested. Native compatibility columns still exist. No full C1/V1 completion or release performance is claimed. Next implement real player block edits with durable source/palette/light ownership rather than another manually activated scene.
+
+## December16 durable edit / native creative input checkpoint (unreleased0.4.2)
+
+Final local command, Java21, existing offline Gradle cache, ordinary Fabric packet synchronization:
+
+```powershell
+.\gradlew.bat --no-daemon --console=plain --offline build geographyToolsJar runClientGameTest -PcubeEditSmoke -PcubeSmoke -PcubeGeographicBootstrapSmoke -PcubeBootstrapSmoke
+```
+
+Final result: **BUILD SUCCESSFUL in4m26s, exit0**; **286 JUnit tests, zero failures/errors**. Evidence: evidence/cubic-edit-priority-gates.txt. No paid/external compute, EULA acceptance or original launcher world/profile changes. The production build artifact remains an unpublished source checkpoint: build/libs/neptune-0.4.2-cubic-foundation.jar,4721475 bytes, SHA256836e0c87718b3cd6f0059ed981309b80b753d7fde7dbb0e1a7f969dfbb46d98f. Public0.4.1 remains4232877 bytes/SHA2567bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a. Four user-deleted JARs remain deleted and unstaged.
+
+Actual final gate coverage:
+
+* Existing native cube storage/view/repository/FIFO-edit regressions pass, including Y9048/-10952, adjacent face edits, close during an accepted write, disk-budget failure/old-state recovery, reopen without regeneration and unsafe block-entity rejection. The legacy saved-player regression reopens125 cubes at each extreme with zero regeneration; native entity/ticket/hold checks remain enabled.
+* The automatically born real geographic world spawns on dry ground at5304.5,65,-13895.5, uses the unchanged256-spacing source fingerprint8f1145b058de398feacf182d3dcc6291c7a41a95acc57d8a862c354b7912dc31, then supports an actual player atY8646 above the native host's319 top. Selected OpenCL device is logged as gfx1101; this slice is not a new compute-parity/performance acceptance.
+* A real cube edit at(-48214,8647,74664) is paused in the physical writer. Commit/application remain unresolved, old server/client query and physics support remain available, native actor age advances without an actor hold, and pending physical-write ownership remains nonzero. After release, both roles acknowledge GLOWSTONE, then AIR. An injected IOException leaves AIR unchanged and reaches both failure futures. A later GLOWSTONE succeeds; three operations complete and all writes drain. The compatibility host remains AIR.
+* Native client interactBlock/attackBlock/interactBlock produce STONE/AIR/STONE at(-48215,8647,74664), through the production signed-coordinate channel and owner. No test-only edit packet/API is used for those three successful input operations. Client/server queries agree; the target GPU mesh is present after each publication; creative inventory remains64 and the native host remains AIR. Subsequent survival input and a stale-session packet cause no additional edit. These are directed interaction-manager tests, not full physical keyboard/mouse playtesting.
+* Packet roundtrips preserve seven Y values from-12288 through12287, horizontal edge coordinates, offhand/face/hit data and a body no larger than64 bytes. Truncation, nonfinite and outside-block hit fractions are rejected. These codec samples do not claim actual player input at every sampled elevation.
+* Saving/quitting/reopening retains both API GLOWSTONE and client-placed STONE. The world returns to its exact saved dry positionY65, loading406 cube records with zero generation. The additional high record is explicitly requested for the edit check. Saved-geographic bootstrap separately reloads27 generated mountain records at actorY8654 with zero generation and automatic light/render/physics.
+* Six new controller units cover old support during replacement, growth/shrink byte reservations, transport pressure/failure, cancellation ownership, retirement receipts, drain during replacement, source-close failure and sparse-slot invalidation priority (some tests cover several cases). A65536-slot/one-scan configuration considers a known visible invalidation on the next owner tick without waiting for a full sparse sweep.
+
+Retained development results and failures:
+
+| Evidence | Actual result |
+| --- | --- |
+| cubic-edit-build.txt | Build/unit pass50s,283 tests at the initial backend stage. |
+| cubic-edit-native.txt | Compile failed15s: the new helper initially reused the historical CubeEditChecks name/signature. Original storage test/helper restored; new helper named CubeLiveEditChecks. Minecraft did not launch on this attempt. |
+| cubic-edit-native-corrected.txt | Native attempt failed1m25s: second edit was admitted while following/streaming pressure had not settled. Test admission now retries explicit capacity pressure within a finite bound. |
+| cubic-edit-native-admission.txt | API/fault/save-reopen stage passed2m10s; native creative hooks were not part of that run. |
+| cubic-creative-input.txt | Initial native creative input/save-reopen stage passed3m with283 units. Later codec/negative-input/target-mesh assertions belong to the final gate above. |
+| cubic-edit-final-gates.txt | Combined attempt failed4m30s waiting for the paused writer. It did not establish a final pass. |
+| cubic-edit-final-diagnostic.txt | Failed3m39s with explicit10s old-sky-retirement timeout; zero pending sky loads/transfers,96 tracked/81 desired sky rows and15 old rows remained. The edit had not reached disk. |
+| cubic-edit-priority-gates.txt | Same combined sequence passes4m26s after bounded explicit-invalidation priority; no timeout increase or network-synchronizer bypass. |
+
+Logical high-site physics payload charge after the API stage is840480 bytes for27 cubes. Sky temporarily tracks139 rows/284672 bytes while old footprints retire; these are bounded owner counters, not whole-process memory measurements or proof that all rows are desired. Whole-system RAM/VRAM peaks, frame/tick-time percentiles, long-distance exploration and release performance remain unmeasured here. Current edits require settled roles and serialize one operation while interest follows are paused; complete survival, block behaviors, components, entities, ticking, fluids, input parity and all original/amended content/release gates remain open. No C1 or full V1 completion, new public playable package, or sustained20TPS/60FPS claim follows from this checkpoint.

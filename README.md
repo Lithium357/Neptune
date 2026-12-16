@@ -178,3 +178,11 @@ The geographic fixture saves a player on actual generated mountain terrain, clos
 ```
 
 This creates a survival world through the Neptune Cubic World (Development) preset, validates dry generated support, visits a generated point above the native host height, returns and reopens through the production source path. It also retains both saved-source compatibility gates. The preset is an unreleased engine checkpoint; ordinary player edits, generation feature passes and expanded content are still being integrated. Normal worlds and the published0.4.1 package retain their current behavior.
+
+### Durable cube edits and creative input regression
+
+```powershell
+.\gradlew.bat build geographyToolsJar runClientGameTest -PcubeEditSmoke
+```
+
+The focused born-world test visits real high terrain, pauses/fails actual workspace cube writes, checks old support/tick progress, replaces palettes with fresh sky receipts, calls native creative interactBlock/attackBlock and verifies save/quit/reopen. The input slice supports creative inert full blocks only; survival and other block/component/simulation behavior remain unfinished. It neither publishes a new release nor changes public0.4.1 or default Normal-world generation. Tests use disposable workspace worlds, not original user saves.

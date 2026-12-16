@@ -18,6 +18,7 @@ public final class CubeSkyWriteGate {
         private final CountDownLatch entered = new CountDownLatch(1), release = new CountDownLatch(1);
         private Hold(Path directory, CubePosition position, boolean fail) { this.directory = directory.toAbsolutePath().normalize(); this.position = position; this.fail = fail; }
         public boolean awaitEntered() throws InterruptedException { return entered.await(10, TimeUnit.SECONDS); }
+        public boolean entered() { return entered.getCount() == 0; }
         @Override public void close() { active.compareAndSet(this, null); release.countDown(); }
     }
     public static Hold arm(Path directory, CubePosition position, boolean fail) {

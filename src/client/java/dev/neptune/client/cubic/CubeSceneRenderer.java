@@ -61,6 +61,9 @@ public final class CubeSceneRenderer {
     }
     public static long frames() { return frames; }
     public static int meshes() { return scene.size(); }
+    public static boolean hasMesh(dev.neptune.cubic.CubePosition position) {
+        RenderSystem.assertOnRenderThread(); return scene.stream().anyMatch(mesh -> mesh.position().equals(position));
+    }
     public static long resourceEpoch() { return resourceEpoch; }
     /** Incremental ownership transfer keeps unrelated cached cube buffers alive. */
     public static void upsert(CubeGpuMesh mesh) {

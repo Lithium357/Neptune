@@ -17,10 +17,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** User-facing preset creation with no manually constructed source, repository, runtime, spawn, or renderer. */
 public final class CubeBirthGameTest implements FabricClientGameTest {
     @Override public void runTest(ClientGameTestContext context) {
-        if (!Boolean.getBoolean("neptune.test.cubeBirthSmoke")) { return; }
+        if (!Boolean.getBoolean("neptune.test.cubeBirthSmoke") && !Boolean.getBoolean("neptune.test.cubeEditSmoke")) { return; }
         context.runOnClient(client -> { client.options.getViewDistance().setValue(2); client.options.getSimulationDistance().setValue(5); });
         TestWorldSave save;
         double[] original = new double[3];
+        net.minecraft.util.math.BlockPos[] edited = new net.minecraft.util.math.BlockPos[1];
         try (var game = context.worldBuilder().adjustSettings(creator -> {
             creator.setWorldName("Neptune Automatic Cubic Birth"); creator.setSeed("1313165396"); creator.setGameMode(WorldCreator.Mode.SURVIVAL);
             creator.setWorldType(creator.getNormalWorldTypes().stream().filter(type -> type.preset().getKey().orElseThrow().getValue()
@@ -64,6 +65,10 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             game.getServer().runOnServer(server -> travel.set(CubeSavedBootstrap.session(server).orElseThrow().teleport(new CubeWorldSession.Target(highX + 0.5, highY + 2, highZ + 0.5, 0, 0))));
             context.waitFor(client -> travel.get().isDone(), 6000); travel.get().join();
             settle(context, game);
+            if (Boolean.getBoolean("neptune.test.cubeEditSmoke")) {
+                edited[0] = CubeLiveEditChecks.verify(context, game);
+                CubeCreativeInputChecks.verify(context, game, edited[0]);
+            }
             game.getServer().runOnServer(server -> {
                 var player = server.getPlayerManager().getPlayerList().getFirst();
                 require(player.getY() > 8000 && player.isAlive() && player.isOnGround() && !player.getAbilities().flying,
@@ -78,6 +83,18 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
         context.waitTicks(10);
         try (var reopened = save.open()) {
             settle(context, reopened);
+            if (edited[0] != null) {
+                var restored = new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.CompletableFuture<CubeResidency.Lease<NativeCubeSnapshot>>>();
+                var pos = edited[0];
+                reopened.getServer().runOnServer(server -> restored.set(CubeSavedBootstrap.repository(server).orElseThrow().acquire(CubePosition.fromBlock(pos.getX(), pos.getY(), pos.getZ()))));
+                context.waitFor(client -> restored.get().isDone(), 2400);
+                try (var lease = restored.get().join()) {
+                    require(lease.value().blockState(Math.floorMod(pos.getX(), 16), Math.floorMod(pos.getY(), 16), Math.floorMod(pos.getZ(), 16)).isOf(net.minecraft.block.Blocks.GLOWSTONE), "Actual edited cube survives world save/quit/reopen");
+                    var placed = pos.west();
+                    require(lease.value().blockState(Math.floorMod(placed.getX(), 16), Math.floorMod(placed.getY(), 16), Math.floorMod(placed.getZ(), 16)).isOf(net.minecraft.block.Blocks.STONE), "Native creative input placement survives world save/quit/reopen");
+                }
+                NeptuneMod.LOGGER.info("CUBIC EDIT SAVE/REOPEN PASS: high full-int position={} exact glowstone survived", pos);
+            }
             reopened.getServer().runOnServer(server -> {
                 var player = server.getPlayerManager().getPlayerList().getFirst();
                 require(Math.abs(player.getX() - original[0]) < 0.001 && Math.abs(player.getY() - original[1]) < 0.001

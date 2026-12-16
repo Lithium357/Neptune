@@ -16,6 +16,89 @@ import java.util.function.BooleanSupplier;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CubeInterestControllerTest {
+    @Test void explicitInvalidationDoesNotWaitForASparseRetirementCursorSweep() {
+        try (var fixture = new Fixture(limits(65536, 1, 1, 1, 1, 4, 1, 20))) {
+            fixture.controller.request(List.of(HIGH)); fixture.controller.tick(); fixture.finishLoad(0, "old");
+            tickUntil(fixture, () -> fixture.puts.size() == 1); fixture.puts.getFirst().future.complete(null); fixture.controller.tick();
+            var retired = fixture.controller.invalidate(HIGH); fixture.controller.tick();
+            assertEquals(1, fixture.forgets.size(), "An explicitly invalidated visible value is considered in the next bounded tick");
+            assertFalse(retired.isDone()); fixture.forgets.getFirst().future.complete(null); fixture.controller.tick(); retired.join();
+        }
+    }
+    @Test void retirementCannotReportSuccessWhenItsSourceLeaseFailsToClose() {
+        try (var fixture = new Fixture(limits(1, 1, 1, 1, 4, 4, 1, 20))) {
+            fixture.controller.request(List.of(HIGH)); fixture.controller.tick(); var resource = fixture.finishLoad(0, "old");
+            tickUntil(fixture, () -> fixture.puts.size() == 1); fixture.puts.getFirst().future.complete(null); fixture.controller.tick();
+            resource.failClose = true; var retired = fixture.controller.invalidate(HIGH);
+            tickUntil(fixture, () -> fixture.forgets.size() == 1); fixture.forgets.getFirst().future.complete(null); fixture.controller.tick();
+            assertTrue(retired.isCompletedExceptionally()); assertThrows(CompletionException.class, retired::join);
+            assertEquals(CubeInterestController.Status.FAILED, fixture.controller.metrics().status());
+            assertEquals(1, resource.closes.get());
+        }
+    }
+    @Test void drainDuringReplacementWaitsForBothDataAndForgetReceipts() {
+        try (var fixture = new Fixture(limits(1, 1, 1, 1, 4, 4, 1, 20))) {
+            fixture.controller.request(List.of(HIGH)); fixture.controller.tick(); var resource = fixture.finishLoad(0, "old");
+            tickUntil(fixture, () -> fixture.puts.size() == 1); fixture.puts.getFirst().future.complete(null); fixture.controller.tick();
+            var replacement = fixture.controller.replace(HIGH, "replacement").orElseThrow();
+            var retired = fixture.controller.invalidate(HIGH); fixture.controller.drain(); fixture.controller.tick();
+            assertEquals(Optional.of("old"), fixture.controller.appliedValue(HIGH));
+            assertTrue(fixture.forgets.isEmpty()); assertFalse(retired.isDone()); assertFalse(replacement.isDone());
+            fixture.puts.get(1).future.complete(null); tickUntil(fixture, () -> fixture.forgets.size() == 1);
+            replacement.join(); assertFalse(retired.isDone()); assertEquals(0, resource.closes.get());
+            fixture.forgets.getFirst().future.complete(null); fixture.controller.tick(); retired.join();
+            assertEquals(CubeInterestController.Status.CLOSED, fixture.controller.metrics().status());
+            assertEquals(0, fixture.controller.metrics().clientBytes()); assertEquals(1, resource.closes.get());
+        }
+    }
+    @Test void acknowledgedReplacementRetainsOldQuerySupportWithoutForgetOrAdditionalLoad() {
+        try (var fixture = new Fixture(limits(1, 1, 1, 1, 4, 4, 1, 20))) {
+            fixture.controller.request(List.of(HIGH)); fixture.controller.tick(); var resource = fixture.finishLoad(0, "old");
+            tickUntil(fixture, () -> fixture.puts.size() == 1); fixture.puts.getFirst().future.complete(null); fixture.controller.tick();
+            var replaced = fixture.controller.replace(HIGH, "larger value").orElseThrow();
+            assertEquals(Optional.of("old"), fixture.controller.appliedValue(HIGH));
+            assertEquals(1, fixture.controller.metrics().clientCubes()); assertEquals(12, fixture.controller.metrics().clientBytes());
+            assertTrue(fixture.forgets.isEmpty()); assertEquals(1, fixture.loads.size()); assertEquals(0, resource.closes.get());
+            assertTrue(fixture.controller.replace(HIGH, "busy").isEmpty());
+            fixture.puts.get(1).future.complete(null); fixture.controller.tick(); replaced.join();
+            assertEquals(Optional.of("larger value"), fixture.controller.appliedValue(HIGH));
+            var shrink = fixture.controller.replace(HIGH, "x").orElseThrow();
+            assertEquals(12, fixture.controller.metrics().clientBytes());
+            fixture.puts.get(2).future.complete(null); fixture.controller.tick(); shrink.join();
+            assertEquals(1, fixture.controller.metrics().clientBytes()); assertEquals(1, fixture.controller.metrics().visibleDesiredCubes());
+            fixture.controller.request(List.of()); tickUntil(fixture, () -> fixture.forgets.size() == 1);
+            fixture.forgets.getFirst().future.complete(null); fixture.controller.tick(); assertEquals(1, resource.closes.get());
+        }
+    }
+    @Test void replacementAdmissionAndFailureRespectByteBudgetAndCancellationOwnership() {
+        try (var fixture = new Fixture(limits(1, 1, 1, 1, 4, 4, 1, 5))) {
+            fixture.controller.request(List.of(HIGH)); fixture.controller.tick(); var resource = fixture.finishLoad(0, "abc");
+            tickUntil(fixture, () -> fixture.puts.size() == 1); fixture.puts.getFirst().future.complete(null); fixture.controller.tick();
+            fixture.acceptPut = false;
+            assertTrue(fixture.controller.replace(HIGH, "abcd").isEmpty()); assertEquals(3, fixture.controller.metrics().clientBytes());
+            assertThrows(IllegalArgumentException.class, () -> fixture.controller.replace(HIGH, "123456"));
+            fixture.acceptPut = true; var result = fixture.controller.replace(HIGH, "abcd").orElseThrow();
+            result.cancel(false); assertEquals(0, resource.closes.get());
+            fixture.puts.get(1).future.complete(null); fixture.controller.tick();
+            assertEquals(Optional.of("abcd"), fixture.controller.appliedValue(HIGH));
+            var failed = fixture.controller.replace(HIGH, "a").orElseThrow();
+            fixture.puts.get(2).future.completeExceptionally(new IOException("controlled replacement rejection")); fixture.controller.tick();
+            assertTrue(failed.isCompletedExceptionally()); assertEquals(CubeInterestController.Status.FAILED, fixture.controller.metrics().status());
+            assertEquals(1, resource.closes.get());
+        }
+    }
+    @Test void invalidationReceiptWaitsForActualOldValueRetirementAndFailsOnAbort() {
+        try (var fixture = new Fixture(limits(1, 1, 1, 1, 4, 4, 1, 20))) {
+            fixture.controller.request(List.of(HIGH)); fixture.controller.tick(); fixture.finishLoad(0, "old");
+            tickUntil(fixture, () -> fixture.puts.size() == 1); fixture.puts.getFirst().future.complete(null); fixture.controller.tick();
+            var retired = fixture.controller.invalidate(HIGH);
+            tickUntil(fixture, () -> fixture.forgets.size() == 1); assertFalse(retired.isDone());
+            fixture.forgets.getFirst().future.complete(null); fixture.controller.tick(); retired.join();
+            tickUntil(fixture, () -> fixture.loads.size() == 2); fixture.finishLoad(1, "new");
+            tickUntil(fixture, () -> fixture.puts.size() == 2); fixture.puts.get(1).future.complete(null); fixture.controller.tick();
+            var stopped = fixture.controller.invalidate(HIGH); fixture.controller.abort(new IOException("stop")); assertTrue(stopped.isCompletedExceptionally());
+        }
+    }
     @Test void refreshRetainsOldOwnershipUntilForgetReceiptThenReacquiresWithoutChangingDemand() {
         try (var fixture = new Fixture(limits(2, 1, 1, 2, 4, 4, 1, 20))) {
             fixture.controller.request(List.of(HIGH)); fixture.controller.tick();

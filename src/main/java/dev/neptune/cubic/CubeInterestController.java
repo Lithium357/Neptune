@@ -44,10 +44,10 @@ public final class CubeInterestController<T> implements AutoCloseable {
     public Optional<T> appliedValue(CubePosition position) {
         checkOwner();
         var entry = entries.get(Objects.requireNonNull(position));
-        return entry != null && entry.phase == Phase.VISIBLE ? Optional.of(entry.value) : Optional.empty();
+        return entry != null && (entry.phase == Phase.VISIBLE || entry.phase == Phase.REPLACING) ? Optional.of(entry.value) : Optional.empty();
     }
-    private enum Phase { LOADING, READY, SENDING, VISIBLE, FORGETTING }
-    private enum Operation { LOAD, PUT, FORGET }
+    private enum Phase { LOADING, READY, SENDING, VISIBLE, REPLACING, FORGETTING }
+    private enum Operation { LOAD, PUT, REPLACE, FORGET }
     private static final class Entry<T> {
         final CubePosition position;
         final int slot;
@@ -55,6 +55,9 @@ public final class CubeInterestController<T> implements AutoCloseable {
         Resource<T> resource;
         T value;
         long bytes;
+        T replacement;
+        long replacementBytes;
+        CompletableFuture<Void> replaced, retired;
         Entry(CubePosition position, int slot) { this.position = position; this.slot = slot; }
     }
     private record Completion<T>(Entry<T> entry, Operation operation, Resource<T> resource, Throwable error) { }
@@ -124,17 +127,38 @@ public final class CubeInterestController<T> implements AutoCloseable {
             desiredOrder = next; desired = new HashSet<>(next); desiredCursor = 0;
             retiringCubes = (int) entries.values().stream().filter(entry -> entry.phase == Phase.FORGETTING
                 || (!desired.contains(entry.position) || invalidated.contains(entry.position))
-                && (entry.phase == Phase.SENDING || entry.phase == Phase.VISIBLE)).count();
-            visibleDesiredCubes = (int) entries.values().stream().filter(entry -> desired.contains(entry.position) && entry.phase == Phase.VISIBLE).count();
+                && (entry.phase == Phase.SENDING || entry.phase == Phase.VISIBLE || entry.phase == Phase.REPLACING)).count();
+            visibleDesiredCubes = (int) entries.values().stream().filter(entry -> desired.contains(entry.position) && (entry.phase == Phase.VISIBLE || entry.phase == Phase.REPLACING)).count();
         }
     }
     public Set<CubePosition> positions() { checkOwner(); return Set.copyOf(entries.keySet()); }
     /** Retire the old application value through its normal receipt before reacquiring current source data. */
-    public void invalidate(CubePosition position) {
+    public CompletableFuture<Void> invalidate(CubePosition position) {
         checkOwner(); Objects.requireNonNull(position);
         var entry = entries.get(position);
         if (!terminal && entry != null && invalidated.add(position) && desired.contains(position)
-            && (entry.phase == Phase.SENDING || entry.phase == Phase.VISIBLE)) { retiringCubes++; }
+            && (entry.phase == Phase.SENDING || entry.phase == Phase.VISIBLE || entry.phase == Phase.REPLACING)) { retiringCubes++; }
+        if (entry == null || terminal) { return CompletableFuture.completedFuture(null); }
+        if (entry.retired == null) { entry.retired = new CompletableFuture<>(); }
+        return entry.retired.copy();
+    }
+    /** Replace a visible value through a Data receipt, retaining old query support throughout. No Forget or load is implied. */
+    public Optional<CompletableFuture<Void>> replace(CubePosition position, T value) {
+        checkOwner(); Objects.requireNonNull(position); Objects.requireNonNull(value);
+        var entry = entries.get(position);
+        if (status != Status.RUNNING || entry == null || entry.phase != Phase.VISIBLE || invalidated.contains(position)) {
+            return Optional.empty();
+        }
+        long bytes = weight.applyAsLong(value);
+        if (bytes < 1 || bytes > limits.clientResidentBytes()) { throw new IllegalArgumentException("Invalid replacement memory charge"); }
+        long growth = Math.max(0, bytes - entry.bytes);
+        if (pendingTransfers.get() >= limits.maximumTransfers() || growth > limits.clientResidentBytes() - clientBytes) { return Optional.empty(); }
+        var accepted = Objects.requireNonNull(transport.put(position, value));
+        if (accepted.isEmpty()) { deferrals++; return Optional.empty(); }
+        entry.replacement = value; entry.replacementBytes = bytes; entry.replaced = new CompletableFuture<>();
+        clientBytes += growth;
+        transfer(entry, Operation.REPLACE, accepted.orElseThrow());
+        return Optional.of(entry.replaced.copy());
     }
 
     /** Finite work per tick, including scans of already settled entries. Never waits on a future. */
@@ -151,16 +175,26 @@ public final class CubeInterestController<T> implements AutoCloseable {
             }
             if (terminal) { return; }
             int actions = 0;
-            for (int count = 0; count < limits.scansPerTick() && actions < limits.actionsPerTick(); count++) {
+            var urgent = new ArrayList<Entry<T>>(Math.min(invalidated.size(), limits.scansPerTick()));
+            for (var position : invalidated) {
+                if (urgent.size() == limits.scansPerTick()) { break; }
+                urgent.add(entries.get(position));
+            }
+            int scans = 0;
+            boolean blocked = false;
+            for (var entry : urgent) {
+                if (actions == limits.actionsPerTick()) { break; }
+                scans++;
+                int result = retire(entry);
+                if (result < 0) { blocked = true; break; }
+                actions += result;
+            }
+            for (int count = scans; count < limits.scansPerTick() && actions < limits.actionsPerTick() && !blocked; count++) {
                 var entry = slots.get(retirementCursor);
                 retirementCursor = (retirementCursor + 1) % slots.size();
-                if (entry == null || desired.contains(entry.position) && !invalidated.contains(entry.position)) { continue; }
-                if (entry.phase == Phase.READY) { remove(entry); actions++; }
-                else if (entry.phase == Phase.VISIBLE && pendingTransfers.get() < limits.maximumTransfers()) {
-                    var accepted = Objects.requireNonNull(transport.forget(entry.position));
-                    if (accepted.isPresent()) { transfer(entry, Operation.FORGET, accepted.get()); actions++; }
-                    else { deferrals++; break; }
-                }
+                int result = retire(entry);
+                if (result < 0) { break; }
+                actions += result;
             }
             int candidates = Math.min(limits.scansPerTick(), desiredOrder.size());
             for (int count = 0; count < candidates && actions < limits.actionsPerTick() && status == Status.RUNNING; count++) {
@@ -201,9 +235,20 @@ public final class CubeInterestController<T> implements AutoCloseable {
         }
     }
 
+    private int retire(Entry<T> entry) {
+        if (entry == null || desired.contains(entry.position) && !invalidated.contains(entry.position)) { return 0; }
+        if (entry.phase == Phase.READY) { remove(entry); return 1; }
+        if (entry.phase == Phase.VISIBLE && pendingTransfers.get() < limits.maximumTransfers()) {
+            var accepted = Objects.requireNonNull(transport.forget(entry.position));
+            if (accepted.isPresent()) { transfer(entry, Operation.FORGET, accepted.get()); return 1; }
+            deferrals++; return -1;
+        }
+        return 0;
+    }
+
     private void transfer(Entry<T> entry, Operation operation, CompletableFuture<Void> result) {
         if (operation == Operation.FORGET && desired.contains(entry.position)) { visibleDesiredCubes--; }
-        entry.phase = operation == Operation.PUT ? Phase.SENDING : Phase.FORGETTING;
+        entry.phase = operation == Operation.PUT ? Phase.SENDING : operation == Operation.REPLACE ? Phase.REPLACING : Phase.FORGETTING;
         pendingTransfers.incrementAndGet();
         result.whenComplete((ignored, error) -> complete(new Completion<>(entry, operation, null, error)));
     }
@@ -247,6 +292,12 @@ public final class CubeInterestController<T> implements AutoCloseable {
                 if (!desired.contains(entry.position)) { remove(entry); }
             }
             case PUT -> { entry.phase = Phase.VISIBLE; appliedCubes++; if (desired.contains(entry.position)) { visibleDesiredCubes++; } }
+            case REPLACE -> {
+                clientBytes -= Math.max(0, entry.bytes - entry.replacementBytes);
+                entry.bytes = entry.replacementBytes; entry.value = entry.replacement; entry.replacement = null;
+                entry.phase = Phase.VISIBLE; appliedCubes++;
+                var completed = entry.replaced; entry.replaced = null; completed.complete(null);
+            }
             case FORGET -> {
                 clientCubes--; clientBytes -= entry.bytes; forgottenCubes++;
                 retiringCubes--;
@@ -258,6 +309,11 @@ public final class CubeInterestController<T> implements AutoCloseable {
         entries.remove(entry.position); invalidated.remove(entry.position); slots.set(entry.slot, null); freeSlots.addLast(entry.slot);
         var resource = entry.resource; entry.resource = null; entry.value = null;
         closeResource(resource);
+        if (entry.retired != null) {
+            var problem = failure.get();
+            if (problem == null) { entry.retired.complete(null); }
+            else { entry.retired.completeExceptionally(problem); }
+        }
     }
     private void closeResource(Resource<T> resource) {
         if (resource != null) {
@@ -298,7 +354,11 @@ public final class CubeInterestController<T> implements AutoCloseable {
         synchronized (completionGate) { terminal = true; abandoned = new ArrayList<>(completions); completions.clear(); }
         status = Status.FAILED; desired = Set.of(); desiredOrder = List.of();
         for (var completion : abandoned) { releaseCompletion(completion); }
-        for (var entry : entries.values()) { closeResource(entry.resource); entry.resource = null; entry.value = null; }
+        for (var entry : entries.values()) {
+            closeResource(entry.resource); entry.resource = null; entry.value = null; entry.replacement = null;
+            if (entry.replaced != null) { entry.replaced.completeExceptionally(failure.get()); }
+            if (entry.retired != null) { entry.retired.completeExceptionally(failure.get()); }
+        }
         entries.clear(); invalidated.clear(); java.util.Collections.fill(slots, null); freeSlots.clear(); clientCubes = 0; clientBytes = 0; visibleDesiredCubes = 0;
         drained.completeExceptionally(failure.get());
     }

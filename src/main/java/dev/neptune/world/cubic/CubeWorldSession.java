@@ -124,6 +124,7 @@ public final class CubeWorldSession implements AutoCloseable {
     }
     private CompletableFuture<Target> prepare(Target destination, long previousSession, long previousToken, Vec3d velocity, long reservedToken) {
         requireOwner();
+        if (interest.editing()) { throw new IllegalStateException("Wait for the admitted edit before actor transition"); }
         if (stopped || closing || transition != null && transition.phase() != CubeActorTransition.Phase.LIVE) { throw new IllegalStateException("Another actor transition is pending"); }
         var player = interest.player();
         if (previousSession == 0 ? CubeActorHolds.held(player) : !CubeActorHolds.matches(player, previousSession, previousToken)) { throw new IllegalStateException("Actor hold differs from this transition admission"); }
@@ -303,6 +304,7 @@ public final class CubeWorldSession implements AutoCloseable {
     }
     @Override public void close() {
         requireOwner();
+        if (interest.editing()) { throw new IllegalStateException("Wait for the admitted edit before actor detach"); }
         if (stopped || closing) { return; }
         if (deferredPacket != null) { throw new IllegalStateException("Wait for the admitted native respawn before closing its cube session"); }
         if (replacement != null) { stop(new IllegalStateException("Native replacement closed before preparation"), true); return; }
