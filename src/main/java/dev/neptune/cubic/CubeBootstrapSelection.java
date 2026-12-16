@@ -15,16 +15,30 @@ import java.util.Optional;
 /** Explicit opt-in for reopening an existing palette dataset, separate from Normal-world generation. */
 public record CubeBootstrapSelection(int format, String source, CubeWorldDefinition definition,
     CubeInterestSettings visual, CubeInterestSettings physics, CubeRoleBudgets roles,
-    CubeResidency.Limits residency, long diskBytes, long timeoutNanos) {
+    CubeResidency.Limits residency, long diskBytes, long timeoutNanos, CubeGeographicSettings geography) {
     private static final Gson JSON = new Gson();
     public static final String EXISTING_PALETTES = "existing-palettes-v1";
+    public static final String GEOGRAPHIC = "geographic-base-v1";
+    public CubeBootstrapSelection(int format, String source, CubeWorldDefinition definition, CubeInterestSettings visual,
+        CubeInterestSettings physics, CubeRoleBudgets roles, CubeResidency.Limits residency, long diskBytes, long timeoutNanos) {
+        this(format, source, definition, visual, physics, roles, residency, diskBytes, timeoutNanos, null);
+    }
     public CubeBootstrapSelection {
         Objects.requireNonNull(definition); Objects.requireNonNull(visual); Objects.requireNonNull(physics);
         Objects.requireNonNull(roles); Objects.requireNonNull(residency);
-        if (format != 1 || !EXISTING_PALETTES.equals(source) || diskBytes < 8192 || timeoutNanos < 1000000000L
+        boolean savedPalettes = format == 1 && EXISTING_PALETTES.equals(source) && geography == null;
+        boolean geographic = format == 2 && GEOGRAPHIC.equals(source) && geography != null;
+        if ((!savedPalettes && !geographic) || diskBytes < 8192 || timeoutNanos < 1000000000L
             || timeoutNanos > 120000000000L || residency.maximumCubeBytes() < 1048576 || residency.workingPerLoad() < 32L * 1048576
             || visual.maximumTrackedCubes() > roles.visualCubes() || physics.maximumTrackedCubes() > roles.physicsCubes()) {
             throw new IllegalArgumentException("Unsupported or under-budget cube bootstrap selection");
+        }
+        if (geographic) {
+            geography.requireDefinition(definition);
+            if ((2L * visual.horizontalDistance() + 1) * (2L * visual.horizontalDistance() + 1) > geography.maximumSkyColumns()
+                || roles.visualBytes() <= geography.maximumSkyColumns() * CubeSkyColumn.RESIDENT_BYTES) {
+                throw new IllegalArgumentException("Geographic view exceeds sky or client byte reservation");
+            }
         }
     }
     public static Path directory(Path worldRoot) { return worldRoot.resolve("neptune").resolve("cubes"); }

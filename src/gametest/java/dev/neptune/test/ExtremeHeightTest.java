@@ -49,6 +49,7 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (Boolean.getBoolean("neptune.test.cubeGeographicBootstrapSmoke")) { return; }
         if (Boolean.getBoolean("neptune.test.cubeGeographySmoke")) { return; }
         if (Boolean.getBoolean("neptune.test.cubeLightSmoke")) { return; }
         if (Boolean.getBoolean("neptune.test.cubeBootstrapFailureSmoke")) { return; }

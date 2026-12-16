@@ -25,6 +25,7 @@ public final class GeographicWorldTest implements FabricClientGameTest {
     private java.util.Map<String, BlockPos> naturalSurfaces;
 
     @Override public void runTest(ClientGameTestContext context) {
+        if (Boolean.getBoolean("neptune.test.cubeGeographicBootstrapSmoke")) { return; }
         if (Boolean.getBoolean("neptune.test.cubeGeographySmoke")) { return; }
         if (Boolean.getBoolean("neptune.test.cubeLightSmoke")) { return; }
         if (Boolean.getBoolean("neptune.test.cubeBootstrapFailureSmoke")) { return; }
