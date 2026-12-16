@@ -18,6 +18,7 @@ import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -25,6 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ClientPlayerInteractionManager.class)
 public abstract class CubeClientBlockActionsMixin {
     @Shadow private int blockBreakingCooldown;
+    @Invoker("syncSelectedSlot") protected abstract void neptune$syncSelectedSlot();
 
     @Unique private static boolean neptune$cubic() {
         var client = MinecraftClient.getInstance();
@@ -46,17 +48,30 @@ public abstract class CubeClientBlockActionsMixin {
     @Inject(method = "interactBlock", at = @At("HEAD"), cancellable = true)
     private void neptune$place(ClientPlayerEntity player, Hand hand, BlockHitResult hit, CallbackInfoReturnable<ActionResult> callback) {
         if (!neptune$cubic()) { return; }
+        neptune$syncSelectedSlot();
         if (neptune$canEdit()) { neptune$send(true, hand, hit.getBlockPos(), hit.getSide(), hit.getPos()); callback.setReturnValue(ActionResult.SUCCESS); }
         else { callback.setReturnValue(ActionResult.FAIL); }
     }
-    @Inject(method = {"attackBlock", "updateBlockBreakingProgress"}, at = @At("HEAD"), cancellable = true)
+    @Inject(method = "attackBlock", at = @At("HEAD"), cancellable = true)
     private void neptune$break(BlockPos position, Direction side, CallbackInfoReturnable<Boolean> callback) {
         if (!neptune$cubic()) { return; }
+        neptune$syncSelectedSlot(); callback.setReturnValue(neptune$breakNow(position, side));
+    }
+    @Inject(method = "updateBlockBreakingProgress", at = @At("HEAD"), cancellable = true)
+    private void neptune$continueBreaking(BlockPos position, Direction side, CallbackInfoReturnable<Boolean> callback) {
+        if (!neptune$cubic()) { return; }
+        neptune$syncSelectedSlot();
         if (blockBreakingCooldown > 0) { blockBreakingCooldown--; callback.setReturnValue(true); return; }
+        callback.setReturnValue(neptune$breakNow(position, side));
+    }
+    @Unique private boolean neptune$breakNow(BlockPos position, Direction side) {
         if (neptune$canEdit()) {
+            var client = MinecraftClient.getInstance();
+            if (!client.world.getWorldBorder().contains(position)
+                || !client.player.getMainHandStack().canMine(client.world.getBlockState(position), client.world, position, client.player)) { return false; }
             var hit = Vec3d.ofCenter(position).add(Vec3d.of(side.getVector()).multiply(0.5));
             neptune$send(false, Hand.MAIN_HAND, position, side, hit); blockBreakingCooldown = 5;
         }
-        callback.setReturnValue(true);
+        return true;
     }
 }

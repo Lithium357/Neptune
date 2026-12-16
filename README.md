@@ -186,3 +186,5 @@ This creates a survival world through the Neptune Cubic World (Development) pres
 ```
 
 The focused born-world test visits real high terrain, pauses/fails actual workspace cube writes, checks old support/tick progress, replaces palettes with fresh sky receipts, calls native creative interactBlock/attackBlock and verifies save/quit/reopen. The input slice supports creative inert full blocks only; survival and other block/component/simulation behavior remain unfinished. It neither publishes a new release nor changes public0.4.1 or default Normal-world generation. Tests use disposable workspace worlds, not original user saves.
+
+The focused edit command now also tests same-frame hotbar changes, offhand placement, native creative cooldown/held-item behavior and actual quit/reopen with a physical cube write pending. Success cases use a single directed native interaction after terrain readiness. The write pause is scoped to its disposable world and released on the production actor stop; no such hook is included in the production JAR. Survival inventory/edit recovery is still being implemented.

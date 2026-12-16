@@ -37,6 +37,7 @@ public final class ServerCubeBlockActions {
         var authority = CubeWorldAuthority.of(world);
         if (authority == null || !authority.participates(player) || !player.isAlive()) { return; }
         if (!player.isCreative()) { feedback(player, "Cubic survival block interactions are still in development."); return; }
+        if (!authority.contains(action.position()) || !world.getWorldBorder().contains(action.position())) { return; }
         if (!player.canInteractWithBlockAt(action.position(), 0)) { return; }
         var origin = player.getEyePos(); var hit = action.hit();
         if (origin.squaredDistanceTo(hit) > player.getBlockInteractionRange() * player.getBlockInteractionRange()) { return; }
@@ -57,12 +58,13 @@ public final class ServerCubeBlockActions {
                 || new Box(target).intersects(player.getBoundingBox())) { return; }
         } else {
             var old = world.getBlockState(target);
-            if (old.isAir() || !inert(world, target, old) || old.getHardness(world, target) < 0) {
+            if (old.isAir() || !inert(world, target, old)) {
                 feedback(player, "This cubic checkpoint supports creative breaking of inert full blocks."); return;
             }
+            if (!player.getMainHandStack().canMine(old, world, target, player)) { return; }
             replacement = Blocks.AIR.getDefaultState();
         }
-        if (!repository.definition().containsBlock(target.getX(), target.getY(), target.getZ()) || !authority.contains(target)
+        if (!repository.definition().containsBlock(target.getX(), target.getY(), target.getZ()) || !authority.contains(target) || !world.getWorldBorder().contains(target)
             || action.placing() && !inert(world, target, replacement)) { return; }
         var cube = CubePosition.fromBlock(target.getX(), target.getY(), target.getZ());
         try {

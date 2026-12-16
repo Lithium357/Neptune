@@ -22,6 +22,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
         TestWorldSave save;
         double[] original = new double[3];
         net.minecraft.util.math.BlockPos[] edited = new net.minecraft.util.math.BlockPos[1];
+        CubeQuitWriteChecks[] quit = new CubeQuitWriteChecks[1];
         try (var game = context.worldBuilder().adjustSettings(creator -> {
             creator.setWorldName("Neptune Automatic Cubic Birth"); creator.setSeed("1313165396"); creator.setGameMode(WorldCreator.Mode.SURVIVAL);
             creator.setWorldType(creator.getNormalWorldTypes().stream().filter(type -> type.preset().getKey().orElseThrow().getValue()
@@ -79,10 +80,19 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             });
             context.waitFor(client -> travel.get().isDone(), 6000); travel.get().join();
             settle(context, game);
+            if (Boolean.getBoolean("neptune.test.cubeEditSmoke")) { quit[0] = CubeQuitWriteChecks.arm(context, game); }
+        } finally {
+            if (quit[0] != null) { quit[0].close(); }
         }
+        var quitBlock = quit[0] == null ? null : quit[0].verifyClosed();
         context.waitTicks(10);
         try (var reopened = save.open()) {
             settle(context, reopened);
+            if (quitBlock != null) {
+                context.runOnClient(client -> require(client.world.getBlockState(quitBlock).isOf(net.minecraft.block.Blocks.GOLD_BLOCK), "Client restores actual edit committed during quit"));
+                reopened.getServer().runOnServer(server -> require(server.getOverworld().getBlockState(quitBlock).isOf(net.minecraft.block.Blocks.GOLD_BLOCK), "Server restores actual edit committed during quit"));
+                NeptuneMod.LOGGER.info("CUBIC QUIT-WRITE REOPEN PASS: {} restored on server/client after actual quit with pending IO", quitBlock);
+            }
             if (edited[0] != null) {
                 var restored = new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.CompletableFuture<CubeResidency.Lease<NativeCubeSnapshot>>>();
                 var pos = edited[0];

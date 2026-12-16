@@ -16,17 +16,20 @@ import java.util.concurrent.atomic.*;
 
 /** Production edit coordinator against the automatically born world, including real paused/failing durable writes. */
 final class CubeLiveEditChecks {
-    static BlockPos verify(ClientGameTestContext context, TestSingleplayerContext game) {
+    static void awaitSettled(ClientGameTestContext context, TestSingleplayerContext game) {
         var settled = new AtomicBoolean();
         for (int tick = 0; tick < 6000 && !settled.get(); tick++) {
             game.getServer().runOnServer(server -> {
                 var interest = CubeSavedBootstrap.session(server).orElseThrow().interest(); var visual = interest.metrics(); var physics = interest.physicsMetrics();
-                settled.set(visual.visibleDesiredCubes() == visual.desiredCubes() && visual.pendingLoads() == 0 && visual.pendingTransfers() == 0
+                settled.set(!interest.editing() && visual.visibleDesiredCubes() == visual.desiredCubes() && visual.pendingLoads() == 0 && visual.pendingTransfers() == 0
                     && physics.pendingLoads() == 0 && physics.pendingTransfers() == 0 && physics.visibleDesiredCubes() == physics.desiredCubes());
             });
             if (!settled.get()) { context.waitTicks(1); }
         }
-        require(settled.get(), "High edit source roles settle");
+        require(settled.get(), "Terrain source roles settle before the next directed input");
+    }
+    static BlockPos verify(ClientGameTestContext context, TestSingleplayerContext game) {
+        awaitSettled(context, game);
         var target = new AtomicReference<BlockPos>(); var directory = new AtomicReference<java.nio.file.Path>();
         var operation = new AtomicReference<ServerCubeInterest.Edit>(); var beforeAge = new AtomicInteger();
         game.getServer().runOnServer(server -> {
@@ -83,7 +86,7 @@ final class CubeLiveEditChecks {
         });
         return position;
     }
-    private static ServerCubeInterest.Edit admit(ClientGameTestContext context, TestSingleplayerContext game, CubePosition cube,
+    static ServerCubeInterest.Edit admit(ClientGameTestContext context, TestSingleplayerContext game, CubePosition cube,
                                                  BlockPos position, net.minecraft.block.BlockState state) {
         var admitted = new AtomicReference<ServerCubeInterest.Edit>();
         for (int tick = 0; tick < 6000 && admitted.get() == null; tick++) {
