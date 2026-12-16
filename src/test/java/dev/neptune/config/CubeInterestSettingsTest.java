@@ -5,6 +5,17 @@ import java.util.Properties;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CubeInterestSettingsTest {
+    @Test void simulationDistancesAndBudgetsRemainIndependentFromVisualSettings() {
+        var properties = new Properties();
+        CubeInterestSettings.defaults().write(properties);
+        var simulation = new CubeInterestSettings(2, 1, 256, 3, 6, 47, 9, 11);
+        simulation.write(properties, "cubes.simulation.");
+        assertEquals(CubeInterestSettings.defaults(), CubeInterestSettings.fromProperties(properties));
+        assertEquals(simulation, CubeInterestSettings.fromProperties(properties, "cubes.simulation.", CubeInterestSettings.simulationDefaults()));
+        properties.setProperty("cubes.simulation.verticalDistance", "10000");
+        assertThrows(IllegalArgumentException.class, () -> CubeInterestSettings.fromProperties(properties, "cubes.simulation.", CubeInterestSettings.simulationDefaults()));
+        assertEquals(CubeInterestSettings.defaults(), CubeInterestSettings.fromProperties(properties));
+    }
     @Test void distancesAndEveryAdmissionLimitRoundTripIndependently() {
         var defaults = CubeInterestSettings.defaults();
         assertEquals(defaults, CubeInterestSettings.fromProperties(new Properties()));

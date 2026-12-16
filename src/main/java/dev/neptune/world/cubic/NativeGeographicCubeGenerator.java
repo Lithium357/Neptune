@@ -48,7 +48,8 @@ public final class NativeGeographicCubeGenerator implements NativeCubeRepository
         var registry = registries.getOrThrow(RegistryKeys.BIOME);
         biomes = BIOMES.stream().map(name -> registry.getOrThrow(net.minecraft.registry.RegistryKey.of(RegistryKeys.BIOME, Identifier.ofVanilla(name)))).toList();
         var s = terrain.settings();
-        definition = new CubeWorldDefinition(s.seed(), s.width(), s.length(), s.minY(), s.height(), s.seaLevel(), fingerprint());
+        definition = new CubeWorldDefinition(s.seed(), s.width(), s.length(), s.minY(), s.height(), s.seaLevel(),
+            fingerprint(terrain.landscape().plan().fingerprint(), terrain.landscape().spacing(), terrain.regionalSettings(), terrain.surfaceSettings()));
         TerrainBlockPalette.rock(0);
     }
     public CubeWorldDefinition definition() { return definition; }
@@ -65,7 +66,12 @@ public final class NativeGeographicCubeGenerator implements NativeCubeRepository
         }
         return result;
     }
-    private String fingerprint() {
+    public static CubeWorldDefinition definition(dev.neptune.cubic.CubeGeographicSettings settings) {
+        var s = settings.generation();
+        return new CubeWorldDefinition(s.seed(), s.width(), s.length(), s.minY(), s.height(), s.seaLevel(),
+            fingerprint(dev.neptune.geography.GeographicPlan.create(s).fingerprint(), settings.landscapeSpacing(), settings.regional(), settings.surface()));
+    }
+    private static String fingerprint(String plan, int spacing, dev.neptune.landscape.RegionalSettings regional, SurfaceSettings surface) {
         try {
             var bytes = new ByteArrayOutputStream();
             try (var data = new DataOutputStream(bytes)) {
@@ -73,8 +79,8 @@ public final class NativeGeographicCubeGenerator implements NativeCubeRepository
                 data.writeInt(GeographicTerrain.VERSION); data.writeInt(LandscapeDataset.VERSION); data.writeInt(RegionalTerrainStore.VERSION);
                 data.writeInt(GlacialDataset.VERSION); data.writeInt(IceFlowNetwork.VERSION); data.writeInt(GlacialReference.VERSION);
                 data.writeInt(SurfaceReference.VERSION); data.writeInt(GeologyReference.VERSION);
-                data.writeUTF(terrain.landscape().plan().fingerprint()); data.writeInt(terrain.landscape().spacing());
-                data.writeUTF(terrain.regionalSettings().toString()); data.writeUTF(terrain.surfaceSettings().toString());
+                data.writeUTF(plan); data.writeInt(spacing);
+                data.writeUTF(regional.toString()); data.writeUTF(surface.toString());
                 for (String biome : BIOMES) { data.writeUTF(biome); }
             }
             return "geographic-base-v1:" + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes.toByteArray()));

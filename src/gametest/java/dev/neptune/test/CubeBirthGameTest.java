@@ -1,0 +1,102 @@
+package dev.neptune.test;
+
+import dev.neptune.NeptuneMod;
+import dev.neptune.client.cubic.ClientCubeStreams;
+import dev.neptune.client.cubic.CubeSceneRenderer;
+import dev.neptune.cubic.*;
+import dev.neptune.world.cubic.*;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.client.gui.screen.world.WorldCreator;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.WorldSavePath;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** User-facing preset creation with no manually constructed source, repository, runtime, spawn, or renderer. */
+public final class CubeBirthGameTest implements FabricClientGameTest {
+    @Override public void runTest(ClientGameTestContext context) {
+        if (!Boolean.getBoolean("neptune.test.cubeBirthSmoke")) { return; }
+        context.runOnClient(client -> { client.options.getViewDistance().setValue(2); client.options.getSimulationDistance().setValue(5); });
+        TestWorldSave save;
+        double[] original = new double[3];
+        try (var game = context.worldBuilder().adjustSettings(creator -> {
+            creator.setWorldName("Neptune Automatic Cubic Birth"); creator.setSeed("1313165396"); creator.setGameMode(WorldCreator.Mode.SURVIVAL);
+            creator.setWorldType(creator.getNormalWorldTypes().stream().filter(type -> type.preset().getKey().orElseThrow().getValue()
+                .equals(Identifier.of("neptune", "cubic"))).findFirst().orElseThrow());
+        }).create()) {
+            save = game.getWorldSave();
+            settle(context, game);
+            game.getServer().runOnServer(server -> {
+                var world = server.getOverworld(); var player = server.getPlayerManager().getPlayerList().getFirst();
+                var repository = CubeSavedBootstrap.repository(server).orElseThrow(); var definition = repository.definition();
+                require(world.getChunkManager().getChunkGenerator() instanceof CubeHostChunkGenerator && world.getBottomY() == -64 && world.getHeight() == 384,
+                    "Native host is independent of the full cubic build domain");
+                require(definition.minimumY() == -12288 && definition.height() == 24576 && definition.seaLevel() == 48,
+                    "New world retains the full amended geographic vertical target");
+                require(player.isOnGround() && player.isAlive() && !player.getAbilities().flying && !player.noClip && !CubeActorHolds.held(player),
+                    "New survival actor starts on actual independent terrain after readiness fences");
+                var below = player.getBlockPos().down();
+                require(!repository.view().getBlockState(below).isAir() && repository.view().getFluidState(below).isEmpty(), "Generated spawn provides dry solid support");
+                require(world.getChunk(below).getBlockState(below).isAir(), "No native flat platform supplies the observed survival ground");
+                var preparation = CubeSavedBootstrap.spawnPreparation(server).orElseThrow();
+                require(preparation.initialTicketBypasses() > 0 && preparation.preservedEntityWaits() > 0 && preparation.closed(), "New actors use independent pre-actor support and native entity readiness");
+                try {
+                    var saved = CubeBootstrapSelection.read(server.getSavePath(WorldSavePath.ROOT)).orElseThrow();
+                    require(saved.definition().equals(definition) && saved.geography().landscapeSpacing() == 256, "New source settings/identity persist automatically at regional foundation spacing");
+                } catch (Exception error) { throw new AssertionError(error); }
+                original[0] = player.getX(); original[1] = player.getY(); original[2] = player.getZ();
+                NeptuneMod.LOGGER.info("CUBIC NEW WORLD BIRTH PASS: actor=[{},{},{}] definition={} sourceRecords={} preparation={} visual={} physics={}",
+                    player.getX(), player.getY(), player.getZ(), definition, repository.storageMetrics(), preparation,
+                    CubeSavedBootstrap.session(server).orElseThrow().interest().metrics(), CubeSavedBootstrap.session(server).orElseThrow().interest().physicsMetrics());
+            });
+            context.runOnClient(client -> require(CubeWorldAuthority.of(client.world) != null && CubeSceneRenderer.meshes() > 0
+                && ClientCubeStreams.meshMetrics().orElseThrow().certifiedLightBuilds() > 0, "New-world selection automatically starts geographic renderer and collision authority"));
+            var highRay = new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.CompletableFuture<java.util.Optional<RefreshingCubeCache.Lease<NativeCubeSkyColumns.Certificate>>>>();
+            int highX = -48216, highZ = 74664;
+            game.getServer().runOnServer(server -> highRay.set(CubeSavedBootstrap.sky(server).orElseThrow().acquire(Math.floorDiv(highX, 16), Math.floorDiv(highZ, 16))));
+            context.waitFor(client -> highRay.get().isDone(), 6000);
+            int highY;
+            try (var ray = highRay.get().join().orElseThrow()) { highY = ray.value().highestBlockingY(Math.floorMod(highX, 16), Math.floorMod(highZ, 16)); }
+            require(highY > 8000 && highY < 10000, "High terrain probe is from actual born-world geography");
+            var travel = new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.CompletableFuture<CubeWorldSession.Target>>();
+            game.getServer().runOnServer(server -> travel.set(CubeSavedBootstrap.session(server).orElseThrow().teleport(new CubeWorldSession.Target(highX + 0.5, highY + 2, highZ + 0.5, 0, 0))));
+            context.waitFor(client -> travel.get().isDone(), 6000); travel.get().join();
+            settle(context, game);
+            game.getServer().runOnServer(server -> {
+                var player = server.getPlayerManager().getPlayerList().getFirst();
+                require(player.getY() > 8000 && player.isAlive() && player.isOnGround() && !player.getAbilities().flying,
+                    "Born world has actual survival support beyond native host height");
+                NeptuneMod.LOGGER.info("CUBIC BIRTH EXTENDED HEIGHT PASS: actorY={} nativeHostTop={} engineTop={}", player.getY(), server.getOverworld().getTopYInclusive(),
+                    CubeSavedBootstrap.repository(server).orElseThrow().definition().maxYInclusive());
+                travel.set(CubeSavedBootstrap.session(server).orElseThrow().teleport(new CubeWorldSession.Target(original[0], original[1], original[2], 0, 0)));
+            });
+            context.waitFor(client -> travel.get().isDone(), 6000); travel.get().join();
+            settle(context, game);
+        }
+        context.waitTicks(10);
+        try (var reopened = save.open()) {
+            settle(context, reopened);
+            reopened.getServer().runOnServer(server -> {
+                var player = server.getPlayerManager().getPlayerList().getFirst();
+                require(Math.abs(player.getX() - original[0]) < 0.001 && Math.abs(player.getY() - original[1]) < 0.001
+                    && Math.abs(player.getZ() - original[2]) < 0.001, "Automatically born world reopens at exact saved dry spawn");
+                var store = CubeSavedBootstrap.repository(server).orElseThrow();
+                require(store.diskLoads() > 0 && store.generatedCubes() == 0, "Born source reopens requested cubes from disk without reinitializing terrain");
+                NeptuneMod.LOGGER.info("CUBIC BIRTH SAVE/REOPEN PASS: actorY={} diskLoads={} generated={} source={}", player.getY(), store.diskLoads(), store.generatedCubes(), store.definition());
+            });
+        }
+        context.waitTicks(10);
+    }
+    private static void settle(ClientGameTestContext context, TestSingleplayerContext game) {
+        var live = new AtomicBoolean();
+        for (int tick = 0; tick < 6000 && !live.get(); tick++) {
+            game.getServer().runOnServer(server -> live.set(CubeSavedBootstrap.session(server).map(scene -> scene.phase() == CubeActorTransition.Phase.LIVE).orElse(false)));
+            if (!live.get()) { context.waitTicks(1); }
+        }
+        require(live.get(), "Automatic first-time/saved geographic actor reaches live phase");
+        context.waitFor(client -> client.player.isOnGround() && CubeSceneRenderer.meshes() > 0 && ClientCubeStreams.state().skyColumns() > 0, 6000);
+    }
+    private static void require(boolean value, String message) { if (!value) { throw new AssertionError(message); } }
+}

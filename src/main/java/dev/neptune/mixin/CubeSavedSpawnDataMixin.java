@@ -25,4 +25,12 @@ public abstract class CubeSavedSpawnDataMixin implements CubeSavedSpawnTask {
         CubeSavedBootstrap.inspectSavedData((PrepareSpawnTask) (Object) this, data);
         return data;
     }
+    @WrapOperation(method = "sendPacket", at = @At(value = "INVOKE", target = "Ljava/util/Optional;orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;", ordinal = 1))
+    private Object neptune$initialGeographicPosition(Optional<?> saved, java.util.function.Supplier<?> fallback, Operation<Object> original) {
+        if (saved.isEmpty()) {
+            var initial = CubeSavedBootstrap.initialSpawn((PrepareSpawnTask) (Object) this);
+            if (initial.isPresent()) { return java.util.concurrent.CompletableFuture.completedFuture(initial.orElseThrow()); }
+        }
+        return original.call(saved, fallback);
+    }
 }

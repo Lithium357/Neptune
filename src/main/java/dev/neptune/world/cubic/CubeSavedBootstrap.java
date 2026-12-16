@@ -53,6 +53,8 @@ public final class CubeSavedBootstrap {
         java.util.concurrent.CompletableFuture<CubeGeographicModel> initializing;
         volatile boolean sourceReady;
         volatile Throwable sourceFailure;
+        boolean newborn;
+        final java.util.concurrent.atomic.AtomicReference<dev.neptune.cubic.RefreshingCubeCache.Lease<NativeCubeSkyColumns.Certificate>> birthLease = new java.util.concurrent.atomic.AtomicReference<>();
         Admission admission;
         ServerPlayerEntity player;
         ClientConnection connection;
@@ -72,6 +74,7 @@ public final class CubeSavedBootstrap {
         final ClientConnection connection;
         final MinecraftServer server;
         volatile boolean acknowledged;
+        boolean newPlayer;
         boolean configurationCompleted;
         volatile boolean canceled;
         volatile PrepareSpawnTask task;
@@ -94,8 +97,15 @@ public final class CubeSavedBootstrap {
                 CubeBootstrapSelection.read(server.getSavePath(WorldSavePath.ROOT)).ifPresent(selection -> worlds.put(server, new Active(selection)));
             } catch (IOException failure) { throw new IllegalStateException("Cannot read explicitly selected cubic dataset", failure); }
         });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.register((server, world) -> {
+            if (world.getRegistryKey().equals(World.OVERWORLD) && !worlds.containsKey(server)
+                && world.getChunkManager().getChunkGenerator() instanceof CubeHostChunkGenerator) {
+                var selected = new Active(CubeBirthSettings.create(NeptuneMod.configuration(), world.getSeed()));
+                selected.newborn = true; worlds.put(server, selected);
+            }
+        });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            var active = worlds.get(server);
+            final Active active = worlds.get(server);
             if (active == null) { return; }
             var selection = active.selection;
             if (selection.definition().seed() != server.getOverworld().getSeed()) { throw new IllegalStateException("Cubic selection seed differs from its world"); }
@@ -115,7 +125,7 @@ public final class CubeSavedBootstrap {
                         var thread = new Thread(job, "neptune-saved-cube-geography"); thread.setDaemon(true); return thread;
                     }, new java.util.concurrent.ThreadPoolExecutor.AbortPolicy());
                 active.initializing = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
-                    try { return CubeGeographicModel.open(directory, selection.geography(), NeptuneMod.configuration().compute()); }
+                    try { return CubeGeographicModel.open(directory, selection.geography(), NeptuneMod.configuration().compute(), active.newborn); }
                     catch (IOException failure) { throw new java.util.concurrent.CompletionException(failure); }
                 }, active.initializer);
                 active.initializing.whenComplete((model, failure) -> server.execute(() -> {
@@ -202,6 +212,7 @@ public final class CubeSavedBootstrap {
             if (active != null && active.repository != null) {
                 for (var preparation : List.copyOf(active.preparations)) { releasePreparation(active, preparation); }
                 try {
+                    var birthLease = active.birthLease.getAndSet(null); if (birthLease != null) { birthLease.close(); }
                     if (active.sky != null) { active.sky.close(); }
                     active.repository.close();
                 } catch (IOException failure) { throw new IllegalStateException("Selected cube repository did not close safely", failure); }
@@ -222,7 +233,7 @@ public final class CubeSavedBootstrap {
         handler.completeTask(KEY);
     }
     private static void pollSource(MinecraftServer server, Active active) {
-        if (active.sourceReady || active.sourceFailure != null || active.initializing == null || !active.initializing.isDone()) { return; }
+        if (active.sourceReady || active.sourceFailure != null || active.model != null || active.initializing == null || !active.initializing.isDone()) { return; }
         try {
             active.model = active.initializing.join();
             var palettes = PalettesFactory.fromRegistryManager(server.getRegistryManager());
@@ -232,12 +243,45 @@ public final class CubeSavedBootstrap {
             active.repository = new NativeCubeRepository(CubeBootstrapSelection.directory(server.getSavePath(WorldSavePath.ROOT)), selection.definition(),
                 selection.diskBytes(), selection.residency(), palettes, generator, settings.maximumSkyColumns());
             active.sky = new NativeCubeSkyCache(new NativeCubeSkyColumns(active.repository, generator), settings.sky(), settings.retainedSkyBytes());
+            if (active.newborn) {
+                var candidate = active.model.spawn();
+                active.sky.acquire(Math.floorDiv(candidate.x(), 16), Math.floorDiv(candidate.z(), 16)).whenComplete((available, error) -> {
+                    synchronized (admissionGate) {
+                        if (worlds.get(server) != active) { if (available != null) { available.ifPresent(dev.neptune.cubic.RefreshingCubeCache.Lease::close); } return; }
+                        if (available != null) { available.ifPresent(lease -> active.birthLease.set(lease)); }
+                    }
+                    server.execute(() -> finishBirth(server, active, error));
+                });
+                return;
+            }
             active.sourceReady = true;
             NeptuneMod.LOGGER.info("Saved geographic cube source ready: initializationNanos={} identity={}", active.model.initializationNanos(), selection.definition().generatorFingerprint());
         } catch (IOException | RuntimeException failure) {
             active.sourceFailure = failure;
             NeptuneMod.LOGGER.error("Saved geographic cube source failed; refusing native fallback", failure);
         }
+    }
+    private static void finishBirth(MinecraftServer server, Active active, Throwable error) {
+        var lease = active.birthLease.getAndSet(null);
+        try {
+            if (worlds.get(server) != active) { return; }
+            if (error != null) { throw new java.util.concurrent.CompletionException(error); }
+            if (lease == null || !lease.current()) { throw new IllegalStateException("Initial geographic spawn proof is unavailable"); }
+            var candidate = active.model.spawn();
+            int y = Math.addExact(lease.value().highestBlockingY(Math.floorMod(candidate.x(), 16), Math.floorMod(candidate.z(), 16)), 2);
+            var position = new net.minecraft.util.math.BlockPos(candidate.x(), y, candidate.z());
+            if (!active.selection.definition().containsBlock(position.getX(), y + 2, position.getZ())) { throw new IllegalStateException("Initial geographic spawn lacks build headroom"); }
+            server.setSpawnPoint(net.minecraft.world.WorldProperties.SpawnPoint.create(World.OVERWORLD, position, 0, 0));
+            server.getOverworld().getWorldBorder().setSize(Math.max(active.selection.definition().width(), active.selection.definition().length()));
+            if (!server.saveAll(false, true, false)) { throw new IOException("Initial geographic world metadata did not save"); }
+            active.selection.writeNew(server.getSavePath(WorldSavePath.ROOT));
+            active.sourceReady = true;
+            NeptuneMod.LOGGER.info("New geographic cube world ready: spawn={} boundsY={}..{} initializationNanos={}", position,
+                active.selection.definition().minimumY(), active.selection.definition().maxYInclusive(), active.model.initializationNanos());
+        } catch (IOException | RuntimeException failure) {
+            active.sourceFailure = failure; NeptuneMod.LOGGER.error("Initial geographic world failed; refusing native spawn fallback", failure);
+        } finally { if (lease != null) { lease.close(); } }
+        if (worlds.get(server) == active) { advanceSource(server, active); }
     }
     /** Startup pumps owner tasks before normal server ticks; model completion must advance configuration there too. */
     private static void advanceSource(MinecraftServer server, Active active) {
@@ -315,7 +359,8 @@ public final class CubeSavedBootstrap {
     /** Only parses immutable saved metadata; native player parsing/restoration still runs unchanged. */
     public static void inspectSavedData(PrepareSpawnTask task, Optional<NbtCompound> data) {
         var ticket = spawnTasks.get(task);
-        if (ticket == null || data.isEmpty()) { return; }
+        if (ticket == null) { return; }
+        if (data.isEmpty()) { ticket.newPlayer = true; return; }
         var position = CubeSavedSpawnMetadata.position(data.orElseThrow(), ticket.active.selection.definition());
         if (position.isEmpty()) { return; }
         synchronized (admissionGate) {
@@ -325,6 +370,20 @@ public final class CubeSavedBootstrap {
             ((CubeSavedSpawnTask) task).neptune$selectIndependentSpawn();
             ticket.savedPosition = position.orElseThrow();
         }
+    }
+    /** Native no-save-position fallback only; existing saved and other-dimension positions keep their original path. */
+    public static Optional<Vec3d> initialSpawn(PrepareSpawnTask task) {
+        var ticket = spawnTasks.get(task);
+        if (ticket == null || !ticket.newPlayer || ticket.active.selection.geography() == null) { return Optional.empty(); }
+        requireOwner(ticket.server);
+        var point = ticket.server.getSpawnPoint();
+        if (!point.getDimension().equals(World.OVERWORLD)) { return Optional.empty(); }
+        var block = point.getPos(); var position = new Vec3d(block.getX() + 0.5, block.getY(), block.getZ() + 0.5);
+        synchronized (admissionGate) {
+            if (ticket.canceled || !ticket.active.sourceReady || worlds.get(ticket.server) != ticket.active) { throw new IllegalStateException("New geographic spawn admission was canceled"); }
+            ((CubeSavedSpawnTask) task).neptune$selectIndependentSpawn(); ticket.savedPosition = position;
+        }
+        return Optional.of(position);
     }
     public static boolean selectedSpawn(PrepareSpawnTask task, ServerWorld world, Vec3d position) {
         requireOwner(world.getServer());
@@ -427,6 +486,8 @@ public final class CubeSavedBootstrap {
     public static Optional<Admission> admission(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.admission); }
     public static Optional<CubeWorldSession> session(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.session); }
     public static Optional<NativeCubeRepository> repository(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.repository); }
+    /** Borrowed world-owned cache; consumers release leases, never close the cache itself. */
+    public static Optional<NativeCubeSkyCache> sky(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.sky); }
     public static Optional<CubeSpawnPreparation.Metrics> spawnPreparation(MinecraftServer server) {
         requireOwner(server); var active = worlds.get(server);
         return active == null || active.lastPreparation == null ? Optional.empty() : Optional.of(active.lastPreparation.metrics());

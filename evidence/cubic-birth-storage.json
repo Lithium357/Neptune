@@ -1,0 +1,27 @@
+[
+  {
+    "extension": ".gz",
+    "files": 4,
+    "bytes": 12506801.0
+  },
+  {
+    "extension": ".json",
+    "files": 2,
+    "bytes": 2378.0
+  },
+  {
+    "extension": ".lock",
+    "files": 5,
+    "bytes": 0.0
+  },
+  {
+    "extension": ".ncube",
+    "files": 810,
+    "bytes": 192370.0
+  },
+  {
+    "extension": ".npr",
+    "files": 1,
+    "bytes": 94.0
+  }
+]

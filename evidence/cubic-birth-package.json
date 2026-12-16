@@ -1,0 +1,11 @@
+{
+  "sourceJar": "neptune-0.4.2-cubic-foundation.jar",
+  "bytes": 4704419,
+  "sha256": "98db45fe76d7dbd51a6984996a7436685a07cf9dcf45c4d036990e77441b1e2e",
+  "nestedDependencies": 5,
+  "ownGameTestEntries": 0,
+  "tests": 280.0,
+  "failures": 0.0,
+  "errors": 0.0,
+  "public041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a"
+}

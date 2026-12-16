@@ -170,3 +170,11 @@ With Java21 configured, run the geographic save/quit/reopen and existing-palette
 ```
 
 The geographic fixture saves a player on actual generated mountain terrain, closes its world/model, then reopens through production source initialization, independent pre-actor cube preparation and automatic certified rendering. The compatibility fixture retains the saved high/low palette-world tests. These flags select focused diagnostics; default M0/Normal-world tests remain available without them. The geographic source is explicitly published inside the new test world. Ordinary new-world creation and initial geographic spawn selection are still under implementation; this command does not install or publish a new playable release.
+
+### Automatic cubic creation regression
+
+```powershell
+.\gradlew.bat build geographyToolsJar runClientGameTest -PcubeBirthSmoke -PcubeGeographicBootstrapSmoke -PcubeBootstrapSmoke
+```
+
+This creates a survival world through the Neptune Cubic World (Development) preset, validates dry generated support, visits a generated point above the native host height, returns and reopens through the production source path. It also retains both saved-source compatibility gates. The preset is an unreleased engine checkpoint; ordinary player edits, generation feature passes and expanded content are still being integrated. Normal worlds and the published0.4.1 package retain their current behavior.
