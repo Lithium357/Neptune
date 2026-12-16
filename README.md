@@ -160,3 +160,13 @@ The focused light/async mesh gate now also exercises certified18-cubed interiors
 The geographic cube gate now additionally checks NativeCubeSkyColumns against actual durable edits: a distant roof atY11000 shadows the mountain test point, disk reopen retains it, removal restores clear sky, and a shaft through generated terrain admits direct skylight. Test-only physical-write delays/failures and a restored corrupt workspace record exercise fail-closed provenance. The scan runs on the bounded proof worker; it is not a ready-made automatic player-world controller. Production cache, sky metadata delivery and lifecycle integration remain pending.
 
 NativeCubeSkyCache now shares bounded ray scans and stale refreshes, with immutable retained leases and footprint-specific write revisions. The geographic gate verifies eight shared requests, warm reads during unrelated paused IO, affected-column deferral, six shared refresh consumers and pinned-budget/eviction behavior. The reusable cache/revision tests also cover cancellation, failed/unavailable sources and close ownership. Normal-world activation and ordered sky/palette metadata delivery remain pending.
+
+### Saved geographic cube startup regression
+
+With Java21 configured, run the geographic save/quit/reopen and existing-palette compatibility checks:
+
+```powershell
+.\gradlew.bat build geographyToolsJar runClientGameTest -PcubeGeographicBootstrapSmoke -PcubeBootstrapSmoke
+```
+
+The geographic fixture saves a player on actual generated mountain terrain, closes its world/model, then reopens through production source initialization, independent pre-actor cube preparation and automatic certified rendering. The compatibility fixture retains the saved high/low palette-world tests. These flags select focused diagnostics; default M0/Normal-world tests remain available without them. The geographic source is explicitly published inside the new test world. Ordinary new-world creation and initial geographic spawn selection are still under implementation; this command does not install or publish a new playable release.
