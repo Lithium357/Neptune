@@ -37,6 +37,40 @@ public final class NativeCubeRepository implements AutoCloseable {
     private final AtomicLong generated = new AtomicLong();
     private final CubeColumnRevisions skyRevisions;
     private final boolean immutableGeographicBase;
+    private final java.util.concurrent.atomic.AtomicReference<MutationTicket> mutation = new java.util.concurrent.atomic.AtomicReference<>();
+    private final Object mutationAdmission = new Object();
+    public final class MutationTicket implements AutoCloseable {
+        final java.util.UUID id;
+        final BlockPos position;
+        final BlockState before, after;
+        final java.util.concurrent.atomic.AtomicBoolean claimed = new java.util.concurrent.atomic.AtomicBoolean();
+        volatile CompletableFuture<NativeCubeSnapshot> writing;
+        private MutationTicket(java.util.UUID id, BlockPos position, BlockState before, BlockState after) {
+            this.id = java.util.Objects.requireNonNull(id); this.position = position.toImmutable(); this.before = before; this.after = after;
+        }
+        @Override public void close() {
+            synchronized (mutationAdmission) {
+                if (claimed.get() && (writing == null || !writing.isDone())) { throw new IllegalStateException("Physical mutation is still owned"); }
+                if (!mutation.compareAndSet(this, null)) { throw new IllegalStateException("Mutation ticket lost its owner"); }
+            }
+        }
+    }
+    public MutationTicket reserveMutation(java.util.UUID id, BlockPos position, BlockState before, BlockState after) {
+        synchronized (mutationAdmission) {
+            if (residency.metrics().pendingWrites() != 0) { throw new CubeResidency.CapacityException("Earlier palette writes must drain before inventory reservation"); }
+            if (!definition.containsBlock(position.getX(), position.getY(), position.getZ()) || before.equals(after)) { throw new IllegalArgumentException("Invalid reserved mutation"); }
+            var ticket = new MutationTicket(id, position, before, after);
+            if (!mutation.compareAndSet(null, ticket)) { throw new CubeResidency.CapacityException("Another inventory edit owns mutation admission"); }
+            return ticket;
+        }
+    }
+    public void validateMutation(MutationTicket ticket, CubePosition position, List<BlockEdit> changes) {
+        if (ticket == null && mutation.get() == null) { return; }
+        if (ticket == null || mutation.get() != ticket || !position.equals(CubePosition.fromBlock(ticket.position.getX(), ticket.position.getY(), ticket.position.getZ()))
+            || changes.size() != 1 || !changes.getFirst().state().equals(ticket.after)
+            || changes.getFirst().x() != Math.floorMod(ticket.position.getX(), 16) || changes.getFirst().y() != Math.floorMod(ticket.position.getY(), 16)
+            || changes.getFirst().z() != Math.floorMod(ticket.position.getZ(), 16)) { throw new CubeResidency.CapacityException("Mutation is fenced by a pending inventory edit"); }
+    }
     java.util.Optional<CubeColumnRevisions.Token> stableEpoch(int x, int z) { return skyRevisions.stable(new CubeColumnRevisions.Column(x, z)); }
     boolean current(CubeColumnRevisions.Token epoch) { return skyRevisions.current(epoch); }
     boolean current(java.util.Collection<CubeColumnRevisions.Token> epochs) { return skyRevisions.current(epochs); }
@@ -104,27 +138,45 @@ public final class NativeCubeRepository implements AutoCloseable {
     }
     /** One atomic palette transaction. No block events, neighbors, lighting or scheduled ticks are implied. */
     public CompletableFuture<NativeCubeSnapshot> setBlocks(CubeResidency.Lease<NativeCubeSnapshot> lease, List<BlockEdit> changes) {
-        var edits = List.copyOf(changes);
-        if (edits.isEmpty() || edits.size() > CubePosition.VOLUME) { throw new IllegalArgumentException("Cube edit batch must contain1..4096 changes"); }
-        var key = lease.position();
-        for (var edit : edits) {
-            if (!definition.containsBlock(key.minBlockX() + edit.x(), key.minBlockY() + edit.y(), key.minBlockZ() + edit.z())) {
-                throw new IllegalArgumentException("Cube edge edit exceeds finite world bounds");
-            }
-        }
-        return residency.update(lease, current -> {
-            var section = current.copySection();
+        return setBlocks(lease, changes, null);
+    }
+    public CompletableFuture<NativeCubeSnapshot> setBlocks(CubeResidency.Lease<NativeCubeSnapshot> lease, List<BlockEdit> changes, MutationTicket ticket) {
+        synchronized (mutationAdmission) {
+            var edits = List.copyOf(changes);
+            if (edits.isEmpty() || edits.size() > CubePosition.VOLUME) { throw new IllegalArgumentException("Cube edit batch must contain1..4096 changes"); }
+            var key = lease.position();
+            validateMutation(ticket, key, edits);
             for (var edit : edits) {
-                if (section.getBlockState(edit.x(), edit.y(), edit.z()).hasBlockEntity()) {
-                    throw new UnsupportedOperationException("Cube edit cannot discard unsupported block-entity contents");
+                if (!definition.containsBlock(key.minBlockX() + edit.x(), key.minBlockY() + edit.y(), key.minBlockZ() + edit.z())) {
+                    throw new IllegalArgumentException("Cube edge edit exceeds finite world bounds");
                 }
-                section.setBlockState(edit.x(), edit.y(), edit.z(), edit.state());
             }
-            return new NativeCubeSnapshot(current.position(), section);
-        }, (position, replacement) -> {
-            if (!replacement.position().equals(position)) { throw new IOException("Edited native cube identity mismatch"); }
-            write(position, replacement, false);
-        });
+            if (ticket != null && !ticket.claimed.compareAndSet(false, true)) { throw new CubeResidency.CapacityException("Reserved mutation was already admitted"); }
+            CompletableFuture<NativeCubeSnapshot> result;
+            try {
+                result = residency.update(lease, current -> {
+                    var section = current.copySection();
+                    if (ticket != null && !section.getBlockState(edits.getFirst().x(), edits.getFirst().y(), edits.getFirst().z()).equals(ticket.before)) {
+                        throw new IllegalStateException("Reserved mutation no longer has its expected old state");
+                    }
+                    for (var edit : edits) {
+                        if (section.getBlockState(edit.x(), edit.y(), edit.z()).hasBlockEntity()) {
+                            throw new UnsupportedOperationException("Cube edit cannot discard unsupported block-entity contents");
+                        }
+                        section.setBlockState(edit.x(), edit.y(), edit.z(), edit.state());
+                    }
+                    return new NativeCubeSnapshot(current.position(), section);
+                }, (position, replacement) -> {
+                    if (!replacement.position().equals(position)) { throw new IOException("Edited native cube identity mismatch"); }
+                    write(position, replacement, false);
+                });
+            } catch (RuntimeException failure) {
+                if (ticket != null) { ticket.writing = CompletableFuture.failedFuture(failure); }
+                throw failure;
+            }
+            if (ticket != null) { ticket.writing = result; }
+            return result;
+        }
     }
     public boolean evict(CubePosition position) { return residency.evict(position); }
     public CubePaletteView view() { return view; }

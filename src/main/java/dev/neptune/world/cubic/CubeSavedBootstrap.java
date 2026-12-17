@@ -63,6 +63,7 @@ public final class CubeSavedBootstrap {
         CubeSpawnPreparation lastPreparation;
         CubeSpawnPreparation admittedPreparation;
         boolean failed;
+        boolean inventoryReady;
         long deadline;
         Active(CubeBootstrapSelection selection) { this.selection = selection; }
     }
@@ -117,6 +118,7 @@ public final class CubeSavedBootstrap {
                 charges = Math.addExact(charges, Math.addExact(geographic.logicalModelBytes(),
                     Math.addExact(geographic.sky().residentBytes(), Math.addExact(geographic.sky().workingBytes(), geographic.retainedSkyBytes()))));
             }
+            if (selection.playerEdits() != null) { charges = Math.addExact(charges, selection.playerEdits().workingBytes()); }
             if (charges > budget) { throw new IllegalArgumentException("Selected cubic bootstrap budgets exceed configured system memory"); }
             if (selection.geography() != null) {
                 var directory = server.getSavePath(WorldSavePath.ROOT).resolve("neptune").resolve("cube-geography");
@@ -241,7 +243,8 @@ public final class CubeSavedBootstrap {
             var selection = active.selection; var settings = selection.geography();
             if (!generator.definition().equals(selection.definition())) { throw new IllegalStateException("Saved geographic generator identity differs; no automatic conversion"); }
             active.repository = new NativeCubeRepository(CubeBootstrapSelection.directory(server.getSavePath(WorldSavePath.ROOT)), selection.definition(),
-                selection.diskBytes(), selection.residency(), palettes, generator, settings.maximumSkyColumns());
+                selection.diskBytes() - (selection.playerEdits() == null ? 0 : selection.playerEdits().diskBytes()), selection.residency(), palettes, generator, settings.maximumSkyColumns());
+            CubeSurvivalEdits.open(server, active.repository, selection);
             active.sky = new NativeCubeSkyCache(new NativeCubeSkyColumns(active.repository, generator), settings.sky(), settings.retainedSkyBytes());
             if (active.newborn) {
                 var candidate = active.model.spawn();
@@ -254,7 +257,7 @@ public final class CubeSavedBootstrap {
                 });
                 return;
             }
-            active.sourceReady = true;
+            active.sourceReady = CubeSurvivalEdits.ready(server);
             NeptuneMod.LOGGER.info("Saved geographic cube source ready: initializationNanos={} identity={}", active.model.initializationNanos(), selection.definition().generatorFingerprint());
         } catch (IOException | RuntimeException failure) {
             active.sourceFailure = failure;
@@ -286,12 +289,24 @@ public final class CubeSavedBootstrap {
     /** Startup pumps owner tasks before normal server ticks; model completion must advance configuration there too. */
     private static void advanceSource(MinecraftServer server, Active active) {
         requireOwner(server); pollSource(server, active);
+        if (active.repository != null && active.sky != null && !active.newborn && !active.sourceReady && active.sourceFailure == null) {
+            try { active.sourceReady = CubeSurvivalEdits.ready(server); }
+            catch (RuntimeException failure) { active.sourceFailure = failure; NeptuneMod.LOGGER.error("Inventory recovery source could not be initialized", failure); }
+        }
         for (var entry : List.copyOf(configuring.entrySet())) {
             if (entry.getValue().server != server) { continue; }
             if (active.sourceFailure != null) {
                 removeTicket(entry.getKey()); entry.getKey().disconnect(Text.literal("Neptune could not initialize this geographic cube dataset safely."));
             } else { completeConfiguration(entry.getKey(), entry.getValue()); }
         }
+    }
+    static boolean playerEditsSelected(MinecraftServer server) {
+        var active = worlds.get(server);
+        return active != null && active.selection.playerEdits() != null;
+    }
+    static void resumeSource(MinecraftServer server) {
+        var active = worlds.get(server);
+        if (active != null) { advanceSource(server, active); }
     }
     private static void closeModel(Active active) {
         java.util.concurrent.CompletableFuture<Void> cleanup = null;
@@ -453,6 +468,13 @@ public final class CubeSavedBootstrap {
             configuring.entrySet().removeIf(entry -> entry.getValue() == ticket);
             if (ticket.task != null) { spawnTasks.remove(ticket.task, ticket); }
         }
+        if (active != null && active.selection.playerEdits() != null) {
+            try { CubeSurvivalEdits.of(player.getEntityWorld().getServer()).orElseThrow().admit(player); if (active.player == player) { active.inventoryReady = true; } }
+            catch (IOException failure) {
+                active.failed = true; NeptuneMod.LOGGER.error("Cannot recover saved cubic inventory safely; retaining its journal", failure);
+                player.networkHandler.disconnect(Text.literal("Neptune could not recover the saved inventory safely. Its recovery record is retained; see the game log."));
+            }
+        }
     }
     static void replaced(ServerPlayerEntity oldPlayer, ServerPlayerEntity newPlayer, CubeWorldSession session) {
         var server = newPlayer.getEntityWorld().getServer(); requireOwner(server);
@@ -466,6 +488,7 @@ public final class CubeSavedBootstrap {
         var active = worlds.get(server);
         if (active != null) { advanceSource(server, active); }
         if (active == null || active.player == null || active.session != null || active.failed || !active.player.getEntityWorld().getRegistryKey().equals(World.OVERWORLD)) { return; }
+        if (active.selection.playerEdits() != null && !active.inventoryReady) { return; }
         if (System.nanoTime() >= active.deadline) {
             active.failed = true; active.player.networkHandler.disconnect(Text.literal("Neptune saved-player terrain admission timed out.")); return;
         }

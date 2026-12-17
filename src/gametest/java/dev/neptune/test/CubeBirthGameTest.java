@@ -23,6 +23,8 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
         double[] original = new double[3];
         net.minecraft.util.math.BlockPos[] edited = new net.minecraft.util.math.BlockPos[1];
         CubeQuitWriteChecks[] quit = new CubeQuitWriteChecks[1];
+        CubeSurvivalInputChecks.Recovery[] recovery = new CubeSurvivalInputChecks.Recovery[1];
+        CubeSurvivalQuitChecks[] survivalQuit = new CubeSurvivalQuitChecks[1];
         try (var game = context.worldBuilder().adjustSettings(creator -> {
             creator.setWorldName("Neptune Automatic Cubic Birth"); creator.setSeed("1313165396"); creator.setGameMode(WorldCreator.Mode.SURVIVAL);
             creator.setWorldType(creator.getNormalWorldTypes().stream().filter(type -> type.preset().getKey().orElseThrow().getValue()
@@ -69,6 +71,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             if (Boolean.getBoolean("neptune.test.cubeEditSmoke")) {
                 edited[0] = CubeLiveEditChecks.verify(context, game);
                 CubeCreativeInputChecks.verify(context, game, edited[0]);
+                if (Boolean.getBoolean("neptune.test.cubeSurvivalSmoke")) { recovery[0] = CubeSurvivalInputChecks.beforeQuit(context, game, edited[0]); }
             }
             game.getServer().runOnServer(server -> {
                 var player = server.getPlayerManager().getPlayerList().getFirst();
@@ -80,7 +83,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             });
             context.waitFor(client -> travel.get().isDone(), 6000); travel.get().join();
             settle(context, game);
-            if (Boolean.getBoolean("neptune.test.cubeEditSmoke")) { quit[0] = CubeQuitWriteChecks.arm(context, game); }
+            if (Boolean.getBoolean("neptune.test.cubeEditSmoke") && recovery[0] == null) { quit[0] = CubeQuitWriteChecks.arm(context, game); }
         } finally {
             if (quit[0] != null) { quit[0].close(); }
         }
@@ -88,6 +91,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
         context.waitTicks(10);
         try (var reopened = save.open()) {
             settle(context, reopened);
+            if (recovery[0] != null) { CubeSurvivalInputChecks.recover(context, reopened, recovery[0]); }
             if (quitBlock != null) {
                 context.runOnClient(client -> require(client.world.getBlockState(quitBlock).isOf(net.minecraft.block.Blocks.GOLD_BLOCK), "Client restores actual edit committed during quit"));
                 reopened.getServer().runOnServer(server -> require(server.getOverworld().getBlockState(quitBlock).isOf(net.minecraft.block.Blocks.GOLD_BLOCK), "Server restores actual edit committed during quit"));
@@ -113,8 +117,16 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
                 require(store.diskLoads() > 0 && store.generatedCubes() == 0, "Born source reopens requested cubes from disk without reinitializing terrain");
                 NeptuneMod.LOGGER.info("CUBIC BIRTH SAVE/REOPEN PASS: actorY={} diskLoads={} generated={} source={}", player.getY(), store.diskLoads(), store.generatedCubes(), store.definition());
             });
+            if (recovery[0] != null) { survivalQuit[0] = CubeSurvivalQuitChecks.arm(context, reopened); }
+        } finally {
+            if (survivalQuit[0] != null) { survivalQuit[0].close(); }
         }
         context.waitTicks(10);
+        if (survivalQuit[0] != null) {
+            var paid = survivalQuit[0].verifyClosed();
+            try (var again = save.open()) { settle(context, again); CubeSurvivalQuitChecks.verifyReopened(context, again, paid); }
+            context.waitTicks(10);
+        }
     }
     private static void settle(ClientGameTestContext context, TestSingleplayerContext game) {
         var live = new AtomicBoolean();

@@ -73,14 +73,14 @@ final class CubeCreativeInputChecks {
         });
         context.waitFor(client -> !client.player.isCreative(), 600);
         context.runOnClient(client -> {
-            client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
+            client.interactionManager.attackBlock(target, Direction.WEST);
             var stale = new dev.neptune.network.cubic.CubeBlockActionPayload(dev.neptune.client.cubic.ClientCubeStreams.state().session() + 1,
                 false, Hand.MAIN_HAND, target, Direction.WEST, 0, 0.5, 0.5);
             net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(stale);
         });
         context.waitTicks(10);
         game.getServer().runOnServer(server -> require(CubeSavedBootstrap.session(server).orElseThrow().interest().completedEdits() == 10
-            && server.getOverworld().getBlockState(target).isOf(Blocks.STONE), "Survival input and stale-session packet cannot mutate this creative-only checkpoint"));
+            && server.getOverworld().getBlockState(target).isOf(Blocks.STONE), "Survival mining and stale-session packet cannot mutate this checkpoint"));
         return target;
     }
     private static void codec(net.minecraft.registry.DynamicRegistryManager registries) {

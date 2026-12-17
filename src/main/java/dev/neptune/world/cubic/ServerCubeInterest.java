@@ -53,6 +53,7 @@ public final class ServerCubeInterest implements AutoCloseable {
     private final class PendingEdit {
         final CubePosition position, skyPosition;
         final List<NativeCubeRepository.BlockEdit> changes;
+        final NativeCubeRepository.MutationTicket ticket;
         final CompletableFuture<NativeCubeSnapshot> committed = new CompletableFuture<>();
         final CompletableFuture<Void> applied = new CompletableFuture<>();
         final long deadline = System.nanoTime() + NeptuneMod.configuration().cubeStreams().receiptTimeoutNanos();
@@ -63,7 +64,8 @@ public final class ServerCubeInterest implements AutoCloseable {
         CompletableFuture<Void> visual, physics;
         NativeCubeSnapshot replacement;
         boolean palettesApplied;
-        PendingEdit(CubePosition position, List<NativeCubeRepository.BlockEdit> changes) {
+        PendingEdit(CubePosition position, List<NativeCubeRepository.BlockEdit> changes, NativeCubeRepository.MutationTicket ticket) {
+            this.ticket = ticket;
             this.position = position; this.changes = changes; skyPosition = skyKey(position);
             invalidated = skyController.invalidate(skyPosition);
         }
@@ -72,13 +74,20 @@ public final class ServerCubeInterest implements AutoCloseable {
     private long completedEdits;
 
     /** One bounded durable palette operation. Commit may complete on the writer; native effects require owner dispatch. */
+    public boolean editReady() {
+        requireThread();
+        if (closing || terminated || edit != null || skyController == null || physicsController == null || session.failure().isPresent() || !visualSettled()) { return false; }
+        var state = physicsController.metrics();
+        return state.pendingLoads() == 0 && state.pendingTransfers() == 0 && state.visibleDesiredCubes() == state.desiredCubes();
+    }
     public Edit edit(CubePosition position, List<NativeCubeRepository.BlockEdit> changes) {
+        return edit(position, changes, null);
+    }
+    public Edit edit(CubePosition position, List<NativeCubeRepository.BlockEdit> changes, NativeCubeRepository.MutationTicket ticket) {
         requireThread(); requirePhysics();
-        if (closing || terminated || edit != null || skyController == null) { throw new dev.neptune.cubic.CubeResidency.CapacityException("Cube edit owner is unavailable or busy"); }
-        var physicsState = physicsController.metrics();
-        if (!visualSettled() || physicsState.pendingLoads() != 0 || physicsState.pendingTransfers() != 0
-            || physicsState.visibleDesiredCubes() != physicsState.desiredCubes()) { throw new dev.neptune.cubic.CubeResidency.CapacityException("Initial terrain transfer is not settled for editing"); }
+        if (!editReady()) { throw new dev.neptune.cubic.CubeResidency.CapacityException("Cube edit owner is unavailable, busy or still streaming"); }
         var frozen = List.copyOf(changes);
+        repository.validateMutation(ticket, position, frozen);
         if (frozen.isEmpty() || frozen.size() > CubePosition.VOLUME) { throw new IllegalArgumentException("Cube edit batch must contain1..4096 changes"); }
         for (var change : frozen) {
             if (!repository.definition().containsBlock(position.minBlockX() + change.x(), position.minBlockY() + change.y(), position.minBlockZ() + change.z())) {
@@ -88,7 +97,7 @@ public final class ServerCubeInterest implements AutoCloseable {
         var visual = controller.appliedValue(position).orElseThrow(() -> new dev.neptune.cubic.CubeResidency.CapacityException("Edit visual palette is not applied"));
         var physics = physicsController.appliedValue(position).orElseThrow(() -> new dev.neptune.cubic.CubeResidency.CapacityException("Edit physics palette is not applied"));
         if (visual != physics || repository.resident(position).orElse(null) != visual) { throw new IllegalStateException("Edit must start from matching applied/durable palettes"); }
-        edit = new PendingEdit(position, frozen);
+        edit = new PendingEdit(position, frozen, ticket);
         return new Edit(edit.committed.copy(), edit.applied.copy());
     }
     public boolean editing() { requireThread(); return edit != null; }
@@ -109,7 +118,7 @@ public final class ServerCubeInterest implements AutoCloseable {
             if (!current.loading.isDone()) { return; }
             if (current.lease == null) { current.lease = current.loading.join(); }
             if (current.writing == null) {
-                current.writing = repository.setBlocks(current.lease, current.changes);
+                current.writing = repository.setBlocks(current.lease, current.changes, current.ticket);
                 current.writing.whenComplete((value, failure) -> {
                     if (failure == null) { current.committed.complete(value); } else { current.committed.completeExceptionally(failure); }
                 });

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.neptune.world.cubic.CubeSavedBootstrap;
 import dev.neptune.world.cubic.CubeSavedSpawnTask;
+import dev.neptune.world.cubic.CubeInventoryPersistence;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.PlayerManager;
@@ -21,7 +22,7 @@ public abstract class CubeSavedSpawnDataMixin implements CubeSavedSpawnTask {
     @Override public void neptune$selectIndependentSpawn() { neptune$independentSpawn = true; }
     @WrapOperation(method = "sendPacket", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/PlayerManager;loadPlayerData(Lnet/minecraft/server/PlayerConfigEntry;)Ljava/util/Optional;"))
     private Optional<NbtCompound> neptune$inspectSavedDependencies(PlayerManager manager, PlayerConfigEntry player, Operation<Optional<NbtCompound>> original) {
-        var data = original.call(manager, player);
+        var data = CubeInventoryPersistence.loadIfSelected(manager, player, () -> original.call(manager, player));
         CubeSavedBootstrap.inspectSavedData((PrepareSpawnTask) (Object) this, data);
         return data;
     }

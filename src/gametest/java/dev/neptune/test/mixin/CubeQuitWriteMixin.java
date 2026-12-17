@@ -11,5 +11,6 @@ public abstract class CubeQuitWriteMixin {
     @Inject(method = "stop", at = @At("HEAD"), remap = false)
     private void neptune$releaseActualQuitWrite(Throwable reason, boolean disconnect, CallbackInfo callback) {
         dev.neptune.test.CubeQuitWriteChecks.actorStopping((CubeWorldSession) (Object) this);
+        dev.neptune.test.CubeSurvivalQuitChecks.actorStopping((CubeWorldSession) (Object) this);
     }
 }

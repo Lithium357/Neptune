@@ -1,0 +1,15 @@
+Neptune final source artifact inspection (unreleased)
+Artifact: neptune-0.4.2-cubic-foundation.jar
+Bytes: 4764142
+SHA256: 3d8d723b767c82b74564a261a04016c64885c95c50654094a761dc23b6a38b08
+Mod version: 0.4.2-cubic-foundation
+Minecraft dependency: =1.21.11
+Forbidden test/fault-hook entries: 0
+Nested dependency JARs: 5
+META-INF/jars/fabric-api-0.141.7+1.21.11.jar
+META-INF/jars/lwjgl-3.3.3-natives-linux.jar
+META-INF/jars/lwjgl-3.3.3-natives-windows.jar
+META-INF/jars/lwjgl-3.3.3.jar
+META-INF/jars/lwjgl-opencl-3.3.3.jar
+Public0.4.1 SHA256 (unchanged): 7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a
+Inspection PASS: exact =1.21.11 constraint, five dependency JARs, no test/fault hooks. The initial ad hoc checker expected an unprefixed version string; corrected to Fabric exact-version constraint syntax.

@@ -1,5 +1,9 @@
 # Neptune roadmap
 
+December16 survival-placement checkpoint passes build/geography tools/290 unit tests and combined native source1/source2/new-format3 gates in9m40s. Native cost/refund/full-inventory recovery, pending-write quit, third reopen and stale-host/corrupt-primary negative controls pass. This is an unreleased engine/gameplay slice; survival mining, component/entity/tick integration, broad keyboard/mouse play and all amended content/performance/release gates remain required. BENCHMARKS.md retains exact logs and measured limits.
+
+December16 active work: full amended V1 goal remains active in GOAL.md. The unreleased automatic cubic preset now creates explicit source format3 for survival inventory/edit ownership; original formats1/2 remain unchanged. The next release checkpoint still requires usable singleplayer exploration, collision, placement/breaking and save/reopen at both extremes, followed by all remaining simulation/content/performance gates. Current work integrates survival placement costs, failed-write recovery with moved/full inventory, actual pending-write quit and repeated reopen. Passing these cases does not finish survival mining, component/entity/tick integration or V1. See BENCHMARKS.md for exact native outcomes rather than treating an implementation as acceptance.
+
 Tested stabilization checkpoint: source0.4.1/chunk9 retains atomic two-block native plant proposals, repairs jungle vine connectivity and samples actual canopy skylight. Build/86 unit tests and expanded native lighting at Y2031 before/after disk reload pass. The full four-habitat opposite-order gate passes for its named seed/fixtures; interrupted candidate save/reload also passes for24 chunks/7952 proposals, followed by exact resumed/reverse equality. Keep the released0.4.0 checkpoint immutable and preserve all later cube/content requirements.
 
 

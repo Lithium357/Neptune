@@ -10,7 +10,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites, int referenceCacheMiB, CubeStreamLimits cubeStreams, CubeInterestSettings cubeInterest, CubeMeshingSettings cubeMeshing, CubeInterestSettings cubeSimulation) {
+public record NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites, int referenceCacheMiB, CubeStreamLimits cubeStreams, CubeInterestSettings cubeInterest, CubeMeshingSettings cubeMeshing, CubeInterestSettings cubeSimulation, CubePlayerEditSettings cubePlayerEdits) {
+    public NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites, int referenceCacheMiB, CubeStreamLimits cubeStreams, CubeInterestSettings cubeInterest, CubeMeshingSettings cubeMeshing, CubeInterestSettings cubeSimulation) {
+        this(compute, generation, regional, surface, clientMemory, maximumVegetationWrites, referenceCacheMiB, cubeStreams, cubeInterest, cubeMeshing, cubeSimulation, CubePlayerEditSettings.defaults());
+    }
     public NeptuneConfig(ComputeOptions compute, GenerationSettings generation, RegionalSettings regional, SurfaceSettings surface, ClientMemorySettings clientMemory, int maximumVegetationWrites, int referenceCacheMiB, CubeStreamLimits cubeStreams, CubeInterestSettings cubeInterest, CubeMeshingSettings cubeMeshing) {
         this(compute, generation, regional, surface, clientMemory, maximumVegetationWrites, referenceCacheMiB, cubeStreams, cubeInterest, cubeMeshing, CubeInterestSettings.simulationDefaults());
     }
@@ -31,6 +34,7 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
         java.util.Objects.requireNonNull(cubeInterest);
         java.util.Objects.requireNonNull(cubeMeshing);
         java.util.Objects.requireNonNull(cubeSimulation);
+        java.util.Objects.requireNonNull(cubePlayerEdits);
         if (Math.addExact(Math.addExact(cubeStreams.maximumResidentBytes(), cubeStreams.maximumPendingBytes()), cubeMeshing.buildCpuBytes()) > generation.systemBudgetMiB() * 1048576L) {
             throw new IllegalArgumentException("Cube stream and mesh build budgets exceed the configured system memory budget");
         }
@@ -93,6 +97,7 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
             CubeInterestSettings.defaults().write(properties);
             CubeInterestSettings.simulationDefaults().write(properties, "cubes.simulation.");
             CubeMeshingSettings.defaults().write(properties);
+            CubePlayerEditSettings.defaults().write(properties);
             properties.setProperty("vegetation.maximumPlannedWrites", "65536");
             properties.setProperty("vegetation.referenceCacheMiB", "8");
             try (var writer = Files.newBufferedWriter(file)) {
@@ -105,6 +110,6 @@ public record NeptuneConfig(ComputeOptions compute, GenerationSettings generatio
             GenerationSettings.fromProperties(properties, 0), RegionalSettings.fromProperties(properties), SurfaceSettings.fromProperties(properties), ClientMemorySettings.fromProperties(properties),
             Integer.parseInt(properties.getProperty("vegetation.maximumPlannedWrites", "65536")),
             Integer.parseInt(properties.getProperty("vegetation.referenceCacheMiB", "8")), CubeStreamLimits.fromProperties(properties), CubeInterestSettings.fromProperties(properties), CubeMeshingSettings.fromProperties(properties),
-            CubeInterestSettings.fromProperties(properties, "cubes.simulation.", CubeInterestSettings.simulationDefaults()));
+            CubeInterestSettings.fromProperties(properties, "cubes.simulation.", CubeInterestSettings.simulationDefaults()), CubePlayerEditSettings.fromProperties(properties));
     }
 }

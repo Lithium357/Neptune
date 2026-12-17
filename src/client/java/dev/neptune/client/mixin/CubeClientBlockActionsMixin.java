@@ -33,11 +33,11 @@ public abstract class CubeClientBlockActionsMixin {
         var authority = client.world == null ? null : CubeWorldAuthority.of(client.world);
         return authority != null && client.player != null && authority.participates(client.player);
     }
-    @Unique private static boolean neptune$canEdit() {
+    @Unique private static boolean neptune$canEdit(boolean placing) {
         var player = MinecraftClient.getInstance().player;
         if (CubeActorHolds.held(player) || !ClientCubeStreams.state().active()) { return false; }
-        if (!player.isCreative()) {
-            player.sendMessage(Text.literal("Cubic survival block interactions are still in development."), true); return false;
+        if (!player.isCreative() && !(placing && !player.isSpectator() && player.getAbilities().allowModifyWorld)) {
+            player.sendMessage(Text.literal("Cubic survival mining is still in development."), true); return false;
         }
         return true;
     }
@@ -49,7 +49,7 @@ public abstract class CubeClientBlockActionsMixin {
     private void neptune$place(ClientPlayerEntity player, Hand hand, BlockHitResult hit, CallbackInfoReturnable<ActionResult> callback) {
         if (!neptune$cubic()) { return; }
         neptune$syncSelectedSlot();
-        if (neptune$canEdit()) { neptune$send(true, hand, hit.getBlockPos(), hit.getSide(), hit.getPos()); callback.setReturnValue(ActionResult.SUCCESS); }
+        if (neptune$canEdit(true)) { neptune$send(true, hand, hit.getBlockPos(), hit.getSide(), hit.getPos()); callback.setReturnValue(ActionResult.SUCCESS); }
         else { callback.setReturnValue(ActionResult.FAIL); }
     }
     @Inject(method = "attackBlock", at = @At("HEAD"), cancellable = true)
@@ -65,7 +65,7 @@ public abstract class CubeClientBlockActionsMixin {
         callback.setReturnValue(neptune$breakNow(position, side));
     }
     @Unique private boolean neptune$breakNow(BlockPos position, Direction side) {
-        if (neptune$canEdit()) {
+        if (neptune$canEdit(false)) {
             var client = MinecraftClient.getInstance();
             if (!client.world.getWorldBorder().contains(position)
                 || !client.player.getMainHandStack().canMine(client.world.getBlockState(position), client.world, position, client.player)) { return false; }
