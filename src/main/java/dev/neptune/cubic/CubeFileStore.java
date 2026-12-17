@@ -138,6 +138,20 @@ public final class CubeFileStore implements AutoCloseable {
         }
     }
 
+    public static final class DiskCapacityException extends IOException {
+        public DiskCapacityException(String message) { super(message); }
+    }
+    /** Conservative incompressible-size bound, retaining all old files through a whole batch. */
+    public synchronized void requireWriteCapacity(java.util.Map<CubePosition, byte[]> replacements) throws IOException {
+        checkOpen(); long additional = 0;
+        for (var entry : replacements.entrySet()) {
+            path(entry.getKey()); int bytes = entry.getValue().length;
+            if (bytes > maximumPayloadBytes) { throw new IOException("Cube payload exceeds memory/record budget"); }
+            long compressedBound = bytes + 5L * (bytes / 16384 + 1) + 64;
+            additional = Math.addExact(additional, diskCharge(HEADER_BYTES + compressedBound));
+        }
+        if (additional > maximumDiskBytes - accountedDiskBytes) { throw new DiskCapacityException("Cube batch exceeds reserved peak disk budget"); }
+    }
     public synchronized void write(CubePosition position, byte[] payload) throws IOException {
         checkOpen();
         Path path = path(position);
@@ -148,7 +162,7 @@ public final class CubeFileStore implements AutoCloseable {
         byte[] bytes = compressed.toByteArray();
         long nextSize = HEADER_BYTES + (long) bytes.length;
         // The old record and pending replacement coexist until the atomic move.
-        if (diskCharge(nextSize) > maximumDiskBytes - accountedDiskBytes) { throw new IOException("Cube replacement exceeds peak disk budget"); }
+        if (diskCharge(nextSize) > maximumDiskBytes - accountedDiskBytes) { throw new DiskCapacityException("Cube replacement exceeds peak disk budget"); }
         boolean replacing = Files.exists(path);
         long previousSize = replacing ? Files.size(path) : 0;
         Files.createDirectories(path.getParent());

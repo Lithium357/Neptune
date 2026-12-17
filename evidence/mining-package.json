@@ -1,0 +1,26 @@
+{
+  "artifact": "build/libs/neptune-0.4.2-cubic-foundation.jar",
+  "bytes": 4844673,
+  "sha256": "c6fee30070206660c50bc8b012d97b97a4647e61902f3f047aac63c563630f61",
+  "version": "0.4.2-cubic-foundation",
+  "minecraft": "=1.21.11",
+  "dependencies": [
+    {
+      "file": "META-INF/jars/fabric-api-0.141.7+1.21.11.jar"
+    },
+    {
+      "file": "META-INF/jars/lwjgl-3.3.3-natives-linux.jar"
+    },
+    {
+      "file": "META-INF/jars/lwjgl-3.3.3-natives-windows.jar"
+    },
+    {
+      "file": "META-INF/jars/lwjgl-3.3.3.jar"
+    },
+    {
+      "file": "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+    }
+  ],
+  "testHooks": 0,
+  "public041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a"
+}

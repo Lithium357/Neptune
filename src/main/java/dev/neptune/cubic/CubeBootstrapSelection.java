@@ -22,6 +22,7 @@ public record CubeBootstrapSelection(int format, String source, CubeWorldDefinit
     public static final String GEOGRAPHIC = "geographic-base-v1";
     public static final String SURVIVAL_GEOGRAPHIC = "geographic-player-edits-v1";
     public static final String ITEM_GEOGRAPHIC = "geographic-cube-items-v2";
+    public static final String MINING_GEOGRAPHIC = "geographic-cube-mining-v1";
     public CubeBootstrapSelection(int format, String source, CubeWorldDefinition definition, CubeInterestSettings visual,
         CubeInterestSettings physics, CubeRoleBudgets roles, CubeResidency.Limits residency, long diskBytes, long timeoutNanos,
         CubeGeographicSettings geography, dev.neptune.config.CubePlayerEditSettings playerEdits) {
@@ -41,13 +42,17 @@ public record CubeBootstrapSelection(int format, String source, CubeWorldDefinit
         boolean savedPalettes = format == 1 && EXISTING_PALETTES.equals(source) && geography == null && playerEdits == null && items == null;
         boolean geographic = (format == 2 && GEOGRAPHIC.equals(source) && playerEdits == null && items == null
             || format == 3 && SURVIVAL_GEOGRAPHIC.equals(source) && playerEdits != null && items == null
-            || format == 4 && ITEM_GEOGRAPHIC.equals(source) && playerEdits != null && items != null) && geography != null;
+            || format == 4 && ITEM_GEOGRAPHIC.equals(source) && playerEdits != null && items != null
+            || format == 5 && MINING_GEOGRAPHIC.equals(source) && playerEdits != null && items != null) && geography != null;
         if ((!savedPalettes && !geographic) || diskBytes < 8192 || timeoutNanos < 1000000000L
             || timeoutNanos > 120000000000L || residency.maximumCubeBytes() < 1048576 || residency.workingPerLoad() < 32L * 1048576
             || visual.maximumTrackedCubes() > roles.visualCubes() || physics.maximumTrackedCubes() > roles.physicsCubes()) {
             throw new IllegalArgumentException("Unsupported or under-budget cube bootstrap selection");
         }
         if (geographic) {
+            if (format == 5 && items.diskBytes() < 2L * items.batchBytes() + CubeItemTransferJournal.diskBytes(items.payloadBytes(), true) + 1048576) {
+                throw new IllegalArgumentException("Mining replay exceeds saved component disk reservation");
+            }
             if (diskBytes - (playerEdits == null ? 0 : playerEdits.diskBytes()) - (items == null ? 0 : items.diskBytes()) < 8192) { throw new IllegalArgumentException("Components exceed world disk budget"); }
             if (items != null && (2L * physics.horizontalDistance() + 1) * (2L * physics.horizontalDistance() + 1) * (2L * physics.verticalDistance() + 1) > items.maximumCubes() / 2) {
                 throw new IllegalArgumentException("Item residency must cover simulation and retiring cube windows");

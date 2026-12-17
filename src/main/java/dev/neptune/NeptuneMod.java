@@ -54,6 +54,7 @@ public final class NeptuneMod implements ModInitializer {
         dev.neptune.world.cubic.CubeItemRuntime.initialize();
         dev.neptune.world.cubic.CubeSavedBootstrap.initialize();
         dev.neptune.world.cubic.ServerCubeBlockActions.initialize();
+        dev.neptune.world.cubic.ServerCubeMining.initialize();
         dev.neptune.world.cubic.CubeGeographicRuntime.initialize();
         Registry.register(Registries.BIOME_SOURCE, Identifier.of(ID, "geographic"), NeptuneBiomeSource.CODEC);
         Registry.register(Registries.CHUNK_GENERATOR, Identifier.of(ID, "geographic"), NeptuneChunkGenerator.CODEC);

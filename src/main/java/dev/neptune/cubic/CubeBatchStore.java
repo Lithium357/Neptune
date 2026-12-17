@@ -53,6 +53,10 @@ public final class CubeBatchStore implements AutoCloseable {
         if (failed) { throw new IOException("Component batch needs recovery before reads"); }
         return records.read(position);
     }
+    public synchronized void requireWriteCapacity(Map<CubePosition, byte[]> replacements) throws IOException {
+        if (failed) { throw new IOException("Component batch needs recovery before reservation"); }
+        records.requireWriteCapacity(replacements);
+    }
     public synchronized void write(Map<CubePosition, byte[]> replacements) throws IOException {
         if (failed || Files.exists(journal)) { throw new IOException("A component batch decision is already pending"); }
         var ordered = new TreeMap<CubePosition, byte[]>(Comparator.comparingInt(CubePosition::x).thenComparingInt(CubePosition::y).thenComparingInt(CubePosition::z));
@@ -64,6 +68,7 @@ public final class CubeBatchStore implements AutoCloseable {
             if (total > maximumBatchBytes) { throw new IOException("Component batch exceeds its memory/journal budget"); }
             ordered.put(entry.getKey(), entry.getValue().clone());
         }
+        records.requireWriteCapacity(ordered);
         var body = new ByteArrayOutputStream(total);
         try (var output = new DataOutputStream(body)) {
             byte[] identity = JSON.toJson(definition).getBytes(java.nio.charset.StandardCharsets.UTF_8);

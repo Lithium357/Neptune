@@ -80,7 +80,7 @@ final class CubeCreativeInputChecks {
         });
         context.waitTicks(10);
         game.getServer().runOnServer(server -> require(CubeSavedBootstrap.session(server).orElseThrow().interest().completedEdits() == 10
-            && server.getOverworld().getBlockState(target).isOf(Blocks.STONE), "Survival mining and stale-session packet cannot mutate this checkpoint"));
+            && server.getOverworld().getBlockState(target).isOf(Blocks.STONE), "An unheld incomplete mining click and stale-session packet cannot mutate terrain"));
         return target;
     }
     private static void codec(net.minecraft.registry.DynamicRegistryManager registries) {

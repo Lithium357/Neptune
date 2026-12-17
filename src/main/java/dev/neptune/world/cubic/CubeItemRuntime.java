@@ -27,10 +27,12 @@ public final class CubeItemRuntime implements AutoCloseable {
     private static final Map<MinecraftServer, CubeItemRuntime> worlds = new ConcurrentHashMap<>();
     private final MinecraftServer server;
     private final ServerWorld world;
+    private final NativeCubeRepository repository;
     private final CubeItemSettings limits;
     private final CubeBatchStore store;
     private final CubeItemTransferJournal journal;
     private final long playerNbtBytes;
+    private final boolean miningSupported;
     private final ThreadPoolExecutor io;
     private final Map<CubePosition, CompletableFuture<Optional<byte[]>>> loading = new LinkedHashMap<>();
     private final Map<CubePosition, byte[]> saved = new LinkedHashMap<>();
@@ -50,7 +52,7 @@ public final class CubeItemRuntime implements AutoCloseable {
         boolean tracked, removing;
         Owned(ItemEntity entity) { this.entity = entity; }
     }
-    private enum TransferPhase { FLUSH, PREPARING, WRITING, RESOLVING, CLEARING }
+    private enum TransferPhase { FLUSH, PREPARING, MINING_ADMIT, MINING_WRITE, WRITING, RESOLVING, CLEARING }
     private static final class Transfer {
         CubeItemTransferJournal.Intent intent;
         final CubeItemTransferJournal.Kind kind;
@@ -66,6 +68,13 @@ public final class CubeItemRuntime implements AutoCloseable {
         byte[] before, after;
         boolean inventoryApplied, liveApplied, waiting, awardEffects, effectsApplied;
         int effectQuantity;
+        int miningRetries;
+        volatile IOException rejected;
+        CubeMiningPlan mining;
+        List<ItemEntity> drops;
+        java.util.function.BooleanSupplier valid;
+        NativeCubeRepository.MutationTicket ticket;
+        ServerCubeInterest.Edit edit;
         Transfer(CubeItemTransferJournal.Kind kind, ServerPlayerEntity player, int slot, ItemEntity target, ItemStack item) {
             this.kind = kind; this.player = player; this.slot = slot; this.detached = target; this.item = item;
             cube = cube(target); entity = target.getUuid(); phase = TransferPhase.FLUSH;
@@ -73,6 +82,12 @@ public final class CubeItemRuntime implements AutoCloseable {
         Transfer(CubeItemTransferJournal.Intent intent, ItemStack item, byte[] before, byte[] after) {
             this.intent = intent; kind = intent.kind(); slot = intent.slot(); cube = intent.cube(); entity = intent.entity(); this.item = item;
             this.before = before; this.after = after; phase = TransferPhase.RESOLVING;
+        }
+        Transfer(ServerPlayerEntity player, CubeMiningPlan mining, ItemStack tool, List<ItemEntity> drops, java.util.function.BooleanSupplier valid) {
+            kind = CubeItemTransferJournal.Kind.MINE; this.player = player; slot = player.getInventory().getSelectedSlot(); item = tool;
+            this.mining = mining; this.drops = drops; this.valid = valid;
+            cube = CubePosition.fromBlock(mining.position.getX(), mining.position.getY(), mining.position.getZ());
+            entity = UUID.randomUUID(); phase = TransferPhase.FLUSH;
         }
     }
     private record TransferOutcome(boolean committed, byte[] component) { }
@@ -108,15 +123,16 @@ public final class CubeItemRuntime implements AutoCloseable {
         return runtime.itemLookup;
     }
     private CubeItemRuntime(MinecraftServer server, CubeBootstrapSelection selection) throws IOException {
-        this.server = server; world = server.getOverworld(); limits = selection.items();
+        this.server = server; world = server.getOverworld(); repository = CubeSavedBootstrap.repository(server).orElseThrow();
+        limits = selection.items(); miningSupported = selection.format() == 5;
         lastWorldTime = world.getTime();
         playerNbtBytes = selection.playerEdits().playerNbtBytes();
         if (java.nio.file.Files.exists(server.getSavePath(WorldSavePath.ROOT).resolve("neptune/cube-items-v1/records/world.json"))) {
             throw new IOException("Prototype item component v1 requires its matching build; no automatic conversion");
         }
         store = new CubeBatchStore(server.getSavePath(WorldSavePath.ROOT).resolve("neptune/cube-items-v2"), selection.definition(),
-            limits.diskBytes() - CubeItemTransferJournal.diskBytes(limits.payloadBytes()), limits.payloadBytes(), limits.batchBytes(), limits.maximumCubes());
-        try { journal = new CubeItemTransferJournal(server.getSavePath(WorldSavePath.ROOT).resolve("neptune/item-transfers-v1"), selection.definition(), limits.payloadBytes()); }
+            limits.diskBytes() - CubeItemTransferJournal.diskBytes(limits.payloadBytes(), miningSupported), limits.payloadBytes(), limits.batchBytes(), limits.maximumCubes());
+        try { journal = new CubeItemTransferJournal(server.getSavePath(WorldSavePath.ROOT).resolve("neptune/item-transfers-v1"), selection.definition(), limits.payloadBytes(), miningSupported); }
         catch (IOException | RuntimeException failure) { store.close(); throw failure; }
         io = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(limits.maximumCubes() + 2),
             job -> { var thread = new Thread(job, "neptune-cube-items-io"); thread.setDaemon(true); return thread; }, new ThreadPoolExecutor.AbortPolicy());
@@ -126,8 +142,12 @@ public final class CubeItemRuntime implements AutoCloseable {
                 if (CubeSurvivalEdits.of(server).orElseThrow().busy()) { throw new IOException("Two inventory journals claim this world; refusing a guess"); }
                 var intent = pending.orElseThrow();
                 byte[] before = componentBytes(intent.before()), after = componentBytes(intent.after());
-                transfer = new Transfer(intent, CubeNativeItemCodec.decode(server, intent.item(), limits.itemBytes()), before, after);
-                validateTransfer(transfer); transfer.truth = work(() -> outcome(transfer));
+                transfer = new Transfer(intent, intent.kind() == CubeItemTransferJournal.Kind.MINE ? CubeNativeItemCodec.decodeOptional(server, intent.item(), limits.itemBytes())
+                    : CubeNativeItemCodec.decode(server, intent.item(), limits.itemBytes()), before, after);
+                if (intent.kind() == CubeItemTransferJournal.Kind.MINE) { transfer.mining = new CubeMiningPlan(server, intent.mining(), transfer.item, limits.itemBytes()); }
+                validateTransfer(transfer);
+                if (transfer.mining != null) { transfer.ticket = repository().reserveMutation(intent.id(), transfer.mining.position, transfer.mining.block, net.minecraft.block.Blocks.AIR.getDefaultState()); }
+                transfer.truth = work(() -> outcome(transfer));
             }
         } catch (IOException | RuntimeException failure) { io.shutdown(); journal.close(); store.close(); throw failure; }
     }
@@ -141,6 +161,15 @@ public final class CubeItemRuntime implements AutoCloseable {
             || !NativeCubeItems.receipt(operation.after, limits).filter(operation.intent.id()::equals).isPresent()) { throw new IOException("Invalid component transfer receipt"); }
         var before = NativeCubeItems.restore(world, operation.cube, operation.before, limits);
         var after = NativeCubeItems.restore(world, operation.cube, operation.after, limits);
+        if (operation.kind == CubeItemTransferJournal.Kind.MINE) {
+            var newById = new HashMap<UUID, ItemEntity>(); after.forEach(item -> newById.put(item.getUuid(), item));
+            for (var previous : before) {
+                var next = newById.get(previous.getUuid());
+                if (next == null || !ItemStack.areEqual(previous.getStack(), next.getStack())) { throw new IOException("Mining changes an unrelated saved item"); }
+            }
+            if (after.size() < before.size()) { throw new IOException("Invalid mining component outcome"); }
+            return;
+        }
         var old = before.stream().filter(item -> item.getUuid().equals(operation.entity)).findFirst();
         var next = after.stream().filter(item -> item.getUuid().equals(operation.entity)).findFirst();
         operation.effectQuantity = operation.kind == CubeItemTransferJournal.Kind.DROP ? operation.item.getCount() : old.map(item -> item.getStack().getCount()).orElse(0);
@@ -160,6 +189,32 @@ public final class CubeItemRuntime implements AutoCloseable {
     public boolean transferBusy() { owner(); return transfer != null; }
     public boolean waitingForInventory() { owner(); return transfer != null && transfer.waiting; }
     public boolean ownsPending(ServerPlayerEntity player) { owner(); return transfer != null && transfer.intent != null && transfer.intent.player().equals(player.getUuid()); }
+    private NativeCubeRepository repository() { return repository; }
+    public boolean supportsMining() { return miningSupported; }
+    public void mine(ServerPlayerEntity player, net.minecraft.util.math.BlockPos position, net.minecraft.block.BlockState block,
+                     java.util.function.BooleanSupplier valid) throws IOException {
+        owner(); var cube = CubePosition.fromBlock(position.getX(), position.getY(), position.getZ());
+        if (!miningSupported || transfer != null || writing != null || failed || !ready(cube)
+            || CubeSurvivalEdits.of(server).orElseThrow().busy() || !CubeSavedBootstrap.session(server).orElseThrow().interest().editReady()) {
+            throw new CubeResidency.CapacityException("Mining is waiting for terrain or an earlier inventory edit");
+        }
+        if (!valid.getAsBoolean() || block.getBlock().getClass() != net.minecraft.block.Block.class || block.isAir()
+            || block.hasBlockEntity() || !block.getFluidState().isEmpty() || !block.isFullCube(world, position)) { throw new IOException("Unsupported/changed mining target"); }
+        var plan = new CubeMiningPlan(player, position, block); var tool = player.getMainHandStack().copy();
+        CubeNativeItemCodec.encodeOptional(server, tool, limits.itemBytes()); plan.encode(server, limits.itemBytes());
+        var drops = new ArrayList<ItemEntity>();
+        if (player.canHarvest(block) && world.getGameRules().getValue(net.minecraft.world.rule.GameRules.DO_TILE_DROPS)) {
+            for (var stack : net.minecraft.block.Block.getDroppedStacks(block, world, position, null, player, tool)) {
+                if (stack.isEmpty()) { continue; }
+                var entity = new ItemEntity(world, position.getX() + 0.5, position.getY() + 0.5, position.getZ() + 0.5, stack.copy());
+                entity.setToDefaultPickupDelay(); drops.add(entity);
+            }
+        }
+        if (items.size() + drops.size() > limits.maximumEntities()) { throw new CubeResidency.CapacityException("Mining drops exceed item residency"); }
+        var prospective = new ArrayList<>(componentEntities(cube)); prospective.addAll(drops);
+        NativeCubeItems.withReceipt(NativeCubeItems.capture(cube, prospective, limits), UUID.randomUUID(), limits);
+        transfer = new Transfer(player, plan, tool, drops, valid);
+    }
     public static boolean dropSelected(ServerPlayerEntity player, boolean all) {
         var runtime = runtime(player); if (runtime == null || player.getEntityWorld() != runtime.world) { return false; }
         runtime.owner();
@@ -196,15 +251,19 @@ public final class CubeItemRuntime implements AutoCloseable {
     private void prepareTransfer(Transfer operation) throws IOException {
         var actor = server.getPlayerManager().getPlayer(operation.player.getUuid());
         if (stopping || actor != operation.player || !actor.isAlive()) { transfer = null; return; }
-        if (operation.kind == CubeItemTransferJournal.Kind.DROP) {
+        if (operation.kind != CubeItemTransferJournal.Kind.PICKUP) {
             var selected = actor.getInventory().getStack(operation.slot);
-            if (actor.getInventory().getSelectedSlot() != operation.slot || selected.getCount() < operation.item.getCount()
-                || !ItemStack.areItemsAndComponentsEqual(selected, operation.item)) { actor.currentScreenHandler.syncState(); transfer = null; return; }
+            if (actor.getInventory().getSelectedSlot() != operation.slot || (operation.kind == CubeItemTransferJournal.Kind.MINE
+                ? !ItemStack.areEqual(selected, operation.item) || !operation.valid.getAsBoolean()
+                : selected.getCount() < operation.item.getCount() || !ItemStack.areItemsAndComponentsEqual(selected, operation.item))) {
+                actor.currentScreenHandler.syncState(); transfer = null; return;
+            }
         }
         operation.before = saved.get(operation.cube);
         if (operation.before == null) { throw new IOException("Transfer lost its loaded component"); }
         var entities = new ArrayList<>(componentEntities(operation.cube));
-        if (operation.kind == CubeItemTransferJournal.Kind.DROP) { entities.add(operation.detached); }
+        if (operation.kind == CubeItemTransferJournal.Kind.MINE) { entities.addAll(operation.drops); }
+        else if (operation.kind == CubeItemTransferJournal.Kind.DROP) { entities.add(operation.detached); }
         else {
             if (!entities.remove(operation.detached)) { throw new IOException("Pickup lost its native item"); }
             int remainder = operation.detached.getStack().getCount() - operation.item.getCount();
@@ -215,17 +274,34 @@ public final class CubeItemRuntime implements AutoCloseable {
         }
         var id = UUID.randomUUID();
         operation.after = NativeCubeItems.withReceipt(NativeCubeItems.capture(operation.cube, entities, limits), id, limits);
-        operation.intent = new CubeItemTransferJournal.Intent(1, id, actor.getUuid(), operation.kind, operation.slot, operation.cube, operation.entity,
-            CubeNativeItemCodec.encode(server, operation.item, limits.itemBytes()), Base64.getEncoder().encodeToString(operation.before), Base64.getEncoder().encodeToString(operation.after));
+        operation.intent = new CubeItemTransferJournal.Intent(operation.mining == null ? 1 : 2, id, actor.getUuid(), operation.kind, operation.slot, operation.cube, operation.entity,
+            operation.mining == null ? CubeNativeItemCodec.encode(server, operation.item, limits.itemBytes()) : CubeNativeItemCodec.encodeOptional(server, operation.item, limits.itemBytes()),
+            Base64.getEncoder().encodeToString(operation.before), Base64.getEncoder().encodeToString(operation.after), operation.mining == null ? null : operation.mining.encode(server, limits.itemBytes()));
         validateTransfer(operation);
+        if (operation.mining != null) { operation.ticket = repository().reserveMutation(id, operation.mining.position, operation.mining.block, net.minecraft.block.Blocks.AIR.getDefaultState()); }
         operation.preparing = work(() -> {
-            var prior = store.read(operation.cube);
-            if (prior.isEmpty()) { store.write(Map.of(operation.cube, operation.before)); }
-            else if (!Arrays.equals(prior.orElseThrow(), operation.before)) { throw new IOException("Transfer source changed before reservation"); }
-            journal.prepare(operation.intent); return null;
+            try {
+                var prior = store.read(operation.cube);
+                if (prior.isEmpty()) { store.write(Map.of(operation.cube, operation.before)); }
+                else if (!Arrays.equals(prior.orElseThrow(), operation.before)) { throw new IOException("Transfer source changed before reservation"); }
+                store.requireWriteCapacity(Map.of(operation.cube, operation.after)); journal.prepare(operation.intent);
+            } catch (CubeFileStore.DiskCapacityException capacity) { operation.rejected = capacity; }
+            return null;
         }); operation.phase = TransferPhase.PREPARING;
     }
     private TransferOutcome outcome(Transfer operation) throws IOException {
+        if (operation.mining != null) {
+            var position = operation.mining.position;
+            var block = repository().savedForSky(operation.cube).orElseThrow(() -> new IOException("Mining's durable terrain is missing"))
+                .blockState(Math.floorMod(position.getX(), 16), Math.floorMod(position.getY(), 16), Math.floorMod(position.getZ(), 16));
+            store.recoverPending(); var actual = store.read(operation.cube).orElseThrow(() -> new IOException("Mining component is missing"));
+            var receipt = NativeCubeItems.receipt(actual, limits);
+            if (block.equals(operation.mining.block) && receipt.isEmpty()) { return new TransferOutcome(false, actual); }
+            if (!block.equals(net.minecraft.block.Blocks.AIR.getDefaultState())) { throw new IOException("Mining has neither its old terrain nor its recorded AIR outcome"); }
+            if (receipt.filter(operation.intent.id()::equals).isPresent()) { return new TransferOutcome(true, actual); }
+            if (receipt.isPresent() || !Arrays.equals(actual, operation.before)) { throw new IOException("Mining component has an unrelated outcome; refusing a guess"); }
+            store.write(Map.of(operation.cube, operation.after)); return new TransferOutcome(true, operation.after);
+        }
         store.recoverPending(); var actual = store.read(operation.cube).orElseThrow(() -> new IOException("Transfer component is missing"));
         var receipt = NativeCubeItems.receipt(actual, limits);
         if (receipt.isEmpty()) { return new TransferOutcome(false, actual); }
@@ -246,11 +322,17 @@ public final class CubeItemRuntime implements AutoCloseable {
             case PREPARING -> {
                 if (!operation.preparing.isDone()) { return; }
                 operation.preparing.join();
+                if (operation.rejected != null) {
+                    if (operation.ticket != null) { operation.ticket.close(); }
+                    operation.player.sendMessage(Text.literal("Neptune's item storage budget is full; this action was not applied."), true);
+                    operation.player.currentScreenHandler.syncState(); transfer = null; return;
+                }
                 var selected = operation.player.getInventory().getStack(operation.slot);
-                if (operation.kind == CubeItemTransferJournal.Kind.DROP) {
+                if (operation.kind != CubeItemTransferJournal.Kind.PICKUP) {
                     if (stopping || server.getPlayerManager().getPlayer(operation.player.getUuid()) != operation.player || !operation.player.isAlive()
-                        || operation.player.getInventory().getSelectedSlot() != operation.slot || selected.getCount() < operation.item.getCount()
-                        || !ItemStack.areItemsAndComponentsEqual(selected, operation.item)) {
+                        || operation.player.getInventory().getSelectedSlot() != operation.slot || (operation.mining != null
+                            ? !operation.valid.getAsBoolean() || !ItemStack.areEqual(selected, operation.item)
+                            : selected.getCount() < operation.item.getCount() || !ItemStack.areItemsAndComponentsEqual(selected, operation.item))) {
                         operation.truth = CompletableFuture.completedFuture(new TransferOutcome(false, operation.before)); operation.phase = TransferPhase.RESOLVING; return;
                     }
                     selected.decrement(operation.item.getCount()); metadata(operation.player).neptune$inventoryEdit(operation.intent.id(), true);
@@ -261,31 +343,67 @@ public final class CubeItemRuntime implements AutoCloseable {
                         operation.truth = CompletableFuture.completedFuture(new TransferOutcome(false, operation.before)); operation.phase = TransferPhase.RESOLVING; return;
                     }
                 }
+                if (operation.mining != null) { operation.phase = TransferPhase.MINING_ADMIT; return; }
                 operation.truth = work(() -> {
                     try { store.write(Map.of(operation.cube, operation.after)); }
                     catch (IOException failure) { NeptuneMod.LOGGER.warn("Item transfer write failed; inspecting/recovering its durable component decision", failure); }
                     return outcome(operation);
                 }); operation.phase = TransferPhase.WRITING;
             }
-            case WRITING -> { if (operation.truth.isDone()) { operation.phase = TransferPhase.RESOLVING; } }
+            case MINING_ADMIT -> {
+                if (stopping || !operation.player.isAlive() || current != operation.player || !operation.valid.getAsBoolean()) {
+                    operation.truth = CompletableFuture.completedFuture(new TransferOutcome(false, operation.before)); operation.phase = TransferPhase.RESOLVING; return;
+                }
+                try {
+                    var position = operation.mining.position;
+                    operation.edit = CubeSavedBootstrap.session(server).orElseThrow().interest().edit(operation.cube, List.of(new NativeCubeRepository.BlockEdit(
+                        Math.floorMod(position.getX(), 16), Math.floorMod(position.getY(), 16), Math.floorMod(position.getZ(), 16), net.minecraft.block.Blocks.AIR.getDefaultState())), operation.ticket);
+                    operation.phase = TransferPhase.MINING_WRITE;
+                } catch (CubeResidency.CapacityException pressure) { /* The durable intent still owns the reserved tool. */ }
+            }
+            case MINING_WRITE -> {
+                if (!operation.edit.committed().isDone()) { return; }
+                if (operation.edit.committed().isCompletedExceptionally()) {
+                    try { operation.edit.committed().join(); } catch (CompletionException failure) { NeptuneMod.LOGGER.warn("Mining palette write failed; inspecting durable outcome", failure); }
+                }
+                operation.truth = work(() -> outcome(operation)); operation.phase = TransferPhase.WRITING;
+            }
+            case WRITING -> {
+                if (!operation.truth.isDone()) { return; }
+                if (operation.mining != null && operation.truth.isCompletedExceptionally() && operation.miningRetries++ < 3) {
+                    try { operation.truth.join(); } catch (CompletionException failure) { NeptuneMod.LOGGER.warn("Mining resource write failed; retaining escrow and retrying its durable decision", failure); }
+                    operation.truth = work(() -> outcome(operation)); return;
+                }
+                operation.phase = TransferPhase.RESOLVING;
+            }
             case RESOLVING -> {
                 if (!operation.truth.isDone()) { return; }
                 var outcome = operation.truth.join();
                 if (!resolveTransfer(operation, outcome)) { return; }
                 operation.clearing = work(() -> { journal.clear(operation.intent.id()); return null; }); operation.phase = TransferPhase.CLEARING;
             }
-            case CLEARING -> { if (operation.clearing.isDone()) { operation.clearing.join(); transfer = null; settledTransfers++; } }
+            case CLEARING -> {
+                if (operation.clearing.isDone()) {
+                    operation.clearing.join();
+                    if (!stopping && operation.edit != null && !operation.edit.applied().isDone()) { return; }
+                    if (operation.ticket != null) { operation.ticket.close(); }
+                    transfer = null; settledTransfers++;
+                }
+            }
         }
     }
     private boolean resolveTransfer(Transfer operation, TransferOutcome outcome) throws IOException {
         boolean committed = outcome.committed();
         var marker = metadata(operation.player); boolean same = operation.intent.id().equals(marker.neptune$lastInventoryEdit());
-        if (committed && (operation.kind == CubeItemTransferJournal.Kind.DROP ? same && marker.neptune$inventoryEditPending() : !same)) { operation.awardEffects = true; }
-        boolean give = operation.kind == CubeItemTransferJournal.Kind.DROP ? !committed && same && marker.neptune$inventoryEditPending() : committed && !same;
-        if (operation.kind == CubeItemTransferJournal.Kind.DROP && committed && !same || operation.kind == CubeItemTransferJournal.Kind.PICKUP && same && marker.neptune$inventoryEditPending()
+        if (committed && (operation.kind != CubeItemTransferJournal.Kind.PICKUP ? same && marker.neptune$inventoryEditPending() : !same)) { operation.awardEffects = true; }
+        boolean give = operation.mining != null ? same && marker.neptune$inventoryEditPending()
+            : operation.kind == CubeItemTransferJournal.Kind.DROP ? !committed && same && marker.neptune$inventoryEditPending() : committed && !same;
+        if (operation.kind != CubeItemTransferJournal.Kind.PICKUP && committed && !same || operation.kind == CubeItemTransferJournal.Kind.PICKUP && same && marker.neptune$inventoryEditPending()
             || !same && marker.neptune$inventoryEditPending()) { throw new IOException("Item component outcome and native inventory disagree"); }
         if (give && !operation.inventoryApplied) {
-            if (!CubeInventoryDelivery.give(operation.player, operation.item)) {
+            var returning = operation.mining != null && committed ? operation.mining.toolAfter : operation.item;
+            if (!returning.isEmpty() && !(operation.mining == null ? CubeInventoryDelivery.give(operation.player, returning)
+                : CubeInventoryDelivery.give(operation.player, returning, operation.slot))) {
                 if (!operation.liveApplied && saved.containsKey(operation.cube)) { applyTransferComponent(operation, outcome.component()); operation.liveApplied = true; }
                 if (!operation.waiting) { operation.player.sendMessage(Text.literal("Free inventory space to recover the pending Neptune item transfer."), true); }
                 operation.waiting = true; return false;
@@ -306,7 +424,17 @@ public final class CubeItemRuntime implements AutoCloseable {
             operation.liveApplied = true;
         }
         if (operation.awardEffects && !operation.effectsApplied) {
-                if (operation.kind == CubeItemTransferJournal.Kind.DROP) {
+                if (operation.mining != null) {
+                    operation.player.incrementStat(net.minecraft.stat.Stats.MINED.getOrCreateStat(operation.mining.block.getBlock()));
+                    operation.player.addExhaustion(0.005F);
+                    if (operation.item.contains(net.minecraft.component.DataComponentTypes.TOOL)) { operation.player.incrementStat(net.minecraft.stat.Stats.USED.getOrCreateStat(operation.item.getItem())); }
+                    if (operation.mining.damage > 0) {
+                        var effects = operation.item.copy();
+                        ((dev.neptune.mixin.CubeMiningDamageAccess) (Object) effects).neptune$miningWearEffects(
+                            (int) Math.min(Integer.MAX_VALUE, (long) effects.getDamage() + operation.mining.damage), operation.player,
+                            broken -> operation.player.sendEquipmentBreakStatus(broken, net.minecraft.entity.EquipmentSlot.MAINHAND));
+                    }
+                } else if (operation.kind == CubeItemTransferJournal.Kind.DROP) {
                     operation.player.increaseStat(net.minecraft.stat.Stats.DROPPED.getOrCreateStat(operation.item.getItem()), operation.effectQuantity);
                     operation.player.incrementStat(net.minecraft.stat.Stats.DROP);
                 } else {
@@ -319,6 +447,13 @@ public final class CubeItemRuntime implements AutoCloseable {
     }
     private void applyTransferComponent(Transfer operation, byte[] payload) throws IOException {
         remember(operation.cube, payload);
+        if (operation.mining != null) {
+            for (var created : NativeCubeItems.restore(world, operation.cube, payload, limits)) {
+                if (items.containsKey(created.getUuid())) { continue; }
+                adopt(created); if (!stopping && !world.spawnEntity(created)) { throw new IOException("Cannot publish committed mining loot"); }
+            }
+            return;
+        }
         var entity = NativeCubeItems.restore(world, operation.cube, payload, limits).stream().filter(item -> item.getUuid().equals(operation.entity)).findFirst();
         var previous = items.get(operation.entity);
         if (entity.isEmpty()) { if (previous != null && !previous.entity.isRemoved()) { previous.entity.discard(); } return; }
@@ -339,7 +474,8 @@ public final class CubeItemRuntime implements AutoCloseable {
         try {
             var outcome = transfer.truth.get(30, TimeUnit.SECONDS);
             if (!resolveTransfer(transfer, outcome)) { return; }
-            var id = transfer.intent.id(); work(() -> { journal.clear(id); return null; }).get(30, TimeUnit.SECONDS); transfer = null; settledTransfers++;
+            var id = transfer.intent.id(); work(() -> { journal.clear(id); return null; }).get(30, TimeUnit.SECONDS);
+            if (transfer.ticket != null) { transfer.ticket.close(); } transfer = null; settledTransfers++;
         } catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw new IOException("Item transfer recovery interrupted", failure); }
         catch (ExecutionException | TimeoutException failure) { throw new IOException("Item transfer recovery did not settle", failure); }
     }
@@ -515,7 +651,11 @@ public final class CubeItemRuntime implements AutoCloseable {
                     if (writing != null) { writing.get(30, TimeUnit.SECONDS); completeWrite(); }
                     var operation = transfer;
                     if (operation.preparing != null) { operation.preparing.get(30, TimeUnit.SECONDS); }
-                    if (operation.truth != null) { operation.truth.get(30, TimeUnit.SECONDS); }
+                    if (operation.edit != null) { try { operation.edit.committed().get(30, TimeUnit.SECONDS); } catch (ExecutionException failure) { if (!operation.edit.committed().isDone()) { throw failure; } } }
+                    if (operation.truth != null) {
+                        try { operation.truth.get(30, TimeUnit.SECONDS); }
+                        catch (ExecutionException failure) { if (operation.mining == null || operation.miningRetries >= 3) { throw failure; } }
+                    }
                     if (operation.clearing != null) { operation.clearing.get(30, TimeUnit.SECONDS); }
                     transferTick(true);
                     if (transfer != null && transfer.waiting) { break; }
@@ -533,6 +673,7 @@ public final class CubeItemRuntime implements AutoCloseable {
                 state.removing = true; if (state.tracked) { access().neptune$stopTracking(state.entity); }
                 if (!state.entity.isRemoved()) { state.entity.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK); }
             }
+            if (transfer != null && transfer.ticket != null) { transfer.ticket.close(); }
             journal.close(); store.close(); closed = true;
             NeptuneMod.LOGGER.info("CUBE ITEM OWNER DRAIN: cubes={} items={} loads={} checkpoints={} settledTransfers={} owed={} inventorySaves={} inventorySaveNanos={} maximumInventorySaveNanos={}",
                 saved.size(), items.size(), loads, commits, settledTransfers, transfer != null, inventorySaves, inventorySaveNanos, maximumInventorySaveNanos);

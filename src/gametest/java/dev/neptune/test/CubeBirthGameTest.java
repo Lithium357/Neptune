@@ -26,6 +26,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
         CubeSurvivalInputChecks.Recovery[] recovery = new CubeSurvivalInputChecks.Recovery[1];
         CubeSurvivalQuitChecks[] survivalQuit = new CubeSurvivalQuitChecks[1];
         CubeItemChecks.Proof[] itemProof = new CubeItemChecks.Proof[1];
+        CubeMiningChecks.Proof[] miningProof = new CubeMiningChecks.Proof[1];
         try (var game = context.worldBuilder().adjustSettings(creator -> {
             creator.setWorldName("Neptune Automatic Cubic Birth"); creator.setSeed("1313165396"); creator.setGameMode(WorldCreator.Mode.SURVIVAL);
             creator.setWorldType(creator.getNormalWorldTypes().stream().filter(type -> type.preset().getKey().orElseThrow().getValue()
@@ -71,6 +72,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             context.waitFor(client -> travel.get().isDone(), 6000); travel.get().join();
             settle(context, game);
             if (Boolean.getBoolean("neptune.test.cubeItemSmoke")) { itemProof[0] = CubeItemChecks.beforeQuit(context, game); }
+            if (Boolean.getBoolean("neptune.test.cubeMiningSmoke")) { miningProof[0] = CubeMiningChecks.beforeQuit(context, game); }
             if (Boolean.getBoolean("neptune.test.cubeEditSmoke")) {
                 edited[0] = CubeLiveEditChecks.verify(context, game);
                 CubeCreativeInputChecks.verify(context, game, edited[0]);
@@ -122,6 +124,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             });
             if (recovery[0] != null) { survivalQuit[0] = CubeSurvivalQuitChecks.arm(context, reopened); }
             if (itemProof[0] != null) { CubeItemChecks.recover(context, reopened, itemProof[0]); }
+            if (miningProof[0] != null) { CubeMiningChecks.recover(context, reopened, miningProof[0]); }
         } finally {
             if (survivalQuit[0] != null) { survivalQuit[0].close(); }
         }
@@ -133,6 +136,10 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
         }
         if (itemProof[0] != null) {
             try (var again = save.open()) { settle(context, again); CubeItemChecks.noReplay(context, again); }
+            context.waitTicks(10);
+        }
+        if (miningProof[0] != null) {
+            try (var again = save.open()) { settle(context, again); CubeMiningChecks.noReplay(again, miningProof[0]); }
             context.waitTicks(10);
         }
     }

@@ -126,7 +126,7 @@ public final class ServerCubeBlockActions {
         catch (java.io.IOException failure) { NeptuneMod.LOGGER.error("Survival edit could not be prepared", failure); feedback(player, "Neptune could not prepare this edit; no item was consumed."); }
         return true;
     }
-    private static boolean reachable(ServerPlayerEntity player, CubeBlockActionPayload action) {
+    static boolean reachable(ServerPlayerEntity player, CubeBlockActionPayload action) {
         var world = player.getEntityWorld(); var authority = CubeWorldAuthority.of(world);
         if (authority == null || !authority.participates(player) || !player.isAlive() || CubeActorHolds.held(player)
             || !authority.contains(action.position()) || !world.getWorldBorder().contains(action.position())

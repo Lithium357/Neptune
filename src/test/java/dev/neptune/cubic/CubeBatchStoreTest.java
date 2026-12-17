@@ -59,4 +59,15 @@ class CubeBatchStoreTest {
             assertTrue(store.read(deep).isEmpty()); assertFalse(Files.exists(directory.resolve("pending.bin")));
         }
     }
+    @Test void peakDiskReservationRejectsBeforeRedoDecisionAndKeepsOldRecordsReadable() throws Exception {
+        var bytes = new byte[65536]; new java.util.Random(49).nextBytes(bytes);
+        try (var store = new CubeBatchStore(directory, world, 720896, 65536, 262144, 2)) {
+            store.write(Map.of(deep, bytes));
+            assertThrows(CubeFileStore.DiskCapacityException.class, () -> store.requireWriteCapacity(Map.of(high, bytes)));
+            assertThrows(CubeFileStore.DiskCapacityException.class, () -> store.write(Map.of(high, bytes)));
+            assertFalse(Files.exists(directory.resolve("pending.bin")));
+            assertArrayEquals(bytes, store.read(deep).orElseThrow()); assertTrue(store.read(high).isEmpty());
+            store.write(Map.of(high, new byte[]{1})); assertArrayEquals(new byte[]{1}, store.read(high).orElseThrow());
+        }
+    }
 }

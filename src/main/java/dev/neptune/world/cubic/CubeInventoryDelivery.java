@@ -21,4 +21,14 @@ final class CubeInventoryDelivery {
         if (!remaining.isEmpty()) { throw new IllegalStateException("Native preview/insertion disagree; transfer must remain owned"); }
         player.getInventory().markDirty(); return true;
     }
+    static boolean give(ServerPlayerEntity player, ItemStack stack, int preferred) {
+        if (stack.isEmpty()) { return true; }
+        var current = player.getInventory().getStack(preferred);
+        int maximum = Math.min(stack.getMaxCount(), player.getInventory().getMaxCountPerStack());
+        if (current.isEmpty() && stack.getCount() <= maximum) { player.getInventory().setStack(preferred, stack.copy()); player.getInventory().markDirty(); return true; }
+        if (ItemStack.areItemsAndComponentsEqual(current, stack) && current.getCount() + stack.getCount() <= maximum) {
+            current.increment(stack.getCount()); player.getInventory().markDirty(); return true;
+        }
+        return give(player, stack);
+    }
 }

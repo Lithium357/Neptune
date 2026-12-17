@@ -48,4 +48,15 @@ class CubeGeographicSelectionTest {
         assertThrows(IllegalArgumentException.class, () -> new CubeGeographicSettings(1, s.minecraft(), GenerationSettings.defaults(47), s.landscapeSpacing(), s.regional(), s.surface(), s.reference(), s.sky(), s.retainedSkyBytes(), s.maximumSkyColumns(), s.initializationTimeoutNanos()));
         assertTrue(s.logicalModelBytes() > 200L * 1048576);
     }
+    @Test void itemAndMiningSourcesKeepTheirExplicitModesAcrossDiskReopen() throws Exception {
+        var s = selection();
+        for (int mode : new int[]{4, 5}) {
+            var value = new CubeBootstrapSelection(mode, mode == 4 ? CubeBootstrapSelection.ITEM_GEOGRAPHIC : CubeBootstrapSelection.MINING_GEOGRAPHIC,
+                s.definition(), s.visual(), s.physics(), s.roles(), s.residency(), 1024L * 1048576, s.timeoutNanos(), s.geography(),
+                dev.neptune.config.CubePlayerEditSettings.defaults(), dev.neptune.config.CubeItemSettings.defaults());
+            var directory = root.resolve("source" + mode);
+            try (var ignored = new CubeFileStore(CubeBootstrapSelection.directory(directory), s.definition(), value.diskBytes(), 65536)) { }
+            value.writeNew(directory); assertEquals(value, CubeBootstrapSelection.read(directory).orElseThrow());
+        }
+    }
 }
