@@ -1,5 +1,11 @@
 # Neptune architecture
 
+## December17: native inventory persistence stage profile (unreleased)
+
+The existing native receipt save still runs synchronously on the server owner. Optional CubeInventorySaveProfile surrounds its virtual PlayerManager call and UUID/host receipt verification. Exact1.21.11 WrapOperation hooks measure native player-file capture/compression/replacement and manager statistics/advancement saves; all originals execute, with finally-based timing and no added retries or exception suppression. Thread-local scope avoids mixing ordinary autosaves or separate world lifetimes. Profile close removes scope before logging, retaining no native player references. Disabled by default; Gradle -PinventorySaveProfile sets JVM -Dneptune.profile.inventorySaves=true. No saved formats, source identities or generation fingerprints change.
+
+Timings are disjoint wall intervals; the remainder includes the integrated host snapshot, native write-view setup/getNbt, temporary-file creation and dispatch. It is not a measured host-only capture. Profile logs exclude their own final logger call; enclosing transaction totals include that overhead. The baseline31 receipts demonstrate that readback and separate progression-file writes cannot be attributed to compression. Native APIs, ownership, ordering and asynchronous replacement requirements are in evidence/inventory-save-api-audit.md. The current profile diagnoses synchronous IO; it does not itself move it to workers or certify gameplay frame/tick targets.
+
 ## December17: inherited native resource contracts (unreleased)
 
 New cubic worlds select explicit source6, `geographic-native-resources-v1`. Sources1–5 retain their stored policies; no automatic conversion occurs. Terrain fingerprints, palette/item component versions and inventory/mining journal encodings are unchanged. This source identifies broader interaction capability, not a replacement geographic algorithm.

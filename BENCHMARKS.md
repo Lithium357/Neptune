@@ -1,5 +1,33 @@
 # Neptune measured results
 
+Default-disabled final source `build runClientGameTest -PcubeSurvivalSmoke` **passes in 2m 54s**, evidence/inventory-profile-disabled.txt. The 304 unit results contain zero failures/errors/skips; the log contains zero `CUBE INVENTORY SAVE PROFILE:` lines. Actual survival one-item placement cost, moved-stack failed-write refund, full-inventory escrow recovery into freed slot7, commit during actual quit, subsequent block/inventory reopen, stale integrated-host rejection and corrupt UUID-primary refusal/retention all pass. Native placement save totals remain synchronous: first owner8 saves145.1537ms/max42.4791ms; second3 saves46.4278ms/max18.4974ms. These are different fixtures from the profiled mining runs and do not establish a speedup.
+
+Production JAR inspection (inventory-profile-package.json): 4,857,576 bytes, SHA256 `4c10836c325182c1ea4b5dc816c564785a11bc37d05b2c95ca0d76b80b9e1e84`; exact `=1.21.11`, five bundled dependencies, zero listed gametest fault hooks. This is an unpublished development artifact. The packaged production-client launch remains unverified. Public0.4.1 is unchanged (SHA256 `7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a`), and the four user-deleted release JARs remain deleted and unstaged. The full V1 goal remains active; ordered asynchronous native persistence and all remaining simulation/content/progression/performance/release gates are unfinished.
+
+Final opt-in revision `build geographyToolsJar runClientGameTest -PcubeMiningSmoke -PinventorySaveProfile` **passes3m53s**, inventory-profile-opt-in.txt/.json, with the same304 units and all soil/log/tool/fault/owed-axe/five-loot/reopen/third-open checks.31 receipts: mean16.9574ms/median14.6679ms/p95(nearest-rank)32.4320ms/max53.9410ms. Slowest receipt's compressed-NBT write39.8153ms, readback6.1177ms; typical readback remains material (mean5.6266ms). Native owner max54.2153ms includes surrounding/profile-log overhead. This second run demonstrates a long-tail write cost as well as persistent readback overhead, not a speedup or a diagnosis of the earlier186.7456ms outlier. A compression-only average argument does not cover that tail; keep whole-file write/replace/readback and progression persistence ordering in the async work.
+
+Parser negative controls initially exposed a leaked lazy ReadLines enumerator when validation threw: rewriting the synthetic input then failed with a file-sharing error, so subsequent rejection reasons were invalid. The tool now uses an explicit StreamReader in try/finally. Repeated controls check each intended reason (unverified receipt, missing native-stage coverage, inconsistent partition) and successfully rewrite the file after each rejection; evidence/inventory-profile-parser-checks.json. Both real native logs still parse and reproduce their JSON summaries. These synthetic controls are not Minecraft timing samples.
+
+## December17 inventory save-stage baseline — unreleased0.4.2
+
+`build geographyToolsJar runClientGameTest -PcubeMiningSmoke` **passes3m55s**, evidence/inventory-profile-native.txt, with304 units/zero failures/errors/skips. This initial profiling revision always enabled the scoped measurements; the final implementation makes them opt-in. Native soil/shovel, oriented logs/axe, fault/refund rules, full-inventory owed named axe, exact five loot stacks, actual quit/reopen and third-open no-replay gates pass. Native save calls and all receipt semantics are unchanged.31 successful receipt measurements (13 pending,18 settled) summarize as follows; stages are disjoint, and stage maxima need not belong to the same transaction.
+
+| Receipt stage | Mean ms | Maximum ms |
+| --- | ---: | ---: |
+| Whole measured receipt |14.5021|30.8211|
+| Native file-payload capture |0.1799|0.3078|
+| Compressed NBT write |1.7360|2.2253|
+| Native primary/backup replacement |1.5970|2.1033|
+| Statistics save |1.7134|3.2804|
+| Advancement save |1.9346|3.6157|
+| Bounded UUID readback/verification |5.7497|8.2193|
+| Host receipt verification |0.0064|0.0233|
+| Remaining setup/host capture/dispatch |1.5852|15.5216|
+
+Total receipt median13.7465ms/p95(nearest-rank)20.5023ms. The slowest receipt includes15.5216ms remainder, not evidence of a specific filesystem or GPU cause. Compression alone accounts for roughly12% of total measured receipt time; readback roughly40%, statistics+advancements roughly25%. This is measured diagnosis, not a proven speedup, generic disk benchmark, ordinary TPS/FPS or power-loss certification. Logging occurs outside the measured receipt interval; enclosing owner metrics include its cost. The earlier186.7456ms source6 outlier is retained and unexplained by this run.
+
+`tools/Measure-InventorySaveLog.ps1 -LogPath evidence/inventory-profile-native.txt -OutputPath evidence/inventory-profile-native.json` reproduces the summary, checks exact file-stage coverage, rejects unverified/incomplete/negative samples and validates the stage partition. JSON records source-log SHA256. The exact pinned native API audit and asynchronous ownership/order obligations are in evidence/inventory-save-api-audit.md. The final opt-in implementation uses `-PinventorySaveProfile` for development runs or JVM `-Dneptune.profile.inventorySaves=true`; disabled receipts allocate no profile/timing arrays or profile log. No public artifact is replaced and no save/source identity is changed.
+
 ## December17 inherited native resource path — unreleased0.4.2/source6
 
 `build compileGametestJava` passes1m19s (evidence/resources-compile.txt). The new explicit source6, `geographic-native-resources-v1`, broadens resource handling through inherited native method-owner contracts. Source1–5 policies, terrain fingerprint, palette/item versions and journal encodings are unchanged. The source4/5/6 descriptor roundtrip uses the existing unit gate; total remains304 tests, zero failures/errors/skips. Exact pinned native mapping contracts and scope are audited in evidence/resource-native-api-audit.md.

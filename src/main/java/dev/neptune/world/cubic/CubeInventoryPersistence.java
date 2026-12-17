@@ -46,13 +46,20 @@ public final class CubeInventoryPersistence {
     static void saveAndVerify(ServerPlayerEntity player, UUID id, boolean pending, long maximumNbtBytes) throws IOException {
         var server = player.getEntityWorld().getServer();
         if (!server.isOnThread()) { throw new IllegalStateException("Native inventory persistence belongs to its server owner"); }
-        var receipt = UUID.randomUUID();
-        ((CubePlayerEditMetadata) player).neptune$inventorySaveReceipt(receipt);
-        var manager = server.getPlayerManager();
-        ((CubePlayerSaveAccess) manager).neptune$savePlayerData(player);
-        var path = server.getSavePath(WorldSavePath.PLAYERDATA).resolve(player.getUuidAsString() + ".dat");
-        verify(read(path, maximumNbtBytes), id, pending, receipt);
-        if (server.isHost(player.getPlayerConfigEntry())) { verify(manager.getUserData(), id, pending, receipt); }
+        try (var profile = CubeInventorySaveProfile.begin(pending)) {
+            var receipt = UUID.randomUUID();
+            ((CubePlayerEditMetadata) player).neptune$inventorySaveReceipt(receipt);
+            var manager = server.getPlayerManager();
+            ((CubePlayerSaveAccess) manager).neptune$savePlayerData(player);
+            var path = server.getSavePath(WorldSavePath.PLAYERDATA).resolve(player.getUuidAsString() + ".dat");
+            long started = CubeInventorySaveProfile.startStage();
+            try { verify(read(path, maximumNbtBytes), id, pending, receipt); }
+            finally { CubeInventorySaveProfile.finishStage(CubeInventorySaveProfile.Stage.READBACK, started); }
+            started = CubeInventorySaveProfile.startStage();
+            try { if (server.isHost(player.getPlayerConfigEntry())) { verify(manager.getUserData(), id, pending, receipt); } }
+            finally { CubeInventorySaveProfile.finishStage(CubeInventorySaveProfile.Stage.HOST_VERIFY, started); }
+            if (profile != null) { profile.verified(); }
+        }
     }
     private static NbtCompound read(Path path, long maximumNbtBytes) throws IOException {
         if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) || Files.isSymbolicLink(path.getParent()) || Files.size(path) > maximumNbtBytes) {

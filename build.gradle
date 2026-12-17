@@ -59,6 +59,9 @@ fabricApi {
         eula = false
     }
 }
+if (providers.gradleProperty('inventorySaveProfile').isPresent()) {
+    loom.runs.configureEach { vmArg '-Dneptune.profile.inventorySaves=true' }
+}
 if (providers.gradleProperty('cubeRespawnSmoke').isPresent()) {
     loom.runs.configureEach {
         if (name == 'clientGameTest') {

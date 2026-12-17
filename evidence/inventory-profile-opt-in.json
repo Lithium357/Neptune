@@ -1,0 +1,90 @@
+{
+  "source": "inventory-profile-opt-in.txt",
+  "sourceSha256": "9640ffa185b1e7dcef7dd2874ad836472920b10b60f466c1ef9d121725dcad06",
+  "samples": 31,
+  "pendingSamples": 13,
+  "measurements": {
+    "total": {
+      "totalMillis": 525.679,
+      "meanMillis": 16.957387096774195,
+      "p50Millis": 14.6679,
+      "p95Millis": 32.432,
+      "maximumMillis": 53.941
+    },
+    "capture": {
+      "totalMillis": 6.246,
+      "meanMillis": 0.20148387096774195,
+      "p50Millis": 0.1909,
+      "p95Millis": 0.3047,
+      "maximumMillis": 0.4202
+    },
+    "compress": {
+      "totalMillis": 116.4534,
+      "meanMillis": 3.7565612903225807,
+      "p50Millis": 1.9792,
+      "p95Millis": 7.58,
+      "maximumMillis": 39.8153
+    },
+    "replace": {
+      "totalMillis": 64.6903,
+      "meanMillis": 2.086783870967742,
+      "p50Millis": 2.0736,
+      "p95Millis": 2.5764,
+      "maximumMillis": 2.6351
+    },
+    "statistics": {
+      "totalMillis": 53.4867,
+      "meanMillis": 1.7253774193548388,
+      "p50Millis": 1.5353,
+      "p95Millis": 3.5915,
+      "maximumMillis": 4.62
+    },
+    "advancements": {
+      "totalMillis": 59.4815,
+      "meanMillis": 1.918758064516129,
+      "p50Millis": 1.8699,
+      "p95Millis": 2.4691,
+      "maximumMillis": 2.7947
+    },
+    "readback": {
+      "totalMillis": 174.424,
+      "meanMillis": 5.62658064516129,
+      "p50Millis": 5.7892,
+      "p95Millis": 6.5972,
+      "maximumMillis": 7.0972
+    },
+    "hostVerify": {
+      "totalMillis": 0.1974,
+      "meanMillis": 0.0063677419354838715,
+      "p50Millis": 0.0058,
+      "p95Millis": 0.0099,
+      "maximumMillis": 0.0173
+    },
+    "other": {
+      "totalMillis": 50.6997,
+      "meanMillis": 1.6354741935483872,
+      "p50Millis": 1.0457,
+      "p95Millis": 3.4006,
+      "maximumMillis": 14.7611
+    }
+  },
+  "slowestReceipt": {
+    "pending": false,
+    "verified": true,
+    "totalNanos": 53941000,
+    "captureNanos": 228200,
+    "compressNanos": 39815300,
+    "replaceNanos": 2002300,
+    "statisticsNanos": 1998600,
+    "advancementsNanos": 2164700,
+    "readbackNanos": 6117700,
+    "hostVerifyNanos": 6800,
+    "otherNanos": 1607400,
+    "captureCalls": 1,
+    "compressCalls": 1,
+    "replaceCalls": 1,
+    "statisticsCalls": 1,
+    "advancementsCalls": 1
+  },
+  "scope": "Synchronous native inventory receipts only; not TPS/FPS, autosaves, or power-loss certification. Other includes integrated-host capture, temporary-file creation, NBT view setup and dispatch. Stage maxima can come from different receipts."
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "case": "unverified",
+    "rejected": true,
+    "reason": "A receipt did not verify; inspect the original failure before accepting these timings",
+    "readerReleased": true
+  },
+  {
+    "case": "missing-coverage",
+    "rejected": true,
+    "reason": "Native player-file instrumentation did not cover exactly one capture/compression/replacement",
+    "readerReleased": true
+  },
+  {
+    "case": "bad-partition",
+    "rejected": true,
+    "reason": "Stage timings do not partition the total",
+    "readerReleased": true
+  }
+]
