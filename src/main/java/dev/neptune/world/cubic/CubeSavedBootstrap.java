@@ -119,6 +119,7 @@ public final class CubeSavedBootstrap {
                     Math.addExact(geographic.sky().residentBytes(), Math.addExact(geographic.sky().workingBytes(), geographic.retainedSkyBytes()))));
             }
             if (selection.playerEdits() != null) { charges = Math.addExact(charges, selection.playerEdits().workingBytes()); }
+            if (selection.items() != null) { charges = Math.addExact(charges, selection.items().workingBytes()); }
             if (charges > budget) { throw new IllegalArgumentException("Selected cubic bootstrap budgets exceed configured system memory"); }
             if (selection.geography() != null) {
                 var directory = server.getSavePath(WorldSavePath.ROOT).resolve("neptune").resolve("cube-geography");
@@ -243,8 +244,9 @@ public final class CubeSavedBootstrap {
             var selection = active.selection; var settings = selection.geography();
             if (!generator.definition().equals(selection.definition())) { throw new IllegalStateException("Saved geographic generator identity differs; no automatic conversion"); }
             active.repository = new NativeCubeRepository(CubeBootstrapSelection.directory(server.getSavePath(WorldSavePath.ROOT)), selection.definition(),
-                selection.diskBytes() - (selection.playerEdits() == null ? 0 : selection.playerEdits().diskBytes()), selection.residency(), palettes, generator, settings.maximumSkyColumns());
+                selection.diskBytes() - (selection.playerEdits() == null ? 0 : selection.playerEdits().diskBytes()) - (selection.items() == null ? 0 : selection.items().diskBytes()), selection.residency(), palettes, generator, settings.maximumSkyColumns());
             CubeSurvivalEdits.open(server, active.repository, selection);
+            CubeItemRuntime.open(server, selection);
             active.sky = new NativeCubeSkyCache(new NativeCubeSkyColumns(active.repository, generator), settings.sky(), settings.retainedSkyBytes());
             if (active.newborn) {
                 var candidate = active.model.spawn();
@@ -469,7 +471,12 @@ public final class CubeSavedBootstrap {
             if (ticket.task != null) { spawnTasks.remove(ticket.task, ticket); }
         }
         if (active != null && active.selection.playerEdits() != null) {
-            try { CubeSurvivalEdits.of(player.getEntityWorld().getServer()).orElseThrow().admit(player); if (active.player == player) { active.inventoryReady = true; } }
+            try {
+                var items = CubeItemRuntime.of(player.getEntityWorld().getServer());
+                if (items.isPresent()) { items.orElseThrow().admit(player); }
+                CubeSurvivalEdits.of(player.getEntityWorld().getServer()).orElseThrow().admit(player);
+                if (active.player == player) { active.inventoryReady = true; }
+            }
             catch (IOException failure) {
                 active.failed = true; NeptuneMod.LOGGER.error("Cannot recover saved cubic inventory safely; retaining its journal", failure);
                 player.networkHandler.disconnect(Text.literal("Neptune could not recover the saved inventory safely. Its recovery record is retained; see the game log."));

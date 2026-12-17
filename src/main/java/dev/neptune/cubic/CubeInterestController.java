@@ -132,6 +132,7 @@ public final class CubeInterestController<T> implements AutoCloseable {
         }
     }
     public Set<CubePosition> positions() { checkOwner(); return Set.copyOf(entries.keySet()); }
+    public Set<CubePosition> desiredPositions() { checkOwner(); return Set.copyOf(desired); }
     /** Retire the old application value through its normal receipt before reacquiring current source data. */
     public CompletableFuture<Void> invalidate(CubePosition position) {
         checkOwner(); Objects.requireNonNull(position);

@@ -19,6 +19,7 @@ public abstract class CubeEntityAuthorityMixin {
         var entity = (Entity) (Object) this;
         if (dev.neptune.world.cubic.CubeActorHolds.skip(entity, 3)) { callback.cancel(); return; }
         var authority = CubeWorldAuthority.of(entity.getEntityWorld());
+        if (!dev.neptune.world.cubic.CubeItemRuntime.movementReady(entity, movement)) { entity.setVelocity(Vec3d.ZERO); callback.cancel(); return; }
         if (authority != null && authority.participates(entity) && authority.touches(entity.getBoundingBox(), movement)
             && !authority.ready(entity.getBoundingBox(), movement, entity.getStepHeight())) {
             authority.blockedMove(); entity.setVelocity(Vec3d.ZERO); callback.cancel();

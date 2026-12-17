@@ -110,7 +110,7 @@ public final class CubeSurvivalEdits implements AutoCloseable {
     public void admit(ServerPlayerEntity player) throws IOException {
         owner(); ready(server);
         if (pending == null) {
-            if (metadata(player).neptune$inventoryEditPending()) { throw new IOException("Native player has an unsettled edit but its journal is missing"); }
+            if (metadata(player).neptune$inventoryEditPending() && !CubeItemRuntime.of(server).map(items -> items.ownsPending(player)).orElse(false)) { throw new IOException("Native player has an unsettled edit but its journal is missing"); }
             return;
         }
         if (!pending.entry.player().equals(player.getUuid())) { throw new IOException("Pending inventory edit belongs to another player"); }
@@ -134,7 +134,8 @@ public final class CubeSurvivalEdits implements AutoCloseable {
     long intentTimeoutNanos() { return limits.timeoutNanos(); }
     public void begin(ServerPlayerEntity player, int slot, BlockPos position, BlockState before, BlockState after, BooleanSupplier valid) throws IOException {
         owner();
-        if (closed || pending != null || !CubeSavedBootstrap.session(server).orElseThrow().interest().editReady()) { throw new CubeResidency.CapacityException("Inventory edit is busy or terrain is still streaming"); }
+        if (closed || pending != null || CubeItemRuntime.of(server).map(CubeItemRuntime::transferBusy).orElse(false)
+            || !CubeSavedBootstrap.session(server).orElseThrow().interest().editReady()) { throw new CubeResidency.CapacityException("Inventory edit is busy or terrain is still streaming"); }
         if (player.interactionManager.getGameMode() != GameMode.SURVIVAL || metadata(player).neptune$inventoryEditPending()) { throw new IllegalStateException("Survival inventory is not ready"); }
         var item = player.getInventory().getStack(slot).copyWithCount(1);
         if (item.isEmpty()) { throw new IllegalArgumentException("No item to reserve"); }
@@ -286,15 +287,8 @@ public final class CubeSurvivalEdits implements AutoCloseable {
     private <T> String encode(Codec<T> codec, T value, com.mojang.serialization.DynamicOps<NbtElement> ops) throws IOException {
         try {
             var nbt = codec.encodeStart(ops, value).getOrThrow(); var wrapper = new NbtCompound(); wrapper.put("value", nbt);
-            var bytes = new ByteArrayOutputStream();
-            var bounded = new FilterOutputStream(bytes) {
-                private void requireSpace(int length) throws IOException {
-                    if (length > limits.recordBytes() / 2 - bytes.size()) { throw new IOException("Inventory edit value exceeds its configured budget"); }
-                }
-                @Override public void write(int value) throws IOException { requireSpace(1); out.write(value); }
-                @Override public void write(byte[] value, int offset, int length) throws IOException { requireSpace(length); out.write(value, offset, length); }
-            };
-            try (var out = new DataOutputStream(bounded)) { NbtIo.writeCompound(wrapper, out); }
+            var bytes = new dev.neptune.storage.BoundedByteOutput(limits.recordBytes() / 2);
+            try (var out = new DataOutputStream(bytes)) { NbtIo.writeCompound(wrapper, out); }
             return Base64.getEncoder().encodeToString(bytes.toByteArray());
         } catch (RuntimeException failure) { throw new IOException("Cannot encode the bounded inventory edit value", failure); }
     }

@@ -15,11 +15,18 @@ import java.util.Optional;
 /** Explicit opt-in for reopening an existing palette dataset, separate from Normal-world generation. */
 public record CubeBootstrapSelection(int format, String source, CubeWorldDefinition definition,
     CubeInterestSettings visual, CubeInterestSettings physics, CubeRoleBudgets roles,
-    CubeResidency.Limits residency, long diskBytes, long timeoutNanos, CubeGeographicSettings geography, dev.neptune.config.CubePlayerEditSettings playerEdits) {
+    CubeResidency.Limits residency, long diskBytes, long timeoutNanos, CubeGeographicSettings geography, dev.neptune.config.CubePlayerEditSettings playerEdits,
+    dev.neptune.config.CubeItemSettings items) {
     private static final Gson JSON = new Gson();
     public static final String EXISTING_PALETTES = "existing-palettes-v1";
     public static final String GEOGRAPHIC = "geographic-base-v1";
     public static final String SURVIVAL_GEOGRAPHIC = "geographic-player-edits-v1";
+    public static final String ITEM_GEOGRAPHIC = "geographic-cube-items-v2";
+    public CubeBootstrapSelection(int format, String source, CubeWorldDefinition definition, CubeInterestSettings visual,
+        CubeInterestSettings physics, CubeRoleBudgets roles, CubeResidency.Limits residency, long diskBytes, long timeoutNanos,
+        CubeGeographicSettings geography, dev.neptune.config.CubePlayerEditSettings playerEdits) {
+        this(format, source, definition, visual, physics, roles, residency, diskBytes, timeoutNanos, geography, playerEdits, null);
+    }
     public CubeBootstrapSelection(int format, String source, CubeWorldDefinition definition, CubeInterestSettings visual,
         CubeInterestSettings physics, CubeRoleBudgets roles, CubeResidency.Limits residency, long diskBytes, long timeoutNanos, CubeGeographicSettings geography) {
         this(format, source, definition, visual, physics, roles, residency, diskBytes, timeoutNanos, geography, null);
@@ -31,16 +38,20 @@ public record CubeBootstrapSelection(int format, String source, CubeWorldDefinit
     public CubeBootstrapSelection {
         Objects.requireNonNull(definition); Objects.requireNonNull(visual); Objects.requireNonNull(physics);
         Objects.requireNonNull(roles); Objects.requireNonNull(residency);
-        boolean savedPalettes = format == 1 && EXISTING_PALETTES.equals(source) && geography == null && playerEdits == null;
-        boolean geographic = (format == 2 && GEOGRAPHIC.equals(source) && playerEdits == null
-            || format == 3 && SURVIVAL_GEOGRAPHIC.equals(source) && playerEdits != null) && geography != null;
+        boolean savedPalettes = format == 1 && EXISTING_PALETTES.equals(source) && geography == null && playerEdits == null && items == null;
+        boolean geographic = (format == 2 && GEOGRAPHIC.equals(source) && playerEdits == null && items == null
+            || format == 3 && SURVIVAL_GEOGRAPHIC.equals(source) && playerEdits != null && items == null
+            || format == 4 && ITEM_GEOGRAPHIC.equals(source) && playerEdits != null && items != null) && geography != null;
         if ((!savedPalettes && !geographic) || diskBytes < 8192 || timeoutNanos < 1000000000L
             || timeoutNanos > 120000000000L || residency.maximumCubeBytes() < 1048576 || residency.workingPerLoad() < 32L * 1048576
             || visual.maximumTrackedCubes() > roles.visualCubes() || physics.maximumTrackedCubes() > roles.physicsCubes()) {
             throw new IllegalArgumentException("Unsupported or under-budget cube bootstrap selection");
         }
         if (geographic) {
-            if (playerEdits != null && diskBytes - playerEdits.diskBytes() < 8192) { throw new IllegalArgumentException("Inventory journal exceeds world disk budget"); }
+            if (diskBytes - (playerEdits == null ? 0 : playerEdits.diskBytes()) - (items == null ? 0 : items.diskBytes()) < 8192) { throw new IllegalArgumentException("Components exceed world disk budget"); }
+            if (items != null && (2L * physics.horizontalDistance() + 1) * (2L * physics.horizontalDistance() + 1) * (2L * physics.verticalDistance() + 1) > items.maximumCubes() / 2) {
+                throw new IllegalArgumentException("Item residency must cover simulation and retiring cube windows");
+            }
             geography.requireDefinition(definition);
             if ((2L * visual.horizontalDistance() + 1) * (2L * visual.horizontalDistance() + 1) > geography.maximumSkyColumns()
                 || roles.visualBytes() <= geography.maximumSkyColumns() * CubeSkyColumn.RESIDENT_BYTES) {
@@ -51,6 +62,10 @@ public record CubeBootstrapSelection(int format, String source, CubeWorldDefinit
     public static Path directory(Path worldRoot) { return worldRoot.resolve("neptune").resolve("cubes"); }
     public static Path playerEditsDirectory(Path worldRoot) { return worldRoot.resolve("neptune").resolve("player-edits-v1"); }
     private static Path marker(Path worldRoot) { return worldRoot.resolve("neptune").resolve("cubic-bootstrap.json"); }
+    private static boolean itemDataExists(Path worldRoot) {
+        return Files.exists(worldRoot.resolve("neptune/cube-items-v1/records/world.json")) || Files.exists(worldRoot.resolve("neptune/cube-items-v2/records/world.json"))
+            || Files.exists(worldRoot.resolve("neptune/item-transfers-v1/world.json"));
+    }
     private static void checkPaths(Path root) throws IOException {
         if (Files.isSymbolicLink(root.resolve("neptune")) || Files.isSymbolicLink(directory(root)) || Files.isSymbolicLink(marker(root))
             || Files.isSymbolicLink(playerEditsDirectory(root)) || Files.isSymbolicLink(playerEditsDirectory(root).resolve("pending.bin"))) {
@@ -61,12 +76,14 @@ public record CubeBootstrapSelection(int format, String source, CubeWorldDefinit
         checkPaths(worldRoot);
         var path = marker(worldRoot);
         if (!Files.exists(path)) {
+            if (itemDataExists(worldRoot)) { throw new IOException("Independent item components have no source descriptor; refusing to recreate one"); }
             if (Files.exists(playerEditsDirectory(worldRoot).resolve("pending.bin"))) { throw new IOException("Pending inventory edit has no source descriptor; refusing to recreate one"); }
             return Optional.empty();
         }
         if (Files.size(path) > 16384) { throw new IOException("Oversized cubic bootstrap selection"); }
         try {
             var selected = Objects.requireNonNull(JSON.fromJson(Files.readString(path), CubeBootstrapSelection.class));
+            if (selected.items() == null && itemDataExists(worldRoot)) { throw new IOException("Independent item components cannot be opened by an older source mode"); }
             if (selected.playerEdits() == null && Files.exists(playerEditsDirectory(worldRoot).resolve("pending.bin"))) {
                 throw new IOException("Pending inventory edit cannot be opened by a palette-only source mode");
             }

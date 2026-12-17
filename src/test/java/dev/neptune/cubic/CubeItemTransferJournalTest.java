@@ -1,0 +1,48 @@
+package dev.neptune.cubic;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.UUID;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CubeItemTransferJournalTest {
+    @TempDir Path directory;
+    private final CubeWorldDefinition world = CubeWorldDefinition.proposedPrimary(1313165396L, "item-transfer-test-v1");
+    private CubeItemTransferJournal open() throws IOException { return new CubeItemTransferJournal(directory, world, 65536); }
+    private CubeItemTransferJournal.Intent intent(CubeItemTransferJournal.Kind kind, int y) {
+        return new CubeItemTransferJournal.Intent(1, UUID.randomUUID(), UUID.randomUUID(), kind, 2, CubePosition.fromBlock(-17, y, 0), UUID.randomUUID(), "encoded-stack", "AA==", "AQ==");
+    }
+    @Test void dropAndPickupIntentRetainIdentityAcrossRealCloseAndReopen() throws Exception {
+        for (var kind : CubeItemTransferJournal.Kind.values()) {
+            var value = intent(kind, kind == CubeItemTransferJournal.Kind.DROP ? 9048 : -10952);
+            try (var journal = open()) {
+                assertTrue(journal.pending().isEmpty()); journal.prepare(value);
+                assertThrows(IOException.class, () -> journal.prepare(intent(kind, 9048)));
+                assertThrows(IOException.class, () -> journal.clear(UUID.randomUUID()));
+            }
+            try (var journal = open()) { assertEquals(value, journal.pending().orElseThrow()); journal.clear(value.id()); }
+            try (var journal = open()) { assertTrue(journal.pending().isEmpty()); }
+        }
+    }
+    @Test void wrongWorldAndSecondOwnerCannotAdoptTheReservedStack() throws Exception {
+        var value = intent(CubeItemTransferJournal.Kind.DROP, 9048);
+        try (var journal = open()) {
+            journal.prepare(value); assertThrows(IOException.class, this::open);
+        }
+        assertThrows(IOException.class, () -> new CubeItemTransferJournal(directory, CubeWorldDefinition.proposedPrimary(9, "another-world"), 65536));
+        try (var journal = open()) { assertEquals(value, journal.pending().orElseThrow()); }
+    }
+    @Test void maximumNativeComponentAndItemEncodingsFitTheDurableEnvelope() throws Exception {
+        int payload = 1048576;
+        var base64 = java.util.Base64.getEncoder().encodeToString(new byte[payload]);
+        var value = new CubeItemTransferJournal.Intent(1, UUID.randomUUID(), UUID.randomUUID(), CubeItemTransferJournal.Kind.DROP,
+            0, CubePosition.fromBlock(0, 9048, 0), UUID.randomUUID(), base64, base64, base64.substring(0, base64.length() - 4) + "AQ==");
+        try (var journal = new CubeItemTransferJournal(directory, world, payload)) { journal.prepare(value); }
+        try (var journal = new CubeItemTransferJournal(directory, world, payload)) {
+            assertEquals(value, journal.pending().orElseThrow()); journal.clear(value.id());
+        }
+        try (var journal = new CubeItemTransferJournal(directory, world, payload)) { assertTrue(journal.pending().isEmpty()); }
+    }
+}

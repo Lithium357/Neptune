@@ -75,4 +75,20 @@ class CubeBootstrapSelectionTest {
         }
         assertEquals(s, CubeBootstrapSelection.read(root).orElseThrow());
     }
+    @Test void itemDatasetsCannotBeSilentlyOrphanedOrOpenedAsLegacySources() throws Exception {
+        var s = selection();
+        try (var ignored = new CubeFileStore(CubeBootstrapSelection.directory(root), s.definition(), s.diskBytes(), 65536)) { }
+        s.writeNew(root); var markerBytes = Files.readAllBytes(marker());
+        for (var component : new String[] {"cube-items-v1/records", "cube-items-v2/records", "item-transfers-v1"}) {
+            var manifest = root.resolve("neptune").resolve(component).resolve("world.json");
+            Files.createDirectories(manifest.getParent()); Files.writeString(manifest, "retained component");
+            assertThrows(IOException.class, () -> CubeBootstrapSelection.read(root));
+            assertArrayEquals(markerBytes, Files.readAllBytes(marker()));
+            Files.delete(marker());
+            assertThrows(IOException.class, () -> CubeBootstrapSelection.read(root));
+            assertEquals("retained component", Files.readString(manifest));
+            Files.write(marker(), markerBytes); Files.delete(manifest);
+        }
+        assertEquals(s, CubeBootstrapSelection.read(root).orElseThrow());
+    }
 }

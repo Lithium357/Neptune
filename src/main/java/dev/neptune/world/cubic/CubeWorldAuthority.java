@@ -121,7 +121,7 @@ public final class CubeWorldAuthority implements AutoCloseable {
         return key.x() >= minimum.x() && key.x() <= maximum.x() && key.y() >= minimum.y() && key.y() <= maximum.y() && key.z() >= minimum.z() && key.z() <= maximum.z();
     }
     public boolean intersectsColumn(int x, int z) { return followsSource ? owned.intersectsColumn(x, z) : x >= minimum.x() && x <= maximum.x() && z >= minimum.z() && z <= maximum.z(); }
-    public boolean participates(Entity entity) { return !closed && actors.contains(entity.getUuid()); }
+    public boolean participates(Entity entity) { return !closed && (actors.contains(entity.getUuid()) || entity instanceof net.minecraft.entity.ItemEntity && entity.getEntityWorld() == owner); }
     public boolean touches(Box box, Vec3d movement) {
         return followsSource ? owned.touches(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, movement.x, movement.y, movement.z)
             : box.stretch(movement).intersects(domain);

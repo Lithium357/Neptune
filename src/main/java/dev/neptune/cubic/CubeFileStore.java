@@ -45,7 +45,7 @@ public final class CubeFileStore implements AutoCloseable {
 
     public CubeFileStore(Path directory, CubeWorldDefinition definition, long maximumDiskBytes,
                          int maximumPayloadBytes) throws IOException {
-        if (maximumDiskBytes < 1 || maximumPayloadBytes < 1 || maximumPayloadBytes > 2 * 1024 * 1024) {
+        if (maximumDiskBytes < 1 || maximumPayloadBytes < 1 || maximumPayloadBytes > 8 * 1024 * 1024) {
             throw new IllegalArgumentException("Invalid cube storage budgets");
         }
         this.directory = directory.toAbsolutePath().normalize();

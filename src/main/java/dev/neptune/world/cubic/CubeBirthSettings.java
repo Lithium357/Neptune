@@ -21,10 +21,10 @@ final class CubeBirthSettings {
         long clientBytes = config.cubeStreams().maximumResidentBytes();
         var roles = new CubeRoleBudgets(visual.maximumTrackedCubes(), clientBytes - clientBytes / 4, physics.maximumTrackedCubes(), clientBytes / 4);
         roles.requireWithin(config.cubeStreams().maximumResidentCubes(), clientBytes);
-        return new CubeBootstrapSelection(3, CubeBootstrapSelection.SURVIVAL_GEOGRAPHIC, NativeGeographicCubeGenerator.definition(geographic), visual, physics, roles,
+        return new CubeBootstrapSelection(4, CubeBootstrapSelection.ITEM_GEOGRAPHIC, NativeGeographicCubeGenerator.definition(geographic), visual, physics, roles,
             new CubeResidency.Limits(Math.max(16, generation.cacheMiB()) * 1048576L, 1048576,
                 Math.max(64, generation.workingMiB()) * 1048576L, 32L * 1048576, Math.min(2, generation.workers()), 64,
                 Math.min(65536, Math.max(256, visual.maximumTrackedCubes() + physics.maximumTrackedCubes()))),
-            generation.storageBudgetMiB() * 1048576L, 60000000000L, geographic, config.cubePlayerEdits());
+            generation.storageBudgetMiB() * 1048576L, 60000000000L, geographic, config.cubePlayerEdits(), config.cubeItems());
     }
 }

@@ -303,6 +303,16 @@ public final class ServerCubeInterest implements AutoCloseable {
     public long sessionId() { requireThread(); return session.id(); }
     public ServerPlayerEntity player() { requireThread(); return session.player(); }
     public Optional<NativeCubeSnapshot> physicsValue(CubePosition position) { requireThread(); return requirePhysics().appliedValue(position); }
+    /** Configured simulation demand, excluding temporary remote actor support during a handoff. */
+    public java.util.Set<CubePosition> physicsSimulationPositions() {
+        requireThread(); var desired = requirePhysics().desiredPositions();
+        var block = session.player().getBlockPos();
+        var center = CubePosition.fromBlock(block.getX(), block.getY(), block.getZ());
+        if (!repository.definition().contains(center)) { return java.util.Set.of(); }
+        var window = new LinkedHashSet<>(dev.neptune.cubic.CubeInterestWindow.around(repository.definition(), center,
+            physicsSettings.horizontalDistance(), physicsSettings.verticalDistance(), physicsSettings.maximumTrackedCubes()));
+        window.retainAll(desired); return java.util.Set.copyOf(window);
+    }
     public CompletableFuture<Void> actorControl(dev.neptune.network.cubic.CubeStreamPayload.ActorControl.Action action, long transition, double x, double y, double z) {
         requireThread(); return session.control(action, transition, x, y, z);
     }

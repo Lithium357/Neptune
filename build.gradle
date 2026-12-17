@@ -72,12 +72,13 @@ if (providers.gradleProperty('cubeLightSmoke').isPresent()) {
         if (name == 'clientGameTest') { vmArg '-Dneptune.test.cubeLightSmoke=true' }
     }
 }
-if (providers.gradleProperty('cubeBirthSmoke').isPresent() || providers.gradleProperty('cubeEditSmoke').isPresent() || providers.gradleProperty('cubeSurvivalSmoke').isPresent()) {
+if (providers.gradleProperty('cubeBirthSmoke').isPresent() || providers.gradleProperty('cubeEditSmoke').isPresent() || providers.gradleProperty('cubeSurvivalSmoke').isPresent() || providers.gradleProperty('cubeItemSmoke').isPresent()) {
     loom.runs.configureEach {
         if (name == 'clientGameTest') {
             vmArg '-Dneptune.test.cubeBirthSmoke=true'
             if (providers.gradleProperty('cubeEditSmoke').isPresent() || providers.gradleProperty('cubeSurvivalSmoke').isPresent()) { vmArg '-Dneptune.test.cubeEditSmoke=true' }
             if (providers.gradleProperty('cubeSurvivalSmoke').isPresent()) { vmArg '-Dneptune.test.cubeSurvivalSmoke=true' }
+            if (providers.gradleProperty('cubeItemSmoke').isPresent()) { vmArg '-Dneptune.test.cubeItemSmoke=true' }
             vmArg('-Dneptune.test.project=' + project.projectDir.absolutePath)
         }
     }

@@ -25,6 +25,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
         CubeQuitWriteChecks[] quit = new CubeQuitWriteChecks[1];
         CubeSurvivalInputChecks.Recovery[] recovery = new CubeSurvivalInputChecks.Recovery[1];
         CubeSurvivalQuitChecks[] survivalQuit = new CubeSurvivalQuitChecks[1];
+        CubeItemChecks.Proof[] itemProof = new CubeItemChecks.Proof[1];
         try (var game = context.worldBuilder().adjustSettings(creator -> {
             creator.setWorldName("Neptune Automatic Cubic Birth"); creator.setSeed("1313165396"); creator.setGameMode(WorldCreator.Mode.SURVIVAL);
             creator.setWorldType(creator.getNormalWorldTypes().stream().filter(type -> type.preset().getKey().orElseThrow().getValue()
@@ -57,6 +58,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             });
             context.runOnClient(client -> require(CubeWorldAuthority.of(client.world) != null && CubeSceneRenderer.meshes() > 0
                 && ClientCubeStreams.meshMetrics().orElseThrow().certifiedLightBuilds() > 0, "New-world selection automatically starts geographic renderer and collision authority"));
+            if (Boolean.getBoolean("neptune.test.cubeItemSmoke")) { CubeItemChecks.prepareCornerTravel(context, game); settle(context, game); }
             var highRay = new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.CompletableFuture<java.util.Optional<RefreshingCubeCache.Lease<NativeCubeSkyColumns.Certificate>>>>();
             int highX = -48216, highZ = 74664;
             game.getServer().runOnServer(server -> highRay.set(CubeSavedBootstrap.sky(server).orElseThrow().acquire(Math.floorDiv(highX, 16), Math.floorDiv(highZ, 16))));
@@ -68,6 +70,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             game.getServer().runOnServer(server -> travel.set(CubeSavedBootstrap.session(server).orElseThrow().teleport(new CubeWorldSession.Target(highX + 0.5, highY + 2, highZ + 0.5, 0, 0))));
             context.waitFor(client -> travel.get().isDone(), 6000); travel.get().join();
             settle(context, game);
+            if (Boolean.getBoolean("neptune.test.cubeItemSmoke")) { itemProof[0] = CubeItemChecks.beforeQuit(context, game); }
             if (Boolean.getBoolean("neptune.test.cubeEditSmoke")) {
                 edited[0] = CubeLiveEditChecks.verify(context, game);
                 CubeCreativeInputChecks.verify(context, game, edited[0]);
@@ -118,6 +121,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
                 NeptuneMod.LOGGER.info("CUBIC BIRTH SAVE/REOPEN PASS: actorY={} diskLoads={} generated={} source={}", player.getY(), store.diskLoads(), store.generatedCubes(), store.definition());
             });
             if (recovery[0] != null) { survivalQuit[0] = CubeSurvivalQuitChecks.arm(context, reopened); }
+            if (itemProof[0] != null) { CubeItemChecks.recover(context, reopened, itemProof[0]); }
         } finally {
             if (survivalQuit[0] != null) { survivalQuit[0].close(); }
         }
@@ -125,6 +129,10 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
         if (survivalQuit[0] != null) {
             var paid = survivalQuit[0].verifyClosed();
             try (var again = save.open()) { settle(context, again); CubeSurvivalQuitChecks.verifyReopened(context, again, paid); }
+            context.waitTicks(10);
+        }
+        if (itemProof[0] != null) {
+            try (var again = save.open()) { settle(context, again); CubeItemChecks.noReplay(context, again); }
             context.waitTicks(10);
         }
     }
