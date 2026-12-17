@@ -28,6 +28,7 @@ public final class CubeSurvivalEdits implements AutoCloseable {
     private final MinecraftServer server;
     private final NativeCubeRepository repository;
     private final CubePlayerEditSettings limits;
+    private final CubeResourceRules resourceRules;
     private final PlayerEditJournal journal;
     private final ThreadPoolExecutor io;
     private final CompletableFuture<Boolean> startup;
@@ -58,7 +59,7 @@ public final class CubeSurvivalEdits implements AutoCloseable {
             before = decode(BlockState.CODEC, entry.before(), NbtOps.INSTANCE); after = decode(BlockState.CODEC, entry.after(), NbtOps.INSTANCE);
             item = decode(ItemStack.CODEC, entry.item(), RegistryOps.of(NbtOps.INSTANCE, server.getRegistryManager()));
             if (item.isEmpty() || item.getCount() != 1 || !before.isAir() || after.isAir() || after.hasBlockEntity()
-                || !after.getFluidState().isEmpty() || after.getBlock().getClass() != net.minecraft.block.Block.class
+                || !after.getFluidState().isEmpty() || !resourceRules.block(after, true)
                 || !(item.getItem() instanceof net.minecraft.item.BlockItem block) || block.getBlock() != after.getBlock()) {
                 throw new IOException("Unsupported placement item/block states in inventory journal v1");
             }
@@ -84,7 +85,7 @@ public final class CubeSurvivalEdits implements AutoCloseable {
     public static void open(MinecraftServer server, NativeCubeRepository repository, CubeBootstrapSelection selection) throws IOException {
         if (selection.playerEdits() == null) { return; }
         if (worlds.containsKey(server)) { throw new IllegalStateException("Inventory edit world already open"); }
-        worlds.put(server, new CubeSurvivalEdits(server, repository, selection.playerEdits()));
+        worlds.put(server, new CubeSurvivalEdits(server, repository, selection.playerEdits(), selection.format() == 6));
     }
     public static Optional<CubeSurvivalEdits> of(MinecraftServer server) { return Optional.ofNullable(worlds.get(server)); }
     long maximumPlayerNbtBytes() { return limits.playerNbtBytes(); }
@@ -94,8 +95,8 @@ public final class CubeSurvivalEdits implements AutoCloseable {
         if (!world.startup.isDone()) { return false; }
         world.startup.join(); return true;
     }
-    private CubeSurvivalEdits(MinecraftServer server, NativeCubeRepository repository, CubePlayerEditSettings limits) throws IOException {
-        this.server = server; this.repository = repository; this.limits = limits;
+    private CubeSurvivalEdits(MinecraftServer server, NativeCubeRepository repository, CubePlayerEditSettings limits, boolean inheritedDefaults) throws IOException {
+        this.server = server; this.repository = repository; this.limits = limits; resourceRules = new CubeResourceRules(inheritedDefaults);
         journal = new PlayerEditJournal(CubeBootstrapSelection.playerEditsDirectory(server.getSavePath(net.minecraft.util.WorldSavePath.ROOT)), repository.definition(), limits);
         io = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(2),
             job -> { var thread = new Thread(job, "neptune-inventory-edit-io"); thread.setDaemon(true); return thread; }, new ThreadPoolExecutor.AbortPolicy());
@@ -120,6 +121,8 @@ public final class CubeSurvivalEdits implements AutoCloseable {
         pending.clearing = clear(pending); waitIo(pending.clearing); finish(pending);
     }
     public boolean busy() { owner(); return pending != null; }
+    public boolean supportsPlacement(net.minecraft.block.BlockState state) { owner(); return resourceRules.block(state, true); }
+    public boolean requiresNeighborReadiness() { return resourceRules.requiresNeighborReadiness(); }
     public long completed() { owner(); return completed; }
     public long refunds() { owner(); return refunds; }
     public boolean waitingForSpace() { owner(); return pending != null && pending.waitingForSpace; }

@@ -50,8 +50,8 @@ class CubeGeographicSelectionTest {
     }
     @Test void itemAndMiningSourcesKeepTheirExplicitModesAcrossDiskReopen() throws Exception {
         var s = selection();
-        for (int mode : new int[]{4, 5}) {
-            var value = new CubeBootstrapSelection(mode, mode == 4 ? CubeBootstrapSelection.ITEM_GEOGRAPHIC : CubeBootstrapSelection.MINING_GEOGRAPHIC,
+        for (int mode : new int[]{4, 5, 6}) {
+            var value = new CubeBootstrapSelection(mode, mode == 4 ? CubeBootstrapSelection.ITEM_GEOGRAPHIC : mode == 5 ? CubeBootstrapSelection.MINING_GEOGRAPHIC : CubeBootstrapSelection.NATIVE_RESOURCE_GEOGRAPHIC,
                 s.definition(), s.visual(), s.physics(), s.roles(), s.residency(), 1024L * 1048576, s.timeoutNanos(), s.geography(),
                 dev.neptune.config.CubePlayerEditSettings.defaults(), dev.neptune.config.CubeItemSettings.defaults());
             var directory = root.resolve("source" + mode);

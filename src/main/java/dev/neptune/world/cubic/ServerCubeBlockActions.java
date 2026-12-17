@@ -82,12 +82,14 @@ public final class ServerCubeBlockActions {
         var target = action.position(); BlockState replacement;
         if (action.placing()) {
             var stack = player.getStackInHand(action.hand());
-            if (!(stack.getItem() instanceof BlockItem item) || item.getBlock().getClass() != Block.class) {
-                feedback(player, "This cubic checkpoint supports placement of inert full blocks."); return true;
+            if (!(stack.getItem() instanceof BlockItem item) || !inventory.map(layer -> layer.supportsPlacement(item.getBlock().getDefaultState()))
+                .orElse(item.getBlock().getClass() == Block.class)) {
+                feedback(player, "This block's placement behavior is not integrated yet."); return true;
             }
             var placement = new ItemPlacementContext(player, action.hand(), stack, new BlockHitResult(hit, action.side(), target, false));
             target = placement.getBlockPos();
             if (!authority.contains(target) || !world.getWorldBorder().contains(target)) { return true; }
+            if (inventory.map(CubeSurvivalEdits::requiresNeighborReadiness).orElse(false) && !placementNeighborsReady(authority, repository.definition(), target)) { return false; }
             replacement = item.getBlock().getPlacementState(placement);
             if (replacement == null || !world.getBlockState(target).isAir() || !replacement.canPlaceAt(world, target)
                 || new Box(target).intersects(player.getBoundingBox())) { return true; }
@@ -137,8 +139,15 @@ public final class ServerCubeBlockActions {
             RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, player));
         return ray.getType() == HitResult.Type.BLOCK && ray.getBlockPos().equals(action.position()) && ray.getSide() == action.side();
     }
+    private static boolean placementNeighborsReady(CubeWorldAuthority authority, dev.neptune.cubic.CubeWorldDefinition definition, net.minecraft.util.math.BlockPos position) {
+        long minimumX = -(long) definition.width() / 2, minimumZ = -(long) definition.length() / 2;
+        var box = new Box(Math.max(position.getX() - 1L, minimumX), Math.max(position.getY() - 1L, definition.minimumY()), Math.max(position.getZ() - 1L, minimumZ),
+            Math.min(position.getX() + 2L, minimumX + definition.width()), Math.min(position.getY() + 2L, (long) definition.maxYInclusive() + 1), Math.min(position.getZ() + 2L, minimumZ + definition.length()));
+        return authority.ready(box, net.minecraft.util.math.Vec3d.ZERO, 0);
+    }
     private static boolean inert(net.minecraft.world.World world, net.minecraft.util.math.BlockPos position, BlockState state) {
-        return state.getBlock().getClass() == Block.class && !state.hasBlockEntity() && state.getFluidState().isEmpty() && state.isFullCube(world, position);
+        boolean supported = CubeSurvivalEdits.of(world.getServer()).map(layer -> layer.supportsPlacement(state)).orElse(state.getBlock().getClass() == Block.class);
+        return supported && !state.hasBlockEntity() && state.getFluidState().isEmpty() && state.isFullCube(world, position);
     }
     private static void feedback(ServerPlayerEntity player, String message) { player.sendMessage(Text.literal(message), true); }
 }

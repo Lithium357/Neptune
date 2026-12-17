@@ -126,7 +126,20 @@ final class CubeMiningChecks {
             && namedTools(player(server)).size() == 1 && player(server).getInventory().getStack(2).getDamage() == 3,
             "The last durability point consumes only the breaking tool and preserves the other named tool"));
         game.getServer().runOnServer(server -> { player(server).getInventory().setSelectedSlot(2); player(server).currentScreenHandler.syncState(); }); select(context, 2);
-        setup(context, game, target);
+        placeLog(context, game, target);
+        game.getServer().runOnServer(server -> {
+            player(server).getInventory().setStack(6, new ItemStack(Items.IRON_AXE)); player(server).getInventory().setSelectedSlot(6); player(server).currentScreenHandler.syncState();
+        });
+        select(context, 6); mine(context, game, target, Direction.WEST, () -> false); freezeDrops(game);
+        game.getServer().runOnServer(server -> require(player(server).getInventory().getStack(6).isOf(Items.IRON_AXE)
+            && player(server).getInventory().getStack(6).getDamage() == 1 && drops(server).stream().anyMatch(item -> item.getStack().isOf(Items.OAK_LOG)),
+            "Native axe inheritance mines the log, yields its native item, and wears the original axe once"));
+        NeptuneMod.LOGGER.info("CUBE NATIVE AXE MINING PASS: real placed axisX oak log -> AIR/native OAK_LOG, selected axe wear1");
+        placeLog(context, game, target);
+        game.getServer().runOnServer(server -> {
+            var pendingAxe = new ItemStack(Items.IRON_AXE); pendingAxe.set(DataComponentTypes.CUSTOM_NAME, Text.literal(TOOL)); pendingAxe.setDamage(3);
+            player(server).getInventory().setStack(2, pendingAxe); player(server).getInventory().setSelectedSlot(2); player(server).currentScreenHandler.syncState();
+        }); select(context, 2);
         try (var hold = CubeSkyWriteGate.armAfterTransferIntent(root.get(), cube(target), false)) {
             mine(context, game, target, Direction.WEST, hold::entered);
             game.getServer().runOnServer(server -> {
@@ -146,7 +159,7 @@ final class CubeMiningChecks {
                 "The original wear3 tool remains owned by the pending committed mine, rather than being lost in a full inventory");
         });
         NeptuneMod.LOGGER.info("CUBE MINING NATIVE RULES PASS: silk-touch STONE, ordinary COBBLESTONE, bare-hand/dirt no stone loot, held dirt64 retained, last-durability tool consumed; resources retained for cold reload");
-        NeptuneMod.LOGGER.info("CUBE MINING FULL INVENTORY OWNERSHIP PASS: committed AIR and loot, original tool owed with wear4, all{} dirt retained through actual quit", proof.get().dirt());
+        NeptuneMod.LOGGER.info("CUBE MINING FULL INVENTORY OWNERSHIP PASS: committed AIR and native log loot, named iron axe fixture owed with wear4, all{} dirt retained through actual quit", proof.get().dirt());
         return proof.get();
     }
     static void recover(ClientGameTestContext context, TestSingleplayerContext game, Proof proof) {
@@ -157,7 +170,7 @@ final class CubeMiningChecks {
         click(context, game, 40);
         await(context, game, server -> player(server).currentScreenHandler.getCursorStack().isEmpty());
         for (int slot = 9; slot <= 11; slot++) { click(context, game, slot); click(context, game, 40); await(context, game, server -> player(server).currentScreenHandler.getCursorStack().isEmpty()); }
-        game.getServer().runOnServer(server -> require(dirt(player(server)) == proof.dirt() && namedTools(player(server)).getFirst().getDamage() == proof.damage(),
+        game.getServer().runOnServer(server -> require(dirt(player(server)) == proof.dirt() && namedTools(player(server)).getFirst().isOf(Items.IRON_AXE) && namedTools(player(server)).getFirst().getDamage() == proof.damage(),
             "Native cursor/merge recovery returns the worn original tool once, preserving every dirt item"));
         var travel = new AtomicReference<CompletableFuture<CubeWorldSession.Target>>();
         game.getServer().runOnServer(server -> travel.set(CubeSavedBootstrap.session(server).orElseThrow().teleport(new CubeWorldSession.Target(proof.x(), proof.y(), proof.z(), 0, 0))));
@@ -184,7 +197,7 @@ final class CubeMiningChecks {
         NeptuneMod.LOGGER.info("CUBE MINING THIRD OPEN PASS: tool wear{}, all loot collected once, all{} dirt, no pending transaction", proof.damage(), proof.dirt());
     }
     private static void verifyInventory(net.minecraft.server.network.ServerPlayerEntity player, Proof proof) {
-        require(namedTools(player).size() == 1 && namedTools(player).getFirst().getDamage() == proof.damage() && dirt(player) == proof.dirt(), "Worn original tool and full-inventory resources persist exactly");
+        require(namedTools(player).size() == 1 && namedTools(player).getFirst().isOf(Items.IRON_AXE) && namedTools(player).getFirst().getDamage() == proof.damage() && dirt(player) == proof.dirt(), "Worn original axe and full-inventory resources persist exactly");
         for (var stack : proof.stacks()) {
             int expected = proof.stacks().stream().filter(other -> ItemStack.areItemsAndComponentsEqual(other, stack)).mapToInt(ItemStack::getCount).sum();
             int actual = 0; for (int slot = 0; slot < player.getInventory().size(); slot++) { var value = player.getInventory().getStack(slot); if (ItemStack.areItemsAndComponentsEqual(value, stack)) { actual += value.getCount(); } }
@@ -202,6 +215,15 @@ final class CubeMiningChecks {
     private static void setup(ClientGameTestContext context, TestSingleplayerContext game, BlockPos target) {
         CubeLiveEditChecks.awaitSettled(context, game); var edit = CubeLiveEditChecks.admit(context, game, cube(target), target, Blocks.STONE.getDefaultState());
         context.waitFor(client -> edit.applied().isDone(), 2400); edit.applied().join(); CubeLiveEditChecks.awaitSettled(context, game);
+    }
+    private static void placeLog(ClientGameTestContext context, TestSingleplayerContext game, BlockPos target) {
+        var support = target.east(); setup(context, game, support);
+        game.getServer().runOnServer(server -> { player(server).getInventory().setStack(5, new ItemStack(Items.OAK_LOG)); player(server).currentScreenHandler.syncState(); });
+        context.waitTicks(2); CubeSurvivalInputChecks.place(context, game, support, 5);
+        await(context, game, server -> !CubeSurvivalEdits.of(server).orElseThrow().busy() && server.getOverworld().getBlockState(target).isOf(Blocks.OAK_LOG));
+        game.getServer().runOnServer(server -> require(server.getOverworld().getBlockState(target).get(PillarBlock.AXIS) == Direction.Axis.X
+            && player(server).getInventory().getStack(5).isEmpty(), "Native log placement derives its axis and consumes one original log"));
+        NeptuneMod.LOGGER.info("CUBE NATIVE LOG PLACEMENT PASS: one real survival item interaction, OAK_LOG axisX at{} and original log consumed once", target);
     }
     private static void mine(ClientGameTestContext context, TestSingleplayerContext game, BlockPos target, Direction side, java.util.function.BooleanSupplier stopped) {
         game.getServer().runOnServer(server -> {
@@ -242,7 +264,7 @@ final class CubeMiningChecks {
     private static int countDrops(TestSingleplayerContext game) { var count = new AtomicInteger(); game.getServer().runOnServer(server -> count.set(drops(server).stream().mapToInt(item -> item.getStack().getCount()).sum())); return count.get(); }
     private static void freezeDrops(TestSingleplayerContext game) { game.getServer().runOnServer(server -> drops(server).forEach(item -> { item.setPickupDelayInfinite(); item.setVelocity(Vec3d.ZERO); })); }
     private static List<ItemEntity> drops(net.minecraft.server.MinecraftServer server) { return server.getOverworld().getEntitiesByClass(ItemEntity.class, player(server).getBoundingBox().expand(24), item -> true); }
-    private static List<ItemStack> namedTools(net.minecraft.server.network.ServerPlayerEntity player) { var values = new ArrayList<ItemStack>(); for (int i = 0; i < player.getInventory().size(); i++) { var stack = player.getInventory().getStack(i); if (stack.isOf(Items.IRON_PICKAXE) && stack.getName().getString().equals(TOOL)) { values.add(stack); } } return values; }
+    private static List<ItemStack> namedTools(net.minecraft.server.network.ServerPlayerEntity player) { var values = new ArrayList<ItemStack>(); for (int i = 0; i < player.getInventory().size(); i++) { var stack = player.getInventory().getStack(i); if ((stack.isOf(Items.IRON_PICKAXE) || stack.isOf(Items.IRON_AXE)) && stack.getName().getString().equals(TOOL)) { values.add(stack); } } return values; }
     private static int namedSlot(net.minecraft.server.network.ServerPlayerEntity player) { for (int i = 0; i < player.getInventory().size(); i++) { if (player.getInventory().getStack(i).isOf(Items.IRON_PICKAXE)) { return i; } } throw new AssertionError("Missing escrowed tool"); }
     private static CubePosition cube(BlockPos position) { return CubePosition.fromBlock(position.getX(), position.getY(), position.getZ()); }
     private static CubeItemRuntime items(net.minecraft.server.MinecraftServer server) { return CubeItemRuntime.of(server).orElseThrow(); }

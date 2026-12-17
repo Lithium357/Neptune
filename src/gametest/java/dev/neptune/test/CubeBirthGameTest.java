@@ -59,6 +59,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             });
             context.runOnClient(client -> require(CubeWorldAuthority.of(client.world) != null && CubeSceneRenderer.meshes() > 0
                 && ClientCubeStreams.meshMetrics().orElseThrow().certifiedLightBuilds() > 0, "New-world selection automatically starts geographic renderer and collision authority"));
+            if (Boolean.getBoolean("neptune.test.cubeMiningSmoke")) { CubeResourceChecks.atSpawn(context, game); settle(context, game); }
             if (Boolean.getBoolean("neptune.test.cubeItemSmoke")) { CubeItemChecks.prepareCornerTravel(context, game); settle(context, game); }
             var highRay = new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.CompletableFuture<java.util.Optional<RefreshingCubeCache.Lease<NativeCubeSkyColumns.Certificate>>>>();
             int highX = -48216, highZ = 74664;

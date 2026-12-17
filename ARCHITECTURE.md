@@ -1,5 +1,15 @@
 # Neptune architecture
 
+## December17: inherited native resource contracts (unreleased)
+
+New cubic worlds select explicit source6, `geographic-native-resources-v1`. Sources1–5 retain their stored policies; no automatic conversion occurs. Terrain fingerprints, palette/item component versions and inventory/mining journal encodings are unchanged. This source identifies broader interaction capability, not a replacement geographic algorithm.
+
+CubeResourceRules replaces exact-class rejection for the new source with pinned native method-owner contracts. AxeItem, ShovelItem, HoeItem and ordinary subclasses can inherit Item.postMine; GrassBlock and PillarBlock can inherit the ordinary removal path. Reflection inspects declaring classes only, using Fabric MappingResolver with exact intermediary descriptors so lookup is not tied to development names. Missing methods fail explicitly. Per-class caches separate tool, mining and placement decisions. Specialized break/drop/replacement, placement/addition and shape callbacks are rejected conservatively. Ice, XP-producing ore callbacks, block entities and specialized shears remain outside the current path rather than silently losing their behavior. Full-cube, fluid, native tool, reach, ray, collision and journal checks still apply.
+
+Native placement-state calculation runs only after its one-block neighbor halo is resident, clipped to finite world bounds. Unknown neighbor data defers the bounded input, preserving the original item; it must not be supplied by an empty native host column. Placement captures the native state including log axis. The existing durable ledger then owns the exact original item, placed state, mining loot and recorded worn tool. Startup recovery applies the saved source's policy to decoded block/tool types.
+
+The directed singleplayer gate now digs actual grass beside the automatically selected spawn with a native shovel and collects the dirt, then uses the existing high-world tests for oriented log placement/mining and repeated save recovery. Native callbacks are audited in evidence/resource-native-api-audit.md; measured outcomes are in BENCHMARKS.md. This does not complete generated forests, caves/ores, neighbor/random/scheduled ticking, redstone, use-item/container behavior, XP or full survival progression. Those remain required parts of the active V1 objective.
+
 ## December 17: survival mining integration (unreleased)
 
 New cubic worlds select explicit source format5, `geographic-cube-mining-v1`; formats1–4 retain their stored capabilities. The geographic fingerprint and native palette/item component formats do not change. Mining extends the existing item transfer journal with intent format2 and a native block state, original tool, recorded durability result and complete before/after loot component. Only format5 enables these intents. Its larger bounded journal allowance is deducted from the same saved item disk reservation; no extra unbudgeted store or silent save conversion is introduced.

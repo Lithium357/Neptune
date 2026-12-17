@@ -17,10 +17,10 @@ final class CubeMiningPlan {
     final BlockState block;
     final ItemStack toolAfter;
     final int damage;
-    CubeMiningPlan(ServerPlayerEntity player, BlockPos position, BlockState block) throws IOException {
+    CubeMiningPlan(ServerPlayerEntity player, BlockPos position, BlockState block, CubeResourceRules rules) throws IOException {
         this.position = position.toImmutable(); this.block = block;
         var tool = player.getMainHandStack();
-        if (!tool.isEmpty() && tool.getItem().getClass() != Item.class && tool.getItem().getClass() != BlockItem.class) {
+        if (!rules.tool(tool)) {
             throw new IOException("Special mining item callbacks are not integrated yet");
         }
         var component = tool.get(DataComponentTypes.TOOL);
@@ -28,11 +28,11 @@ final class CubeMiningPlan {
             : ((CubeMiningDamageAccess) (Object) tool).neptune$miningDamage(component.damagePerBlock(), player.getEntityWorld(), player);
         toolAfter = result(tool, damage);
     }
-    CubeMiningPlan(net.minecraft.server.MinecraftServer server, CubeItemTransferJournal.Mining saved, ItemStack before, int itemBytes) throws IOException {
+    CubeMiningPlan(net.minecraft.server.MinecraftServer server, CubeItemTransferJournal.Mining saved, ItemStack before, int itemBytes, CubeResourceRules rules) throws IOException {
         position = new BlockPos(saved.x(), saved.y(), saved.z()); damage = saved.damage();
         try { block = BlockState.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(saved.block())).getOrThrow(); }
         catch (RuntimeException failure) { throw new IOException("Invalid mining block state", failure); }
-        if (block.isAir() || block.getBlock().getClass() != Block.class || block.hasBlockEntity() || !block.getFluidState().isEmpty()) { throw new IOException("Unsupported mining block in journal"); }
+        if (!rules.block(block, false) || !rules.tool(before)) { throw new IOException("Unsupported mining block/tool in journal"); }
         toolAfter = CubeNativeItemCodec.decodeOptional(server, saved.toolAfter(), itemBytes);
         if (!ItemStack.areEqual(result(before, damage), toolAfter)) { throw new IOException("Mining tool outcome differs from its saved damage decision"); }
     }

@@ -65,7 +65,7 @@ public final class ServerCubeMining {
         } else if (current == null || !current.target.position().equals(action.position())) { return; }
         if (current == null) { return; }
         current.target = action;
-        if (!valid(current, true) || current.block.isAir() || current.block.getBlock().getClass() != Block.class || current.block.hasBlockEntity()
+        if (!valid(current, true) || current.block.isAir() || !items.supportsMiningBlock(current.block) || current.block.hasBlockEntity()
             || !current.block.getFluidState().isEmpty() || !current.block.isFullCube(player.getEntityWorld(), action.position())
             || !player.getMainHandStack().canMine(current.block, player.getEntityWorld(), action.position(), player)) { active.remove(server); return; }
         long tick = server.getTicks(); current.heard = tick;

@@ -33,6 +33,7 @@ public final class CubeItemRuntime implements AutoCloseable {
     private final CubeItemTransferJournal journal;
     private final long playerNbtBytes;
     private final boolean miningSupported;
+    private final CubeResourceRules resourceRules;
     private final ThreadPoolExecutor io;
     private final Map<CubePosition, CompletableFuture<Optional<byte[]>>> loading = new LinkedHashMap<>();
     private final Map<CubePosition, byte[]> saved = new LinkedHashMap<>();
@@ -124,7 +125,8 @@ public final class CubeItemRuntime implements AutoCloseable {
     }
     private CubeItemRuntime(MinecraftServer server, CubeBootstrapSelection selection) throws IOException {
         this.server = server; world = server.getOverworld(); repository = CubeSavedBootstrap.repository(server).orElseThrow();
-        limits = selection.items(); miningSupported = selection.format() == 5;
+        limits = selection.items(); miningSupported = selection.format() == 5 || selection.format() == 6;
+        resourceRules = new CubeResourceRules(selection.format() == 6);
         lastWorldTime = world.getTime();
         playerNbtBytes = selection.playerEdits().playerNbtBytes();
         if (java.nio.file.Files.exists(server.getSavePath(WorldSavePath.ROOT).resolve("neptune/cube-items-v1/records/world.json"))) {
@@ -144,7 +146,7 @@ public final class CubeItemRuntime implements AutoCloseable {
                 byte[] before = componentBytes(intent.before()), after = componentBytes(intent.after());
                 transfer = new Transfer(intent, intent.kind() == CubeItemTransferJournal.Kind.MINE ? CubeNativeItemCodec.decodeOptional(server, intent.item(), limits.itemBytes())
                     : CubeNativeItemCodec.decode(server, intent.item(), limits.itemBytes()), before, after);
-                if (intent.kind() == CubeItemTransferJournal.Kind.MINE) { transfer.mining = new CubeMiningPlan(server, intent.mining(), transfer.item, limits.itemBytes()); }
+                if (intent.kind() == CubeItemTransferJournal.Kind.MINE) { transfer.mining = new CubeMiningPlan(server, intent.mining(), transfer.item, limits.itemBytes(), resourceRules); }
                 validateTransfer(transfer);
                 if (transfer.mining != null) { transfer.ticket = repository().reserveMutation(intent.id(), transfer.mining.position, transfer.mining.block, net.minecraft.block.Blocks.AIR.getDefaultState()); }
                 transfer.truth = work(() -> outcome(transfer));
@@ -191,6 +193,7 @@ public final class CubeItemRuntime implements AutoCloseable {
     public boolean ownsPending(ServerPlayerEntity player) { owner(); return transfer != null && transfer.intent != null && transfer.intent.player().equals(player.getUuid()); }
     private NativeCubeRepository repository() { return repository; }
     public boolean supportsMining() { return miningSupported; }
+    public boolean supportsMiningBlock(net.minecraft.block.BlockState state) { owner(); return resourceRules.block(state, false); }
     public void mine(ServerPlayerEntity player, net.minecraft.util.math.BlockPos position, net.minecraft.block.BlockState block,
                      java.util.function.BooleanSupplier valid) throws IOException {
         owner(); var cube = CubePosition.fromBlock(position.getX(), position.getY(), position.getZ());
@@ -198,9 +201,9 @@ public final class CubeItemRuntime implements AutoCloseable {
             || CubeSurvivalEdits.of(server).orElseThrow().busy() || !CubeSavedBootstrap.session(server).orElseThrow().interest().editReady()) {
             throw new CubeResidency.CapacityException("Mining is waiting for terrain or an earlier inventory edit");
         }
-        if (!valid.getAsBoolean() || block.getBlock().getClass() != net.minecraft.block.Block.class || block.isAir()
+        if (!valid.getAsBoolean() || !resourceRules.block(block, false) || block.isAir()
             || block.hasBlockEntity() || !block.getFluidState().isEmpty() || !block.isFullCube(world, position)) { throw new IOException("Unsupported/changed mining target"); }
-        var plan = new CubeMiningPlan(player, position, block); var tool = player.getMainHandStack().copy();
+        var plan = new CubeMiningPlan(player, position, block, resourceRules); var tool = player.getMainHandStack().copy();
         CubeNativeItemCodec.encodeOptional(server, tool, limits.itemBytes()); plan.encode(server, limits.itemBytes());
         var drops = new ArrayList<ItemEntity>();
         if (player.canHarvest(block) && world.getGameRules().getValue(net.minecraft.world.rule.GameRules.DO_TILE_DROPS)) {
