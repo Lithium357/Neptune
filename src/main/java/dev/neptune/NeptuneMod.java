@@ -52,6 +52,7 @@ public final class NeptuneMod implements ModInitializer {
         dev.neptune.world.cubic.CubeWorldSession.initialize();
         dev.neptune.world.cubic.CubeSurvivalEdits.initialize();
         dev.neptune.world.cubic.CubeItemRuntime.initialize();
+        dev.neptune.world.cubic.CubeInventoryPersistence.initialize();
         dev.neptune.world.cubic.CubeSavedBootstrap.initialize();
         dev.neptune.world.cubic.ServerCubeBlockActions.initialize();
         dev.neptune.world.cubic.ServerCubeMining.initialize();

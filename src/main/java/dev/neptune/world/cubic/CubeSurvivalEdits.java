@@ -37,7 +37,7 @@ public final class CubeSurvivalEdits implements AutoCloseable {
     private long completed, refunds;
     private long nativeSaves, maximumNativeSaveNanos, totalNativeSaveNanos;
 
-    private enum Phase { PREPARING, ADMITTING, WRITING, RESOLVING, CLEARING }
+    private enum Phase { PREPARING, RESERVING, ADMITTING, WRITING, RESOLVING, CLEARING }
     private final class Pending {
         final PlayerEditJournal.Entry entry;
         final NativeCubeRepository.MutationTicket ticket;
@@ -48,7 +48,7 @@ public final class CubeSurvivalEdits implements AutoCloseable {
         ServerPlayerEntity player;
         BooleanSupplier valid;
         Phase phase;
-        CompletableFuture<Void> preparing, clearing;
+        CompletableFuture<Void> preparing, clearing, reservationSave, settlementSave;
         CompletableFuture<Boolean> truth;
         ServerCubeInterest.Edit edit;
         boolean refundApplied, waitingForSpace;
@@ -86,6 +86,7 @@ public final class CubeSurvivalEdits implements AutoCloseable {
         if (selection.playerEdits() == null) { return; }
         if (worlds.containsKey(server)) { throw new IllegalStateException("Inventory edit world already open"); }
         worlds.put(server, new CubeSurvivalEdits(server, repository, selection.playerEdits(), selection.format() == 6));
+        CubeInventoryPersistence.open(server, selection.playerEdits());
     }
     public static Optional<CubeSurvivalEdits> of(MinecraftServer server) { return Optional.ofNullable(worlds.get(server)); }
     long maximumPlayerNbtBytes() { return limits.playerNbtBytes(); }
@@ -117,7 +118,11 @@ public final class CubeSurvivalEdits implements AutoCloseable {
         if (!pending.entry.player().equals(player.getUuid())) { throw new IOException("Pending inventory edit belongs to another player"); }
         pending.player = player;
         pending.deadline = System.nanoTime() + limits.timeoutNanos();
-        if (!reconcile(pending, pending.truth.join())) { return; }
+        if (!reconcile(pending, pending.truth.join())) {
+            if (pending.settlementSave == null) { return; }
+            CubeInventoryPersistence.await(server, pending.settlementSave);
+            if (!reconcile(pending, pending.truth.join())) { return; }
+        }
         pending.clearing = clear(pending); waitIo(pending.clearing); finish(pending);
     }
     public boolean busy() { owner(); return pending != null; }
@@ -171,8 +176,13 @@ public final class CubeSurvivalEdits implements AutoCloseable {
                 }
                 stack.decrement(1); metadata(operation.player).neptune$inventoryEdit(operation.entry.id(), true);
                 operation.player.getInventory().markDirty(); operation.player.currentScreenHandler.sendContentUpdates();
-                try { save(operation, true); operation.phase = Phase.ADMITTING; }
+                try { operation.reservationSave = save(operation, true); operation.phase = Phase.RESERVING; }
                 catch (IOException failure) { noteFailure(operation, failure); operation.truth = CompletableFuture.completedFuture(false); operation.phase = Phase.RESOLVING; }
+            }
+            case RESERVING -> {
+                if (!operation.reservationSave.isDone()) { checkDeadline(operation); return; }
+                try { operation.reservationSave.join(); operation.phase = Phase.ADMITTING; }
+                catch (CompletionException failure) { noteFailure(operation, failure); operation.truth = CompletableFuture.completedFuture(false); operation.phase = Phase.RESOLVING; }
             }
             case ADMITTING -> {
                 if (stopping || current != operation.player || !operation.player.isAlive() || !operation.valid.getAsBoolean()) {
@@ -226,7 +236,10 @@ public final class CubeSurvivalEdits implements AutoCloseable {
             }
             data.neptune$inventoryEdit(operation.entry.id(), false);
         }
-        save(operation, false);
+        operation.waitingForSpace = false;
+        if (operation.settlementSave == null) { operation.settlementSave = save(operation, false); }
+        if (!operation.settlementSave.isDone()) { return false; }
+        operation.settlementSave.join();
         operation.waitingForSpace = false;
         operation.player.currentScreenHandler.sendContentUpdates();
         return true;
@@ -258,9 +271,9 @@ public final class CubeSurvivalEdits implements AutoCloseable {
         operation.failure = failure;
         NeptuneMod.LOGGER.warn("Inventory edit {} encountered an error; inspecting its durable block outcome", operation.entry.id(), failure);
     }
-    private void save(Pending operation, boolean reserved) throws IOException {
+    private CompletableFuture<Void> save(Pending operation, boolean reserved) throws IOException {
         long started = System.nanoTime();
-        try { CubeInventoryPersistence.saveAndVerify(operation.player, operation.entry.id(), reserved, limits.playerNbtBytes()); }
+        try { return CubeInventoryPersistence.saveAndVerify(operation.player, operation.entry.id(), reserved, limits.playerNbtBytes()); }
         finally { long elapsed = System.nanoTime() - started; nativeSaves++; totalNativeSaveNanos += elapsed; maximumNativeSaveNanos = Math.max(maximumNativeSaveNanos, elapsed); }
     }
     private static boolean refund(ServerPlayerEntity player, int preferred, ItemStack item) {
@@ -312,20 +325,22 @@ public final class CubeSurvivalEdits implements AutoCloseable {
             for (int step = 0; step < 8 && pending != null; step++) {
                 var operation = pending;
                 if (operation.phase == Phase.PREPARING) { try { waitIo(operation.preparing); } catch (IOException failure) { if (!operation.preparing.isDone()) { throw failure; } } }
+                if (operation.reservationSave != null) { try { CubeInventoryPersistence.await(server, operation.reservationSave); } catch (IOException failure) { if (!operation.reservationSave.isDone()) { throw failure; } } }
+                if (operation.settlementSave != null) { CubeInventoryPersistence.await(server, operation.settlementSave); }
                 if (operation.phase == Phase.WRITING) { try { waitIo(operation.edit.committed()); } catch (IOException failure) { if (!operation.edit.committed().isDone()) { throw failure; } } }
                 if (operation.truth != null) { waitIo(operation.truth); }
                 if (operation.clearing != null) { waitIo(operation.clearing); }
                 advance(operation, true);
             }
             if (pending != null && !pending.waitingForSpace) { throw new IOException("Player inventory could not be reconciled before shutdown; recovery record retained"); }
-            if (pending != null) { save(pending, true); }
+            if (pending != null) { CubeInventoryPersistence.await(server, save(pending, true)); }
         }
         io.shutdown();
         try { if (!io.awaitTermination(limits.timeoutNanos(), TimeUnit.NANOSECONDS)) { throw new IOException("Inventory IO is still owned; journal cannot close"); } }
         catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw new IOException("Inventory IO close interrupted", failure); }
         if (pending != null) { pending.ticket.close(); }
         journal.close(); closed = true;
-        NeptuneMod.LOGGER.info("SURVIVAL EDIT OWNER DRAIN: settled={} refunds={} owedRecord={} nativeSaves={} totalNativeSaveNanos={} maximumNativeSaveNanos={}",
+        NeptuneMod.LOGGER.info("SURVIVAL EDIT OWNER DRAIN: settled={} refunds={} owedRecord={} nativeSaveRequests={} nativeSaveRequestNanos={} maximumNativeSaveRequestNanos={}",
             completed, refunds, pending != null, nativeSaves, totalNativeSaveNanos, maximumNativeSaveNanos);
     }
 }

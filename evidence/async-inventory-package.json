@@ -1,0 +1,21 @@
+{
+  "artifact": "neptune-0.4.2-cubic-foundation.jar",
+  "bytes": 4880185,
+  "sha256": "46a33d465ee466251d78fedc2c49d5729f5804c9cbeb768791f61caa6a3cad42",
+  "minecraft": "=1.21.11",
+  "nestedDependencies": [
+    "META-INF/jars/fabric-api-0.141.7+1.21.11.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-linux.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-windows.jar",
+    "META-INF/jars/lwjgl-3.3.3.jar",
+    "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+  ],
+  "testHooks": [],
+  "asyncClasses": [
+    "dev/neptune/mixin/CubeNativePlayerSaveMixin.class",
+    "dev/neptune/storage/AtomicGzipSave.class",
+    "dev/neptune/storage/OwnerSaveQueue.class"
+  ],
+  "published": false,
+  "public041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a"
+}

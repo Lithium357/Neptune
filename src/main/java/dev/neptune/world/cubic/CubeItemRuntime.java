@@ -53,7 +53,7 @@ public final class CubeItemRuntime implements AutoCloseable {
         boolean tracked, removing;
         Owned(ItemEntity entity) { this.entity = entity; }
     }
-    private enum TransferPhase { FLUSH, PREPARING, MINING_ADMIT, MINING_WRITE, WRITING, RESOLVING, CLEARING }
+    private enum TransferPhase { FLUSH, PREPARING, RESERVING, MINING_ADMIT, MINING_WRITE, WRITING, RESOLVING, CLEARING }
     private static final class Transfer {
         CubeItemTransferJournal.Intent intent;
         final CubeItemTransferJournal.Kind kind;
@@ -64,7 +64,7 @@ public final class CubeItemRuntime implements AutoCloseable {
         ItemEntity detached;
         ServerPlayerEntity player;
         TransferPhase phase;
-        CompletableFuture<Void> preparing, clearing;
+        CompletableFuture<Void> preparing, clearing, reservationSave, settlementSave;
         CompletableFuture<TransferOutcome> truth;
         byte[] before, after;
         boolean inventoryApplied, liveApplied, waiting, awardEffects, effectsApplied;
@@ -224,7 +224,7 @@ public final class CubeItemRuntime implements AutoCloseable {
         try {
             var scene = CubeSavedBootstrap.session(runtime.server).orElse(null);
             var selected = player.getInventory().getSelectedStack();
-            if (runtime.transfer != null || runtime.writing != null || runtime.failed || CubeSurvivalEdits.of(runtime.server).orElseThrow().busy()
+            if (runtime.transfer != null || runtime.failed || CubeSurvivalEdits.of(runtime.server).orElseThrow().busy()
                 || scene == null || scene.phase() != CubeActorTransition.Phase.LIVE || CubeActorHolds.held(player) || selected.isEmpty()) {
                 player.currentScreenHandler.syncState(); return true;
             }
@@ -340,18 +340,22 @@ public final class CubeItemRuntime implements AutoCloseable {
                     }
                     selected.decrement(operation.item.getCount()); metadata(operation.player).neptune$inventoryEdit(operation.intent.id(), true);
                     operation.player.getInventory().markDirty(); operation.player.currentScreenHandler.sendContentUpdates();
-                    try { saveInventory(operation, true); }
+                    try { operation.reservationSave = saveInventory(operation, true); operation.phase = TransferPhase.RESERVING; return; }
                     catch (IOException | RuntimeException failure) {
                         NeptuneMod.LOGGER.warn("Drop inventory reservation did not save; retaining the original item for recovery", failure);
                         operation.truth = CompletableFuture.completedFuture(new TransferOutcome(false, operation.before)); operation.phase = TransferPhase.RESOLVING; return;
                     }
                 }
-                if (operation.mining != null) { operation.phase = TransferPhase.MINING_ADMIT; return; }
-                operation.truth = work(() -> {
-                    try { store.write(Map.of(operation.cube, operation.after)); }
-                    catch (IOException failure) { NeptuneMod.LOGGER.warn("Item transfer write failed; inspecting/recovering its durable component decision", failure); }
-                    return outcome(operation);
-                }); operation.phase = TransferPhase.WRITING;
+                startTransferWrite(operation);
+            }
+            case RESERVING -> {
+                if (!operation.reservationSave.isDone()) { return; }
+                try { operation.reservationSave.join(); }
+                catch (CompletionException failure) {
+                    NeptuneMod.LOGGER.warn("Inventory reservation failed; inspecting the unchanged resource outcome", failure);
+                    operation.truth = CompletableFuture.completedFuture(new TransferOutcome(false, operation.before)); operation.phase = TransferPhase.RESOLVING; return;
+                }
+                startTransferWrite(operation);
             }
             case MINING_ADMIT -> {
                 if (stopping || !operation.player.isAlive() || current != operation.player || !operation.valid.getAsBoolean()) {
@@ -395,6 +399,14 @@ public final class CubeItemRuntime implements AutoCloseable {
             }
         }
     }
+    private void startTransferWrite(Transfer operation) {
+        if (operation.mining != null) { operation.phase = TransferPhase.MINING_ADMIT; return; }
+        operation.truth = work(() -> {
+            try { store.write(Map.of(operation.cube, operation.after)); }
+            catch (IOException failure) { NeptuneMod.LOGGER.warn("Item transfer write failed; inspecting/recovering its durable component decision", failure); }
+            return outcome(operation);
+        }); operation.phase = TransferPhase.WRITING;
+    }
     private boolean resolveTransfer(Transfer operation, TransferOutcome outcome) throws IOException {
         boolean committed = outcome.committed();
         var marker = metadata(operation.player); boolean same = operation.intent.id().equals(marker.neptune$lastInventoryEdit());
@@ -414,8 +426,11 @@ public final class CubeItemRuntime implements AutoCloseable {
             operation.inventoryApplied = true;
         }
         if (same || committed || operation.inventoryApplied) {
+            operation.waiting = false;
             marker.neptune$inventoryEdit(operation.intent.id(), false);
-            saveInventory(operation, false);
+            if (operation.settlementSave == null) { operation.settlementSave = saveInventory(operation, false); }
+            if (!operation.settlementSave.isDone()) { return false; }
+            operation.settlementSave.join();
             operation.player.currentScreenHandler.sendContentUpdates();
         }
         if (!committed && operation.kind == CubeItemTransferJournal.Kind.DROP) { operation.player.currentScreenHandler.syncState(); }
@@ -465,9 +480,9 @@ public final class CubeItemRuntime implements AutoCloseable {
         if (!stopping && !world.spawnEntity(created)) { throw new IOException("Cannot publish committed dropped item"); }
     }
     private static CubePlayerEditMetadata metadata(ServerPlayerEntity player) { return (CubePlayerEditMetadata) player; }
-    private void saveInventory(Transfer operation, boolean pending) throws IOException {
+    private CompletableFuture<Void> saveInventory(Transfer operation, boolean pending) throws IOException {
         long started = System.nanoTime();
-        try { CubeInventoryPersistence.saveAndVerify(operation.player, operation.intent.id(), pending, playerNbtBytes); }
+        try { return CubeInventoryPersistence.saveAndVerify(operation.player, operation.intent.id(), pending, playerNbtBytes); }
         finally { long elapsed = System.nanoTime() - started; inventorySaves++; inventorySaveNanos += elapsed; maximumInventorySaveNanos = Math.max(maximumInventorySaveNanos, elapsed); }
     }
     public void admit(ServerPlayerEntity player) throws IOException {
@@ -476,7 +491,11 @@ public final class CubeItemRuntime implements AutoCloseable {
         transfer.player = player;
         try {
             var outcome = transfer.truth.get(30, TimeUnit.SECONDS);
-            if (!resolveTransfer(transfer, outcome)) { return; }
+            if (!resolveTransfer(transfer, outcome)) {
+                if (transfer.settlementSave == null) { return; }
+                CubeInventoryPersistence.await(server, transfer.settlementSave);
+                if (!resolveTransfer(transfer, outcome)) { return; }
+            }
             var id = transfer.intent.id(); work(() -> { journal.clear(id); return null; }).get(30, TimeUnit.SECONDS);
             if (transfer.ticket != null) { transfer.ticket.close(); } transfer = null; settledTransfers++;
         } catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw new IOException("Item transfer recovery interrupted", failure); }
@@ -654,6 +673,11 @@ public final class CubeItemRuntime implements AutoCloseable {
                     if (writing != null) { writing.get(30, TimeUnit.SECONDS); completeWrite(); }
                     var operation = transfer;
                     if (operation.preparing != null) { operation.preparing.get(30, TimeUnit.SECONDS); }
+                    if (operation.reservationSave != null) {
+                        try { CubeInventoryPersistence.await(server, operation.reservationSave); }
+                        catch (IOException failure) { if (!operation.reservationSave.isDone()) { throw failure; } }
+                    }
+                    if (operation.settlementSave != null) { CubeInventoryPersistence.await(server, operation.settlementSave); }
                     if (operation.edit != null) { try { operation.edit.committed().get(30, TimeUnit.SECONDS); } catch (ExecutionException failure) { if (!operation.edit.committed().isDone()) { throw failure; } } }
                     if (operation.truth != null) {
                         try { operation.truth.get(30, TimeUnit.SECONDS); }
@@ -664,7 +688,7 @@ public final class CubeItemRuntime implements AutoCloseable {
                     if (transfer != null && transfer.waiting) { break; }
                 }
                 if (transfer != null && !transfer.waiting) { throw new IOException("Item transfer did not settle on shutdown; journal retained"); }
-                if (transfer != null) { saveInventory(transfer, metadata(transfer.player).neptune$inventoryEditPending()); }
+                if (transfer != null) { CubeInventoryPersistence.await(server, saveInventory(transfer, metadata(transfer.player).neptune$inventoryEditPending())); }
             }
             for (var loadingCube : List.copyOf(loading.values())) { loadingCube.get(30, TimeUnit.SECONDS); }
             completeLoads();
@@ -678,7 +702,7 @@ public final class CubeItemRuntime implements AutoCloseable {
             }
             if (transfer != null && transfer.ticket != null) { transfer.ticket.close(); }
             journal.close(); store.close(); closed = true;
-            NeptuneMod.LOGGER.info("CUBE ITEM OWNER DRAIN: cubes={} items={} loads={} checkpoints={} settledTransfers={} owed={} inventorySaves={} inventorySaveNanos={} maximumInventorySaveNanos={}",
+            NeptuneMod.LOGGER.info("CUBE ITEM OWNER DRAIN: cubes={} items={} loads={} checkpoints={} settledTransfers={} owed={} inventorySaveRequests={} inventorySaveRequestNanos={} maximumInventorySaveRequestNanos={}",
                 saved.size(), items.size(), loads, commits, settledTransfers, transfer != null, inventorySaves, inventorySaveNanos, maximumInventorySaveNanos);
         } catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw new IOException("Item component close interrupted", failure); }
         catch (ExecutionException | TimeoutException | CompletionException failure) { throw new IOException("Item component close did not settle; data retained", failure); }

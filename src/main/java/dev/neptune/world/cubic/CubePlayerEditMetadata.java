@@ -8,4 +8,5 @@ public interface CubePlayerEditMetadata {
     boolean neptune$inventoryEditPending();
     void neptune$inventoryEdit(UUID id, boolean pending);
     void neptune$inventorySaveReceipt(UUID receipt);
+    UUID neptune$inventorySaveReceipt();
 }

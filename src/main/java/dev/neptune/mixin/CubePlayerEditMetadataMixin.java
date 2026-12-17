@@ -18,6 +18,7 @@ public abstract class CubePlayerEditMetadataMixin implements CubePlayerEditMetad
     @Unique private boolean neptune$pendingInventoryEdit;
     @Unique private UUID neptune$inventorySaveReceipt;
     @Override public void neptune$inventorySaveReceipt(UUID receipt) { neptune$inventorySaveReceipt = receipt; }
+    @Override public UUID neptune$inventorySaveReceipt() { return neptune$inventorySaveReceipt; }
     @Override public UUID neptune$lastInventoryEdit() { return neptune$inventoryEdit; }
     @Override public boolean neptune$inventoryEditPending() { return neptune$pendingInventoryEdit; }
     @Override public void neptune$inventoryEdit(UUID id, boolean pending) {

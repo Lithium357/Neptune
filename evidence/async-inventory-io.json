@@ -1,0 +1,91 @@
+{
+  "source": "async-inventory-measured.txt",
+  "phase": "IO",
+  "sourceSha256": "ba031b80e29b44056786614d678ebae808b1df0499614d80eb077965621f05c6",
+  "samples": 31,
+  "pendingSamples": 13,
+  "measurements": {
+    "total": {
+      "totalMillis": 390.8256,
+      "meanMillis": 12.607277419354839,
+      "p50Millis": 12.6888,
+      "p95Millis": 14.7747,
+      "maximumMillis": 17.3548
+    },
+    "capture": {
+      "totalMillis": 0.0,
+      "meanMillis": 0.0,
+      "p50Millis": 0.0,
+      "p95Millis": 0.0,
+      "maximumMillis": 0.0
+    },
+    "compress": {
+      "totalMillis": 0.0,
+      "meanMillis": 0.0,
+      "p50Millis": 0.0,
+      "p95Millis": 0.0,
+      "maximumMillis": 0.0
+    },
+    "replace": {
+      "totalMillis": 0.0,
+      "meanMillis": 0.0,
+      "p50Millis": 0.0,
+      "p95Millis": 0.0,
+      "maximumMillis": 0.0
+    },
+    "statistics": {
+      "totalMillis": 0.0,
+      "meanMillis": 0.0,
+      "p50Millis": 0.0,
+      "p95Millis": 0.0,
+      "maximumMillis": 0.0
+    },
+    "advancements": {
+      "totalMillis": 0.0,
+      "meanMillis": 0.0,
+      "p50Millis": 0.0,
+      "p95Millis": 0.0,
+      "maximumMillis": 0.0
+    },
+    "readback": {
+      "totalMillis": 198.0565,
+      "meanMillis": 6.388919354838709,
+      "p50Millis": 6.3295,
+      "p95Millis": 8.0095,
+      "maximumMillis": 8.9726
+    },
+    "hostVerify": {
+      "totalMillis": 0.0,
+      "meanMillis": 0.0,
+      "p50Millis": 0.0,
+      "p95Millis": 0.0,
+      "maximumMillis": 0.0
+    },
+    "other": {
+      "totalMillis": 192.7691,
+      "meanMillis": 6.218358064516129,
+      "p50Millis": 6.0091,
+      "p95Millis": 7.1605,
+      "maximumMillis": 8.3822
+    }
+  },
+  "slowestReceipt": {
+    "pending": true,
+    "verified": true,
+    "totalNanos": 17354800,
+    "captureNanos": 0,
+    "compressNanos": 0,
+    "replaceNanos": 0,
+    "statisticsNanos": 0,
+    "advancementsNanos": 0,
+    "readbackNanos": 8972600,
+    "hostVerifyNanos": 0,
+    "otherNanos": 8382200,
+    "captureCalls": 0,
+    "compressCalls": 0,
+    "replaceCalls": 0,
+    "statisticsCalls": 0,
+    "advancementsCalls": 0
+  },
+  "scope": "Only the named phase. SAVE is the historical synchronous receipt. REQUEST measures native host/stat/advancement dispatch and admission; CAPTURE measures deferred owner serialization; IO measures worker file persistence including both temporary and primary validations. AUTOSAVE phases have no expected transaction-pending flag. Verified means validation for that phase, not whole-transaction completion. IO other includes compression/force/backup/replace. Zero stages can be inapplicable/uninstrumented; maxima can come from different operations. Controlled pauses must be excluded explicitly. Not TPS/FPS or power-loss certification."
+}

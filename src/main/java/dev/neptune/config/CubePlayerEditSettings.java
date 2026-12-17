@@ -12,7 +12,9 @@ public record CubePlayerEditSettings(int format, long diskBytes, int recordBytes
         }
     }
     public static CubePlayerEditSettings defaults() { return new CubePlayerEditSettings(1, 1048576, 65536, 16L * 1048576, 30000000000L); }
-    public long workingBytes() { return Math.addExact(playerNbtBytes, 32L * 1048576 + 4L * recordBytes); }
+    public long workingBytes() {
+        return Math.addExact(Math.multiplyExact(4L, playerNbtBytes), 32L * 1048576 + 4L * recordBytes);
+    }
     public static CubePlayerEditSettings fromProperties(Properties properties) {
         var d = defaults(); String prefix = "cubes.playerEdits.";
         return new CubePlayerEditSettings(1, Long.parseLong(properties.getProperty(prefix + "diskBytes", "" + d.diskBytes)),

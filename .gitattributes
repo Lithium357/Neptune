@@ -9,3 +9,4 @@ gradlew text eol=lf
 *.jar binary
 *.png binary
 specifications/* -text
+evidence/async-inventory-*.txt -text

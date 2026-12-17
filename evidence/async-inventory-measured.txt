@@ -1,0 +1,800 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources UP-TO-DATE
+> Task :jar
+> Task :processIncludeJars UP-TO-DATE
+> Task :geographyToolsJar UP-TO-DATE
+> Task :clientClasses UP-TO-DATE
+> Task :compileTestJava UP-TO-DATE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :remapJar
+> Task :test
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+> Task :build
+> Task :compileGametestJava
+> Task :generateLog4jConfig UP-TO-DATE
+> Task :generateRemapClasspath UP-TO-DATE
+> Task :generateDLIConfig UP-TO-DATE
+> Task :configureLaunch UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :configureClientLaunch UP-TO-DATE
+> Task :deleteGameTestRunDir
+> Task :processGametestResources UP-TO-DATE
+> Task :gametestClasses
+
+> Task :runClientGameTest
+[14:51:21] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
+[14:51:21] [main/INFO] (FabricLoader) Loading 52 mods:
+	- fabric-api 0.141.7+1.21.11
+	- fabric-api-base 1.0.5+4ebb5c083e
+	- fabric-api-lookup-api-v1 1.6.114+20dc27073e
+	- fabric-biome-api-v1 17.1.1+4fc5413f3e
+	- fabric-block-api-v1 1.1.10+4ebb5c083e
+	- fabric-block-view-api-v2 1.0.39+4ebb5c083e
+	- fabric-client-gametest-api-v1 4.3.5+bfe9fcf43e
+	- fabric-command-api-v2 2.4.7+6b42a6003e
+	- fabric-content-registries-v0 10.2.15+4fc5413f3e
+	- fabric-convention-tags-v1 2.1.55+7f945d5b3e
+	- fabric-convention-tags-v2 2.17.3+8ef948ba3e
+	- fabric-crash-report-info-v1 0.3.23+4ebb5c083e
+	- fabric-data-attachment-api-v1 1.8.49+eed0806f3e
+	- fabric-data-generation-api-v1 23.5.1+88d7da613e
+	- fabric-dimensions-v1 4.0.28+4fc5413f3e
+	- fabric-entity-events-v1 3.1.1+1d0ab4303e
+	- fabric-events-interaction-v0 4.1.1+3b89ecf63e
+	- fabric-game-rule-api-v1 2.0.3+4fc5413f3e
+	- fabric-gametest-api-v1 3.1.28+4fc5413f3e
+	- fabric-item-api-v1 11.6.1+67f17bb43e
+	- fabric-item-group-api-v1 4.2.37+4fc5413f3e
+	- fabric-key-binding-api-v1 1.1.7+4fc5413f3e
+	- fabric-lifecycle-events-v1 2.6.15+4ebb5c083e
+	- fabric-loot-api-v2 3.0.74+3f89f5a53e
+	- fabric-loot-api-v3 2.0.21+78c8b4663e
+	- fabric-message-api-v1 6.1.12+4ebb5c083e
+	- fabric-model-loading-api-v1 6.0.15+4fc5413f3e
+	- fabric-networking-api-v1 5.1.6+6b6d71a53e
+	- fabric-object-builder-api-v1 21.1.41+4fc5413f3e
+	- fabric-particles-v1 4.2.12+4fc5413f3e
+	- fabric-recipe-api-v1 8.2.4+4ebb5c083e
+	- fabric-registry-sync-v0 6.2.6+1718722b3e
+	- fabric-renderer-api-v1 8.0.3+f4ffd2e53e
+	- fabric-renderer-indigo 5.0.3+f4ffd2e53e
+	- fabric-rendering-fluids-v1 3.1.43+4ebb5c083e
+	- fabric-rendering-v1 16.2.10+0290ad933e
+	- fabric-resource-conditions-api-v1 5.0.35+4fc5413f3e
+	- fabric-resource-loader-v0 3.3.5+4fc5413f3e
+	- fabric-resource-loader-v1 1.0.11+41ac47f03e
+	- fabric-screen-api-v1 3.1.7+4ebb5c083e
+	- fabric-screen-handler-api-v1 1.3.162+4fc5413f3e
+	- fabric-serialization-api-v1 1.0.5+4ebb5c083e
+	- fabric-sound-api-v1 1.0.51+4fc5413f3e
+	- fabric-tag-api-v1 1.3.1+88d7da613e
+	- fabric-transfer-api-v1 6.0.25+4fc5413f3e
+	- fabric-transitive-access-wideners-v1 7.1.0+014c8cec3e
+	- fabricloader 0.20.1
+	- java 21
+	- minecraft 1.21.11
+	- mixinextras 0.5.5
+	- neptune 0.4.2-cubic-foundation
+	- neptune-test 1.0.0
+[14:51:21] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/work/verification/gradle-cache/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[14:51:22] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[14:51:23] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[14:51:24] [Datafixer Bootstrap/INFO] (Minecraft) 287 Datafixer optimizations took 430 milliseconds
+[14:51:25] [main/WARN] (PerfmonDisabled) Invalid registry value type detected for PerfOS counters. Should be REG_DWORD. Ignoring: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PerfOS\Performance\Disable Performance Counters.
+[14:51:32] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[14:51:32] [Render thread/INFO] (Minecraft) Setting user: Player0
+[14:51:32] [Render thread/INFO] (neptune) Neptune development initialized on Minecraft 1.21.11; 53 blocks registered; geographic terrain integration is in progress
+[14:51:33] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[14:51:33] [Render thread/INFO] (neptune) Neptune client initialized; normal new worlds use geographic generation; the Technical Foundation preset is diagnostic
+[14:51:33] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[14:51:33] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+[14:51:34] [Render thread/INFO] (Minecraft) Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[14:51:35] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, neptune
+[14:51:35] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[14:51:35] [Worker-Main-8/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[14:51:35] [Worker-Main-2/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[14:51:35] [Worker-Main-8/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[14:51:36] [Render thread/INFO] (Minecraft) OpenAL initialized on device OpenAL Soft on Receiver (High Definition Audio Device)
+[14:51:36] [Render thread/INFO] (Minecraft) Sound engine started
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[14:51:36] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[14:51:37] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[14:51:37] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[14:51:37] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[14:51:37] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[14:51:41] [Render thread/INFO] (Minecraft) Loaded 1554 recipes
+[14:51:41] [Render thread/INFO] (Minecraft) Loaded 1668 advancements
+[14:51:41] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.MessageScreen@428fe575
+[14:51:41] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 1.260 ms
+[14:51:41] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[14:51:41] [Server thread/INFO] (Minecraft) Generating keypair
+[14:51:44] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[14:51:44] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[14:51:44] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:51:44] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [neptune-saved-cube-geography/INFO] (neptune) Selected OpenCL: gfx1101
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:overworld
+[14:51:52] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_end
+[14:51:52] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_nether
+[14:51:52] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (Neptune Automatic Cubic Birth): All chunks are saved
+[14:51:52] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[14:51:52] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[14:51:52] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[14:51:52] [Server thread/INFO] (neptune) New geographic cube world ready: spawn=BlockPos{x=5304, y=66, z=-13896} boundsY=-12288..12287 initializationNanos=6765875000
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Loading 27 chunks for player spawn...
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 23%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 35%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 41%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 47%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 53%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 60%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 66%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 72%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 78%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 84%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 90%
+[14:51:52] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:52] [Server thread/INFO] (Minecraft) Preparing spawn area: 96%
+[14:51:52] [Server thread/INFO] (Minecraft) Time elapsed: 8700 ms
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Server thread/INFO] (Minecraft) Player0[local:E:6b920ef4] logged in with entity id 1 at (5304.5, 66.0, -13895.5)
+[14:51:53] [Server thread/INFO] (Minecraft) Player0 joined the game
+[14:51:53] [Server thread/INFO] (Minecraft) Changing view distance to 2, from 10
+[14:51:53] [Server thread/INFO] (Minecraft) Changing simulation distance to 5, from 0
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:53] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:54] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[14:51:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@ae82f27
+[14:51:54] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[14:52:07] [Server thread/INFO] (neptune) CUBIC NEW WORLD BIRTH PASS: actor=[5304.5,65.0,-13895.5] definition=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-base-v1:8f1145b058de398feacf182d3dcc6291c7a41a95acc57d8a862c354b7912dc31] sourceRecords=Metrics[cubeCount=405, storedBytes=91890, accountedDiskBytes=3330048] preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=405, visibleDesiredCubes=405, trackedCubes=405, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=405, clientBytes=7577376, completedLoads=405, appliedCubes=405, forgottenCubes=0, admissionDeferrals=0] physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=609872, completedLoads=27, appliedCubes=27, forgottenCubes=0, admissionDeferrals=0]
+[14:52:07] [Server thread/INFO] (neptune) CUBE RESOURCE CONTRACT PASS: named-runtime inherited tool/block callbacks, grass/log acceptance, ice/XP/container/shears rejection, legacy policy unchanged
+[14:52:07] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[14:52:07] [Render thread/INFO] (Minecraft) Loaded 4 advancements
+[14:52:07] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=21323000 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=3598200 advancementsNanos=3531200 readbackNanos=0 hostVerifyNanos=53600 otherNanos=14140000 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:07] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=473400 captureNanos=468300 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=5100 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:07] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=17354800 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=8972600 hostVerifyNanos=0 otherNanos=8382200 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:08] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=7934100 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2971400 advancementsNanos=2850400 readbackNanos=0 hostVerifyNanos=14700 otherNanos=2097600 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:08] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=709400 captureNanos=704800 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=4600 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:08] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=14774700 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=8009500 hostVerifyNanos=0 otherNanos=6765200 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:08] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[14:52:09] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[14:52:10] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=6344400 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2497200 advancementsNanos=3190000 readbackNanos=0 hostVerifyNanos=19200 otherNanos=638000 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:10] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=774900 captureNanos=769300 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=5600 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:10] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=12838400 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6021500 hostVerifyNanos=0 otherNanos=6816900 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:11] [Test thread/INFO] (neptune) CUBE NATURAL SOIL RESOURCE PASS: actual grassBlockPos{x=5303, y=64, z=-13896} -> AIR, native shovel wear1, native dirt pickup1, original safe spawn restored
+[14:52:34] [Server thread/INFO] (neptune) MINING NATURAL INPUT PROBE: target=BlockPos{x=-48215, y=8645, z=74664} block=Block{minecraft:snow_block} class=net.minecraft.block.Block ray=Mutable{x=-48215, y=8645, z=74664}/up delta=0.05
+[14:52:34] [Server thread/INFO] (Minecraft) Player0 has made the advancement [Isn't It Iron Pick]
+[14:52:34] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has made the advancement [Isn't It Iron Pick]
+[14:52:34] [Render thread/INFO] (Minecraft) Loaded 12 advancements
+[14:52:34] [Server thread/INFO] (neptune) MINING INPUT SETUP: target=BlockPos{x=-48215, y=8645, z=74664} side=up nativeRay=Mutable{x=-48215, y=8645, z=74664}/up actor=(-48215.5, 8646.0, 74664.5) mode=SURVIVAL selected=2 held=1 minecraft:iron_pickaxe editReady=true itemReady=true sourceMining=true scene=LIVE
+[14:52:35] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=5368100 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2030700 advancementsNanos=2699800 readbackNanos=0 hostVerifyNanos=11000 otherNanos=626600 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:35] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=454900 captureNanos=450600 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=4300 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:35] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=13452200 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=7008800 hostVerifyNanos=0 otherNanos=6443400 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:36] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=6342900 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2433000 advancementsNanos=3341300 readbackNanos=0 hostVerifyNanos=12500 otherNanos=556100 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:36] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=565800 captureNanos=562400 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3400 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:36] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=13345800 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6655700 hostVerifyNanos=0 otherNanos=6690100 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:36] [Test thread/INFO] (neptune) CUBE NATURAL MINING PASS: actual mountain blockBlockPos{x=-48215, y=8645, z=74664} removed by held native client input, original selected tool wear1
+[14:52:37] [Server thread/INFO] (neptune) MINING INPUT SETUP: target=BlockPos{x=-48215, y=8647, z=74664} side=west nativeRay=Mutable{x=-48215, y=8647, z=74664}/west actor=(-48215.5, 8646.0, 74664.5) mode=SURVIVAL selected=2 held=1 minecraft:iron_pickaxe editReady=true itemReady=true sourceMining=true scene=LIVE
+[14:52:38] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=4300400 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=1922800 advancementsNanos=1827200 readbackNanos=0 hostVerifyNanos=10300 otherNanos=540100 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:38] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=383600 captureNanos=380100 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3500 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:38] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=11908500 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6329500 hostVerifyNanos=0 otherNanos=5579000 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:38] [Server thread/WARN] (neptune) Mining palette write failed; inspecting durable outcome
+
+java.util.concurrent.CompletionException: java.io.IOException: Injected workspace sky-record commit failure
+	at java.base/java.util.concurrent.CompletableFuture.encodeRelay(CompletableFuture.java:368)
+	at java.base/java.util.concurrent.CompletableFuture.completeRelay(CompletableFuture.java:377)
+	at java.base/java.util.concurrent.CompletableFuture$UniRelay.tryFire(CompletableFuture.java:1097)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at knot//dev.neptune.world.cubic.ServerCubeInterest.lambda$tickEdit$2(ServerCubeInterest.java:123)
+	at java.base/java.util.concurrent.CompletableFuture.uniWhenComplete(CompletableFuture.java:863)
+	at java.base/java.util.concurrent.CompletableFuture$UniWhenComplete.tryFire(CompletableFuture.java:841)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at knot//dev.neptune.cubic.CubeResidency$WriteTask.run(CubeResidency.java:244)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at knot//dev.neptune.cubic.CubeResidency.lambda$new$3(CubeResidency.java:109)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.io.IOException: Injected workspace sky-record commit failure
+	at knot//dev.neptune.test.CubeSkyWriteGate.beforeWrite(CubeSkyWriteGate.java:43)
+	at knot//dev.neptune.cubic.CubeFileStore.handler$zeh000$neptune-test$neptune$gateSkyCubeWrite(CubeFileStore.java:526)
+	at knot//dev.neptune.cubic.CubeFileStore.write(CubeFileStore.java)
+	at knot//dev.neptune.world.cubic.NativeCubeRepository.write(NativeCubeRepository.java:80)
+	at knot//dev.neptune.world.cubic.NativeCubeRepository.lambda$setBlocks$2(NativeCubeRepository.java:171)
+	at knot//dev.neptune.cubic.CubeResidency$WriteTask.run(CubeResidency.java:224)
+	... 4 more
+[14:52:38] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=5297200 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2436500 advancementsNanos=1971200 readbackNanos=0 hostVerifyNanos=16100 otherNanos=873400 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:38] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=509300 captureNanos=505800 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3500 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:38] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=13180200 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6285700 hostVerifyNanos=0 otherNanos=6894500 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:39] [Test thread/INFO] (neptune) CUBE MINING CANCEL/FAILURE PASS: packet flood/cancel no free break; failed palette write preserves terrain and original wear1 tool after held slot changed
+[14:52:39] [Server thread/INFO] (neptune) MINING INPUT SETUP: target=BlockPos{x=-48215, y=8647, z=74664} side=west nativeRay=Mutable{x=-48215, y=8647, z=74664}/west actor=(-48215.5, 8646.0, 74664.5) mode=SURVIVAL selected=2 held=1 minecraft:iron_pickaxe editReady=true itemReady=true sourceMining=true scene=LIVE
+[14:52:39] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[14:52:39] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=4460200 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2070300 advancementsNanos=1913100 readbackNanos=0 hostVerifyNanos=10200 otherNanos=466600 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:39] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=371500 captureNanos=367700 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3800 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:39] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=12458500 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=5982800 hostVerifyNanos=0 otherNanos=6475700 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:40] [Server thread/WARN] (neptune) Mining resource write failed; retaining escrow and retrying its durable decision
+
+java.util.concurrent.CompletionException: java.io.IOException: Injected workspace sky-record commit failure
+	at knot//dev.neptune.world.cubic.CubeItemRuntime.lambda$work$33(CubeItemRuntime.java:664)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.io.IOException: Injected workspace sky-record commit failure
+	at knot//dev.neptune.test.CubeSkyWriteGate.beforeWrite(CubeSkyWriteGate.java:43)
+	at knot//dev.neptune.cubic.CubeFileStore.handler$zeh000$neptune-test$neptune$gateSkyCubeWrite(CubeFileStore.java:526)
+	at knot//dev.neptune.cubic.CubeFileStore.write(CubeFileStore.java)
+	at knot//dev.neptune.cubic.CubeBatchStore.write(CubeBatchStore.java:92)
+	at knot//dev.neptune.world.cubic.CubeItemRuntime.outcome(CubeItemRuntime.java:306)
+	at knot//dev.neptune.world.cubic.CubeItemRuntime.lambda$transferTick$19(CubeItemRuntime.java:376)
+	... 5 more
+[14:52:40] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=7394400 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2525100 advancementsNanos=4425100 readbackNanos=0 hostVerifyNanos=16200 otherNanos=428000 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:40] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=673500 captureNanos=667800 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=5700 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:40] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=12824100 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=5805800 hostVerifyNanos=0 otherNanos=7018300 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:40] [Test thread/INFO] (neptune) CUBE MINING COMPONENT RECOVERY PASS: committed AIR, failed loot record replayed, selected tool wear2 and native cobblestone loot
+[14:52:41] [Server thread/INFO] (neptune) MINING INPUT SETUP: target=BlockPos{x=-48215, y=8647, z=74664} side=west nativeRay=Mutable{x=-48215, y=8647, z=74664}/west actor=(-48215.5, 8646.0, 74664.5) mode=SURVIVAL selected=2 held=1 minecraft:iron_pickaxe editReady=true itemReady=true sourceMining=true scene=LIVE
+[14:52:41] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=5666300 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2917400 advancementsNanos=2282100 readbackNanos=0 hostVerifyNanos=13300 otherNanos=453500 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:41] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=409600 captureNanos=405900 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3700 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:41] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=13753900 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=7443100 hostVerifyNanos=0 otherNanos=6310800 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:42] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=5473800 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2734400 advancementsNanos=2093500 readbackNanos=0 hostVerifyNanos=13500 otherNanos=632400 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:42] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=534800 captureNanos=530600 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=4200 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:42] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=13144200 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6518700 hostVerifyNanos=0 otherNanos=6625500 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:43] [Server thread/INFO] (neptune) MINING INPUT SETUP: target=BlockPos{x=-48215, y=8647, z=74664} side=west nativeRay=Mutable{x=-48215, y=8647, z=74664}/west actor=(-48215.5, 8646.0, 74664.5) mode=SURVIVAL selected=3 held=0 minecraft:air editReady=true itemReady=true sourceMining=true scene=LIVE
+[14:52:51] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=4972400 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=1893100 advancementsNanos=2437500 readbackNanos=0 hostVerifyNanos=9800 otherNanos=632000 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:51] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=344100 captureNanos=340100 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=4000 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:51] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=11838100 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6110800 hostVerifyNanos=0 otherNanos=5727300 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:51] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=4373400 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=1983900 advancementsNanos=1874200 readbackNanos=0 hostVerifyNanos=10400 otherNanos=504900 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:52:51] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=412800 captureNanos=409500 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3300 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:51] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=11255800 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=5246700 hostVerifyNanos=0 otherNanos=6009100 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:52:52] [Server thread/INFO] (neptune) MINING INPUT SETUP: target=BlockPos{x=-48215, y=8647, z=74664} side=west nativeRay=Mutable{x=-48215, y=8647, z=74664}/west actor=(-48215.5, 8646.0, 74664.5) mode=SURVIVAL selected=3 held=64 minecraft:dirt editReady=true itemReady=true sourceMining=true scene=LIVE
+[14:53:00] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=4486000 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=1915000 advancementsNanos=1898400 readbackNanos=0 hostVerifyNanos=8800 otherNanos=663800 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:00] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=342300 captureNanos=339200 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3100 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:00] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=13607200 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=7732600 hostVerifyNanos=0 otherNanos=5874600 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:00] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=4125800 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=1789600 advancementsNanos=1839300 readbackNanos=0 hostVerifyNanos=10200 otherNanos=486700 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:00] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=350700 captureNanos=347400 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3300 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:00] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=11196600 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=5491900 hostVerifyNanos=0 otherNanos=5704700 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:01] [Server thread/INFO] (neptune) MINING INPUT SETUP: target=BlockPos{x=-48215, y=8647, z=74664} side=west nativeRay=Mutable{x=-48215, y=8647, z=74664}/west actor=(-48215.5, 8646.0, 74664.5) mode=SURVIVAL selected=4 held=1 minecraft:iron_pickaxe editReady=true itemReady=true sourceMining=true scene=LIVE
+[14:53:02] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=5024000 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2472800 advancementsNanos=2071900 readbackNanos=0 hostVerifyNanos=9800 otherNanos=469500 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:02] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=359000 captureNanos=355800 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3200 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:02] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=12340800 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6492800 hostVerifyNanos=0 otherNanos=5848000 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:03] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=4782900 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2009100 advancementsNanos=1999900 readbackNanos=0 hostVerifyNanos=11800 otherNanos=762100 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:03] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=518400 captureNanos=514700 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3700 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:03] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=11714900 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=5532100 hostVerifyNanos=0 otherNanos=6182800 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:04] [Render thread/INFO] (Minecraft) Loaded 15 advancements
+[14:53:04] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=4197200 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=1877500 advancementsNanos=1814100 readbackNanos=0 hostVerifyNanos=12400 otherNanos=493200 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:04] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=368300 captureNanos=365200 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3100 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:04] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=11966700 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6369100 hostVerifyNanos=0 otherNanos=5597600 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:04] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=5217300 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2138500 advancementsNanos=2637000 readbackNanos=0 hostVerifyNanos=11100 otherNanos=430700 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:04] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=515300 captureNanos=510900 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=4400 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:04] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=11055100 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=5486500 hostVerifyNanos=0 otherNanos=5568600 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:05] [Test thread/INFO] (neptune) CUBE NATIVE LOG PLACEMENT PASS: one real survival item interaction, OAK_LOG axisX atBlockPos{x=-48215, y=8647, z=74664} and original log consumed once
+[14:53:05] [Server thread/INFO] (neptune) MINING INPUT SETUP: target=BlockPos{x=-48215, y=8647, z=74664} side=west nativeRay=Mutable{x=-48215, y=8647, z=74664}/west actor=(-48215.5, 8646.0, 74664.5) mode=SURVIVAL selected=6 held=1 minecraft:iron_axe editReady=true itemReady=true sourceMining=true scene=LIVE
+[14:53:05] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=4981100 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2365600 advancementsNanos=2174000 readbackNanos=0 hostVerifyNanos=10500 otherNanos=431000 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:05] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=770600 captureNanos=766700 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3900 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:05] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=12688800 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6683000 hostVerifyNanos=0 otherNanos=6005800 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:06] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=5080800 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2090000 advancementsNanos=2163000 readbackNanos=0 hostVerifyNanos=16800 otherNanos=811000 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:06] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=610000 captureNanos=606300 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3700 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:06] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=11897400 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=5441000 hostVerifyNanos=0 otherNanos=6456400 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:06] [Test thread/INFO] (neptune) CUBE NATIVE AXE MINING PASS: real placed axisX oak log -> AIR/native OAK_LOG, selected axe wear1
+[14:53:07] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=4196600 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=1939500 advancementsNanos=1658400 readbackNanos=0 hostVerifyNanos=12000 otherNanos=586700 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:07] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=401200 captureNanos=397000 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=4200 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:07] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=13062900 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6114500 hostVerifyNanos=0 otherNanos=6948400 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:08] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=4185200 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=1728500 advancementsNanos=2017800 readbackNanos=0 hostVerifyNanos=7900 otherNanos=431000 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:08] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=778700 captureNanos=775200 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3500 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:08] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=11338000 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=5720800 hostVerifyNanos=0 otherNanos=5617200 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:08] [Test thread/INFO] (neptune) CUBE NATIVE LOG PLACEMENT PASS: one real survival item interaction, OAK_LOG axisX atBlockPos{x=-48215, y=8647, z=74664} and original log consumed once
+[14:53:08] [Server thread/INFO] (neptune) MINING INPUT SETUP: target=BlockPos{x=-48215, y=8647, z=74664} side=west nativeRay=Mutable{x=-48215, y=8647, z=74664}/west actor=(-48215.5, 8646.0, 74664.5) mode=SURVIVAL selected=2 held=1 minecraft:iron_axe editReady=true itemReady=true sourceMining=true scene=LIVE
+[14:53:09] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=5860200 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=3094500 advancementsNanos=2346500 readbackNanos=0 hostVerifyNanos=16500 otherNanos=402700 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:09] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=391500 captureNanos=387600 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3900 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:09] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=13052100 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=7609400 hostVerifyNanos=0 otherNanos=5442700 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:09] [Render thread/INFO] (Minecraft) Loaded 16 advancements
+[14:53:10] [Test thread/INFO] (neptune) CUBE MINING NATIVE RULES PASS: silk-touch STONE, ordinary COBBLESTONE, bare-hand/dirt no stone loot, held dirt64 retained, last-durability tool consumed; resources retained for cold reload
+[14:53:10] [Test thread/INFO] (neptune) CUBE MINING FULL INVENTORY OWNERSHIP PASS: committed AIR and native log loot, named iron axe fixture owed with wear4, all2053 dirt retained through actual quit
+[14:53:10] [Server thread/INFO] (neptune) CUBIC BIRTH EXTENDED HEIGHT PASS: actorY=8646.0 nativeHostTop=319 engineTop=12287
+[14:53:32] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[14:53:32] [Server thread/INFO] (Minecraft) Player0 left the game
+[14:53:32] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[14:53:32] [Server thread/INFO] (neptune) CUBE INVENTORY AUTOSAVE CAPTURE PROFILE: pending=false verified=true totalNanos=447700 captureNanos=439500 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=8200 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:32] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY AUTOSAVE IO PROFILE: pending=false verified=true totalNanos=11345800 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=5660500 hostVerifyNanos=0 otherNanos=5685300 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:32] [Server thread/WARN] (neptune) Cubic actor session stopped: java.lang.IllegalStateException: World session server stopped
+[14:53:32] [Server thread/INFO] (neptune) SURVIVAL EDIT OWNER DRAIN: settled=2 refunds=0 owedRecord=false nativeSaveRequests=4 nativeSaveRequestNanos=18379800 maximumNativeSaveRequestNanos=5366300
+[14:53:32] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=true verified=true totalNanos=405900 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=7500 otherNanos=398400 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:32] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=true verified=true totalNanos=235400 captureNanos=233000 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=2400 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:32] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=true verified=true totalNanos=11684000 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6211800 hostVerifyNanos=0 otherNanos=5472200 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:32] [Server thread/INFO] (neptune) CUBE ITEM OWNER DRAIN: cubes=27 items=5 loads=108 checkpoints=17 settledTransfers=10 owed=true inventorySaveRequests=21 inventorySaveRequestNanos=130144500 maximumInventorySaveRequestNanos=23404000
+[14:53:32] [Server thread/INFO] (neptune) NATIVE PLAYER IO DRAIN: Metrics[captures=26, captureNanos=15491500, maximumCaptureNanos=1477900, writes=26, writeNanos=333388500, maximumWriteNanos=18504300, pending=0, writing=false, failedKeys=0]
+[14:53:32] [Server thread/INFO] (Minecraft) Stopping server
+[14:53:32] [Server thread/INFO] (Minecraft) Saving players
+[14:53:32] [Server thread/INFO] (Minecraft) Saving worlds
+[14:53:32] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:overworld
+[14:53:34] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_end
+[14:53:34] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_nether
+[14:53:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (Neptune Automatic Cubic Birth): All chunks are saved
+[14:53:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[14:53:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[14:53:34] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[14:53:34] [Render thread/INFO] (neptune) Cube stream cleared after its client world/connection disappeared; residency=Metrics[residentCubes=484, residentBytes=9234544]
+[14:53:35] [Render thread/INFO] (Minecraft) Loaded 1554 recipes
+[14:53:35] [Render thread/INFO] (Minecraft) Loaded 1668 advancements
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.BackupPromptScreen@2ce10371
+[14:53:35] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 186.5 μs
+[14:53:35] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[14:53:35] [Server thread/INFO] (Minecraft) Generating keypair
+[14:53:35] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:35] [neptune-saved-cube-geography/INFO] (neptune) Selected OpenCL: gfx1101
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:35] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:36] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:37] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Server thread/INFO] (neptune) Saved geographic cube source ready: initializationNanos=3267228000 identity=geographic-base-v1:8f1145b058de398feacf182d3dcc6291c7a41a95acc57d8a862c354b7912dc31
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Server thread/INFO] (Minecraft) Loading 27 chunks for player spawn...
+[14:53:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:53:38] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 23%
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 35%
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 41%
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 47%
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Server thread/INFO] (Minecraft) Preparing spawn area: 78%
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Server thread/INFO] (Minecraft) Time elapsed: 4182 ms
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Server thread/INFO] (Minecraft) Player0[local:E:690ddbd3] logged in with entity id 83 at (5304.5, 65.0, -13895.5)
+[14:53:39] [Server thread/INFO] (Minecraft) Player0 joined the game
+[14:53:39] [Server thread/INFO] (Minecraft) Changing view distance to 2, from 10
+[14:53:39] [Server thread/INFO] (Minecraft) Changing simulation distance to 5, from 0
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:39] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@2c81962b
+[14:53:40] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[14:53:40] [Render thread/INFO] (Minecraft) Loaded 16 advancements
+[14:53:55] [Server thread/INFO] (neptune) CUBIC BIRTH SAVE/REOPEN PASS: actorY=65.0 diskLoads=405 generated=0 source=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-base-v1:8f1145b058de398feacf182d3dcc6291c7a41a95acc57d8a862c354b7912dc31]
+[14:53:55] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=4878900 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=1970700 advancementsNanos=1962000 readbackNanos=0 hostVerifyNanos=10100 otherNanos=936100 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:55] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=439000 captureNanos=435200 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3800 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:55] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=13788600 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6628100 hostVerifyNanos=0 otherNanos=7160500 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:57] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=5217200 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2407800 advancementsNanos=2059800 readbackNanos=0 hostVerifyNanos=9700 otherNanos=739900 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:57] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=468500 captureNanos=464600 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3900 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:57] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=12732800 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6722400 hostVerifyNanos=0 otherNanos=6010400 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:57] [Server thread/INFO] (Minecraft) Player0 has made the advancement [Stone Age]
+[14:53:57] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has made the advancement [Stone Age]
+[14:53:57] [Render thread/INFO] (Minecraft) Loaded 31 advancements
+[14:53:57] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=4385700 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=1912000 advancementsNanos=1979300 readbackNanos=0 hostVerifyNanos=8500 otherNanos=485900 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:57] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=457800 captureNanos=454100 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3700 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:57] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=11056900 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=5234600 hostVerifyNanos=0 otherNanos=5822300 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:57] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=4294500 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=1722200 advancementsNanos=2015500 readbackNanos=0 hostVerifyNanos=8100 otherNanos=548700 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:57] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=496300 captureNanos=492800 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3500 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:57] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=12123100 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6428400 hostVerifyNanos=0 otherNanos=5694700 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:58] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=5041100 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2242500 advancementsNanos=2276100 readbackNanos=0 hostVerifyNanos=8900 otherNanos=513600 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:58] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=480700 captureNanos=476700 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=4000 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:58] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=12915800 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=7066300 hostVerifyNanos=0 otherNanos=5849500 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:58] [Render thread/INFO] (Minecraft) Loaded 45 advancements
+[14:53:58] [Server thread/INFO] (neptune) CUBE INVENTORY REQUEST PROFILE: pending=false verified=true totalNanos=5327600 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=2370200 advancementsNanos=2314200 readbackNanos=0 hostVerifyNanos=19000 otherNanos=624200 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=1 advancementsCalls=1
+[14:53:58] [Server thread/INFO] (neptune) CUBE INVENTORY CAPTURE PROFILE: pending=false verified=true totalNanos=516500 captureNanos=512800 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=3700 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:58] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY IO PROFILE: pending=false verified=true totalNanos=10474700 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=4700000 hostVerifyNanos=0 otherNanos=5774700 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:58] [Test thread/INFO] (neptune) CUBE MINING REOPEN/PICKUP PASS: natural/fixture AIR, original tool wear4, 5 exact UUID/stack loot entities cold-loaded and picked up
+[14:53:58] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[14:53:58] [Server thread/INFO] (Minecraft) Player0 left the game
+[14:53:58] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[14:53:58] [Server thread/INFO] (neptune) CUBE INVENTORY AUTOSAVE CAPTURE PROFILE: pending=false verified=true totalNanos=327900 captureNanos=323500 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=4400 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:58] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY AUTOSAVE IO PROFILE: pending=false verified=true totalNanos=11506700 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=6364700 hostVerifyNanos=0 otherNanos=5142000 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:53:58] [Server thread/WARN] (neptune) Cubic actor session stopped: java.lang.IllegalStateException: World session server stopped
+[14:53:58] [Server thread/INFO] (neptune) SURVIVAL EDIT OWNER DRAIN: settled=0 refunds=0 owedRecord=false nativeSaveRequests=0 nativeSaveRequestNanos=0 maximumNativeSaveRequestNanos=0
+[14:53:58] [Server thread/INFO] (neptune) CUBE ITEM OWNER DRAIN: cubes=27 items=0 loads=54 checkpoints=6 settledTransfers=6 owed=false inventorySaveRequests=6 inventorySaveRequestNanos=29938300 maximumInventorySaveRequestNanos=5448200
+[14:53:58] [Server thread/INFO] (neptune) NATIVE PLAYER IO DRAIN: Metrics[captures=7, captureNanos=3700100, maximumCaptureNanos=595600, writes=7, writeNanos=85469800, maximumWriteNanos=14014100, pending=0, writing=false, failedKeys=0]
+[14:53:58] [Server thread/INFO] (Minecraft) Stopping server
+[14:53:58] [Server thread/INFO] (Minecraft) Saving players
+[14:53:58] [Server thread/INFO] (Minecraft) Saving worlds
+[14:53:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:overworld
+[14:53:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_end
+[14:53:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_nether
+[14:53:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (Neptune Automatic Cubic Birth): All chunks are saved
+[14:53:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[14:53:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[14:53:59] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[14:53:59] [Render thread/INFO] (neptune) Cube stream cleared after its client world/connection disappeared; residency=Metrics[residentCubes=398, residentBytes=7813888]
+[14:54:00] [Render thread/INFO] (Minecraft) Loaded 1554 recipes
+[14:54:00] [Render thread/INFO] (Minecraft) Loaded 1668 advancements
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.BackupPromptScreen@181c5740
+[14:54:00] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 146.4 μs
+[14:54:00] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[14:54:00] [Server thread/INFO] (Minecraft) Generating keypair
+[14:54:00] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [neptune-saved-cube-geography/INFO] (neptune) Selected OpenCL: gfx1101
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:00] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:01] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:02] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Server thread/INFO] (neptune) Saved geographic cube source ready: initializationNanos=2953120200 identity=geographic-base-v1:8f1145b058de398feacf182d3dcc6291c7a41a95acc57d8a862c354b7912dc31
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Server thread/INFO] (Minecraft) Loading 27 chunks for player spawn...
+[14:54:03] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Server thread/INFO] (Minecraft) Preparing spawn area: 23%
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Server thread/INFO] (Minecraft) Preparing spawn area: 35%
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Server thread/INFO] (Minecraft) Preparing spawn area: 41%
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Server thread/INFO] (Minecraft) Preparing spawn area: 60%
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:03] [Server thread/INFO] (Minecraft) Time elapsed: 3832 ms
+[14:54:04] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:04] [Server thread/INFO] (Minecraft) Player0[local:E:049453a1] logged in with entity id 130 at (-48215.5, 8646.0, 74664.5)
+[14:54:04] [Server thread/INFO] (Minecraft) Player0 joined the game
+[14:54:04] [Server thread/INFO] (Minecraft) Changing view distance to 2, from 10
+[14:54:04] [Server thread/INFO] (Minecraft) Changing simulation distance to 5, from 0
+[14:54:04] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:04] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screen.world.LevelLoadingScreen@32c4e89f
+[14:54:04] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[14:54:04] [Render thread/INFO] (Minecraft) Loaded 45 advancements
+[14:54:19] [Test thread/INFO] (neptune) CUBE MINING THIRD OPEN PASS: tool wear4, all loot collected once, all2053 dirt, no pending transaction
+[14:54:19] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[14:54:19] [Server thread/INFO] (Minecraft) Player0 left the game
+[14:54:19] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[14:54:19] [Server thread/INFO] (neptune) CUBE INVENTORY AUTOSAVE CAPTURE PROFILE: pending=false verified=true totalNanos=528400 captureNanos=523800 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=0 hostVerifyNanos=0 otherNanos=4600 captureCalls=1 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:54:19] [neptune-native-player-io/INFO] (neptune) CUBE INVENTORY AUTOSAVE IO PROFILE: pending=false verified=true totalNanos=15928900 captureNanos=0 compressNanos=0 replaceNanos=0 statisticsNanos=0 advancementsNanos=0 readbackNanos=7628300 hostVerifyNanos=0 otherNanos=8300600 captureCalls=0 compressCalls=0 replaceCalls=0 statisticsCalls=0 advancementsCalls=0
+[14:54:19] [Server thread/WARN] (neptune) Cubic actor session stopped: java.lang.IllegalStateException: World session server stopped
+[14:54:19] [Server thread/INFO] (neptune) SURVIVAL EDIT OWNER DRAIN: settled=0 refunds=0 owedRecord=false nativeSaveRequests=0 nativeSaveRequestNanos=0 maximumNativeSaveRequestNanos=0
+[14:54:19] [Server thread/INFO] (neptune) CUBE ITEM OWNER DRAIN: cubes=27 items=0 loads=27 checkpoints=0 settledTransfers=0 owed=false inventorySaveRequests=0 inventorySaveRequestNanos=0 maximumInventorySaveRequestNanos=0
+[14:54:19] [Server thread/INFO] (neptune) NATIVE PLAYER IO DRAIN: Metrics[captures=1, captureNanos=736000, maximumCaptureNanos=736000, writes=1, writeNanos=16151000, maximumWriteNanos=16151000, pending=0, writing=false, failedKeys=0]
+[14:54:19] [Server thread/INFO] (Minecraft) Stopping server
+[14:54:19] [Server thread/INFO] (Minecraft) Saving players
+[14:54:19] [Server thread/INFO] (Minecraft) Saving worlds
+[14:54:19] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:overworld
+[14:54:19] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_end
+[14:54:19] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_nether
+[14:54:19] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (Neptune Automatic Cubic Birth): All chunks are saved
+[14:54:19] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[14:54:19] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[14:54:19] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[14:54:19] [Render thread/INFO] (neptune) Cube stream cleared after its client world/connection disappeared; residency=Metrics[residentCubes=432, residentBytes=7833968]
+[14:54:20] [Render thread/INFO] (Minecraft) Stopping!
+
+BUILD SUCCESSFUL in 3m 55s
+18 actionable tasks: 7 executed, 11 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html

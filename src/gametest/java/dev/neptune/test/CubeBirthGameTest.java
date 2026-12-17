@@ -27,6 +27,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
         CubeSurvivalQuitChecks[] survivalQuit = new CubeSurvivalQuitChecks[1];
         CubeItemChecks.Proof[] itemProof = new CubeItemChecks.Proof[1];
         CubeMiningChecks.Proof[] miningProof = new CubeMiningChecks.Proof[1];
+        CubeInventoryIoGate.Hold[] inventoryQuit = new CubeInventoryIoGate.Hold[1];
         try (var game = context.worldBuilder().adjustSettings(creator -> {
             creator.setWorldName("Neptune Automatic Cubic Birth"); creator.setSeed("1313165396"); creator.setGameMode(WorldCreator.Mode.SURVIVAL);
             creator.setWorldType(creator.getNormalWorldTypes().stream().filter(type -> type.preset().getKey().orElseThrow().getValue()
@@ -60,6 +61,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             context.runOnClient(client -> require(CubeWorldAuthority.of(client.world) != null && CubeSceneRenderer.meshes() > 0
                 && ClientCubeStreams.meshMetrics().orElseThrow().certifiedLightBuilds() > 0, "New-world selection automatically starts geographic renderer and collision authority"));
             if (Boolean.getBoolean("neptune.test.cubeMiningSmoke")) { CubeResourceChecks.atSpawn(context, game); settle(context, game); }
+            if (Boolean.getBoolean("neptune.test.cubeInventorySmoke")) { CubeAsyncInventoryChecks.verify(context, game); settle(context, game); }
             if (Boolean.getBoolean("neptune.test.cubeItemSmoke")) { CubeItemChecks.prepareCornerTravel(context, game); settle(context, game); }
             var highRay = new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.CompletableFuture<java.util.Optional<RefreshingCubeCache.Lease<NativeCubeSkyColumns.Certificate>>>>();
             int highX = -48216, highZ = 74664;
@@ -90,10 +92,13 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             context.waitFor(client -> travel.get().isDone(), 6000); travel.get().join();
             settle(context, game);
             if (Boolean.getBoolean("neptune.test.cubeEditSmoke") && recovery[0] == null) { quit[0] = CubeQuitWriteChecks.arm(context, game); }
+            if (Boolean.getBoolean("neptune.test.cubeInventorySmoke")) { inventoryQuit[0] = CubeAsyncInventoryChecks.armQuit(context, game); }
         } finally {
             if (quit[0] != null) { quit[0].close(); }
+            if (inventoryQuit[0] != null) { inventoryQuit[0].close(); }
         }
         var quitBlock = quit[0] == null ? null : quit[0].verifyClosed();
+        if (inventoryQuit[0] != null) { CubeAsyncInventoryChecks.verifyQuit(inventoryQuit[0]); }
         context.waitTicks(10);
         try (var reopened = save.open()) {
             settle(context, reopened);

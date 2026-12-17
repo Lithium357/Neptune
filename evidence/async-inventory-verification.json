@@ -1,0 +1,71 @@
+{
+  "runs": [
+    {
+      "log": "evidence/async-inventory-compile.txt",
+      "result": "passed",
+      "duration": "1m 2s",
+      "sha256": "3deeb7704ae1f6b3b8b6d9a638130874fed10a753665931a99c6715260b3355d"
+    },
+    {
+      "log": "evidence/async-inventory-native.txt",
+      "result": "passed",
+      "duration": "4m 5s",
+      "sha256": "78dc0a5cba0b9fc104c37cfbba0965a1056802b99e1ad247c8335ab2a4997946"
+    },
+    {
+      "log": "evidence/async-inventory-measured.txt",
+      "result": "passed",
+      "duration": "3m 55s",
+      "sha256": "ba031b80e29b44056786614d678ebae808b1df0499614d80eb077965621f05c6"
+    },
+    {
+      "log": "evidence/async-inventory-compatibility.txt",
+      "result": "passed",
+      "duration": "4m 47s",
+      "sha256": "6a7d32dad0ff923f8a32c7ad77dcd0f9e4820ffbfe2da1b9152e308c6c115910"
+    },
+    {
+      "log": "evidence/async-inventory-items-fixed.txt",
+      "result": "passed",
+      "duration": "3m 23s",
+      "sha256": "247aba33c28535c929f5d8861c1fff30a2e7c10440bfbe6a775d594422e5fa56"
+    },
+    {
+      "log": "evidence/async-inventory-final-quit.txt",
+      "result": "passed",
+      "duration": "3m 14s",
+      "sha256": "7e396074cf89f2a1884ec536b04f9204a0035f2ead8dcc492aa2a8df5e8aa040"
+    },
+    {
+      "log": "evidence/async-inventory-final-build.txt",
+      "result": "passed",
+      "duration": "11s",
+      "sha256": "8c248caf0ff7825fa1af471758c204c91d74c428a67cda9c45fabd6d285c2dca"
+    }
+  ],
+  "unitResults": {
+    "tests": 311.0,
+    "failures": 0.0,
+    "errors": 0.0,
+    "skipped": 0.0
+  },
+  "retainedFailures": [
+    {
+      "duration": "3m 43s",
+      "kind": "Unexpected Ctrl-Q timeout after successful IO-recovery prefix",
+      "log": "async-inventory-items.txt"
+    },
+    {
+      "duration": "12s",
+      "kind": "Diagnostic compile failure: checked IOException in fixture; corrected",
+      "log": "async-inventory-checkpoint-control.txt"
+    },
+    {
+      "duration": "1m 41s",
+      "kind": "Controlled pre-fix rejection of one Ctrl-Q while a real background checkpoint writes",
+      "log": "async-inventory-checkpoint-negative.txt"
+    }
+  ],
+  "finalProfileDisabled": true,
+  "fullV1Complete": false
+}

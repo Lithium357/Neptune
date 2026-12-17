@@ -65,7 +65,7 @@ final class CubeItemChecks {
         NeptuneMod.LOGGER.info("CUBE NATIVE DROP/PICKUP PASS: one normal Q input, native thrown physics/delay/collision, inventory7->6->7, item component deleted without duplicate");
         failedDrop(context, game, false);
         failedDrop(context, game, true);
-        context.runOnClient(client -> require(client.player.dropSelectedItem(true), "One native client Ctrl-Q action sends the full stack"));
+        checkpointDrop(context, game);
         await(context, game, server -> count(player(server)) == 0 && !CubeItemRuntime.of(server).orElseThrow().transferBusy() && dropped(server).size() == 1);
         var proof = new AtomicReference<Proof>(); var time = new AtomicLong(); var age = new AtomicInteger();
         game.getServer().runOnServer(server -> {
@@ -89,6 +89,33 @@ final class CubeItemChecks {
         crossCube(context, game, proof);
         int dirt = fullInventoryFailure(context, game);
         var value = proof.get(); return new Proof(value.id(), value.book(), value.itemCube(), value.x(), value.y(), value.z(), value.age(), dirt);
+    }
+    private static void checkpointDrop(ClientGameTestContext context, TestSingleplayerContext game) {
+        var root = new AtomicReference<java.nio.file.Path>(); var cube = new AtomicReference<CubePosition>();
+        game.getServer().runOnServer(server -> {
+            var item = books(server).getFirst();
+            root.set(server.getSavePath(WorldSavePath.ROOT).resolve("neptune/cube-items-v2"));
+            cube.set(CubePosition.fromBlock(item.getBlockX(), item.getBlockY(), item.getBlockZ()));
+        });
+        try (var hold = CubeSkyWriteGate.arm(root.get(), cube.get(), false)) {
+            game.getServer().runOnServer(server -> {
+                books(server).getFirst().setCustomName(Text.literal("Neptune checkpoint input control"));
+                try { CubeItemRuntime.of(server).orElseThrow().checkpoint(); }
+                catch (java.io.IOException failure) { throw new AssertionError("Cannot start the real checkpoint", failure); }
+            });
+            for (int tick = 0; tick < 300 && !hold.entered(); tick++) { context.waitTicks(1); }
+            require(hold.entered(), "A real background item checkpoint reaches its paused writer");
+            game.getServer().runOnServer(server -> require(CubeItemRuntime.of(server).orElseThrow().metrics().writing()
+                && !CubeItemRuntime.of(server).orElseThrow().transferBusy() && count(player(server)) == 7, "Checkpoint is the sole admission pressure before one Ctrl-Q input"));
+            context.runOnClient(client -> require(client.player.dropSelectedItem(true), "One native client Ctrl-Q action sends the full stack during checkpoint IO"));
+            var accepted = new AtomicBoolean();
+            for (int tick = 0; tick < 20 && !accepted.get(); tick++) {
+                context.waitTicks(1); game.getServer().runOnServer(server -> accepted.set(CubeItemRuntime.of(server).orElseThrow().transferBusy()));
+            }
+            require(accepted.get(), "One Ctrl-Q intent remains queued behind a background checkpoint");
+            game.getServer().runOnServer(server -> require(count(player(server)) == 7 && dropped(server).isEmpty(), "Queued checkpoint input does not escrow or publish prematurely"));
+        }
+        NeptuneMod.LOGGER.info("CUBE ITEM CHECKPOINT INPUT PASS: one native Ctrl-Q queued without retries or early cost while real checkpoint IO was paused");
     }
     static void recover(ClientGameTestContext context, TestSingleplayerContext game, Proof proof) {
         game.getServer().runOnServer(server -> require(CubeItemRuntime.of(server).orElseThrow().waitingForInventory()
