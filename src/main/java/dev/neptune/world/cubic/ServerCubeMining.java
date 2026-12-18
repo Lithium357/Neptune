@@ -55,7 +55,7 @@ public final class ServerCubeMining {
             return;
         }
         var items = CubeItemRuntime.of(server).orElse(null);
-        if (items == null || !items.supportsMining() || items.transferBusy() || CubeSurvivalEdits.of(server).orElseThrow().busy()) { active.remove(server); return; }
+        if (items == null || !items.supportsMining()) { active.remove(server); return; }
         var scene = CubeSavedBootstrap.session(server).orElse(null);
         if (scene == null || scene.interest().player() != player || scene.interest().sessionId() != action.session()
             || scene.phase() != CubeActorTransition.Phase.LIVE || player.interactionManager.getGameMode() != GameMode.SURVIVAL
@@ -69,6 +69,7 @@ public final class ServerCubeMining {
             || !current.block.getFluidState().isEmpty() || !current.block.isFullCube(player.getEntityWorld(), action.position())
             || !player.getMainHandStack().canMine(current.block, player.getEntityWorld(), action.position(), player)) { active.remove(server); return; }
         long tick = server.getTicks(); current.heard = tick;
+        if (items.transferBusy() || CubeSurvivalEdits.of(server).orElseThrow().busy()) { return; }
         if (current.tick != tick) {
             float delta = current.block.calcBlockBreakingDelta(player, player.getEntityWorld(), action.position());
             if (!Float.isFinite(delta) || delta <= 0) { active.remove(server); return; }

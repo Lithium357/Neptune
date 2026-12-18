@@ -76,6 +76,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             game.getServer().runOnServer(server -> travel.set(CubeSavedBootstrap.session(server).orElseThrow().teleport(new CubeWorldSession.Target(highX + 0.5, highY + 2, highZ + 0.5, 0, 0))));
             context.waitFor(client -> travel.get().isDone(), 6000); travel.get().join();
             settle(context, game);
+            if (forestProof[0] != null) { forestProof[0] = CubeForestChecks.atHigh(context, game, forestProof[0]); }
             if (Boolean.getBoolean("neptune.test.cubeItemSmoke")) { itemProof[0] = CubeItemChecks.beforeQuit(context, game); }
             if (Boolean.getBoolean("neptune.test.cubeMiningSmoke")) { miningProof[0] = CubeMiningChecks.beforeQuit(context, game); }
             if (Boolean.getBoolean("neptune.test.cubeEditSmoke")) {

@@ -1,0 +1,148 @@
+{
+  "checkpoint": "Native cubic crafting and held mining during pickup settlement",
+  "units": {
+    "tests": 316,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "logs": [
+    {
+      "log": "crafting-collection-trace.txt",
+      "status": "FAILED",
+      "elapsed": "4m 25s",
+      "bytes": 118811,
+      "sha256": "0f43b070f9e04cdfb7226edfbe49c550ec7494c8675d1ac8327b5521cda494a9"
+    },
+    {
+      "log": "crafting-compatibility.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "5m 51s",
+      "bytes": 208668,
+      "sha256": "06661851aa0dba3a783e6bff0df5be82e1a040e9305e723a7f467e7c2298f513"
+    },
+    {
+      "log": "crafting-compile.txt",
+      "status": "FAILED",
+      "elapsed": "51s",
+      "bytes": 2515,
+      "sha256": "9dddeeefb24c8c90f4b1145f04f025f3decf363e204fdbf32fad28717a22bfaf"
+    },
+    {
+      "log": "crafting-grid-ready.txt",
+      "status": "FAILED",
+      "elapsed": "2m 24s",
+      "bytes": 63165,
+      "sha256": "02562f8f0b2c8dd3d422af5f4556ae9d0d66acabbaba18b68530bced478c4150"
+    },
+    {
+      "log": "crafting-held-start-fixed.txt",
+      "status": "FAILED",
+      "elapsed": "1m 13s",
+      "bytes": 47676,
+      "sha256": "189a3fb30098f89c21883f64cb881269d3f05a3b877ea5cf119363650f697a7e"
+    },
+    {
+      "log": "crafting-held-start-native.txt",
+      "status": "FAILED",
+      "elapsed": "2m 58s",
+      "bytes": 67706,
+      "sha256": "3df423c9c6015b7b45ba851e63ba57b8b3766fa4692f7684594494e289d66d69"
+    },
+    {
+      "log": "crafting-input-ready.txt",
+      "status": "FAILED",
+      "elapsed": "4m 24s",
+      "bytes": 52383,
+      "sha256": "55912a9105f27136f73cba6969325e0a2bd55b24e9ae80c61cc0f09fbd8a2e0e"
+    },
+    {
+      "log": "crafting-mining-inventory-regression.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "4m 46s",
+      "bytes": 97745,
+      "sha256": "fa5dd92a02cba5120e7c6ca715de7baec357193c5ca01aa7b6596dacc96f1266"
+    },
+    {
+      "log": "crafting-mining-trace.txt",
+      "status": "FAILED",
+      "elapsed": "4m 26s",
+      "bytes": 56175,
+      "sha256": "24ae8c2e7fa69d3151a3193e698dbf45e45f11c9bef32b2cc729c2ad6e74948c"
+    },
+    {
+      "log": "crafting-native.txt",
+      "status": "FAILED",
+      "elapsed": "4m 25s",
+      "bytes": 51836,
+      "sha256": "f7f22508c1f12071b54f235e205e4491f50a61737edee7f0b6e2a787747303c3"
+    },
+    {
+      "log": "crafting-natural-access.txt",
+      "status": "FAILED",
+      "elapsed": "4m 41s",
+      "bytes": 56595,
+      "sha256": "657cebd77acacb61ee6350b42575701ea207fbc9fb9d62243c483e80aad91dc4"
+    },
+    {
+      "log": "crafting-settled-drops.txt",
+      "status": "FAILED",
+      "elapsed": "3m 9s",
+      "bytes": 79532,
+      "sha256": "a4875f7796db176c224bfafa9018b8515b4af02868b6cdca6b97f725c1445108"
+    },
+    {
+      "log": "crafting-supported-pickup.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "5m 54s",
+      "bytes": 102561,
+      "sha256": "3c65b9b898062482357840d77229d60a1152ec69122310720639f18efda1d16c"
+    }
+  ],
+  "images": [
+    {
+      "image": "crafting-high-menu.png",
+      "bytes": 36345,
+      "sha256": "d1b788b563985e928c88f4f3047eb6180abe162849c293cd8c0b30dcec005f85"
+    },
+    {
+      "image": "crafting-wooden-tools-initial.png",
+      "bytes": 56273,
+      "sha256": "2f59e3173cde93bd269fc9e9836495f4594424024f4af2dd13107f2f79319f57"
+    },
+    {
+      "image": "crafting-wooden-tools.png",
+      "bytes": 29372,
+      "sha256": "aa769d558c001a2433729c0941e81b42eb7f95427807f7ec623fb0fea91461cd"
+    }
+  ],
+  "naturalResourcesSupplied": false,
+  "controlledPauseServerTicks": 20,
+  "attackRetries": 0,
+  "lowTable": [
+    5263,
+    62,
+    -13952
+  ],
+  "highTable": [
+    -48216,
+    8646,
+    74663
+  ],
+  "coldReopenDiskLoads": 848,
+  "coldReopenGenerated": 0,
+  "sourceFingerprint": "geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12",
+  "sourceAndSaveFormatsChanged": false,
+  "ordinaryMovementScope": "One short native forward-key shaft approach; other resource approaches and long travel use prepared actor movement",
+  "performanceAccepted": false,
+  "productionClientLaunchVerified": false,
+  "linuxVerified": false,
+  "published": false,
+  "fullV1Complete": false,
+  "limits": [
+    "Continuous exploration and broad rendering/performance remain open",
+    "Full simulation, ticks, block entities, containers, death and portals remain open",
+    "Recipe book, remainders, full-inventory GUI close and abrupt open-grid loss remain unverified",
+    "Complete amended geography/content/survival/release gates remain required"
+  ]
+}

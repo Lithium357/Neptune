@@ -59,10 +59,11 @@ fabricApi {
         eula = false
     }
 }
-if (providers.gradleProperty('cubeTreeSmoke').isPresent()) {
+if (providers.gradleProperty('cubeTreeSmoke').isPresent() || providers.gradleProperty('cubeCraftingSmoke').isPresent()) {
     loom.runs.configureEach {
         if (name == 'clientGameTest') {
             vmArg '-Dneptune.test.cubeTreeSmoke=true'
+            if (providers.gradleProperty('cubeCraftingSmoke').isPresent()) { vmArg '-Dneptune.test.cubeCraftingSmoke=true' }
             vmArg '-Dneptune.test.cubeBirthSmoke=true'
             vmArg('-Dneptune.test.project=' + project.projectDir.absolutePath)
         }

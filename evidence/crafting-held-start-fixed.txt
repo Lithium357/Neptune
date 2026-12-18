@@ -1,0 +1,418 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources UP-TO-DATE
+> Task :jar
+> Task :processIncludeJars UP-TO-DATE
+> Task :geographyToolsJar UP-TO-DATE
+> Task :clientClasses UP-TO-DATE
+> Task :compileTestJava UP-TO-DATE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :remapJar
+> Task :test
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+> Task :build
+
+> Task :compileGametestJava FAILED
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: invalid method declaration; return type required
+        select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+        ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: <identifier> expected
+        select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+                      ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: <identifier> expected
+        select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+                            ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: <identifier> expected
+        select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+                                                  ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: 'var' is not allowed here
+        select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+                                                     ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: 'var' is not allowed here
+        select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+                                                                                             ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:100: error: <identifier> expected
+        game.getServer().runOnServer(server -> {
+                      ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:100: error: ';' expected
+        game.getServer().runOnServer(server -> {
+                        ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:104: error: illegal start of type
+        });
+         ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: invalid method declaration; return type required
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+        ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                    ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                          ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                        ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                      ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                  ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                               ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: invalid method declaration; return type required
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                  ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                                 ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                                                    ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: invalid method declaration; return type required
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                                                         ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                                                                        ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+        mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                                                                              ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:106: error: <identifier> expected
+        CubeSurvivalInputChecks.await(context, game, server -> count(player(server), rock.get()) == 1 && count(player(server), Items.DIRT) == 4
+                                     ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:106: error: <identifier> expected
+        CubeSurvivalInputChecks.await(context, game, server -> count(player(server), rock.get()) == 1 && count(player(server), Items.DIRT) == 4
+                                             ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:106: error: <identifier> expected
+        CubeSurvivalInputChecks.await(context, game, server -> count(player(server), rock.get()) == 1 && count(player(server), Items.DIRT) == 4
+                                                   ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:106: error: <identifier> expected
+        CubeSurvivalInputChecks.await(context, game, server -> count(player(server), rock.get()) == 1 && count(player(server), Items.DIRT) == 4
+                                                           ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: invalid method declaration; return type required
+        logsToPlanks(context, game, log, planks, 4);
+        ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: <identifier> expected
+        logsToPlanks(context, game, log, planks, 4);
+                            ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: <identifier> expected
+        logsToPlanks(context, game, log, planks, 4);
+                                  ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: <identifier> expected
+        logsToPlanks(context, game, log, planks, 4);
+                                       ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: <identifier> expected
+        logsToPlanks(context, game, log, planks, 4);
+                                               ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: illegal start of type
+        logsToPlanks(context, game, log, planks, 4);
+                                                 ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: invalid method declaration; return type required
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+        ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                      ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                            ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                  ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: invalid method declaration; return type required
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                     ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                       ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                             ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                                             ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: invalid method declaration; return type required
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                                                ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                                                                 ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+        travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                                                                       ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: invalid method declaration; return type required
+        int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: <identifier> expected
+        int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                             ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: <identifier> expected
+        int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                                            ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: illegal start of type
+        int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                                              ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: invalid method declaration; return type required
+        int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                                                                         ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: <identifier> expected
+        int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                                                                                      ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: illegal start of type
+        int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                                                                                        ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:111: error: <identifier> expected
+        game.getServer().runOnServer(server -> require(player(server).currentScreenHandler.getSlot(1).getStack().getCount() == 1
+                      ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:111: error: ';' expected
+        game.getServer().runOnServer(server -> require(player(server).currentScreenHandler.getSlot(1).getStack().getCount() == 1
+                        ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:114: error: <identifier> expected
+        NeptuneMod.LOGGER.info("CUBIC NATIVE CRAFTING/TOOLS PASS: gathered wood -> native2x2 table/sticks -> durable table{} -> native3x3 wooden pickaxe/axe -> actual trunk/soil/rock{}, each tool wear1; no supplied resources", trunk, rockPosition);
+                              ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:114: error: illegal start of type
+        NeptuneMod.LOGGER.info("CUBIC NATIVE CRAFTING/TOOLS PASS: gathered wood -> native2x2 table/sticks -> durable table{} -> native3x3 wooden pickaxe/axe -> actual trunk/soil/rock{}, each tool wear1; no supplied resources", trunk, rockPosition);
+                               ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:115: error: illegal start of type
+        return new Proof(trunk, List.copyOf(mined), planks, rock.get(), null, forage.get());
+        ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:115: error: invalid method declaration; return type required
+        return new Proof(trunk, List.copyOf(mined), planks, rock.get(), null, forage.get());
+                   ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:115: error: <identifier> expected
+        return new Proof(trunk, List.copyOf(mined), planks, rock.get(), null, forage.get());
+                              ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:115: error: <identifier> expected
+        return new Proof(trunk, List.copyOf(mined), planks, rock.get(), null, forage.get());
+                                           ^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:118: error: unnamed classes are a preview feature and are disabled by default.
+    static void afterReturn(ClientGameTestContext context, TestSingleplayerContext game, Proof proof) {
+           ^
+  (use --enable-preview to enable unnamed classes)
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:317: error: class, interface, enum, or record expected
+}
+^
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:1: error: unnamed class should not have package declaration
+package dev.neptune.test;
+^
+62 errors
+
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileGametestJava'.
+> Compilation failed; see the compiler output below.
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:118: error: unnamed classes are a preview feature and are disabled by default.
+      static void afterReturn(ClientGameTestContext context, TestSingleplayerContext game, Proof proof) {
+             ^
+    (use --enable-preview to enable unnamed classes)
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: 'var' is not allowed here
+          select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+                                                       ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: 'var' is not allowed here
+          select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+                                                                                               ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:317: error: class, interface, enum, or record expected
+  }
+  ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:104: error: illegal start of type
+          });
+           ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: illegal start of type
+          logsToPlanks(context, game, log, planks, 4);
+                                                   ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: illegal start of type
+          int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                                                ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: illegal start of type
+          int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                                                                                          ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:114: error: illegal start of type
+          NeptuneMod.LOGGER.info("CUBIC NATIVE CRAFTING/TOOLS PASS: gathered wood -> native2x2 table/sticks -> durable table{} -> native3x3 wooden pickaxe/axe -> actual trunk/soil/rock{}, each tool wear1; no supplied resources", trunk, rockPosition);
+                                 ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:115: error: illegal start of type
+          return new Proof(trunk, List.copyOf(mined), planks, rock.get(), null, forage.get());
+          ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:1: error: unnamed class should not have package declaration
+  package dev.neptune.test;
+  ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: <identifier> expected
+          select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+                        ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: <identifier> expected
+          select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+                              ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: <identifier> expected
+          select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+                                                    ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:100: error: <identifier> expected
+          game.getServer().runOnServer(server -> {
+                        ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:100: error: ';' expected
+          game.getServer().runOnServer(server -> {
+                          ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                      ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                            ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                          ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                        ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                    ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                 ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                                   ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                                                      ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                                                                          ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: <identifier> expected
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                                                                                ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:106: error: <identifier> expected
+          CubeSurvivalInputChecks.await(context, game, server -> count(player(server), rock.get()) == 1 && count(player(server), Items.DIRT) == 4
+                                       ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:106: error: <identifier> expected
+          CubeSurvivalInputChecks.await(context, game, server -> count(player(server), rock.get()) == 1 && count(player(server), Items.DIRT) == 4
+                                               ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:106: error: <identifier> expected
+          CubeSurvivalInputChecks.await(context, game, server -> count(player(server), rock.get()) == 1 && count(player(server), Items.DIRT) == 4
+                                                     ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:106: error: <identifier> expected
+          CubeSurvivalInputChecks.await(context, game, server -> count(player(server), rock.get()) == 1 && count(player(server), Items.DIRT) == 4
+                                                             ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: <identifier> expected
+          logsToPlanks(context, game, log, planks, 4);
+                              ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: <identifier> expected
+          logsToPlanks(context, game, log, planks, 4);
+                                    ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: <identifier> expected
+          logsToPlanks(context, game, log, planks, 4);
+                                         ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: <identifier> expected
+          logsToPlanks(context, game, log, planks, 4);
+                                                 ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                        ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                              ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                    ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                  ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                         ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                               ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                                               ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                                                                   ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: <identifier> expected
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                                                                         ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: <identifier> expected
+          int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                               ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: <identifier> expected
+          int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                                              ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: <identifier> expected
+          int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                                                                                        ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:111: error: <identifier> expected
+          game.getServer().runOnServer(server -> require(player(server).currentScreenHandler.getSlot(1).getStack().getCount() == 1
+                        ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:111: error: ';' expected
+          game.getServer().runOnServer(server -> require(player(server).currentScreenHandler.getSlot(1).getStack().getCount() == 1
+                          ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:114: error: <identifier> expected
+          NeptuneMod.LOGGER.info("CUBIC NATIVE CRAFTING/TOOLS PASS: gathered wood -> native2x2 table/sticks -> durable table{} -> native3x3 wooden pickaxe/axe -> actual trunk/soil/rock{}, each tool wear1; no supplied resources", trunk, rockPosition);
+                                ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:115: error: <identifier> expected
+          return new Proof(trunk, List.copyOf(mined), planks, rock.get(), null, forage.get());
+                                ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:115: error: <identifier> expected
+          return new Proof(trunk, List.copyOf(mined), planks, rock.get(), null, forage.get());
+                                             ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:99: error: invalid method declaration; return type required
+          select(context, game, Items.WOODEN_PICKAXE); var rockPosition = shaft.get().down(4); var rock = new AtomicReference<Item>();
+          ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: invalid method declaration; return type required
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+          ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: invalid method declaration; return type required
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                    ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:105: error: invalid method declaration; return type required
+          mine(context, game, rockPosition, Direction.UP); mined.add(rockPosition); onFloor(context, rockPosition.getY()); collect(context, game);
+                                                                                                                           ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:108: error: invalid method declaration; return type required
+          logsToPlanks(context, game, log, planks, 4);
+          ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: invalid method declaration; return type required
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+          ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: invalid method declaration; return type required
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                       ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:109: error: invalid method declaration; return type required
+          travel(context, game, feet); use(context, trunk, face, Hand.MAIN_HAND); awaitMenu(context, game);
+                                                                                  ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: invalid method declaration; return type required
+          int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                  ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:110: error: invalid method declaration; return type required
+          int inventorySlot = slot(game, planks); click(context, inventorySlot, 0, SlotActionType.PICKUP); click(context, 1, 1, SlotActionType.PICKUP);
+                                                                                                           ^
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:115: error: invalid method declaration; return type required
+          return new Proof(trunk, List.copyOf(mined), planks, rock.get(), null, forage.get());
+                     ^
+  62 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 13s
+11 actionable tasks: 5 executed, 6 up-to-date

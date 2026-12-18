@@ -21,7 +21,7 @@ import net.minecraft.world.RaycastContext;
 
 import java.util.List;
 
-/** Native block intent validation; survival item ownership is delegated to the versioned world journal. */
+/** Native block intent/table interaction; durable survival edits retain their versioned journal ownership. */
 public final class ServerCubeBlockActions {
     private record Deferred(ServerPlayerEntity player, CubeBlockActionPayload action, String item, int slot, boolean creative, long deadline) { }
     private static final java.util.Map<net.minecraft.server.MinecraftServer, Deferred> deferred = new java.util.concurrent.ConcurrentHashMap<>();
@@ -77,11 +77,31 @@ public final class ServerCubeBlockActions {
             feedback(player, "This saved source does not support this survival interaction yet."); return true;
         }
         if (!reachable(player, action)) { return true; }
+        if (action.placing() && action.hand() == net.minecraft.util.Hand.MAIN_HAND
+            && inventory.map(CubeSurvivalEdits::requiresNeighborReadiness).orElse(false)
+            && world.getBlockState(action.position()).isOf(Blocks.CRAFTING_TABLE)
+            && !(player.shouldCancelInteraction() && (!player.getMainHandStack().isEmpty() || !player.getOffHandStack().isEmpty()))) {
+            if (!scene.interest().editReady() || inventory.orElseThrow().busy()
+                || CubeItemRuntime.of(server).map(CubeItemRuntime::transferBusy).orElse(false)) { return false; }
+            var state = world.getBlockState(action.position());
+            if (!state.getBlock().isEnabled(world.getEnabledFeatures())) { return true; }
+            var hit = new BlockHitResult(action.hit(), action.side(), action.position(), false);
+            var held = player.getStackInHand(action.hand()); var original = held.copy();
+            var result = state.onUseWithItem(held, world, player, action.hand(), hit);
+            if (result.isAccepted()) {
+                net.minecraft.advancement.criterion.Criteria.ITEM_USED_ON_BLOCK.trigger(player, action.position(), original);
+            } else if (result instanceof net.minecraft.util.ActionResult.PassToDefaultBlockAction
+                && state.onUse(world, player, hit).isAccepted()) {
+                net.minecraft.advancement.criterion.Criteria.DEFAULT_BLOCK_USE.trigger(player, action.position());
+            }
+            return true;
+        }
         var hit = action.hit();
         var repository = CubeSavedBootstrap.repository(server).orElseThrow();
         var target = action.position(); BlockState replacement;
         if (action.placing()) {
             var stack = player.getStackInHand(action.hand());
+            if (stack.isEmpty()) { return true; }
             if (!(stack.getItem() instanceof BlockItem item) || !inventory.map(layer -> layer.supportsPlacement(item.getBlock().getDefaultState()))
                 .orElse(item.getBlock().getClass() == Block.class)) {
                 feedback(player, "This block's placement behavior is not integrated yet."); return true;

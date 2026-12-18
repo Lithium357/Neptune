@@ -1,0 +1,53 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources UP-TO-DATE
+> Task :jar
+> Task :processIncludeJars UP-TO-DATE
+> Task :clientClasses UP-TO-DATE
+> Task :compileTestJava UP-TO-DATE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :remapJar
+> Task :test
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+> Task :build
+
+> Task :compileGametestJava FAILED
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:73: error: cannot find symbol
+
+            var delta = destination.subtract(client.player.getPos()); client.player.setYaw((float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90)); client.player.setPitch(0);
+                                                          ^
+  symbol:   method getPos()
+  location: variable player of type ClientPlayerEntity
+1 error
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileGametestJava'.
+> Compilation failed; see the compiler output below.
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeCraftingChecks.java:73: error: cannot find symbol
+              var delta = destination.subtract(client.player.getPos()); client.player.setYaw((float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90)); client.player.setPitch(0);
+                                                            ^
+    symbol:   method getPos()
+    location: variable player of type ClientPlayerEntity
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 51s
+10 actionable tasks: 5 executed, 5 up-to-date

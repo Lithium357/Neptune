@@ -16,7 +16,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 
 final class CubeForestChecks {
-    record Proof(BlockPos mined, Item planks) { }
+    record Proof(BlockPos mined, Item planks, CubeCraftingChecks.Proof crafting) { }
     private record Site(BlockPos log, BlockPos feet, Direction face) { }
     static Proof beforeQuit(ClientGameTestContext context, TestSingleplayerContext game) {
         var site = new AtomicReference<Site>(); var original = new double[3];
@@ -118,7 +118,10 @@ final class CubeForestChecks {
             return count == 4 && logs(player) == 0 && player.currentScreenHandler.getCursorStack().isEmpty() && player.currentScreenHandler.getSlot(1).getStack().isEmpty();
         });
         NeptuneMod.LOGGER.info("CUBIC NATURAL WOOD/CRAFT PASS: naturally generated {}, empty-hand native mining/loot/pickup -> actual2x2 vanilla recipe -> planks4, no supplied resources", target);
-        travel(context, game, original[0], original[1], original[2]); return new Proof(target, item.get());
+        var crafting = Boolean.getBoolean("neptune.test.cubeCraftingSmoke") ? CubeCraftingChecks.progress(context, game, target, site.get().feet, face, item.get()) : null;
+        travel(context, game, original[0], original[1], original[2]);
+        if (crafting != null) { CubeCraftingChecks.afterReturn(context, game, crafting); }
+        return new Proof(target, item.get(), crafting);
     }
     private static void verifyOrder(ClientGameTestContext context, TestSingleplayerContext game, BlockPos tree) {
         var task = new AtomicReference<CompletableFuture<Void>>(); var pool = Executors.newSingleThreadExecutor();
@@ -145,6 +148,7 @@ final class CubeForestChecks {
         }
     }
     static void recover(ClientGameTestContext context, TestSingleplayerContext game, Proof proof) {
+        if (proof.crafting != null) { CubeCraftingChecks.recover(context, game, proof.crafting); return; }
         var saved = new AtomicReference<CompletableFuture<CubeResidency.Lease<NativeCubeSnapshot>>>();
         game.getServer().runOnServer(server -> {
             var player = CubeSurvivalInputChecks.player(server); int count = 0;
@@ -155,6 +159,9 @@ final class CubeForestChecks {
         context.waitFor(client -> saved.get().isDone(), 2400);
         try (var lease = saved.get().join()) { require(lease.value().blockState(Math.floorMod(proof.mined.getX(), 16), Math.floorMod(proof.mined.getY(), 16), Math.floorMod(proof.mined.getZ(), 16)).isAir(), "Mined natural trunk does not regrow on cube reload"); }
         NeptuneMod.LOGGER.info("CUBIC NATURAL WOOD REOPEN PASS: crafted planks4 retained, natural trunk AIR retained, no log duplication");
+    }
+    static Proof atHigh(ClientGameTestContext context, TestSingleplayerContext game, Proof proof) {
+        return proof.crafting == null ? proof : new Proof(proof.mined, proof.planks, CubeCraftingChecks.atHigh(context, game, proof.crafting));
     }
     private static void click(ClientGameTestContext context, int slot, SlotActionType action) { context.runOnClient(client -> client.interactionManager.clickSlot(client.player.currentScreenHandler.syncId, slot, 0, action, client.player)); }
     private static void travel(ClientGameTestContext context, TestSingleplayerContext game, double x, double y, double z) {

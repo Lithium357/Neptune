@@ -23,16 +23,23 @@ public final class CubeInventoryIoGate {
         final Path directory;
         final UUID player;
         final boolean fail;
+        final int settledDirt;
         CubeWorldSession quitSession;
         volatile boolean stopped;
         final AtomicInteger ticks = new AtomicInteger();
         final CountDownLatch entry = new CountDownLatch(1), release = new CountDownLatch(1);
-        Hold(Path directory, UUID player, boolean fail) { this.directory = directory; this.player = player; this.fail = fail; }
+        Hold(Path directory, UUID player, boolean fail, int settledDirt) { this.directory = directory; this.player = player; this.fail = fail; this.settledDirt = settledDirt; }
         boolean entered() { return entry.getCount() == 0; }
         @Override public void close() { active.compareAndSet(this, null); release.countDown(); }
     }
     static Hold arm(Path directory, UUID player, boolean fail) {
-        var hold = new Hold(directory, player, fail);
+        var hold = new Hold(directory, player, fail, 0);
+        if (!active.compareAndSet(null, hold)) { throw new IllegalStateException("Inventory gate already active"); }
+        return hold;
+    }
+    static Hold armSettledDirt(Path directory, UUID player, int count) {
+        if (count < 1) { throw new IllegalArgumentException("Invalid controlled dirt count"); }
+        var hold = new Hold(directory, player, false, count);
         if (!active.compareAndSet(null, hold)) { throw new IllegalStateException("Inventory gate already active"); }
         return hold;
     }
@@ -44,7 +51,16 @@ public final class CubeInventoryIoGate {
         var hold = active.get();
         if (hold == null || !directory.equals(hold.directory) || !player.equals(hold.player)) { return; }
         try (var input = new DataInputStream(new ByteArrayInputStream(payload))) {
-            if (!NbtIo.readCompound(input, NbtSizeTracker.of(16L * 1048576)).getBoolean("neptune_edit_pending_v1", false)) { return; }
+            var data = NbtIo.readCompound(input, NbtSizeTracker.of(16L * 1048576));
+            boolean pending = data.getBoolean("neptune_edit_pending_v1", false);
+            if (hold.settledDirt == 0) { if (!pending) { return; } }
+            else {
+                int dirt = 0; var inventory = data.getListOrEmpty("Inventory");
+                for (int index = 0; index < inventory.size(); index++) { var stack = inventory.getCompoundOrEmpty(index);
+                    if (stack.getString("id", "").equals("minecraft:dirt")) { dirt += stack.getInt("count", 1); }
+                }
+                if (pending || dirt != hold.settledDirt) { return; }
+            }
         }
         if (!Thread.currentThread().getName().equals("neptune-native-player-io")) { throw new IOException("Native UUID IO reached a non-worker thread"); }
         hold.entry.countDown();

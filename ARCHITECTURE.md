@@ -1,5 +1,12 @@
 # Neptune architecture
 
+## December18 native crafting and mining admission
+
+The signed-coordinate right-click payload retains its encoding. On inherited-resource worlds, exact vanilla crafting tables use the audited native onUseWithItem/default-main-hand onUse order, feature flags, sneak-with-held-item suppression and native advancement criteria. Native CraftingScreenHandler provides recipes, slot/quick-move handling, cursor/grid close behavior and canUse through ScreenHandlerContext with a full BlockPos. Table placement still uses the existing resource journal; arbitrary item-use callbacks are not invoked outside it. Empty-hand fallback is a silent no-op. Native API details and test scope are in evidence/crafting-native-api-audit.md.
+
+The mining input fix retains the existing single Progress per server after full actor/source/session/range/ray/block/tool validation even when another resource transaction is busy. Held packets keep its existing heard deadline alive. No progress amount is added while pickup/placement ownership is busy; normal per-tick progress resumes only after revalidation and idle ownership. CANCEL, lost input beyond two server ticks, changed tool/slot/block/session or invalid reach still remove it. A CONTINUE never creates a missing START. All snapshot/receipt ownership, journals and save encodings remain unchanged. Native controlled concurrency passes: one attack remains held through20 server ticks with pending=false/dirt2 UUID settlement paused; no terrain break occurs until release, and the original held action then completes. Focused natural crafting/high-menu/cold-reopen passes5m54s; existing inventory/mining/fault/actual-quit/third-open regression passes4m46s. Full gameplay/performance acceptance remains open.
+
+
 ## December17: mesh support outside the drawing window
 
 Geographic ServerCubeInterest now loads a one-cube model/optics halo around the requested drawing window. CubeMeshScheduler still receives the original horizontal/vertical drawing radii and builds only that window. The46x46x46 certified lighting volume plus its face samples and native model/fluid neighbor queries fit within this one-cube halo. Sky certificates cover the loaded support footprints as well. Non-sky/manual palette scenes retain their explicit demand behavior. No geographic generator identity, saved marker, palette, item or journal encoding changes.

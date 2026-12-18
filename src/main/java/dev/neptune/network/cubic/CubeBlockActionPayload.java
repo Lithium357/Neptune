@@ -9,7 +9,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
-/** Explicit signed coordinates: vanilla packed block positions cannot represent this world's vertical span. */
+/** Signed coordinates; placing carries a right-click interaction/placement, false carries creative breaking. */
 public record CubeBlockActionPayload(long session, boolean placing, Hand hand, BlockPos position, Direction side,
                                      double hitX, double hitY, double hitZ) implements CustomPayload {
     public static final Id<CubeBlockActionPayload> ID = new Id<>(Identifier.of("neptune", "cube_block_action_v1"));
