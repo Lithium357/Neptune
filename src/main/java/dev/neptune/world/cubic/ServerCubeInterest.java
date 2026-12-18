@@ -188,6 +188,15 @@ public final class ServerCubeInterest implements AutoCloseable {
             if (visualBytes < 1 || sky != null && sky.maximumColumns() > capabilities.maximumResidentCubes()) {
                 throw new IllegalArgumentException("Sky reservation must fit negotiated count and leave visual bytes");
             }
+            if (sky != null) {
+                var definition = repository.definition();
+                var middle = CubePosition.fromBlock(0, Math.toIntExact((long) definition.minimumY() + definition.height() / 2), 0);
+                var support = dev.neptune.cubic.CubeInterestWindow.withMeshHalo(definition, middle, settings.horizontalDistance(), settings.verticalDistance(),
+                    Math.min(settings.maximumTrackedCubes(), budgets == null ? capabilities.maximumResidentCubes() : budgets.visualCubes()));
+                if (support.stream().map(this::skyKey).distinct().count() > sky.maximumColumns()) {
+                    throw new IllegalArgumentException("Drawing support exceeds the configured sky column budget");
+                }
+            }
             controller = createController(repository, palettes, settings, CubeRole.VISUAL,
                 budgets == null ? capabilities.maximumResidentCubes() : budgets.visualCubes(),
                 visualBytes);
@@ -265,7 +274,9 @@ public final class ServerCubeInterest implements AutoCloseable {
         requireThread();
         if (edit != null) { throw new IllegalStateException("Wait for the admitted edit before changing interest"); }
         if (closing || terminated) { throw new IllegalStateException("Cube interest is closing"); }
-        controller.move(center, horizontalDistance, verticalDistance);
+        if (sky == null) { controller.move(center, horizontalDistance, verticalDistance); }
+        else { controller.request(dev.neptune.cubic.CubeInterestWindow.withMeshHalo(repository.definition(), center,
+            horizontalDistance, verticalDistance, settings.maximumTrackedCubes())); }
         if (sky != null) { wantedRender = new RenderWindow(center, horizontalDistance, verticalDistance, following); }
     }
     public void moveToPlayer() {

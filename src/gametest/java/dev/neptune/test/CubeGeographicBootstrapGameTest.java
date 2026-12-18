@@ -84,13 +84,13 @@ public final class CubeGeographicBootstrapGameTest implements FabricClientGameTe
                 }, workers));
                 game.getServer().runOnServer(server -> arrival.set(runtime.get().session().teleport(new CubeWorldSession.Target(x + 0.5, surface[0] + 3, z + 0.5, 37, -14))));
                 await(context, arrival.get());
-                context.waitFor(client -> client.player.isOnGround() && CubeSceneRenderer.meshes() > 0 && ClientCubeStreams.state().skyColumns() == 9, 6000);
+                context.waitFor(client -> client.player.isOnGround() && CubeSceneRenderer.meshes() > 0 && ClientCubeStreams.state().skyColumns() == 25, 6000);
                 var settled = new AtomicBoolean();
                 for (int tick = 0; tick < 2400 && !settled.get(); tick++) {
                     game.getServer().runOnServer(server -> {
                         var visual = runtime.get().session().interest().metrics(); var sky = runtime.get().session().interest().skyMetrics().orElseThrow();
-                        settled.set(visual.pendingLoads() == 0 && visual.pendingTransfers() == 0 && visual.visibleDesiredCubes() == 27
-                            && sky.pendingLoads() == 0 && sky.pendingTransfers() == 0 && sky.visibleDesiredCubes() == 9);
+                        settled.set(visual.pendingLoads() == 0 && visual.pendingTransfers() == 0 && visual.visibleDesiredCubes() == 125
+                            && sky.pendingLoads() == 0 && sky.pendingTransfers() == 0 && sky.visibleDesiredCubes() == 25);
                     });
                     if (!settled.get()) { context.waitTicks(1); }
                 }
@@ -114,7 +114,7 @@ public final class CubeGeographicBootstrapGameTest implements FabricClientGameTe
                     if (!live.get()) { context.waitTicks(1); }
                 }
                 require(live.get(), "Saved geographic source automatically reaches live actor after configuration");
-                context.waitFor(client -> client.player.isOnGround() && CubeSceneRenderer.meshes() > 0 && ClientCubeStreams.state().skyColumns() == 9, 6000);
+                context.waitFor(client -> client.player.isOnGround() && CubeSceneRenderer.meshes() > 0 && ClientCubeStreams.state().skyColumns() == 25, 6000);
                 context.runOnClient(client -> {
                     require(client.player.isAlive() && Math.abs(client.player.getX() - x - 0.5) < 0.01 && Math.abs(client.player.getY() - surface[0] - 1) < 0.01,
                         "Actual save/quit/reopen retains player and generated high surface");
@@ -123,7 +123,7 @@ public final class CubeGeographicBootstrapGameTest implements FabricClientGameTe
                 });
                 reopened.getServer().runOnServer(server -> {
                     var store = CubeSavedBootstrap.repository(server).orElseThrow(); var preparation = CubeSavedBootstrap.spawnPreparation(server).orElseThrow();
-                    require(store.diskLoads() >= 27 && store.generatedCubes() == 0, "Reopened terrain is exact saved data without regenerating requested cubes");
+                    require(store.diskLoads() >= 125 && store.generatedCubes() == 0, "Reopened drawing and mesh support are exact saved data without regenerating requested cubes");
                     require(preparation.initialTicketBypasses() > 0 && preparation.preservedEntityWaits() > 0 && preparation.closed(),
                         "Saved geographic selection retains independent pre-actor cube preparation and native entity readiness");
                     NeptuneMod.LOGGER.info("GEOGRAPHIC SAVED BOOTSTRAP PASS: actorY={} diskLoads={} generated={} preparation={} visual={} sky={}",

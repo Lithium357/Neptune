@@ -128,4 +128,29 @@ class CubeInterestWindowTest {
         long x = (long) position.x() - center.x(), y = (long) position.y() - center.y(), z = (long) position.z() - center.z();
         return x * x + y * y + z * z;
     }
+
+    @Test void meshSupportContainsEveryFiniteNeighborWithoutShrinkingTheDrawingWindow() {
+        var center = new CubePosition(-2, 3, -4);
+        var drawing = CubeInterestWindow.around(WORLD, center, 4, 2, 405);
+        var support = new HashSet<>(CubeInterestWindow.withMeshHalo(WORLD, center, 4, 2, 847));
+        assertEquals(847, support.size());
+        for (var cube : drawing) {
+            assertTrue(support.containsAll(CubeInterestWindow.around(WORLD, cube, 1, 1, 27)));
+        }
+        assertThrows(IllegalArgumentException.class, () -> CubeInterestWindow.withMeshHalo(WORLD, center, 4, 2, 846));
+        assertThrows(IllegalArgumentException.class, () -> CubeInterestWindow.withMeshHalo(WORLD, center, 1025, 2, 65536));
+    }
+
+    @Test void meshSupportClipsOnlyAtActualFiniteEdgesIncludingExtremeSignedY() {
+        for (var definition : List.of(new CubeWorldDefinition(1, 17, 33, Integer.MIN_VALUE, 32, Integer.MIN_VALUE, "halo-bottom"),
+            new CubeWorldDefinition(1, 17, 33, Integer.MAX_VALUE - 31, 32, Integer.MAX_VALUE, "halo-top"))) {
+            var center = CubePosition.fromBlock(-8, definition.minimumY(), -16);
+            var support = new HashSet<>(CubeInterestWindow.withMeshHalo(definition, center, 1024, 1024, 12));
+            assertEquals(12, support.size());
+            assertTrue(support.stream().allMatch(definition::contains));
+            for (var cube : CubeInterestWindow.around(definition, center, 1024, 1024, 12)) {
+                assertTrue(support.containsAll(CubeInterestWindow.around(definition, cube, 1, 1, 27)));
+            }
+        }
+    }
 }

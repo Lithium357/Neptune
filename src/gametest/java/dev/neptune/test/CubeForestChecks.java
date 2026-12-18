@@ -70,6 +70,30 @@ final class CubeForestChecks {
             } }
             return dev.neptune.client.cubic.CubeSceneRenderer.hasMesh(targetCube);
         }, 6000);
+        var surfaceChecks = new AtomicInteger();
+        context.waitFor(client -> {
+            var view = dev.neptune.client.cubic.ClientCubeStreams.view(CubeRole.VISUAL).orElseThrow();
+            var known = dev.neptune.client.cubic.ClientCubeStreams.state().positions(CubeRole.VISUAL);
+            var feet = site.get().feet; var missing = new LinkedHashSet<CubePosition>();
+            for (int dz = -4; dz <= 4; dz++) { for (int dx = -4; dx <= 4; dx++) {
+                int x = Math.floorDiv(feet.getX(), 16) * 16 + dx * 16 + 8, z = Math.floorDiv(feet.getZ(), 16) * 16 + dz * 16 + 8;
+                boolean ground = false, unknown = false;
+                for (int y = feet.getY() + 32; y >= feet.getY() - 32; y--) {
+                    var cube = CubePosition.fromBlock(x, y, z);
+                    if (!known.contains(cube)) { missing.add(cube); unknown = true; break; }
+                    var state = view.getBlockState(new BlockPos(x, y, z));
+                    if (!state.isAir() && !state.isIn(BlockTags.LEAVES) && !state.isIn(BlockTags.LOGS)) {
+                        if (!dev.neptune.client.cubic.CubeSceneRenderer.hasMesh(cube)) { missing.add(cube); }
+                        ground = true; break;
+                    }
+                }
+                if (!ground && !unknown) { throw new AssertionError("Forest floor was absent from the bounded surface probe"); }
+            } }
+            if (surfaceChecks.getAndIncrement() % 100 == 0 || missing.isEmpty()) {
+                NeptuneMod.LOGGER.info("CUBIC FOREST SURFACE CHECK: missing={} metrics={}", missing, dev.neptune.client.cubic.ClientCubeStreams.meshMetrics().orElseThrow());
+            }
+            return missing.isEmpty();
+        }, 600);
         context.waitTicks(5); context.takeScreenshot("neptune-cubic-natural-forest-ready");
         var yaw = new float[2];
         context.runOnClient(client -> { yaw[0] = client.player.getYaw(); yaw[1] = client.player.getPitch(); client.player.setYaw(yaw[0] + 90); client.player.setPitch(5); });

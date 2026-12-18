@@ -1,4 +1,13 @@
 # Neptune architecture
+
+## December17: mesh support outside the drawing window
+
+Geographic ServerCubeInterest now loads a one-cube model/optics halo around the requested drawing window. CubeMeshScheduler still receives the original horizontal/vertical drawing radii and builds only that window. The46x46x46 certified lighting volume plus its face samples and native model/fluid neighbor queries fit within this one-cube halo. Sky certificates cover the loaded support footprints as well. Non-sky/manual palette scenes retain their explicit demand behavior. No geographic generator identity, saved marker, palette, item or journal encoding changes.
+
+CubeInterestWindow.withMeshHalo uses the same finite clipping, near-first ordering, safe long arithmetic and strict count admission as ordinary interest. It allows an internal radius1025 solely to support a valid public drawing radius1024; the public drawing limits remain unchanged. Constructor admission checks the largest centered support box against both configured/negotiated visual counts and sky-column capacity before actor following. Runtime moves validate their actual clipped support. Budgets are never raised and drawing distances are never silently reduced. Old saved configurations with insufficient support capacity fail explicitly and retain their files; they need an operator budget adjustment, not a save conversion.
+
+At default H4/V2,405 drawing cubes need847 loaded cubes and121 sky footprints, fitting the existing1024 visual-cube reservation. H1/V1 geographic fixtures draw27 and load125 cubes with25 sky footprints. Physics demand remains separate. This fixes a permanent missing-neighbor ring, while loading, certified light extraction/solve and GPU upload remain asynchronous/bounded. It does not prove ordinary exploration frame times or complete every mesh before actor release.
+
 ## December 17: natural cubic forests (unreleased)
 
 New cubic worlds use explicit source7 `geographic-native-trees-v1` and geographic settings2. Sources1–6 keep their saved terrain and resource policies; they are not silently upgraded. The source fingerprint includes the base geography plus the frozen native tree configuration JSON and bounded geometry settings. Capture/decode registry-backed configurations on the owner before publishing the generator. Source7 uses the existing inherited resource policy, resource journals and ordered UUID persistence. Saved marker size is bounded at64KiB for source7; older markers keep their16KiB limit.

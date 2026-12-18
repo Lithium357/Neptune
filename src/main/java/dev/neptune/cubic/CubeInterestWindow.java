@@ -11,9 +11,23 @@ public final class CubeInterestWindow {
 
     public static List<CubePosition> around(CubeWorldDefinition definition, CubePosition center,
                                             int horizontalRadius, int verticalRadius, int maximumCubes) {
+        return clipped(definition, center, horizontalRadius, verticalRadius, maximumCubes, 1024);
+    }
+
+    /** The drawing window's one-cube optical/model support, charged against the same residency budget. */
+    public static List<CubePosition> withMeshHalo(CubeWorldDefinition definition, CubePosition center,
+                                                 int horizontalRadius, int verticalRadius, int maximumCubes) {
+        if (horizontalRadius < 0 || horizontalRadius > 1024 || verticalRadius < 0 || verticalRadius > 1024) {
+            throw new IllegalArgumentException("Invalid cube drawing radii");
+        }
+        return clipped(definition, center, horizontalRadius + 1, verticalRadius + 1, maximumCubes, 1025);
+    }
+
+    private static List<CubePosition> clipped(CubeWorldDefinition definition, CubePosition center,
+                                              int horizontalRadius, int verticalRadius, int maximumCubes, int maximumRadius) {
         Objects.requireNonNull(definition, "Cube world definition");
         Objects.requireNonNull(center, "Cube interest center");
-        if (horizontalRadius < 0 || horizontalRadius > 1024 || verticalRadius < 0 || verticalRadius > 1024
+        if (horizontalRadius < 0 || horizontalRadius > maximumRadius || verticalRadius < 0 || verticalRadius > maximumRadius
             || maximumCubes < 1 || maximumCubes > 65536) {
             throw new IllegalArgumentException("Invalid cube interest radii or count budget");
         }

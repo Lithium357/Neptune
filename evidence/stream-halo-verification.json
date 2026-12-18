@@ -1,0 +1,52 @@
+{
+  "checkpoint": "drawing-boundary mesh support",
+  "units": {
+    "tests": 316,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "logs": [
+    {
+      "log": "stream-surface-negative.txt",
+      "status": "FAILED",
+      "elapsed": "2m",
+      "bytes": 60934,
+      "sha256": "2d916e869819df09680b552b54bb60a07caba04ab2f0d237d901af1931c2f5b3"
+    },
+    {
+      "log": "stream-halo-native.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "5m 13s",
+      "bytes": 68272,
+      "sha256": "804f8bc808fc92f7e5346ba0b0ff6a6fa2254d600cc54c4fac18b165e162943a"
+    },
+    {
+      "log": "stream-halo-compatibility.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "6m 33s",
+      "bytes": 205394,
+      "sha256": "b1de5b4f135f1cffeb26c4378720fca008b03e87e9fe09d077bfc83bf66b0643"
+    }
+  ],
+  "baselineUnresolvedFloorFootprints": 32,
+  "fixedUnresolvedFloorFootprints": 0,
+  "sampledFloorFootprints": 81,
+  "drawCubes": 405,
+  "loadedVisualCubes": 847,
+  "skyFootprints": 121,
+  "physicsCubes": 27,
+  "geographicFingerprintsChanged": false,
+  "saveEncodingsChanged": false,
+  "budgetsIncreased": false,
+  "source2ColdReopenDiskLoads": 125,
+  "source2ColdReopenGenerated": 0,
+  "newSourceColdReopenDiskLoads": 847,
+  "newSourceColdReopenGenerated": 0,
+  "image": "stream-halo-forest.png",
+  "imageSha256": "2ed2b3b08678b83bca837282144c88f5935d76c26bbd968c56db24a0f630f117",
+  "continuousExplorationAccepted": false,
+  "ordinaryTpsFpsAccepted": false,
+  "productionClientLaunchVerified": false,
+  "published": false
+}
