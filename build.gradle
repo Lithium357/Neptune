@@ -59,6 +59,15 @@ fabricApi {
         eula = false
     }
 }
+if (providers.gradleProperty('cubeTreeSmoke').isPresent()) {
+    loom.runs.configureEach {
+        if (name == 'clientGameTest') {
+            vmArg '-Dneptune.test.cubeTreeSmoke=true'
+            vmArg '-Dneptune.test.cubeBirthSmoke=true'
+            vmArg('-Dneptune.test.project=' + project.projectDir.absolutePath)
+        }
+    }
+}
 if (providers.gradleProperty('cubeInventorySmoke').isPresent()) {
     loom.runs.configureEach {
         if (name == 'clientGameTest') {

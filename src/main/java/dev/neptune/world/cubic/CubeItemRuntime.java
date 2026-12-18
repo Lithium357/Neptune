@@ -125,8 +125,8 @@ public final class CubeItemRuntime implements AutoCloseable {
     }
     private CubeItemRuntime(MinecraftServer server, CubeBootstrapSelection selection) throws IOException {
         this.server = server; world = server.getOverworld(); repository = CubeSavedBootstrap.repository(server).orElseThrow();
-        limits = selection.items(); miningSupported = selection.format() == 5 || selection.format() == 6;
-        resourceRules = new CubeResourceRules(selection.format() == 6);
+        limits = selection.items(); miningSupported = selection.format() == 5 || selection.format() == 6 || selection.format() == 7;
+        resourceRules = new CubeResourceRules(selection.format() == 6 || selection.format() == 7);
         lastWorldTime = world.getTime();
         playerNbtBytes = selection.playerEdits().playerNbtBytes();
         if (java.nio.file.Files.exists(server.getSavePath(WorldSavePath.ROOT).resolve("neptune/cube-items-v1/records/world.json"))) {

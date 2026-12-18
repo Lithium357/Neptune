@@ -27,6 +27,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
         CubeSurvivalQuitChecks[] survivalQuit = new CubeSurvivalQuitChecks[1];
         CubeItemChecks.Proof[] itemProof = new CubeItemChecks.Proof[1];
         CubeMiningChecks.Proof[] miningProof = new CubeMiningChecks.Proof[1];
+        CubeForestChecks.Proof[] forestProof = new CubeForestChecks.Proof[1];
         CubeInventoryIoGate.Hold[] inventoryQuit = new CubeInventoryIoGate.Hold[1];
         try (var game = context.worldBuilder().adjustSettings(creator -> {
             creator.setWorldName("Neptune Automatic Cubic Birth"); creator.setSeed("1313165396"); creator.setGameMode(WorldCreator.Mode.SURVIVAL);
@@ -60,6 +61,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             });
             context.runOnClient(client -> require(CubeWorldAuthority.of(client.world) != null && CubeSceneRenderer.meshes() > 0
                 && ClientCubeStreams.meshMetrics().orElseThrow().certifiedLightBuilds() > 0, "New-world selection automatically starts geographic renderer and collision authority"));
+            if (Boolean.getBoolean("neptune.test.cubeTreeSmoke")) { forestProof[0] = CubeForestChecks.beforeQuit(context, game); settle(context, game); }
             if (Boolean.getBoolean("neptune.test.cubeMiningSmoke")) { CubeResourceChecks.atSpawn(context, game); settle(context, game); }
             if (Boolean.getBoolean("neptune.test.cubeInventorySmoke")) { CubeAsyncInventoryChecks.verify(context, game); settle(context, game); }
             if (Boolean.getBoolean("neptune.test.cubeItemSmoke")) { CubeItemChecks.prepareCornerTravel(context, game); settle(context, game); }
@@ -102,6 +104,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
         context.waitTicks(10);
         try (var reopened = save.open()) {
             settle(context, reopened);
+            if (forestProof[0] != null) { CubeForestChecks.recover(context, reopened, forestProof[0]); }
             if (recovery[0] != null) { CubeSurvivalInputChecks.recover(context, reopened, recovery[0]); }
             if (quitBlock != null) {
                 context.runOnClient(client -> require(client.world.getBlockState(quitBlock).isOf(net.minecraft.block.Blocks.GOLD_BLOCK), "Client restores actual edit committed during quit"));

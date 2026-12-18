@@ -85,7 +85,7 @@ public final class CubeSurvivalEdits implements AutoCloseable {
     public static void open(MinecraftServer server, NativeCubeRepository repository, CubeBootstrapSelection selection) throws IOException {
         if (selection.playerEdits() == null) { return; }
         if (worlds.containsKey(server)) { throw new IllegalStateException("Inventory edit world already open"); }
-        worlds.put(server, new CubeSurvivalEdits(server, repository, selection.playerEdits(), selection.format() == 6));
+        worlds.put(server, new CubeSurvivalEdits(server, repository, selection.playerEdits(), selection.format() == 6 || selection.format() == 7));
         CubeInventoryPersistence.open(server, selection.playerEdits());
     }
     public static Optional<CubeSurvivalEdits> of(MinecraftServer server) { return Optional.ofNullable(worlds.get(server)); }

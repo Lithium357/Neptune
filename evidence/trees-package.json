@@ -1,0 +1,26 @@
+{
+  "artifact": "neptune-0.4.2-cubic-foundation.jar",
+  "bytes": 4903117,
+  "sha256": "95c1ef87f4f50526decc4e585d8ce15e77a71227cff82888e01727589fc9d3ca",
+  "minecraft": "=1.21.11",
+  "nestedDependencies": [
+    "META-INF/jars/fabric-api-0.141.7+1.21.11.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-linux.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-windows.jar",
+    "META-INF/jars/lwjgl-3.3.3.jar",
+    "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+  ],
+  "testHooks": [],
+  "treeClasses": [
+    "dev/neptune/world/cubic/NativeCubeForest.class",
+    "dev/neptune/world/cubic/CubeTreeWorld.class",
+    "dev/neptune/mixin/CubeTreeFeatureAccess.class"
+  ],
+  "published": false,
+  "productionClientLaunchVerified": false,
+  "public041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a",
+  "preCleanupArtifact": {
+    "bytes": 4903120,
+    "sha256": "388013ccbf0be535c50251281e397710637d84ded48c4749509f1b6eee817670"
+  }
+}

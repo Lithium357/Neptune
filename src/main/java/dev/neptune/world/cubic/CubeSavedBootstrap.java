@@ -48,6 +48,7 @@ public final class CubeSavedBootstrap {
         final CubeBootstrapSelection selection;
         NativeCubeRepository repository;
         CubeGeographicModel model;
+        NativeGeographicCubeGenerator generator;
         NativeCubeSkyCache sky;
         java.util.concurrent.ThreadPoolExecutor initializer;
         java.util.concurrent.CompletableFuture<CubeGeographicModel> initializing;
@@ -101,7 +102,7 @@ public final class CubeSavedBootstrap {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.register((server, world) -> {
             if (world.getRegistryKey().equals(World.OVERWORLD) && !worlds.containsKey(server)
                 && world.getChunkManager().getChunkGenerator() instanceof CubeHostChunkGenerator) {
-                var selected = new Active(CubeBirthSettings.create(NeptuneMod.configuration(), world.getSeed()));
+                var selected = new Active(CubeBirthSettings.create(NeptuneMod.configuration(), world.getSeed(), server.getRegistryManager()));
                 selected.newborn = true; worlds.put(server, selected);
             }
         });
@@ -240,7 +241,8 @@ public final class CubeSavedBootstrap {
         try {
             active.model = active.initializing.join();
             var palettes = PalettesFactory.fromRegistryManager(server.getRegistryManager());
-            var generator = new NativeGeographicCubeGenerator(active.model.terrain(), palettes, server.getRegistryManager());
+            var generator = new NativeGeographicCubeGenerator(active.model.terrain(), palettes, server.getRegistryManager(), active.selection.geography().trees());
+            active.generator = generator;
             var selection = active.selection; var settings = selection.geography();
             if (!generator.definition().equals(selection.definition())) { throw new IllegalStateException("Saved geographic generator identity differs; no automatic conversion"); }
             active.repository = new NativeCubeRepository(CubeBootstrapSelection.directory(server.getSavePath(WorldSavePath.ROOT)), selection.definition(),
@@ -516,6 +518,8 @@ public final class CubeSavedBootstrap {
     public static Optional<Admission> admission(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.admission); }
     public static Optional<CubeWorldSession> session(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.session); }
     public static Optional<NativeCubeRepository> repository(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.repository); }
+    /** Borrow only while the world is open; expensive reference generation belongs on a bounded background worker. */
+    public static Optional<NativeGeographicCubeGenerator> generator(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.generator); }
     /** Borrowed world-owned cache; consumers release leases, never close the cache itself. */
     public static Optional<NativeCubeSkyCache> sky(MinecraftServer server) { requireOwner(server); return Optional.ofNullable(worlds.get(server)).map(active -> active.sky); }
     public static Optional<CubeSpawnPreparation.Metrics> spawnPreparation(MinecraftServer server) {

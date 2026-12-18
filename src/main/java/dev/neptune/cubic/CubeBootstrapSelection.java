@@ -24,6 +24,7 @@ public record CubeBootstrapSelection(int format, String source, CubeWorldDefinit
     public static final String ITEM_GEOGRAPHIC = "geographic-cube-items-v2";
     public static final String MINING_GEOGRAPHIC = "geographic-cube-mining-v1";
     public static final String NATIVE_RESOURCE_GEOGRAPHIC = "geographic-native-resources-v1";
+    public static final String TREE_GEOGRAPHIC = "geographic-native-trees-v1";
     public CubeBootstrapSelection(int format, String source, CubeWorldDefinition definition, CubeInterestSettings visual,
         CubeInterestSettings physics, CubeRoleBudgets roles, CubeResidency.Limits residency, long diskBytes, long timeoutNanos,
         CubeGeographicSettings geography, dev.neptune.config.CubePlayerEditSettings playerEdits) {
@@ -45,14 +46,16 @@ public record CubeBootstrapSelection(int format, String source, CubeWorldDefinit
             || format == 3 && SURVIVAL_GEOGRAPHIC.equals(source) && playerEdits != null && items == null
             || format == 4 && ITEM_GEOGRAPHIC.equals(source) && playerEdits != null && items != null
             || format == 5 && MINING_GEOGRAPHIC.equals(source) && playerEdits != null && items != null
-            || format == 6 && NATIVE_RESOURCE_GEOGRAPHIC.equals(source) && playerEdits != null && items != null) && geography != null;
+            || format == 6 && NATIVE_RESOURCE_GEOGRAPHIC.equals(source) && playerEdits != null && items != null
+            || format == 7 && TREE_GEOGRAPHIC.equals(source) && playerEdits != null && items != null) && geography != null;
         if ((!savedPalettes && !geographic) || diskBytes < 8192 || timeoutNanos < 1000000000L
             || timeoutNanos > 120000000000L || residency.maximumCubeBytes() < 1048576 || residency.workingPerLoad() < 32L * 1048576
             || visual.maximumTrackedCubes() > roles.visualCubes() || physics.maximumTrackedCubes() > roles.physicsCubes()) {
             throw new IllegalArgumentException("Unsupported or under-budget cube bootstrap selection");
         }
         if (geographic) {
-            if ((format == 5 || format == 6) && items.diskBytes() < 2L * items.batchBytes() + CubeItemTransferJournal.diskBytes(items.payloadBytes(), true) + 1048576) {
+            if ((format == 7) != (geography.trees() != null)) { throw new IllegalArgumentException("Native tree source capability/settings differ"); }
+            if ((format == 5 || format == 6 || format == 7) && items.diskBytes() < 2L * items.batchBytes() + CubeItemTransferJournal.diskBytes(items.payloadBytes(), true) + 1048576) {
                 throw new IllegalArgumentException("Mining replay exceeds saved component disk reservation");
             }
             if (diskBytes - (playerEdits == null ? 0 : playerEdits.diskBytes()) - (items == null ? 0 : items.diskBytes()) < 8192) { throw new IllegalArgumentException("Components exceed world disk budget"); }
@@ -87,9 +90,10 @@ public record CubeBootstrapSelection(int format, String source, CubeWorldDefinit
             if (Files.exists(playerEditsDirectory(worldRoot).resolve("pending.bin"))) { throw new IOException("Pending inventory edit has no source descriptor; refusing to recreate one"); }
             return Optional.empty();
         }
-        if (Files.size(path) > 16384) { throw new IOException("Oversized cubic bootstrap selection"); }
+        if (Files.size(path) > 65536) { throw new IOException("Oversized cubic bootstrap selection"); }
         try {
             var selected = Objects.requireNonNull(JSON.fromJson(Files.readString(path), CubeBootstrapSelection.class));
+            if (selected.format() < 7 && Files.size(path) > 16384) { throw new IOException("Oversized legacy cubic bootstrap selection"); }
             if (selected.items() == null && itemDataExists(worldRoot)) { throw new IOException("Independent item components cannot be opened by an older source mode"); }
             if (selected.playerEdits() == null && Files.exists(playerEditsDirectory(worldRoot).resolve("pending.bin"))) {
                 throw new IOException("Pending inventory edit cannot be opened by a palette-only source mode");
@@ -107,7 +111,7 @@ public record CubeBootstrapSelection(int format, String source, CubeWorldDefinit
                 || !definition.equals(JSON.fromJson(saved.get("definition"), CubeWorldDefinition.class))) { throw new IOException("Bootstrap selection differs from its cube dataset"); }
         } catch (RuntimeException failure) { throw new IOException("Invalid existing cube dataset manifest", failure); }
         byte[] bytes = JSON.toJson(this).getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        if (bytes.length > 16384) { throw new IOException("Oversized cubic bootstrap selection"); }
+        if (bytes.length > (format == 7 ? 65536 : 16384)) { throw new IOException("Oversized cubic bootstrap selection"); }
         try (var publication = FileChannel.open(marker(worldRoot).getParent().resolve("bootstrap.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
             try (var claim = publication.tryLock()) {
                 if (claim == null) { throw new IOException("Another bootstrap publisher owns this world"); }

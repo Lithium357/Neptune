@@ -59,4 +59,20 @@ class CubeGeographicSelectionTest {
             value.writeNew(directory); assertEquals(value, CubeBootstrapSelection.read(directory).orElseThrow());
         }
     }
+    @Test void forestSourceRetainsFrozenConfigurationsAndRefusesCapabilityDowngrades() throws Exception {
+        var s = selection(); var old = settings();
+        var trees = new CubeTreeSettings(1, 8, 12, 24, 8192, java.util.Collections.nCopies(6, "{\"frozen\":1}"));
+        var forest = new CubeGeographicSettings(2, old.minecraft(), old.generation(), old.landscapeSpacing(), old.regional(), old.surface(), old.reference(),
+            old.sky(), old.retainedSkyBytes(), old.maximumSkyColumns(), old.initializationTimeoutNanos(), trees);
+        var value = new CubeBootstrapSelection(7, CubeBootstrapSelection.TREE_GEOGRAPHIC, s.definition(), s.visual(), s.physics(), s.roles(), s.residency(),
+            1024L * 1048576, s.timeoutNanos(), forest, dev.neptune.config.CubePlayerEditSettings.defaults(), dev.neptune.config.CubeItemSettings.defaults());
+        try (var ignored = new CubeFileStore(CubeBootstrapSelection.directory(root), value.definition(), value.diskBytes(), 65536)) { }
+        value.writeNew(root);
+        assertEquals(value, CubeBootstrapSelection.read(root).orElseThrow());
+        assertEquals(trees, CubeBootstrapSelection.read(root).orElseThrow().geography().trees());
+        assertThrows(IllegalArgumentException.class, () -> new CubeBootstrapSelection(6, CubeBootstrapSelection.NATIVE_RESOURCE_GEOGRAPHIC, s.definition(),
+            s.visual(), s.physics(), s.roles(), s.residency(), value.diskBytes(), s.timeoutNanos(), forest, value.playerEdits(), value.items()));
+        assertThrows(IllegalArgumentException.class, () -> new CubeBootstrapSelection(7, CubeBootstrapSelection.TREE_GEOGRAPHIC, s.definition(),
+            s.visual(), s.physics(), s.roles(), s.residency(), value.diskBytes(), s.timeoutNanos(), old, value.playerEdits(), value.items()));
+    }
 }

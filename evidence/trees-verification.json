@@ -1,0 +1,76 @@
+{
+  "checkpoint": "initial natural cubic forests",
+  "source": 7,
+  "geographySettings": 2,
+  "units": {
+    "tests": 314,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "logs": [
+    {
+      "log": "trees-compile.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "55s",
+      "bytes": 1737,
+      "sha256": "ceeb51959a12b1c59bc15dd93590baf5b10f66e5dcd10cbd52dcfbfff5999ef2"
+    },
+    {
+      "log": "trees-birth.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "2m 12s",
+      "bytes": 64668,
+      "sha256": "9da94c874f9817a6069e342604a7bf86666024ec056c0ea07364874c314440b5"
+    },
+    {
+      "log": "trees-survival.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "3m 38s",
+      "bytes": 65995,
+      "sha256": "d3abf664c68a726d590a60827463d7f606d39265745e62c82e2015a0842c76d8"
+    },
+    {
+      "log": "trees-visible-survival.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "2m 58s",
+      "bytes": 66316,
+      "sha256": "5fa66795d0ca2571f5f64f41769c5aaf92d468ca17fcea8cd15e5dcab78eb6ed"
+    },
+    {
+      "log": "trees-rendered-survival.txt",
+      "status": "FAILED",
+      "elapsed": "1m 5s",
+      "bytes": 50662,
+      "sha256": "140e468f85131f0688d318764629a2efaf1261dab7782687e6d8cfc8572b67c7"
+    },
+    {
+      "log": "trees-rendered-final.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "3m 2s",
+      "bytes": 66131,
+      "sha256": "a5666de4e47e3c04b042470d4796be29aa8d00ef36b0d34ea4acb706bba9e24f"
+    },
+    {
+      "log": "trees-mining-regression.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "3m 50s",
+      "bytes": 91651,
+      "sha256": "36f2969c48f1c841ca067fb17416491a4afe262156f52aec283934b39cd14fbe"
+    },
+    {
+      "log": "trees-compatibility.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "4m 39s",
+      "bytes": 206082,
+      "sha256": "34563e4a7620254069fb925daee89524ba970515bf5fc57bbd1b2cf105db4d19"
+    }
+  ],
+  "negativeControl": "trees-rendered-survival fixture compared empty no-error string with null; corrected without renderer production change",
+  "nearbyForestImage": "trees-settled-wide.png",
+  "visualAcceptance": false,
+  "visualLimitation": "Farther streamed-view gaps remain visible",
+  "ordinaryTpsFpsVerified": false,
+  "productionClientLaunchVerified": false,
+  "publicRelease": false
+}
