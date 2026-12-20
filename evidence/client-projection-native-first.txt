@@ -1,0 +1,65 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+
+> Task :compileClientJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processClientResources UP-TO-DATE
+> Task :jar
+> Task :processIncludeJars UP-TO-DATE
+> Task :clientClasses
+
+> Task :compileGametestJava
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeClientProjectionGameTest.java:69: error: method metrics in class ServerCubeStreams cannot be applied to given types;
+                    int pending = ServerCubeStreams.metrics(server).outstandingMessages();
+                                                   ^
+  required: no arguments
+  found:    MinecraftServer
+  reason: actual and formal argument lists differ in length
+C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeClientProjectionGameTest.java:71: error: method metrics in class ServerCubeStreams cannot be applied to given types;
+                    require(pending == ServerCubeStreams.metrics(server).outstandingMessages(),"Rejected private data consumes no pending message");
+                                                        ^
+  required: no arguments
+  found:    MinecraftServer
+  reason: actual and formal argument lists differ in length
+
+> Task :remapJar
+
+> Task :compileGametestJava FAILED
+
+2 errors
+[Incubating] Problems report is available at: file:///C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/outputs/neptune/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileGametestJava'.
+> Compilation failed; see the compiler output below.
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeClientProjectionGameTest.java:69: error: method metrics in class ServerCubeStreams cannot be applied to given types;
+                      int pending = ServerCubeStreams.metrics(server).outstandingMessages();
+                                                     ^
+    required: no arguments
+    found:    MinecraftServer
+    reason: actual and formal argument lists differ in length
+  C:\Users\turli\Documents\Codex\2026-12-04\read-specification-md-in-its-entirety\outputs\neptune\src\gametest\java\dev\neptune\test\CubeClientProjectionGameTest.java:71: error: method metrics in class ServerCubeStreams cannot be applied to given types;
+                      require(pending == ServerCubeStreams.metrics(server).outstandingMessages(),"Rejected private data consumes no pending message");
+                                                          ^
+    required: no arguments
+    found:    MinecraftServer
+    reason: actual and formal argument lists differ in length
+  2 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 21s
+8 actionable tasks: 5 executed, 3 up-to-date

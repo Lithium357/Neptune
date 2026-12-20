@@ -1,5 +1,7 @@
 # Neptune for Minecraft — V1 development
 
+December20 network update: the development build uses explicit protocol7 and public component payload3, separating client data from private server inventory records. Client/server peers must use the matching build. Native public sign data and container privacy pass directed tests; normal gameplay still selects source7 and component menus/rendering/simulation remain unfinished. World formats1/2, geography and public0.4.1 are unchanged.
+
 December20 native instance work connects explicit component records to actual world block-entity lookup, bounded owner restoration, dirty background saves and unload/reopen. Current gameplay worlds still use source7; usable container menus and native simulation require the remaining controller/transaction integration. Source1–7 saves and the public0.4.1 package remain unchanged. See BENCHMARKS.md and KNOWN_ISSUES.md for measured scope.
 
 December 20 source work adds explicit atomic native block-entity records; gameplay worlds retain source7 and palette-only saves. The component backend passes native production tests, including full signed coordinates, named inventory and large books, malformed data and failed-write recovery. It is not yet exposed as usable gameplay containers. The December 19 packaged-runtime baseline below identifies the earlier tested artifact; current component/regression results and remaining work are in BENCHMARKS.md.
@@ -225,6 +227,7 @@ Use the pinned Java21 toolchain and Gradle wrapper. These checks run locally in 
 .\gradlew.bat build productionClientGameTest -PproductionSmoke=inventory
 .\gradlew.bat build productionClientGameTest -PproductionSmoke=components
 .\gradlew.bat build productionClientGameTest -PproductionSmoke=blockEntities
+.\gradlew.bat build productionClientGameTest -PproductionSmoke=projection
 ```
 
 `productionClientBoot` uses a separate bootstrap probe, with no game-test API or test mixins, and checks a ready demo title screen. It prepares the first-launch accessibility flag only in its workspace profile. The full scenarios use Fabric's pinned client test API and an independently remapped test harness. Both routes require development mode off, intermediary runtime, exact Minecraft1.21.11/Java21 and the precise distributable origin/hash. Framework network synchronization remains enabled. The separate probe/test JARs in `build/testlibs` are workspace tooling and must not be distributed as Neptune dependencies. These tasks require a local graphical display; Linux execution remains unverified. Recorded outcomes, including failed setup attempts and scope limits, are in BENCHMARKS.md and `evidence/production-*`.
@@ -232,3 +235,5 @@ Use the pinned Java21 toolchain and Gradle wrapper. These checks run locally in 
 The `components` mode checks explicit native block-entity records and existing palette compatibility inside an isolated test world. It preserves native named stacks and large books at both height extremes and checks stale writes, size limits and atomic failure recovery. This backend is not yet selected by gameplay worlds; container menus, player/container transfer ownership and ticking remain required work. Run client scenarios serially to keep resource use bounded.
 
 The `blockEntities` production mode includes the storage suite and actual server-world native instance ownership tests. It tests no-column lookups/dirty paths, partial and changed-source restoration, paused/faulted saves and retained close ownership, then cold reload. Native menu/player transfers, ticking and client block-entity rendering remain separate required work.
+
+The `projection` mode includes storage/network compatibility and actual two-role public-data transport. It checks native sign visibility, container/book/loot privacy, private format rejection, owner budgets, source retirement and lifecycle drain. It does not certify client block-entity rendering or container interactions.

@@ -22,3 +22,6 @@ evidence/components-*.xml -text
 
 evidence/block-entity-owner-*.txt -text
 evidence/block-entity-owner-*.xml -text
+
+evidence/client-projection-*.txt -text
+evidence/client-projection-*.xml -text

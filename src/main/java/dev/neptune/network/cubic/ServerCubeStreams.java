@@ -379,6 +379,7 @@ public final class ServerCubeStreams {
         public CompletableFuture<Void> send(NativeCubeSnapshot snapshot, PalettesFactory palettes, dev.neptune.cubic.CubeRole role) {
             requireThread(server);
             java.util.Objects.requireNonNull(role, "Cube stream role");
+            if (snapshot.format() == NativeCubeSnapshot.BLOCK_ENTITY_FORMAT) { throw new IllegalArgumentException("Project private component data on the owner before stream admission"); }
             if (!definition.contains(snapshot.position())) { throw new IllegalArgumentException("Streamed cube is outside session bounds"); }
             long charge = Math.addExact(snapshot.estimatedResidentBytes(), CubeTransferCodec.MAXIMUM_WIRE_BYTES + 1024L);
             var result = enqueue(sequence -> {

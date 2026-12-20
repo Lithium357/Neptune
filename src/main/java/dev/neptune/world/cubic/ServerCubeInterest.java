@@ -32,6 +32,7 @@ public final class ServerCubeInterest implements AutoCloseable {
     private final CubeInterestController<NativeCubeSnapshot> physicsController;
     private final CubeInterestController<NativeCubeSkyColumns.Certificate> skyController;
     private final Sky sky;
+    private final NativeCubeClientProjections projections;
     public record Sky(NativeCubeSkyCache cache, int maximumColumns) {
         public Sky {
             java.util.Objects.requireNonNull(cache);
@@ -172,11 +173,18 @@ public final class ServerCubeInterest implements AutoCloseable {
     public ServerCubeInterest(MinecraftServer server, ServerPlayerEntity player, NativeCubeRepository repository,
                               PalettesFactory palettes, CubeInterestSettings settings, CubeInterestSettings physicsSettings,
                               CubeRoleBudgets budgets, Sky sky) {
+        this(server, player, repository, palettes, settings, physicsSettings, budgets, sky, dev.neptune.config.CubeProjectionSettings.defaults());
+    }
+    public ServerCubeInterest(MinecraftServer server, ServerPlayerEntity player, NativeCubeRepository repository,
+                              PalettesFactory palettes, CubeInterestSettings settings, CubeInterestSettings physicsSettings,
+                              CubeRoleBudgets budgets, Sky sky, dev.neptune.config.CubeProjectionSettings projectionSettings) {
         if (!initialized || !server.isOnThread()) { throw new IllegalStateException("Create cube interest on the initialized owning server"); }
         this.server = server; this.settings = java.util.Objects.requireNonNull(settings);
         this.physicsSettings = physicsSettings;
         this.repository = java.util.Objects.requireNonNull(repository);
         this.sky = sky;
+        projections = repository.payloadPolicy() == NativeCubeRepository.PayloadPolicy.BLOCK_ENTITIES_V1
+            ? new NativeCubeClientProjections(server.getOverworld(), java.util.Objects.requireNonNull(projectionSettings)) : null;
         if (sky != null && !repository.definition().equals(sky.cache().source().definition())) { throw new IllegalArgumentException("Sky interest differs from cube world"); }
         if ((physicsSettings == null) != (budgets == null)) { throw new IllegalArgumentException("Physics settings require explicit combined role budgets"); }
         session = ServerCubeStreams.open(server, player, World.OVERWORLD.getValue(), repository.definition());
@@ -203,7 +211,7 @@ public final class ServerCubeInterest implements AutoCloseable {
             physicsController = physicsSettings == null ? null : createController(repository, palettes, physicsSettings,
                 CubeRole.PHYSICS, budgets.physicsCubes(), budgets.physicsBytes());
             skyController = sky == null ? null : createSkyController();
-        } catch (RuntimeException failure) { session.abort(failure); throw failure; }
+        } catch (RuntimeException failure) { if (projections != null) { projections.close(); } session.abort(failure); throw failure; }
         active.add(this);
     }
     private CubeInterestController<NativeCubeSnapshot> createController(NativeCubeRepository repository, PalettesFactory palettes,
@@ -216,12 +224,15 @@ public final class ServerCubeInterest implements AutoCloseable {
                     @Override public Optional<CompletableFuture<Void>> put(CubePosition position, NativeCubeSnapshot value) {
                         if (!position.equals(value.position())) { throw new IllegalArgumentException("Interest value differs from requested cube"); }
                         boolean replacement = role == CubeRole.VISUAL && controller.appliedValue(position).isPresent();
-                        var accepted = admitted(session.send(value, palettes, role));
+                        var publicValue = projections == null ? Optional.of(value) : projections.request(value, role);
+                        if (publicValue.isEmpty()) { return Optional.empty(); }
+                        var accepted = admitted(session.send(publicValue.orElseThrow(), palettes, role));
+                        if (accepted.isPresent() && projections != null) { projections.consumed(value); }
                         if (accepted.isPresent() && replacement && skyController != null) { skyController.invalidate(skyKey(position)); }
                         return accepted;
                     }
                     @Override public Optional<CompletableFuture<Void>> forget(CubePosition position) { return admitted(session.forget(position, role)); }
-                }, NativeCubeSnapshot::estimatedResidentBytes);
+                }, value -> Math.addExact(value.estimatedResidentBytes(), value.format() == NativeCubeSnapshot.BLOCK_ENTITY_FORMAT && !value.blockEntities().isEmpty() ? NativeCubeBlockEntityData.MAXIMUM_CUBE_BYTES : 0));
     }
     private CubePosition skyKey(CubePosition position) { return new CubePosition(position.x(), Math.floorDiv(repository.definition().minimumY(), 16), position.z()); }
     private boolean visualSettled() {
@@ -384,6 +395,7 @@ public final class ServerCubeInterest implements AutoCloseable {
         if (physicsController == null) { throw new IllegalStateException("No physics role configured for this scene"); }
         return physicsController;
     }
+    public Optional<NativeCubeClientProjections.Metrics> projectionMetrics() { requireThread(); return projections == null ? Optional.empty() : Optional.of(projections.metrics()); }
     public CompletableFuture<Void> closed() { return closed.copy(); }
     public CompletableFuture<Void> opened() { requireThread(); return session.opened().copy(); }
     public void closeGracefully() {
@@ -406,6 +418,11 @@ public final class ServerCubeInterest implements AutoCloseable {
             if (!session.opened().isDone()) { return; }
             session.opened().join();
             if (following && !closing && edit == null) { followCurrentActor(); }
+            if (projections != null) {
+                var desired = new java.util.HashSet<>(controller.desiredPositions());
+                if (physicsController != null) { desired.addAll(physicsController.desiredPositions()); }
+                try { projections.tick(desired); } catch (java.io.IOException failure) { throw new java.util.concurrent.CompletionException(failure); }
+            }
             if (physicsController != null) { physicsController.tick(); }
             controller.tick();
             tickEdit();
@@ -440,6 +457,7 @@ public final class ServerCubeInterest implements AutoCloseable {
                 if (ended == null) { admitted(session.end()).ifPresent(result -> ended = result); }
                 if (ended != null && ended.isDone()) {
                     ended.join(); terminated = true; active.remove(this);
+                    if (projections != null) { projections.close(); }
                     if (closingFailure == null) { closed.complete(null); }
                     else { closed.completeExceptionally(closingFailure); }
                 }
@@ -464,6 +482,7 @@ public final class ServerCubeInterest implements AutoCloseable {
         requireThread();
         if (terminated) { return; }
         terminated = true; active.remove(this); controller.abort(reason);
+        if (projections != null) { projections.close(); }
         failEdit(reason);
         if (physicsController != null) { physicsController.abort(reason); }
         if (skyController != null) { skyController.abort(reason); }

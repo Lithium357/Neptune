@@ -28,6 +28,7 @@ import net.minecraft.nbt.NbtList;
 public final class NativeCubeSnapshot {
     public static final int FORMAT = 1;
     public static final int BLOCK_ENTITY_FORMAT = 2;
+    public static final int CLIENT_BLOCK_ENTITY_FORMAT = 3;
     public static final int MAXIMUM_PAYLOAD_BYTES = 2 * 1024 * 1024;
     private static final int MINIMUM_CUBE_COORDINATE = Integer.MIN_VALUE / CubePosition.SIZE;
     private static final int MAXIMUM_CUBE_COORDINATE = (Integer.MAX_VALUE - (CubePosition.SIZE - 1)) / CubePosition.SIZE;
@@ -76,7 +77,7 @@ public final class NativeCubeSnapshot {
             if (total > NativeCubeBlockEntityData.MAXIMUM_CUBE_BYTES) { throw new IllegalArgumentException("Cube block entities exceed their byte budget"); }
             ordered.put(entry.getKey(), data);
         }
-        if (format == BLOCK_ENTITY_FORMAT) {
+        if (format != FORMAT) {
             for (int y = 0; y < 16; y++) {
                 for (int z = 0; z < 16; z++) {
                     for (int x = 0; x < 16; x++) {
@@ -90,6 +91,9 @@ public final class NativeCubeSnapshot {
         this.blockEntities = java.util.Collections.unmodifiableMap(ordered);
     }
 
+    static NativeCubeSnapshot clientProjection(NativeCubeSnapshot source, Map<Integer, NativeCubeBlockEntityData> publicData) {
+        return new NativeCubeSnapshot(source.position, source.section, CLIENT_BLOCK_ENTITY_FORMAT, publicData);
+    }
     public int format() { return format; }
     public Map<Integer, NativeCubeBlockEntityData> blockEntities() { return blockEntities; }
     public NativeCubeSnapshot withSection(ChunkSection replacement) {
@@ -127,7 +131,7 @@ public final class NativeCubeSnapshot {
         try {
             var encoded = codec(palettes).encodeStart(NbtOps.INSTANCE, saved).getOrThrow();
             if (!(encoded instanceof net.minecraft.nbt.NbtCompound compound)) { throw new IOException("Native cube must encode as a compound"); }
-            if (format == BLOCK_ENTITY_FORMAT) {
+            if (format != FORMAT) {
                 var entities = new NbtList();
                 for (var data : blockEntities.values()) { entities.add(data.copyNbt()); }
                 compound.put("block_entities", entities);
@@ -174,7 +178,7 @@ public final class NativeCubeSnapshot {
                     throw new IOException("Duplicate or oversized native block-entity components");
                 }
             }
-            return new NativeCubeSnapshot(position, section, components);
+            return new NativeCubeSnapshot(position, section, saved.format(), components);
         } catch (RuntimeException invalid) {
             throw new IOException("Invalid native cube palette or envelope", invalid);
         }
@@ -182,7 +186,7 @@ public final class NativeCubeSnapshot {
 
     private static Codec<Saved> codec(PalettesFactory palettes) {
         return RecordCodecBuilder.create(instance -> instance.group(
-            Codec.intRange(FORMAT, BLOCK_ENTITY_FORMAT).fieldOf("format").forGetter(Saved::format),
+            Codec.intRange(FORMAT, CLIENT_BLOCK_ENTITY_FORMAT).fieldOf("format").forGetter(Saved::format),
             COORDINATE_CODEC.fieldOf("cube_x").forGetter(Saved::x),
             COORDINATE_CODEC.fieldOf("cube_y").forGetter(Saved::y),
             COORDINATE_CODEC.fieldOf("cube_z").forGetter(Saved::z),

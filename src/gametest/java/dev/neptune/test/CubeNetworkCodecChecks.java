@@ -53,6 +53,7 @@ final class CubeNetworkCodecChecks {
                 } finally { buffer.release(); repeated.release(); }
             }
             reject(registries, buffer -> buffer.writeInt(CubeStreamPayload.PROTOCOL + 1), "Unknown protocol");
+            reject(registries, buffer -> buffer.writeInt(CubeStreamPayload.PROTOCOL - 1), "Older protocol");
             reject(registries, buffer -> { header(buffer, 255); }, "Unknown operation");
             var oversized = new RegistryByteBuf(Unpooled.buffer(), registries);
             try {

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.config.CubeProjectionSettingsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-20T18:47:47.705Z" hostname="MASONTURLINGTON" time="0.003">
+  <properties/>
+  <testcase name="defaultReservationIncludesWorkAndRetainedInputs()" classname="dev.neptune.config.CubeProjectionSettingsTest" time="0.001"/>
+  <testcase name="rejectsUnboundedOrUnderfundedQueues()" classname="dev.neptune.config.CubeProjectionSettingsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

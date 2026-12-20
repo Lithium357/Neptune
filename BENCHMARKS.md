@@ -1,5 +1,28 @@
 # Neptune measured results
 
+December20 protocol7/public component3 transport is verified in the packaged production runtime. Private record2 is refused on network paths and public3 refused in private stores. Existing storage/network tests and actual shared-role sign/container projection run with owner work/slot/memory/drain assertions. Native rendering and complete component gameplay remain separate. Exact artifact, controls, timings and final compatibility outcomes are in evidence/client-projection-verification.json and the section below.
+
+## December20 private/public component projection — protocol7 checkpoint
+
+The tested packaged artifact is **4,945,750 bytes**, SHA256 `cd4549b1b246dab37a7d4c99791d2e546f0886ba81e739f73eebdbdab44ee8c4`, exact Minecraft1.21.11 / Java21 / Fabric Loader0.20.1, development=false and intermediary runtime. **324 unit tests pass with zero failures/errors/skips**, including two projection-budget controls. [API/visibility audit](evidence/client-projection-api-audit.md), [package audit](evidence/client-projection-package.json) and [verification manifest](evidence/client-projection-verification.json) document the measured scope.
+
+| Execution | Gradle elapsed | Actual scope |
+| --- | --- | --- |
+| Native storage/network/public projection | 1m3s | Native old/new codec controls, storage compatibility, real network admission/respawn/roles/disconnect, then explicit public-data queue and two-role transport. |
+| Native instance-owner regression | 48s | Same JAR/protocol7; all dirty routes, partial/source replacement, one native entry per tick, paused/faulted persistence, failed-close ownership and cold reload. |
+| Existing saved-world recovery | 5m10s | Same JAR/protocol7; high/low/source2/source7 bootstrap, edits/refunds/pending actual quit/reopen, stale host and corrupt primary. |
+| Natural crafting and cold reopen | 5m 35s | Same JAR/protocol7; natural wood/soil/stone, held mining across20-tick settlement, native2x2/3x3 recipes and tool wear, menu-distance closure, highY8646 table and exact saved inventory/blocks. |
+
+Four private records at **Y9048/-10952/-12288/12287** each contain a barrel with a private written-book name/page marker, a public front/back cyan glowing sign, and a chest with loot-table/seed metadata. A positive control finds the marker in encoded private server data. Transfer encode, client decode and session admission reject private format2; refusal consumes no message and the next End receipt succeeds. Projected format3 is rejected by the private repository before any record persists. Protocol6 and unknown protocol8 fail codec checks under explicit protocol7.
+
+Actual shared visual/physics interest projects **12 native entries into4 public snapshots**; both roles arrive with full signed coordinates. The client data contains the expected native sign text, back face, dye and glow, while the tested containers' Items/LootTable/LootTableSeed and private marker are absent. Server records remain private format2. This follows each native toInitialChunkDataNbt contract; it is not a universal blacklist for native display blocks whose visible data may intentionally include items.
+
+A native server-tick observer enforces **one projected entry per tick**, at most **two jobs** and **8MiB retained capacity** in this fixture. Observed peak retained charge is **2,252,290 bytes**,4 completions,4 retirements and4 deferrals, then zero jobs/bytes. Standalone controls verify capacity deferral, physical priority over visual work, source-version replacement, closed-job fences and private-store refusal. Client residency, server-private leases and projection references drain at End. These are logical reservations and directed test timings, not measured JVM heap or ordinary FPS/TPS/frame-tail/whole-world performance.
+
+Retained failed attempts: initial code guard also inserted into forget (compile13s), obsolete metrics argument in the test (compile21s), and a native sign setter requiring a world on an unattached fixture (1m51s after the legacy network suite passed). Corrected fixture preparation uses the native sign codec/NBT without world mutation. All failed traces remain; assertions are not removed to obtain a pass.
+
+**Protocol7 / neptune:cube_stream_v7 is an intentional peer compatibility change from6.** Use matching client/server builds; singleplayer shares one JAR. Original server palette1/private component2 bytes/policies, source1–7/geographic identities and player/item journals are unchanged. Legacy palette traffic allocates no projection queue. Source8/component gameplay activation, global settings/budget admission, mutation update dispatch, dirty shutdown, player/container ownership/menus, native client instance/render lifecycle, ticks/neighbors and broader native families remain open. Linux, broad uninstrumented survival and release performance remain unverified; no new public playable release is published. Public0.4.1 stays immutable and the four user-deleted JARs stay absent.
+
 December20 native instance-owner checks run on the packaged production runtime. The module now serves actual world/collision lookups and asynchronous dirty saves with lifecycle/version ownership, while normal gameplay sources remain unchanged. Exact hashes, timings, failures, column-probe scope, logical memory accounting and final compatibility outcomes are recorded in evidence/block-entity-owner-verification.json and the section below. No container/player transfer, native ticking, redstone, client-render, uninstrumented survival, ordinary FPS/TPS or Linux acceptance is implied.
 
 ## December20 native world-owned block entities — gated runtime checkpoint

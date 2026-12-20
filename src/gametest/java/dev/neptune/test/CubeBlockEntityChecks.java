@@ -138,7 +138,7 @@ public final class CubeBlockEntityChecks {
         var wrongPosition = root.copy(); wrongPosition.getListOrEmpty("block_entities").getCompoundOrEmpty(0).putInt("y", data.position().getY() + 4096); reject(wrongPosition, palettes);
         var wrongType = root.copy(); wrongType.getListOrEmpty("block_entities").getCompoundOrEmpty(0).putString("id", "minecraft:chest"); reject(wrongType, palettes);
         var unknownType = root.copy(); unknownType.getListOrEmpty("block_entities").getCompoundOrEmpty(0).putString("id", "neptune:missing_block_entity"); reject(unknownType, palettes);
-        var wrongVersion = root.copy(); wrongVersion.putInt("format", 3); reject(wrongVersion, palettes);
+        var wrongVersion = root.copy(); wrongVersion.putInt("format", NativeCubeSnapshot.CLIENT_BLOCK_ENTITY_FORMAT + 1); reject(wrongVersion, palettes);
         var hiddenComponents = root.copy(); hiddenComponents.putInt("format", 1); reject(hiddenComponents, palettes);
         var badCoordinateType = root.copy(); badCoordinateType.getListOrEmpty("block_entities").getCompoundOrEmpty(0).putLong("y", data.position().getY()); reject(badCoordinateType, palettes);
         var tooLarge = data.copyNbt(); tooLarge.putByteArray("oversize", new byte[NativeCubeBlockEntityData.MAXIMUM_ENTRY_BYTES]);
