@@ -121,6 +121,20 @@ public final class CubeGeographicBootstrapGameTest implements FabricClientGameTe
                     require(ClientCubeStreams.meshMetrics().orElseThrow().certifiedLightBuilds() > 0 && CubeWorldAuthority.of(client.world) != null,
                         "Saved selector automatically restores actual physics and certified geographic rendering");
                 });
+                reopened.getServer().runOnServer(server -> NeptuneMod.LOGGER.info("GEOGRAPHIC REOPEN EARLY SKY: diskLoads={} generated={} visual={} sky={}",
+                    CubeSavedBootstrap.repository(server).orElseThrow().diskLoads(), CubeSavedBootstrap.repository(server).orElseThrow().generatedCubes(),
+                    CubeSavedBootstrap.session(server).orElseThrow().interest().metrics(), CubeSavedBootstrap.session(server).orElseThrow().interest().skyMetrics().orElseThrow()));
+                var visualSettled = new AtomicBoolean();
+                for (int tick = 0; tick < 2400 && !visualSettled.get(); tick++) {
+                    reopened.getServer().runOnServer(server -> {
+                        var interest = CubeSavedBootstrap.session(server).orElseThrow().interest();
+                        var visual = interest.metrics(); var sky = interest.skyMetrics().orElseThrow();
+                        visualSettled.set(visual.pendingLoads() == 0 && visual.pendingTransfers() == 0 && visual.visibleDesiredCubes() == 125
+                            && sky.pendingLoads() == 0 && sky.pendingTransfers() == 0 && sky.visibleDesiredCubes() == 25);
+                    });
+                    if (!visualSettled.get()) { context.waitTicks(1); }
+                }
+                require(visualSettled.get(), "Reopened full visual support settles independently of early sky readiness");
                 reopened.getServer().runOnServer(server -> {
                     var store = CubeSavedBootstrap.repository(server).orElseThrow(); var preparation = CubeSavedBootstrap.spawnPreparation(server).orElseThrow();
                     require(store.diskLoads() >= 125 && store.generatedCubes() == 0, "Reopened drawing and mesh support are exact saved data without regenerating requested cubes");

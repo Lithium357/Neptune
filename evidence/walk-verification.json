@@ -1,0 +1,228 @@
+{
+  "checkpoint": "Ordinary cubic exploration, empty-air meshing and independent sky publication",
+  "measuredDate": "2026-12-18",
+  "units": {
+    "tests": 317,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "logs": [
+    {
+      "log": "walk-air-skip.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "5m 11s",
+      "bytes": 70542,
+      "sha256": "4710853167e9c21269c12b97b2865d2aed10f9634fab3283b3a210ffb38bbdae"
+    },
+    {
+      "log": "walk-canopy-descent.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "4m 9s",
+      "bytes": 69539,
+      "sha256": "c51feaec91471aa4291049f6baf1c71ccbd147de7d94e1df928882bccf2651c2"
+    },
+    {
+      "log": "walk-compatibility-settled.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "5m 4s",
+      "bytes": 209749,
+      "sha256": "7e5cc207bc08c9002b50aeb30a35b8f55103bf4869216439034282d554aac399"
+    },
+    {
+      "log": "walk-compatibility.txt",
+      "status": "FAILED",
+      "elapsed": "1m 48s",
+      "bytes": 116364,
+      "sha256": "9663f23dabbcd960ef3d56acd7caf7c65eb3a21a65435ecf6890cd0f2c70cc3b"
+    },
+    {
+      "log": "walk-crafting-regression.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "5m 10s",
+      "bytes": 104743,
+      "sha256": "7d63141094d1e3900b8276981392dcde44c460cb5cc2c216e797150e46b2bc3d"
+    },
+    {
+      "log": "walk-frontier-control.txt",
+      "status": "FAILED",
+      "elapsed": "1m 25s",
+      "bytes": 51644,
+      "sha256": "2df47e48a5322320e83adbb2948b67fc9a31fbce60fd38aa8d9179cc3fba1b69"
+    },
+    {
+      "log": "walk-frontier-inland-control.txt",
+      "status": "FAILED",
+      "elapsed": "1m 13s",
+      "bytes": 50965,
+      "sha256": "b52abb4a6d5456de6eb89ea6ee6e60d37147e5627f51067b7a83e1d7aa4c22d6"
+    },
+    {
+      "log": "walk-frontier-owned-control.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "4m 39s",
+      "bytes": 73628,
+      "sha256": "55adfc45cd40b101ae0fd804fe6a62ed0a9b12f5428cc45ee37873a143469d36"
+    },
+    {
+      "log": "walk-frontier-publication-fixed.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "4m 26s",
+      "bytes": 76114,
+      "sha256": "f6800ea8c7dd97b3ff9cafaed6b64886c572749e3c231d426f5d00fa740530b2"
+    },
+    {
+      "log": "walk-native.txt",
+      "status": "FAILED",
+      "elapsed": "1m 16s",
+      "bytes": 49569,
+      "sha256": "d6618cae6cb50ceed6940458236c3216ea537207c61bbdf62ad3ad2cff218c1e"
+    },
+    {
+      "log": "walk-sky-negative.txt",
+      "status": "FAILED",
+      "elapsed": "11s",
+      "bytes": 1454,
+      "sha256": "fb2647d4148b79f7fc86ea46be255958ae820746b847508648412be54ec1b600"
+    },
+    {
+      "log": "walk-sky-residency-fixed.txt",
+      "status": "SUCCESSFUL",
+      "elapsed": "4m 57s",
+      "bytes": 71335,
+      "sha256": "8ea3c230eda1b5dad4ba55706662d25456a0cd755b754d45301253741f8fecf8"
+    },
+    {
+      "log": "walk-warmed-control.txt",
+      "status": "FAILED",
+      "elapsed": "2m 26s",
+      "bytes": 52403,
+      "sha256": "c0fb8644a54ee3661b4e6f7c2719fd494c547a39fdcf959182677bbdc9082370"
+    }
+  ],
+  "images": [
+    {
+      "image": "walk-air-0000_neptune-cubic-walk-start-ready.png",
+      "bytes": 269301,
+      "sha256": "a477e302b6aa916147c99955922ba465a29229de54f5df297201d9680b21f571"
+    },
+    {
+      "image": "walk-air-0001_neptune-cubic-walk-destination-immediate.png",
+      "bytes": 52448,
+      "sha256": "615759dfbaab5f2a0aded393df26dc9e7bce708d6b54908ded0f4badd50d2744"
+    },
+    {
+      "image": "walk-air-0002_neptune-cubic-walk-destination.png",
+      "bytes": 444665,
+      "sha256": "a45645749539ad939ec94ce86a53ce95a3e9dc239e436d8974426c69cbd2a43a"
+    },
+    {
+      "image": "walk-control-0000_neptune-cubic-walk-start-ready.png",
+      "bytes": 269392,
+      "sha256": "de4784371e85facc405502ae8c72a1cd90c998809706eeda4d0fb4f96d4ce270"
+    },
+    {
+      "image": "walk-control-0001_neptune-cubic-walk-destination-immediate.png",
+      "bytes": 52031,
+      "sha256": "a819d99fe9b35c8ba53e126f898f532679a76d9df94c6c156fa095d8c795fb6f"
+    },
+    {
+      "image": "walk-destination-baseline.png",
+      "bytes": 251085,
+      "sha256": "10ef865a819ef264578c32ddb550333a544f86ddc115e2fe1445018ebdfab712"
+    },
+    {
+      "image": "walk-fixed-0000_neptune-cubic-walk-start-ready.png",
+      "bytes": 269295,
+      "sha256": "f3523d9c32b1eae103a26a8cad5fecb984874c2ef193ef5601c4b82543fbe2b5"
+    },
+    {
+      "image": "walk-fixed-0001_neptune-cubic-walk-destination-immediate.png",
+      "bytes": 180721,
+      "sha256": "b6e93855537c5de35c715a7511d9dc08888e2f110ddfd014acc98398d0cd5272"
+    },
+    {
+      "image": "walk-fixed-0002_neptune-cubic-walk-destination.png",
+      "bytes": 444056,
+      "sha256": "73ded7f7e2aef32986ec66ef49de2bd4e26d5f8588662f34852cd69f4c62b23f"
+    },
+    {
+      "image": "walk-frontier-control-0000_neptune-cubic-walk-start-ready.png",
+      "bytes": 269339,
+      "sha256": "8abec179f52e5769978dd542660dd7c9b080656d0fa692ccac213e40514d33a8"
+    },
+    {
+      "image": "walk-frontier-control-0001_neptune-cubic-walk-destination-immediate.png",
+      "bytes": 33329,
+      "sha256": "48748de1ba1ac1327e5ee33cf77ec07358122426a4eb823f03dda8cacad92e2b"
+    },
+    {
+      "image": "walk-frontier-control-0002_neptune-cubic-walk-destination.png",
+      "bytes": 338601,
+      "sha256": "44b829b68072f6982615d61068cb6b860e4615bbea05791185238a3a5c7c9ec0"
+    },
+    {
+      "image": "walk-published-0000_neptune-cubic-walk-start-ready.png",
+      "bytes": 269228,
+      "sha256": "95cb10ecd9c839db4b2235f7808d541cfb8c95f09acbfac3e4bcd496ca65a9d1"
+    },
+    {
+      "image": "walk-published-0001_neptune-cubic-walk-destination-immediate.png",
+      "bytes": 283732,
+      "sha256": "585fee32ea6acda4bfb96fd91ab881f39c6e12a70829aedc67b10dafd41db77b"
+    },
+    {
+      "image": "walk-published-0002_neptune-cubic-walk-destination.png",
+      "bytes": 338037,
+      "sha256": "56637fe24694caddf52c50d12fd5e0d41b8ecf171369811b5154ce376300e216"
+    }
+  ],
+  "paired128BlockRoute": {
+    "direction": "west",
+    "steps": 132,
+    "actorCubes": 10,
+    "groundedSamples": 752,
+    "oldMissingGroundMeshes": 315,
+    "fixedMissingGroundMeshes": 0,
+    "oldWalkingMs": 37001.5956,
+    "fixedWalkingMs": 37002.0345,
+    "oldFinalSurfaceWaitMs": 26024.1605,
+    "fixedFinalSurfaceWaitMs": 9910.4164,
+    "surfaceFootprints": 81,
+    "surfaceDeadlineTicks": 600,
+    "blockedMoves": 0,
+    "networkHolds": 0,
+    "serverPlanningSnapshots": 200,
+    "serverPlanningChargedBytes": 4622368,
+    "serverPlanningBudgetBytes": 67108864,
+    "preparedActorRelocationDuringRoute": false,
+    "fixtureBlockOrItemWrites": false,
+    "coldGenerationBenchmark": false
+  },
+  "savedEndpoint": [
+    5176.329229026167,
+    59,
+    -13897.499996508586
+  ],
+  "coldObservation": {
+    "diskLoads": 826,
+    "generated": 0,
+    "fullySettled847CubeWindowProved": false
+  },
+  "sourceFingerprint": "geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12",
+  "sourceSaveAndProtocolFormatsChanged": false,
+  "craftingGate": "walk-crafting-regression.txt",
+  "compatibilityGate": "walk-compatibility-settled.txt",
+  "compatibilityFixture": "Explicit125 visual/25 sky settlement before unchanged diskLoads>=125 and generated=0 assertions; old failure preserved",
+  "publishedPlayableRelease": false,
+  "productionClientLaunchVerified": false,
+  "linuxVerified": false,
+  "performanceAccepted": false,
+  "fullV1Complete": false,
+  "remaining": [
+    "Peripheral catch-up and broad movement/optical/terrain variants",
+    "Useful view distances, human survival play, normal TPS/FPS",
+    "Production packaged-client and Linux launch",
+    "Complete independent simulation/components/containers and amended content/release gates"
+  ]
+}

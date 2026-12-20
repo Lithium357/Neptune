@@ -47,6 +47,9 @@ public final class NativeCubeSnapshot {
 
     public CubePosition position() { return position; }
 
+    /** Native counts are recalculated after the defensive copy, including nonempty fluids. */
+    public boolean isEmpty() { return section.isEmpty(); }
+
     public BlockState blockState(int localX, int localY, int localZ) {
         checkLocal(localX, localY, localZ);
         return section.getBlockState(localX, localY, localZ);

@@ -32,8 +32,30 @@ class CubeStreamSkyTest {
         assertEquals(15, old.minimum().sky(CubeLightEngine.Face.UP, 0));
         assertTrue(state.put(1, 4, CubeRole.PHYSICS, new CubePosition(0, -685, 0), "physics"));
         assertEquals(1, state.skyColumns());
-        assertTrue(state.put(1, 5, new CubePosition(0, -685, 0), "edited"));
+        assertTrue(state.put(1, 5, new CubePosition(0, -685, 0), "first visual residency"));
+        assertEquals(1, state.skyColumns());
+        assertTrue(state.put(1, 6, new CubePosition(0, -685, 0), "edited replacement"));
         assertEquals(0, state.skyColumns()); assertTrue(state.skyExterior(HIGH).isEmpty());
+    }
+    @Test void verticalResidencyAndReentryDoNotChangeTheCertifiedWorldColumn() {
+        var state = new CubeStreamState<String>(8, 8192, value -> 100L);
+        var below = new CubePosition(0, 3, 0); var above = new CubePosition(0, 4, 0);
+        state.begin("minecraft:overworld", 1, WORLD);
+        state.put(1, 1, above, "resident terrain");
+        state.putSky(1, 2, column(0, 0, 69));
+        assertTrue(state.put(1, 3, below, "newly loaded lower cube"));
+        assertEquals(1, state.skyColumns(), "Loading an existing part of the world does not edit its full-column proof");
+        assertEquals(2248, state.metrics().residentBytes());
+        assertTrue(state.forget(1, 4, below));
+        assertTrue(state.put(1, 5, below, "reloaded existing lower cube"));
+        assertEquals(1, state.skyColumns(), "Independent vertical unloading/reentry retains the world-owned proof");
+        assertTrue(state.put(1, 6, CubeRole.PHYSICS, below, "physics ownership"));
+        assertEquals(1, state.skyColumns());
+        assertTrue(state.put(1, 7, below, "actual visual replacement"));
+        assertEquals(0, state.skyColumns(), "Replacing existing terrain still invalidates every elevation");
+        assertTrue(state.putSky(1, 8, column(0, 0, 70)));
+        assertTrue(state.forgetSky(1, 9, 0, 0));
+        assertTrue(state.skyExterior(HIGH).isEmpty(), "Explicit server retirement remains authoritative");
     }
     @Test void metadataSharesBytesButHasIndependentBoundedCountAndAtomicAdmission() {
         var state = new CubeStreamState<String>(2, 4200, value -> 200L);

@@ -13,3 +13,4 @@ evidence/async-inventory-*.txt -text
 evidence/trees-*.txt -text
 evidence/stream-*.txt -text
 evidence/crafting-*.txt -text
+evidence/walk-*.txt -text

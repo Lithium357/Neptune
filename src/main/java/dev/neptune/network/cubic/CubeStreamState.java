@@ -69,7 +69,7 @@ public final class CubeStreamState<T> {
         long retainedBytes = residentBytes - (previous == null ? 0 : previous.bytes());
         if (retainedBytes > maximumBytes - bytes) { throw new IllegalStateException("Client cube resident byte budget is full"); }
         cubes.put(key, new Entry<>(value, bytes)); residentBytes = retainedBytes + bytes;
-        if (role == CubeRole.VISUAL) { removeSky(position.x(), position.z()); }
+        if (role == CubeRole.VISUAL && previous != null) { removeSky(position.x(), position.z()); }
         lastSequence = sequence;
         return true;
     }

@@ -61,6 +61,7 @@ public final class CubeBirthGameTest implements FabricClientGameTest {
             });
             context.runOnClient(client -> require(CubeWorldAuthority.of(client.world) != null && CubeSceneRenderer.meshes() > 0
                 && ClientCubeStreams.meshMetrics().orElseThrow().certifiedLightBuilds() > 0, "New-world selection automatically starts geographic renderer and collision authority"));
+            if (Boolean.getBoolean("neptune.test.cubeWalkSmoke")) { CubeWalkChecks.verify(context, game, original); }
             if (Boolean.getBoolean("neptune.test.cubeTreeSmoke")) { forestProof[0] = CubeForestChecks.beforeQuit(context, game); settle(context, game); }
             if (Boolean.getBoolean("neptune.test.cubeMiningSmoke")) { CubeResourceChecks.atSpawn(context, game); settle(context, game); }
             if (Boolean.getBoolean("neptune.test.cubeInventorySmoke")) { CubeAsyncInventoryChecks.verify(context, game); settle(context, game); }

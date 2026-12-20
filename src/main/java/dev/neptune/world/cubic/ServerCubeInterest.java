@@ -215,8 +215,9 @@ public final class ServerCubeInterest implements AutoCloseable {
                 }), new CubeInterestController.Transport<>() {
                     @Override public Optional<CompletableFuture<Void>> put(CubePosition position, NativeCubeSnapshot value) {
                         if (!position.equals(value.position())) { throw new IllegalArgumentException("Interest value differs from requested cube"); }
+                        boolean replacement = role == CubeRole.VISUAL && controller.appliedValue(position).isPresent();
                         var accepted = admitted(session.send(value, palettes, role));
-                        if (accepted.isPresent() && role == CubeRole.VISUAL && skyController != null) { skyController.invalidate(skyKey(position)); }
+                        if (accepted.isPresent() && replacement && skyController != null) { skyController.invalidate(skyKey(position)); }
                         return accepted;
                     }
                     @Override public Optional<CompletableFuture<Void>> forget(CubePosition position) { return admitted(session.forget(position, role)); }
@@ -241,7 +242,6 @@ public final class ServerCubeInterest implements AutoCloseable {
                 @Override public Optional<CompletableFuture<Void>> put(CubePosition position, NativeCubeSkyColumns.Certificate certificate) {
                     if (edit != null && edit.skyPosition.equals(position) && !edit.palettesApplied) { return Optional.empty(); }
                     if (!sky.cache().source().current(certificate)) { skyController.invalidate(position); return Optional.empty(); }
-                    if (!visualSettled()) { return Optional.empty(); }
                     return admitted(session.sendSky(sky.cache().source(), certificate));
                 }
                 @Override public Optional<CompletableFuture<Void>> forget(CubePosition position) { return admitted(session.forgetSky(position.x(), position.z())); }
@@ -250,8 +250,8 @@ public final class ServerCubeInterest implements AutoCloseable {
     private void tickSky() {
         if (skyController == null) { return; }
         if (closing) { skyController.drain(); }
-        else if (visualSettled()) {
-            var positions = controller.positions().stream().filter(position -> controller.appliedValue(position).isPresent())
+        else {
+            var positions = controller.desiredPositions().stream().filter(position -> controller.appliedValue(position).isPresent())
                 .map(this::skyKey).distinct().sorted(java.util.Comparator.comparingInt(CubePosition::x).thenComparingInt(CubePosition::z)).toList();
             skyController.request(positions);
         }

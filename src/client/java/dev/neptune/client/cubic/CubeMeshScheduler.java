@@ -48,7 +48,7 @@ public final class CubeMeshScheduler {
     private record Completed(Job job, CubeNativeMesh mesh, Throwable error, long nanos, LightTiming lighting, boolean uncertain) { }
     public record Metrics(int candidates, int cached, int gpuMeshes, int jobs, int globalClaims, int peakGlobalClaims, int ready,
                           long buildCpuBytes, long peakBuildCpuBytes, long gpuBytes, long submitted, long published, long empty,
-                          long stale, long missingHalo, long maximumBuildNanos, long maximumUploadNanos,
+                          long airSkipped, long stale, long missingHalo, long maximumBuildNanos, long maximumUploadNanos,
                           long missingLight, long computedLightBuilds, long maximumLightCaptureNanos, long maximumLightSolveNanos,
                           long certifiedLightBuilds, long uncertainLightBuilds, int deferredLight, String failure) { }
     private final long session;
@@ -64,7 +64,7 @@ public final class CubeMeshScheduler {
     private List<CubePosition> order = List.of();
     private CubePosition center;
     private int horizontal, vertical, cursor;
-    private long serial, epoch, submitted, published, empty, stale, missingHalo, maximumBuildNanos, maximumUploadNanos;
+    private long serial, epoch, submitted, published, empty, airSkipped, stale, missingHalo, maximumBuildNanos, maximumUploadNanos;
     private long missingLight, computedLightBuilds, maximumLightCaptureNanos, maximumLightSolveNanos;
     private long certifiedLightBuilds, uncertainLightBuilds;
     private CubeNativeMesh.BuildContext context;
@@ -210,6 +210,10 @@ public final class CubeMeshScheduler {
                 var key = order.get(cursor); cursor = (cursor + 1) % order.size();
                 long version = wanted.get(key);
                 if (java.util.Objects.equals(cached.get(key), version) || java.util.Objects.equals(deferredLight.get(key), version) || jobs.containsKey(key)) { continue; }
+                var centerSnapshot = ClientCubeStreams.state().get(key);
+                if (centerSnapshot.isPresent() && centerSnapshot.orElseThrow().isEmpty()) {
+                    CubeSceneRenderer.remove(key); cached.put(key, version); empty++; airSkipped++; continue;
+                }
                 var snapshots = new HashMap<CubePosition, NativeCubeSnapshot>();
                 boolean complete = true; long bytes = settings.workingBytesPerJob();
                 for (var support : CubeInterestWindow.around(ClientCubeStreams.state().definition(), key, 1, 1, 27)) {
@@ -309,7 +313,7 @@ public final class CubeMeshScheduler {
         RenderSystem.assertOnRenderThread(); int count;
         synchronized (handoff) { count = ready.size(); }
         return new Metrics(wanted.size(), cached.size(), CubeSceneRenderer.meshes(), jobs.size(), claims.get(), peakClaims.get(), count,
-            cpu.reserved(), cpu.peak(), gpu.reserved(), submitted, published, empty, stale + workerDiscards.get(), missingHalo, maximumBuildNanos, maximumUploadNanos,
+            cpu.reserved(), cpu.peak(), gpu.reserved(), submitted, published, empty, airSkipped, stale + workerDiscards.get(), missingHalo, maximumBuildNanos, maximumUploadNanos,
             missingLight, computedLightBuilds, maximumLightCaptureNanos, maximumLightSolveNanos,
             certifiedLightBuilds, uncertainLightBuilds, deferredLight.size(), failure == null ? "" : failure.toString());
     }

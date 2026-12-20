@@ -1,0 +1,25 @@
+{
+  "artifact": "neptune-0.4.2-cubic-foundation.jar",
+  "bytes": 4904659,
+  "sha256": "25fe4e5b7e5f789fe592b25155dbc86a9fe8dc585a453764b0126143e1914ebc",
+  "minecraft": "=1.21.11",
+  "nestedDependencies": [
+    "META-INF/jars/fabric-api-0.141.7+1.21.11.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-linux.jar",
+    "META-INF/jars/lwjgl-3.3.3-natives-windows.jar",
+    "META-INF/jars/lwjgl-3.3.3.jar",
+    "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+  ],
+  "testHooks": [],
+  "requiredClasses": [
+    "dev/neptune/world/cubic/NativeCubeSnapshot.class",
+    "dev/neptune/world/cubic/ServerCubeInterest.class",
+    "dev/neptune/network/cubic/CubeStreamState.class",
+    "dev/neptune/client/cubic/CubeMeshScheduler.class",
+    "dev/neptune/client/cubic/ClientCubeStreams.class"
+  ],
+  "published": false,
+  "productionClientLaunchVerified": false,
+  "linuxVerified": false,
+  "public041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a"
+}

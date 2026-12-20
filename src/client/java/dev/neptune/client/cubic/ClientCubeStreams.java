@@ -183,6 +183,7 @@ public final class ClientCubeStreams {
                 if (!state.definition().contains(data.position())) { throw new IllegalArgumentException("Cube is outside stream bounds"); }
                 var palettes = PalettesFactory.fromRegistryManager(client.getNetworkHandler().getRegistryManager());
                 var snapshot = CubeTransferCodec.decode(data, palettes);
+                boolean replacement = state.get(data.role(), data.position()).isPresent();
                 applied = state.put(data.session(), data.sequence(), data.role(), data.position(), snapshot);
                 if (applied && data.role() == dev.neptune.cubic.CubeRole.PHYSICS) { dev.neptune.world.cubic.CubeWorldAuthority.refresh(client.world); }
                 if (applied) {
@@ -190,7 +191,7 @@ public final class ClientCubeStreams {
                     if (authority != null && data.role() == dev.neptune.cubic.CubeRole.PHYSICS) { authority.updated(snapshot, state.definition()); }
                     if (data.role() == dev.neptune.cubic.CubeRole.VISUAL) {
                         CubeMeshScheduler.changed(data.position());
-                        CubeMeshScheduler.skyChanged(data.position().x(), data.position().z());
+                        if (replacement) { CubeMeshScheduler.skyChanged(data.position().x(), data.position().z()); }
                     }
                 }
             } else if (payload instanceof CubeStreamPayload.Forget forget) {
