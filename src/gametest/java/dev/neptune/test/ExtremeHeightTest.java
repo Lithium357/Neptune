@@ -212,9 +212,11 @@ public final class ExtremeHeightTest implements FabricClientGameTest {
 
     private static BlockPos palettePosition(int index) { return new BlockPos(index % 9 * 2, 48, 16 + index / 9 * 2); }
 
-    private static float velocityMultiplier(Entity entity) {
+    static float velocityMultiplier(Entity entity) {
         try {
-            var method = Entity.class.getDeclaredMethod("getVelocityMultiplier");
+            var name = net.fabricmc.loader.api.FabricLoader.getInstance().getMappingResolver()
+                .mapMethodName("intermediary", "net.minecraft.class_1297", "method_23326", "()F");
+            var method = Entity.class.getDeclaredMethod(name);
             method.setAccessible(true);
             return (float) method.invoke(entity);
         } catch (ReflectiveOperationException failure) {

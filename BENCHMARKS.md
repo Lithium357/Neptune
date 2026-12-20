@@ -1,5 +1,33 @@
 # Neptune measured results
 
+December20 native instance-owner checks run on the packaged production runtime. The module now serves actual world/collision lookups and asynchronous dirty saves with lifecycle/version ownership, while normal gameplay sources remain unchanged. Exact hashes, timings, failures, column-probe scope, logical memory accounting and final compatibility outcomes are recorded in evidence/block-entity-owner-verification.json and the section below. No container/player transfer, native ticking, redstone, client-render, uninstrumented survival, ordinary FPS/TPS or Linux acceptance is implied.
+
+## December20 native world-owned block entities — gated runtime checkpoint
+
+The final packaged JAR is **4,934,150 bytes**, SHA256 `400e1c56fd2f0861b83e9b4178e65fadc51226f756d3e8b549829aacd8cf9273`, with exact Minecraft1.21.11 / Java21 / Fabric Loader0.20.1 and development=false/intermediary runtime assertions. **322 unit tests pass, zero failures/errors/skips**, including three new owner-budget controls. See [API/ownership audit](evidence/block-entity-owner-api-audit.md), [package audit](evidence/block-entity-owner-package.json) and [verification manifest](evidence/block-entity-owner-verification.json). This is actual Source integration with native World.getBlockEntity and its collision view. Normal new gameplay worlds retain source7; this owner is not automatically selected.
+
+| Execution | Gradle elapsed | Actual scope |
+| --- | --- | --- |
+| Initial compile/build | 59s | Common/client compilation and existing unit build. |
+| Initial scoped production owner | 1m36s | Native lookup, dirty generations across paused IO, independent unload/reload, failed close/retry and cold reopen; original record/storage suite also passes. |
+| Bounded restoration/mapped-helper controls | 1m31s | Actual world-tick restore/capture caps, partial unavailability, test-thread rejection, one flush survives player-mutation admission, corrected intermediary reflection helper. |
+| Expanded dirty routes/source versions | 1m35s | Instance/static/world dirty entrypoints, changed partial restore and clean ready-source replacement. |
+| Final production owner | 1m33s | Final JAR; all above controls, native names/untouched inventories, empty-instance/lease drain and cold reopen. |
+| Final production compatibility recovery | 5m4s | Same JAR; prior high/low/source2 bootstraps, creative/survival edits, refunds, pending actual quit/reopen, stale host and corrupt primary. |
+| Final production natural crafting | 5m37s | Same JAR; natural wood to native2x2/3x3 tables/tools, stone/cobble/wear,20-tick held START, menu-close return, high tableY8646 and exact cold reopen. |
+
+Five native barrels occupy four independent records at **Y9048/-10952/-12288/12287**. A per-native-world-tick observer allows at most one native restoration and one dirty capture in this fixture. Partly restored cubes remain unavailable, including actual world queries; replacing the applied version during restoration restarts it before publication. Changed clean components detach/retire old native objects and restore the applied version. Own dirty saves preserve native identity. An off-owner lookup is explicitly rejected.
+
+**3000 direct native world/collision-view lookups** produce zero native column request/loader delta: before and after are requests2163/createRequests1895/loaders334. The measured interval does not claim zero host-column infrastructure for the surrounding world. All three native dirty routes also assert zero column request/loader delta and retain the comparator notification in an explicit required consumer. Real comparator/redstone simulation is not tested or implemented by this owner.
+
+A player-mutation ticket blocks component admission for **20 server ticks**, retaining dirty8 with **zero captures and writes**. Releasing that ticket lets the original flush proceed without a retry. A separate physical record-write pause lasts another20 server ticks; native values7->8->9 keep the same live object and old durable7, then both captured and newer generations settle. Unload releases the private pin only after persistence; independent reload restores9. Injected IO failure keeps durable9, dirty10, objects, leases and world authority. A close attempt fails while that state is owned; retry/drain saves10 and then clears all instance/world/pin ownership. Four exact disk records cold-restore10, its native name and all untouched7 stacks with **zero regeneration**.
+
+The final cold-open phase accounts **30,944 logical instance bytes** for five admitted native instances, with maximum native restore **254,500ns** in that phase. It has zero captures because that cold phase performs no mutation; no warm capture-time result is inferred. These are conservative encoded-data-based accounting and narrow native timings, not measured JVM heap, normal TPS/FPS/frame tails or whole-world throughput. The configurable owner reserves an additional32MiB workspace and indexes; future gameplay activation must include its total reservation and preflight mutable growth.
+
+First full attempt fails1m29s before reaching the owner because the new mode unintentionally enabled the old height suite's named-only reflection lookup. The mode now explicitly runs storage plus owner. Pinned intermediary method_23326 descriptor()F fixes the helper, which is actually invoked in production with factor1.0. The complete original height suite is not newly certified. Failed and intermediate logs remain retained; no native owner assertions are removed.
+
+Current source1–7/bootstrap identities, geography, player/item journals and network protocol remain unchanged. Game-test instrumentation is a separate private JAR. Client projection/rendering, menus and durable player/container transfers, real ticks/neighbors/comparators, normal dirty shutdown linked to players, broad survival/performance/Linux and release gates remain open. Server-private inventory NBT must be projected appropriately before visual streaming can activate components. No new public playable release is published; public0.4.1 and the four user-deleted JARs are preserved.
+
 December 20 component-record checkpoint: actual production native storage tests pass for explicit format2 at Y9048/-10952/-12288/12287, alongside existing format1 storage/view/repository/edit gates. This tests persisted/restored native data and atomic record ownership; it does not test gameplay container clicks, ticking or removal of native host columns. Final artifact hashes, controls, unit totals and gameplay regression outcomes are recorded below and in evidence/components-verification.json.
 
 ## December 20 atomic native block-entity records — explicit backend checkpoint

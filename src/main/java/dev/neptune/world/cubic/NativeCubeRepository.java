@@ -148,6 +148,9 @@ public final class NativeCubeRepository implements AutoCloseable {
     }
     public CompletableFuture<CubeResidency.Lease<NativeCubeSnapshot>> acquire(CubePosition position) { return residency.acquire(position); }
     public CubeWorldDefinition definition() { return definition; }
+    public PayloadPolicy payloadPolicy() { return payloadPolicy; }
+    /** Scheduling hint only; replaceBlockEntities still validates under mutation admission. */
+    public boolean componentMutationAvailable() { return payloadPolicy == PayloadPolicy.BLOCK_ENTITIES_V1 && mutation.get() == null; }
     public java.util.Optional<NativeCubeSnapshot> resident(CubePosition position) { return residency.peek(position); }
     public CompletableFuture<NativeCubeSnapshot> setBlock(CubeResidency.Lease<NativeCubeSnapshot> lease, BlockPos position, BlockState state) {
         if (!definition.containsBlock(position.getX(), position.getY(), position.getZ())

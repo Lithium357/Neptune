@@ -19,3 +19,6 @@ evidence/production-*.txt -text
 
 evidence/components-*.txt -text
 evidence/components-*.xml -text
+
+evidence/block-entity-owner-*.txt -text
+evidence/block-entity-owner-*.xml -text

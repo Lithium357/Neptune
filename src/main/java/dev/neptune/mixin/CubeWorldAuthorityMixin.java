@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(World.class)
 public abstract class CubeWorldAuthorityMixin implements CubeAuthorityAccess {
@@ -32,6 +33,10 @@ public abstract class CubeWorldAuthorityMixin implements CubeAuthorityAccess {
     @Inject(method = "getBlockEntity", at = @At("HEAD"), cancellable = true)
     private void neptune$blockEntity(BlockPos position, CallbackInfoReturnable<BlockEntity> result) {
         if (neptune$authority != null && neptune$authority.contains(position)) { result.setReturnValue(neptune$authority.blockEntity(position)); }
+    }
+    @Inject(method = "markDirty", at = @At("HEAD"), cancellable = true)
+    private void neptune$dirty(BlockPos position, CallbackInfo callback) {
+        if (neptune$authority != null && neptune$authority.blockEntityDirty(position)) { callback.cancel(); }
     }
     @Inject(method = "getChunkAsView", at = @At("HEAD"), cancellable = true)
     private void neptune$collision(int x, int z, CallbackInfoReturnable<BlockView> result) {

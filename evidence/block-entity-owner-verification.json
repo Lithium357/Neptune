@@ -1,0 +1,873 @@
+{
+  "checkpoint": "Gated native block-entity world Source owner",
+  "date": "2026-12-20",
+  "goalStatus": "active",
+  "artifact": {
+    "artifact": "neptune-0.4.2-cubic-foundation.jar",
+    "bytes": 4934150,
+    "sha256": "400e1c56fd2f0861b83e9b4178e65fadc51226f756d3e8b549829aacd8cf9273",
+    "minecraft": "=1.21.11",
+    "loader": "=0.20.1",
+    "nestedDependencies": [
+      "META-INF/jars/fabric-api-0.141.7+1.21.11.jar",
+      "META-INF/jars/lwjgl-3.3.3-natives-linux.jar",
+      "META-INF/jars/lwjgl-3.3.3-natives-windows.jar",
+      "META-INF/jars/lwjgl-3.3.3.jar",
+      "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+    ],
+    "testHooks": [],
+    "componentPolicy": "explicit only; gameplay sources1-7 unchanged",
+    "publishedPlayableRelease": false,
+    "linuxVerified": false,
+    "public041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a"
+  },
+  "unitResults": {
+    "tests": 322,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unitSuites": [
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.blocks.BlockAssetsTest.xml",
+      "sha256": "22da3e120c5c004d0a6f8952f3f0fe77a5fce15682541dd2e5c2bf23bb1c7e9b",
+      "name": "dev.neptune.blocks.BlockAssetsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.climate.ClimateTest.xml",
+      "sha256": "8994c53337a0901de239a1dc2405797a1faeb0c2c832421b69079760e0c0a690",
+      "name": "dev.neptune.climate.ClimateTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.compute.ComputeTest.xml",
+      "sha256": "8e1202d139a0d8d5336674f20e6c0595cccbc32dd0bf0d784ec04e976213e4f3",
+      "name": "dev.neptune.compute.ComputeTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.compute.ThreadBoundBackendTest.xml",
+      "sha256": "8ecc76dba4f5ce3674166ffc4ce02e22658afa06b130d5a888f005c97b8d2427",
+      "name": "dev.neptune.compute.ThreadBoundBackendTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.config.ClientMemoryBudgetTest.xml",
+      "sha256": "b42f377ec6d2426a938d6b640dd587a3aed50b6cdaae102fd6c3cbf1cd2ba16e",
+      "name": "dev.neptune.config.ClientMemoryBudgetTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.config.CubeBlockEntitySettingsTest.xml",
+      "sha256": "3d8f38621190c2a53cf2576dd2368d7aeedba484709bf6bd4f17693070bbb543",
+      "name": "dev.neptune.config.CubeBlockEntitySettingsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.config.CubeInterestSettingsTest.xml",
+      "sha256": "242920e21bd95d2c07cb8353b000300def97706bc0b27ad823e8b478db77a6de",
+      "name": "dev.neptune.config.CubeInterestSettingsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.config.CubeItemSettingsTest.xml",
+      "sha256": "0bcc500b4ef8d7cfe8d607ffb07a9f30b084d0387e5b92edc24b98a84d8a80eb",
+      "name": "dev.neptune.config.CubeItemSettingsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.config.CubeMeshingSettingsTest.xml",
+      "sha256": "deb714d808906b1691bc06d7e449c72fa6d674ffc6fcc1011b7775af065b6763",
+      "name": "dev.neptune.config.CubeMeshingSettingsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.config.NeptuneConfigTest.xml",
+      "sha256": "30581f97572c4da1e0dba46d23934a64cd21f52fe1ab91f2662705f1819783bb",
+      "name": "dev.neptune.config.NeptuneConfigTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeActorTransitionTest.xml",
+      "sha256": "249247cf4fc08560be0fa1a1c3f314c6ca77efeaa5fa5d679a19f8ffcd0cdb2c",
+      "name": "dev.neptune.cubic.CubeActorTransitionTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeAuthorityDomainTest.xml",
+      "sha256": "6a8f389b0bd0f141c2b6c5ebe35e524a3b3086b7d3eae2fc4082986688edef35",
+      "name": "dev.neptune.cubic.CubeAuthorityDomainTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeBatchStoreTest.xml",
+      "sha256": "315b234d83b8fa1d29f9c61360897cfecd6d9a99bd8eb74793972ffa79bf1dfc",
+      "name": "dev.neptune.cubic.CubeBatchStoreTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeBootstrapSelectionTest.xml",
+      "sha256": "003a43e611b762107cb347d7443be359480958cad55d881d98e709c1caf0a383",
+      "name": "dev.neptune.cubic.CubeBootstrapSelectionTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeColumnRevisionsTest.xml",
+      "sha256": "c631f23176ce0bcb005c951f7d0ebad857488445ef717543daa92593bf679c8e",
+      "name": "dev.neptune.cubic.CubeColumnRevisionsTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeFileStoreTest.xml",
+      "sha256": "0cf8a45135dae954ea520b6ccb3593d8ad1b6bbbb3fa99455d0365ccab3ee06a",
+      "name": "dev.neptune.cubic.CubeFileStoreTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeGeographicSelectionTest.xml",
+      "sha256": "23eead6e831f129c8fa5f7309c9d94b6e98b14230725904a539e46a623ec33d1",
+      "name": "dev.neptune.cubic.CubeGeographicSelectionTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeInterestControllerTest.xml",
+      "sha256": "c1d31950d1946508d888552c490281bd735a007e7f54bd81572340f675b79c3d",
+      "name": "dev.neptune.cubic.CubeInterestControllerTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeInterestWindowTest.xml",
+      "sha256": "19dcf7e64bc89f9b58dcbea425a8660a47c4a7a8cbcaef88161287605b2f5529",
+      "name": "dev.neptune.cubic.CubeInterestWindowTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeItemTransferJournalTest.xml",
+      "sha256": "b2b50db0f1571153aa0ce502dad120f9c7b2a88fa5806d9c1fb4fd30fe1c3477",
+      "name": "dev.neptune.cubic.CubeItemTransferJournalTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeReadinessWindowTest.xml",
+      "sha256": "0db8b55766b72e6467c15bf15516a6b8b99c8a3fdce45417f085638c484baec8",
+      "name": "dev.neptune.cubic.CubeReadinessWindowTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeResidencyTest.xml",
+      "sha256": "679b189e7c7142a5af5b5872e165fd5694982aa0bb05ceb138ac68c50213207c",
+      "name": "dev.neptune.cubic.CubeResidencyTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeRoleBudgetsTest.xml",
+      "sha256": "f46853e120464e94dfc0a53d82d6f0daf94d931fc34d692f709b5df20c158ada",
+      "name": "dev.neptune.cubic.CubeRoleBudgetsTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.CubeTreeSettingsTest.xml",
+      "sha256": "730ec68122200ac4b476b2003edcf22f9bdb4990e3aa451a4cc67d5ceffe9ddc",
+      "name": "dev.neptune.cubic.CubeTreeSettingsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.PlayerEditJournalTest.xml",
+      "sha256": "7fc8e2b3ae7196be0cee6012ce7d86a15c57f06262d9b7ef0353c4a6c0a74056",
+      "name": "dev.neptune.cubic.PlayerEditJournalTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.cubic.RefreshingCubeCacheTest.xml",
+      "sha256": "15c7b520d968087e7b689c0a9b96ce0913877c26ec485b8b8df23f98d186e240",
+      "name": "dev.neptune.cubic.RefreshingCubeCacheTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.erosion.ErosionTest.xml",
+      "sha256": "6db63ac78d17b4ce5e5de0d6e754bb18011b51b63bf804449433b24a58395438",
+      "name": "dev.neptune.erosion.ErosionTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.geography.BoundaryCurveTest.xml",
+      "sha256": "eaa8d1d89b041c5ed9940f8c733b74a9dcff7cb674fbe5045b191defea8b3646",
+      "name": "dev.neptune.geography.BoundaryCurveTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.geography.CubicGeographyTest.xml",
+      "sha256": "be5d8caea27b68e3d7bb2741592f6e6cab9e9295f7feaed29d626d252df548b3",
+      "name": "dev.neptune.geography.CubicGeographyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.geography.CubicMorphologyTest.xml",
+      "sha256": "16c8f4a84419dd5e92701d1fa0443d2767ea88bc01e804a5bc003a57a8690e48",
+      "name": "dev.neptune.geography.CubicMorphologyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.geography.GeographicTerrainTest.xml",
+      "sha256": "f006c5dd254ff7e90ad71dd925c4b5c19a7a67569ec7fa18196977d259c76997",
+      "name": "dev.neptune.geography.GeographicTerrainTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.geography.GeographyTest.xml",
+      "sha256": "384937e97ef9435aaf25737016b1a787ec9d4ef355261042a1eab794d8e4ec48",
+      "name": "dev.neptune.geography.GeographyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.geography.OceanTest.xml",
+      "sha256": "c44cfbb476595bc002e411534d6f20ae6eaad4303bd8d3c22f4e0d2175e01426",
+      "name": "dev.neptune.geography.OceanTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.geology.GeologyTest.xml",
+      "sha256": "868d6ef57ba47d7b844fc7b304f5ca518e68c85251e5fc728010b3dc0820f3a2",
+      "name": "dev.neptune.geology.GeologyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.glaciation.GlacialStoreTest.xml",
+      "sha256": "37e18daab65070c1ca3b0c9709f66d458db43ce6feb2bf84c4c5268014f1dbf5",
+      "name": "dev.neptune.glaciation.GlacialStoreTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.glaciation.GlacialTerrainTest.xml",
+      "sha256": "721dda8e7c5334ab9ff61489cbb546604a263918beeb1804588660e8ecb5b8f3",
+      "name": "dev.neptune.glaciation.GlacialTerrainTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.glaciation.IceFlowNetworkTest.xml",
+      "sha256": "78f8af394d5f58bde3d76d49a15adbcfd2dc764504508d25dd5347fe2d3b6e12",
+      "name": "dev.neptune.glaciation.IceFlowNetworkTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.glaciation.SurfaceFeatureTest.xml",
+      "sha256": "7007500ee35220a1dd650fe5a7c44232cde2411fb272982de64959cd40ee3280",
+      "name": "dev.neptune.glaciation.SurfaceFeatureTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.glaciation.SurfaceProbesTest.xml",
+      "sha256": "6701457f0aafda5197e5c04a7d1e429399d78c6fafaf25589cd8fd330be50049",
+      "name": "dev.neptune.glaciation.SurfaceProbesTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.hydrology.DrainageTest.xml",
+      "sha256": "e75b4f3f0af1fcc3e1a0f5ffee1fb6fc105d594007b54d788e0d0de8f62a4398",
+      "name": "dev.neptune.hydrology.DrainageTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.hydrology.RiverGeometryTest.xml",
+      "sha256": "8b61491fe49b51623c8767e0e97ae5954ca532e1291d9e1be5814eb38992a715",
+      "name": "dev.neptune.hydrology.RiverGeometryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.landscape.LandscapeTest.xml",
+      "sha256": "5c23160243f0d26e1ff5b9695df30c94533ab8195b255f6deb675f4f8f57322e",
+      "name": "dev.neptune.landscape.LandscapeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.landscape.RegionalTerrainTest.xml",
+      "sha256": "ec1d2011e1c4f0cf9cb5eab1c6733d7b4fe3607510a0826b956f1e61130f7898",
+      "name": "dev.neptune.landscape.RegionalTerrainTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.lighting.CubeLightEngineTest.xml",
+      "sha256": "0b69fb17b04f9378ccd1db7921d8e7f7a8ed919af22d4708633b84b9dc070acb",
+      "name": "dev.neptune.lighting.CubeLightEngineTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.lighting.CubeLightEnvelopeTest.xml",
+      "sha256": "911873107541307dbed87f973bc80f880bc2c39ed17c453617b052dc0dc23a21",
+      "name": "dev.neptune.lighting.CubeLightEnvelopeTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.lighting.ReferenceSkyLightTest.xml",
+      "sha256": "6f8cb66d4b2b4706f2ca035e477795f98d97ee72ea85d1c267701877110db6d9",
+      "name": "dev.neptune.lighting.ReferenceSkyLightTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.network.cubic.CubeStreamLimitsTest.xml",
+      "sha256": "946e2dfe51dfcf8ccbdadd6c4af66c59006242ebc11acccfe57ec5a3b58656ca",
+      "name": "dev.neptune.network.cubic.CubeStreamLimitsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.network.cubic.CubeStreamSkyTest.xml",
+      "sha256": "ce209223770f84685b8da71f8221b4957e13647e6bca72acebe737651c60f3b4",
+      "name": "dev.neptune.network.cubic.CubeStreamSkyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.network.cubic.CubeStreamStateTest.xml",
+      "sha256": "14b3c4041f1f49fdc9747c5ea8f7c8c64ea3fed8dd9a893c1d96235d1459e8e4",
+      "name": "dev.neptune.network.cubic.CubeStreamStateTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.network.cubic.CubeTransferCompressionTest.xml",
+      "sha256": "2c6981e2a37add895df352824c403a302299e93a995c3f351635b71b687b9f8f",
+      "name": "dev.neptune.network.cubic.CubeTransferCompressionTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.storage.AtomicGzipSaveTest.xml",
+      "sha256": "3c67f8cbf959d2b38869d1fc84cf686c332498f35cff611fa7ac61a46eec2da7",
+      "name": "dev.neptune.storage.AtomicGzipSaveTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.storage.GeographicStoreTest.xml",
+      "sha256": "57c9569c409ad925e7e8159b208d1214fe9f43f5d01c33a27d73ab8c9513453f",
+      "name": "dev.neptune.storage.GeographicStoreTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.storage.MemoryBudgetTest.xml",
+      "sha256": "c22edafa83f480e18f2a876f0e4d974623cee938c6b0f856d4b546c7be9e4137",
+      "name": "dev.neptune.storage.MemoryBudgetTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.storage.NonblockingMemoryBudgetTest.xml",
+      "sha256": "a16bcfd525e0087776a82526b507ee43deee6aac7106cac1b297d0bd54d2ff68",
+      "name": "dev.neptune.storage.NonblockingMemoryBudgetTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.storage.OwnerSaveQueueTest.xml",
+      "sha256": "64885233485b1e995e13a8fef98248fcb8d5db35b653baf01a29e823ea2777ba",
+      "name": "dev.neptune.storage.OwnerSaveQueueTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.vegetation.AtomicVegetationCandidatesTest.xml",
+      "sha256": "b2934c13114cd9ffd03a505ef71d7172f1819189450f08f924904ff64b383ee9",
+      "name": "dev.neptune.vegetation.AtomicVegetationCandidatesTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.neptune.vegetation.WriteOwnershipTest.xml",
+      "sha256": "61c1dd768f8a95b149d073bcc192057e208c52ed565179a5f63a4ca08400cbd0",
+      "name": "dev.neptune.vegetation.WriteOwnershipTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "retainedSettingsXml": {
+    "path": "evidence/block-entity-owner-settings-tests.xml",
+    "sha256": "3d8f38621190c2a53cf2576dd2368d7aeedba484709bf6bd4f17693070bbb543"
+  },
+  "executions": [
+    {
+      "log": "evidence/block-entity-owner-native.txt",
+      "bytes": 48181,
+      "sha256": "17e4b4bdf8b42ab8122fee0623b1597e9294598f836b3c1b07d924927033d4a6",
+      "status": "passed",
+      "gradleElapsed": "1m 36s",
+      "artifactSha256": "0942c5a914bd42a305febd1f8969d87bfb0fc1085330dfc99d32b545edd459e0",
+      "artifactBytes": 4933741,
+      "finalArtifact": false,
+      "requiredMarkers": [
+        "CUBE BLOCK ENTITY WORLD LOOKUP PASS",
+        "CUBE BLOCK ENTITY INVENTORY FENCE PASS",
+        "CUBE BLOCK ENTITY ASYNC OWNER PASS",
+        "CUBE BLOCK ENTITY FAILED SAVE/CLOSE PASS",
+        "CUBE BLOCK ENTITY OWNER PASS"
+      ],
+      "passLines": [
+        "[11:02:50] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4933741 sha256=0942c5a914bd42a305febd1f8969d87bfb0fc1085330dfc99d32b545edd459e0",
+        "[11:03:03] [Server thread/INFO]: NATIVE CUBE PAYLOAD REJECTION PASS: empty/oversized/trailing/version/coordinate bounds; no silent fallback palette",
+        "[11:03:03] [Server thread/INFO]: NATIVE INDEPENDENT CUBE STORAGE PASS: Y9048/-10952 and sixteen-block neighbors, native block/biome codecs, defensive copies, exact save/edit/reopen, elapsedMilliseconds=157.7473; storage foundation only, no gameplay cube claim",
+        "[11:03:03] [Server thread/INFO]: NATIVE CUBE VIEW PASS: residentCubes=5, callbackQueries=29, shape/raycastY9048/-10952, negative/boundary coordinates, native water fullHeight=1/ownHeight=0.8888889, explicit missing-residency and block-entity rejection, elapsedMilliseconds=3.2125; nativeAPIquery slice only, no player/world physics claim",
+        "[11:03:04] [Server thread/INFO]: NATIVE CUBE REPOSITORY FIRST PASS: generated=2, diskLoads=1, residency=Metrics[residentCubes=2, residentBytes=8384, reservedResidentBytes=0, peakResidentAndReservedBytes=2097152, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=3, peakWorkingBytes=67108864, pendingWrites=0, committedWrites=0, metadataReplacements=0], storage=Metrics[cubeCount=2, storedBytes=598, accountedDiskBytes=28672]",
+        "[11:03:04] [Server thread/INFO]: NATIVE CUBE REPOSITORY PASS: bounded asynchronous exact-Y acquisition, duplicate suppression, pinned queries, eviction and disk reopen; elapsedMilliseconds=58.6828; no gameplay engine claim",
+        "[11:03:04] [Server thread/INFO]: NATIVE CUBE EDIT DRAIN PASS: six committed transactions, three cube records, closed lease during final write, metrics=Metrics[residentCubes=0, residentBytes=0, reservedResidentBytes=0, peakResidentAndReservedBytes=1159664, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=3, peakWorkingBytes=33554432, pendingWrites=0, committedWrites=6, metadataReplacements=0]",
+        "[11:03:04] [Server thread/INFO]: NATIVE CUBE EDIT BUDGET FAILURE PASS: peakDiskBudget=20480, old cache and saved palette preserved, explicit failure and successful retry",
+        "[11:03:04] [Server thread/INFO]: NATIVE CUBE EDIT PASS: FIFO immutable palette transactions, positive/negative Y and adjacent faces, durable close/reopen, rejected unsafe/wrong-key edits, disk-budget rollback; elapsedMilliseconds=91.0558; no gameplay block-event claim",
+        "[11:03:04] [Server thread/INFO]: NATIVE BLOCK ENTITY RECORD FIRST PASS: four independent cubes Y9048/-10952/-12288/12287, native named barrels/diamond7/book100x1024 Unicode, atomic palette/component receipts, stale/implicit-delete refusal; residency=Metrics[residentCubes=4, residentBytes=1383493, reservedResidentBytes=0, peakResidentAndReservedBytes=3480613, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=4, peakWorkingBytes=33554432, pendingWrites=0, committedWrites=8, metadataReplacements=0]",
+        "[11:03:04] [Server thread/INFO]: NATIVE BLOCK ENTITY DISK FAILURE PASS: peak reservation refused, old palette/components/cache charge preserved, cold restored and successful retry",
+        "[11:03:04] [Server thread/INFO]: NATIVE BLOCK ENTITY FINITE BORDER PASS: an in-world partial cube cannot retain a component beyond its world boundary",
+        "[11:03:04] [Server thread/INFO]: NATIVE BLOCK ENTITY RECORD PASS: exact native restoration at four heights, cold reopen/no regeneration, atomic explicit removal/third reopen, malformed/duplicate/type/position/size refusal, legacy byte stability/policy refusal and disk-failure rollback; elapsedMs=318.6921; gameplay container clicks/ticking remain unimplemented",
+        "[11:03:13] [Server thread/INFO]: CUBE BLOCK ENTITY WORLD LOOKUP PASS: five native instances/four independent cubes, stable3000 lookups at9048/-10952/-12288/12287, zero column request/loader delta; before=Snapshot[requests=2322, createRequests=1900, chunkContainers=0, maximumVerticalSections=0, loaders=341] after=Snapshot[requests=2322, createRequests=1900, chunkContainers=0, maximumVerticalSections=0, loaders=341]",
+        "[11:03:14] [Server thread/INFO]: CUBE BLOCK ENTITY INVENTORY FENCE PASS: dirty8 retained20 server ticks with zero captures/writes while player mutation admission is reserved",
+        "[11:03:15] [Server thread/INFO]: CUBE BLOCK ENTITY ASYNC OWNER PASS: physical write paused20 server ticks, native instance7->8->9, previous durable7, one in-flight save and newer dirty generation retained",
+        "[11:03:15] [Server thread/INFO]: CUBE BLOCK ENTITY FAILED SAVE/CLOSE PASS: previous durable9 retained, dirty10/pins/world authority retained, explicit retry drains the same ownership",
+        "[11:03:16] [Server thread/INFO]: CUBE BLOCK ENTITY COLD REOPEN PASS: diamond10, four disk cubes/zero regeneration, instance lifecycle=Metrics[cubes=4, entities=5, instanceBytes=30320, peakInstanceBytes=30320, dirtyEntities=0, writing=false, restores=5, captures=0, commits=0, dirtyNotifications=0, admissionDeferrals=0, maximumRestoreNanos=155400, maximumCaptureNanos=0, draining=false, drained=false, failure=]",
+        "[11:03:16] [Server thread/INFO]: CUBE BLOCK ENTITY OWNER PASS: native world/collision lookup, owner-only restoration, generation-preserving async dirty saves, unload/reload, failed close ownership, retry/drain and cold reopen; no menu/player-transfer/ticking/client-render acceptance"
+      ]
+    },
+    {
+      "log": "evidence/block-entity-owner-final.txt",
+      "bytes": 47991,
+      "sha256": "c0850ebf2a347e57df1d49108e1c1011c9737fb56526682b8f93e3f2ba2f6f06",
+      "status": "passed",
+      "gradleElapsed": "1m 31s",
+      "artifactSha256": "90895c72d2e60338ac98b721c3df3235c3d1f039b43c4732b3d23ab2b7e09d22",
+      "artifactBytes": 4933798,
+      "finalArtifact": false,
+      "requiredMarkers": [
+        "MAPPED NATIVE VELOCITY HELPER PASS",
+        "CUBE BLOCK ENTITY OWNER PASS"
+      ],
+      "passLines": [
+        "[11:05:27] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4933798 sha256=90895c72d2e60338ac98b721c3df3235c3d1f039b43c4732b3d23ab2b7e09d22",
+        "[11:05:41] [Server thread/INFO]: NATIVE CUBE PAYLOAD REJECTION PASS: empty/oversized/trailing/version/coordinate bounds; no silent fallback palette",
+        "[11:05:41] [Server thread/INFO]: NATIVE INDEPENDENT CUBE STORAGE PASS: Y9048/-10952 and sixteen-block neighbors, native block/biome codecs, defensive copies, exact save/edit/reopen, elapsedMilliseconds=150.8342; storage foundation only, no gameplay cube claim",
+        "[11:05:41] [Server thread/INFO]: NATIVE CUBE VIEW PASS: residentCubes=5, callbackQueries=29, shape/raycastY9048/-10952, negative/boundary coordinates, native water fullHeight=1/ownHeight=0.8888889, explicit missing-residency and block-entity rejection, elapsedMilliseconds=5.6209; nativeAPIquery slice only, no player/world physics claim",
+        "[11:05:41] [Server thread/INFO]: NATIVE CUBE REPOSITORY FIRST PASS: generated=2, diskLoads=1, residency=Metrics[residentCubes=2, residentBytes=8384, reservedResidentBytes=0, peakResidentAndReservedBytes=2097152, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=3, peakWorkingBytes=67108864, pendingWrites=0, committedWrites=0, metadataReplacements=0], storage=Metrics[cubeCount=2, storedBytes=598, accountedDiskBytes=28672]",
+        "[11:05:41] [Server thread/INFO]: NATIVE CUBE REPOSITORY PASS: bounded asynchronous exact-Y acquisition, duplicate suppression, pinned queries, eviction and disk reopen; elapsedMilliseconds=43.5334; no gameplay engine claim",
+        "[11:05:41] [Server thread/INFO]: NATIVE CUBE EDIT DRAIN PASS: six committed transactions, three cube records, closed lease during final write, metrics=Metrics[residentCubes=0, residentBytes=0, reservedResidentBytes=0, peakResidentAndReservedBytes=1159664, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=3, peakWorkingBytes=33554432, pendingWrites=0, committedWrites=6, metadataReplacements=0]",
+        "[11:05:41] [Server thread/INFO]: NATIVE CUBE EDIT BUDGET FAILURE PASS: peakDiskBudget=20480, old cache and saved palette preserved, explicit failure and successful retry",
+        "[11:05:41] [Server thread/INFO]: NATIVE CUBE EDIT PASS: FIFO immutable palette transactions, positive/negative Y and adjacent faces, durable close/reopen, rejected unsafe/wrong-key edits, disk-budget rollback; elapsedMilliseconds=77.5663; no gameplay block-event claim",
+        "[11:05:41] [Server thread/INFO]: NATIVE BLOCK ENTITY RECORD FIRST PASS: four independent cubes Y9048/-10952/-12288/12287, native named barrels/diamond7/book100x1024 Unicode, atomic palette/component receipts, stale/implicit-delete refusal; residency=Metrics[residentCubes=4, residentBytes=1383493, reservedResidentBytes=0, peakResidentAndReservedBytes=3480613, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=4, peakWorkingBytes=33554432, pendingWrites=0, committedWrites=8, metadataReplacements=0]",
+        "[11:05:41] [Server thread/INFO]: NATIVE BLOCK ENTITY DISK FAILURE PASS: peak reservation refused, old palette/components/cache charge preserved, cold restored and successful retry",
+        "[11:05:41] [Server thread/INFO]: NATIVE BLOCK ENTITY FINITE BORDER PASS: an in-world partial cube cannot retain a component beyond its world boundary",
+        "[11:05:41] [Server thread/INFO]: NATIVE BLOCK ENTITY RECORD PASS: exact native restoration at four heights, cold reopen/no regeneration, atomic explicit removal/third reopen, malformed/duplicate/type/position/size refusal, legacy byte stability/policy refusal and disk-failure rollback; elapsedMs=310.1178; gameplay container clicks/ticking remain unimplemented",
+        "[11:05:50] [Server thread/INFO]: MAPPED NATIVE VELOCITY HELPER PASS: intermediary method_23326 descriptor()F factor=1.0; full legacy height suite is separate",
+        "[11:05:50] [Server thread/INFO]: CUBE BLOCK ENTITY WORLD LOOKUP PASS: five native instances/four independent cubes, stable3000 lookups at9048/-10952/-12288/12287, zero column request/loader delta; before=Snapshot[requests=2347, createRequests=2084, chunkContainers=0, maximumVerticalSections=0, loaders=341] after=Snapshot[requests=2347, createRequests=2084, chunkContainers=0, maximumVerticalSections=0, loaders=341]",
+        "[11:05:51] [Server thread/INFO]: CUBE BLOCK ENTITY INVENTORY FENCE PASS: dirty8 retained20 server ticks with zero captures/writes while player mutation admission is reserved",
+        "[11:05:52] [Server thread/INFO]: CUBE BLOCK ENTITY ASYNC OWNER PASS: physical write paused20 server ticks, native instance7->8->9, previous durable7, one in-flight save and newer dirty generation retained",
+        "[11:05:53] [Server thread/INFO]: CUBE BLOCK ENTITY FAILED SAVE/CLOSE PASS: previous durable9 retained, dirty10/pins/world authority retained, explicit retry drains the same ownership",
+        "[11:05:53] [Server thread/INFO]: CUBE BLOCK ENTITY COLD REOPEN PASS: diamond10, four disk cubes/zero regeneration, instance lifecycle=Metrics[cubes=4, entities=5, instanceBytes=30320, peakInstanceBytes=30320, dirtyEntities=0, writing=false, restores=5, captures=0, commits=0, dirtyNotifications=0, admissionDeferrals=0, maximumRestoreNanos=144300, maximumCaptureNanos=0, draining=false, drained=false, failure=]",
+        "[11:05:53] [Server thread/INFO]: CUBE BLOCK ENTITY OWNER PASS: native world/collision lookup, owner-only restoration, generation-preserving async dirty saves, unload/reload, failed close ownership, retry/drain and cold reopen; no menu/player-transfer/ticking/client-render acceptance"
+      ]
+    },
+    {
+      "log": "evidence/block-entity-owner-all-routes.txt",
+      "bytes": 49247,
+      "sha256": "7463baf7abfa24a0c6a244bfc0e500f9a164c4d2686e397929e03217740b4c00",
+      "status": "passed",
+      "gradleElapsed": "1m 35s",
+      "artifactSha256": "08e2f19720cfe2f5a75bd88bbaf025b7f0fa3744840360d16f9c2b509b642dcb",
+      "artifactBytes": 4934148,
+      "finalArtifact": false,
+      "requiredMarkers": [
+        "CUBE BLOCK ENTITY RESTORE VERSION PASS",
+        "CUBE BLOCK ENTITY SOURCE REPLACEMENT PASS",
+        "CUBE BLOCK ENTITY OWNER PASS"
+      ],
+      "passLines": [
+        "[11:09:33] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4934148 sha256=08e2f19720cfe2f5a75bd88bbaf025b7f0fa3744840360d16f9c2b509b642dcb",
+        "[11:09:47] [Server thread/INFO]: NATIVE CUBE PAYLOAD REJECTION PASS: empty/oversized/trailing/version/coordinate bounds; no silent fallback palette",
+        "[11:09:47] [Server thread/INFO]: NATIVE INDEPENDENT CUBE STORAGE PASS: Y9048/-10952 and sixteen-block neighbors, native block/biome codecs, defensive copies, exact save/edit/reopen, elapsedMilliseconds=118.1777; storage foundation only, no gameplay cube claim",
+        "[11:09:47] [Server thread/INFO]: NATIVE CUBE VIEW PASS: residentCubes=5, callbackQueries=29, shape/raycastY9048/-10952, negative/boundary coordinates, native water fullHeight=1/ownHeight=0.8888889, explicit missing-residency and block-entity rejection, elapsedMilliseconds=4.0364; nativeAPIquery slice only, no player/world physics claim",
+        "[11:09:47] [Server thread/INFO]: NATIVE CUBE REPOSITORY FIRST PASS: generated=2, diskLoads=1, residency=Metrics[residentCubes=2, residentBytes=8384, reservedResidentBytes=0, peakResidentAndReservedBytes=2097152, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=3, peakWorkingBytes=67108864, pendingWrites=0, committedWrites=0, metadataReplacements=0], storage=Metrics[cubeCount=2, storedBytes=598, accountedDiskBytes=28672]",
+        "[11:09:47] [Server thread/INFO]: NATIVE CUBE REPOSITORY PASS: bounded asynchronous exact-Y acquisition, duplicate suppression, pinned queries, eviction and disk reopen; elapsedMilliseconds=52.2176; no gameplay engine claim",
+        "[11:09:47] [Server thread/INFO]: NATIVE CUBE EDIT DRAIN PASS: six committed transactions, three cube records, closed lease during final write, metrics=Metrics[residentCubes=0, residentBytes=0, reservedResidentBytes=0, peakResidentAndReservedBytes=1159664, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=3, peakWorkingBytes=33554432, pendingWrites=0, committedWrites=6, metadataReplacements=0]",
+        "[11:09:47] [Server thread/INFO]: NATIVE CUBE EDIT BUDGET FAILURE PASS: peakDiskBudget=20480, old cache and saved palette preserved, explicit failure and successful retry",
+        "[11:09:47] [Server thread/INFO]: NATIVE CUBE EDIT PASS: FIFO immutable palette transactions, positive/negative Y and adjacent faces, durable close/reopen, rejected unsafe/wrong-key edits, disk-budget rollback; elapsedMilliseconds=65.1597; no gameplay block-event claim",
+        "[11:09:47] [Server thread/INFO]: NATIVE BLOCK ENTITY RECORD FIRST PASS: four independent cubes Y9048/-10952/-12288/12287, native named barrels/diamond7/book100x1024 Unicode, atomic palette/component receipts, stale/implicit-delete refusal; residency=Metrics[residentCubes=4, residentBytes=1383493, reservedResidentBytes=0, peakResidentAndReservedBytes=3480613, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=4, peakWorkingBytes=33554432, pendingWrites=0, committedWrites=8, metadataReplacements=0]",
+        "[11:09:47] [Server thread/INFO]: NATIVE BLOCK ENTITY DISK FAILURE PASS: peak reservation refused, old palette/components/cache charge preserved, cold restored and successful retry",
+        "[11:09:47] [Server thread/INFO]: NATIVE BLOCK ENTITY FINITE BORDER PASS: an in-world partial cube cannot retain a component beyond its world boundary",
+        "[11:09:47] [Server thread/INFO]: NATIVE BLOCK ENTITY RECORD PASS: exact native restoration at four heights, cold reopen/no regeneration, atomic explicit removal/third reopen, malformed/duplicate/type/position/size refusal, legacy byte stability/policy refusal and disk-failure rollback; elapsedMs=247.2062; gameplay container clicks/ticking remain unimplemented",
+        "[11:09:55] [Server thread/INFO]: MAPPED NATIVE VELOCITY HELPER PASS: intermediary method_23326 descriptor()F factor=1.0; full legacy height suite is separate",
+        "[11:09:56] [Server thread/INFO]: CUBE BLOCK ENTITY RESTORE VERSION PASS: one restoration/capture per native world tick, partial cube unavailable, replacement during restore is rehydrated before publication, test-thread owner access rejected",
+        "[11:09:56] [Server thread/INFO]: CUBE BLOCK ENTITY WORLD LOOKUP PASS: five native instances/four independent cubes, stable3000 lookups at9048/-10952/-12288/12287, zero column request/loader delta; before=Snapshot[requests=2195, createRequests=1952, chunkContainers=0, maximumVerticalSections=0, loaders=317] after=Snapshot[requests=2195, createRequests=1952, chunkContainers=0, maximumVerticalSections=0, loaders=317]",
+        "[11:09:57] [Server thread/INFO]: CUBE BLOCK ENTITY INVENTORY FENCE PASS: dirty8 retained20 server ticks with zero captures/writes while player mutation admission is reserved",
+        "[11:09:58] [Server thread/INFO]: CUBE BLOCK ENTITY ASYNC OWNER PASS: physical write paused20 server ticks, native instance7->8->9, previous durable7, one in-flight save and newer dirty generation retained",
+        "[11:09:58] [Server thread/INFO]: CUBE BLOCK ENTITY SOURCE REPLACEMENT PASS: clean native instances retired/detached, applied replacement restored without stale identity or resource loss",
+        "[11:09:58] [Server thread/INFO]: CUBE BLOCK ENTITY FAILED SAVE/CLOSE PASS: previous durable9 retained, dirty10/pins/world authority retained, explicit retry drains the same ownership",
+        "[11:09:59] [Server thread/INFO]: CUBE BLOCK ENTITY COLD REOPEN PASS: diamond10, four disk cubes/zero regeneration, instance lifecycle=Metrics[cubes=4, entities=5, instanceBytes=30944, peakInstanceBytes=30944, dirtyEntities=0, writing=false, restores=5, captures=0, commits=0, dirtyNotifications=0, admissionDeferrals=0, maximumRestoreNanos=135400, maximumCaptureNanos=0, draining=false, drained=false, failure=]",
+        "[11:09:59] [Server thread/INFO]: CUBE BLOCK ENTITY OWNER PASS: native world/collision lookup, owner-only restoration, generation-preserving async dirty saves, unload/reload, failed close ownership, retry/drain and cold reopen; no menu/player-transfer/ticking/client-render acceptance"
+      ]
+    },
+    {
+      "log": "evidence/block-entity-owner-verified.txt",
+      "bytes": 48453,
+      "sha256": "9e73b3dde569931c605545df32bac4e3f9991acc6bda9ec8cab476d7ad5ea9a6",
+      "status": "passed",
+      "gradleElapsed": "1m 33s",
+      "artifactSha256": "400e1c56fd2f0861b83e9b4178e65fadc51226f756d3e8b549829aacd8cf9273",
+      "artifactBytes": 4934150,
+      "finalArtifact": true,
+      "requiredMarkers": [
+        "MAPPED NATIVE VELOCITY HELPER PASS",
+        "CUBE BLOCK ENTITY RESTORE VERSION PASS",
+        "CUBE BLOCK ENTITY WORLD LOOKUP PASS",
+        "CUBE BLOCK ENTITY INVENTORY FENCE PASS",
+        "CUBE BLOCK ENTITY ASYNC OWNER PASS",
+        "CUBE BLOCK ENTITY SOURCE REPLACEMENT PASS",
+        "CUBE BLOCK ENTITY FAILED SAVE/CLOSE PASS",
+        "CUBE BLOCK ENTITY COLD REOPEN PASS",
+        "CUBE BLOCK ENTITY OWNER PASS",
+        "NATIVE BLOCK ENTITY RECORD PASS"
+      ],
+      "passLines": [
+        "[11:11:38] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4934150 sha256=400e1c56fd2f0861b83e9b4178e65fadc51226f756d3e8b549829aacd8cf9273",
+        "[11:11:51] [Server thread/INFO]: NATIVE CUBE PAYLOAD REJECTION PASS: empty/oversized/trailing/version/coordinate bounds; no silent fallback palette",
+        "[11:11:51] [Server thread/INFO]: NATIVE INDEPENDENT CUBE STORAGE PASS: Y9048/-10952 and sixteen-block neighbors, native block/biome codecs, defensive copies, exact save/edit/reopen, elapsedMilliseconds=134.8642; storage foundation only, no gameplay cube claim",
+        "[11:11:51] [Server thread/INFO]: NATIVE CUBE VIEW PASS: residentCubes=5, callbackQueries=29, shape/raycastY9048/-10952, negative/boundary coordinates, native water fullHeight=1/ownHeight=0.8888889, explicit missing-residency and block-entity rejection, elapsedMilliseconds=3.788; nativeAPIquery slice only, no player/world physics claim",
+        "[11:11:52] [Server thread/INFO]: NATIVE CUBE REPOSITORY FIRST PASS: generated=2, diskLoads=1, residency=Metrics[residentCubes=2, residentBytes=8384, reservedResidentBytes=0, peakResidentAndReservedBytes=2097152, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=3, peakWorkingBytes=67108864, pendingWrites=0, committedWrites=0, metadataReplacements=0], storage=Metrics[cubeCount=2, storedBytes=598, accountedDiskBytes=28672]",
+        "[11:11:52] [Server thread/INFO]: NATIVE CUBE REPOSITORY PASS: bounded asynchronous exact-Y acquisition, duplicate suppression, pinned queries, eviction and disk reopen; elapsedMilliseconds=50.396; no gameplay engine claim",
+        "[11:11:52] [Server thread/INFO]: NATIVE CUBE EDIT DRAIN PASS: six committed transactions, three cube records, closed lease during final write, metrics=Metrics[residentCubes=0, residentBytes=0, reservedResidentBytes=0, peakResidentAndReservedBytes=1159664, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=3, peakWorkingBytes=33554432, pendingWrites=0, committedWrites=6, metadataReplacements=0]",
+        "[11:11:52] [Server thread/INFO]: NATIVE CUBE EDIT BUDGET FAILURE PASS: peakDiskBudget=20480, old cache and saved palette preserved, explicit failure and successful retry",
+        "[11:11:52] [Server thread/INFO]: NATIVE CUBE EDIT PASS: FIFO immutable palette transactions, positive/negative Y and adjacent faces, durable close/reopen, rejected unsafe/wrong-key edits, disk-budget rollback; elapsedMilliseconds=72.0655; no gameplay block-event claim",
+        "[11:11:52] [Server thread/INFO]: NATIVE BLOCK ENTITY RECORD FIRST PASS: four independent cubes Y9048/-10952/-12288/12287, native named barrels/diamond7/book100x1024 Unicode, atomic palette/component receipts, stale/implicit-delete refusal; residency=Metrics[residentCubes=4, residentBytes=1383493, reservedResidentBytes=0, peakResidentAndReservedBytes=3480613, pendingLoads=0, pendingRequests=0, activeLeases=0, loadedCubes=4, peakWorkingBytes=33554432, pendingWrites=0, committedWrites=8, metadataReplacements=0]",
+        "[11:11:52] [Server thread/INFO]: NATIVE BLOCK ENTITY DISK FAILURE PASS: peak reservation refused, old palette/components/cache charge preserved, cold restored and successful retry",
+        "[11:11:52] [Server thread/INFO]: NATIVE BLOCK ENTITY FINITE BORDER PASS: an in-world partial cube cannot retain a component beyond its world boundary",
+        "[11:11:52] [Server thread/INFO]: NATIVE BLOCK ENTITY RECORD PASS: exact native restoration at four heights, cold reopen/no regeneration, atomic explicit removal/third reopen, malformed/duplicate/type/position/size refusal, legacy byte stability/policy refusal and disk-failure rollback; elapsedMs=336.835; gameplay container clicks/ticking remain unimplemented",
+        "[11:12:00] [Server thread/INFO]: MAPPED NATIVE VELOCITY HELPER PASS: intermediary method_23326 descriptor()F factor=1.0; full legacy height suite is separate",
+        "[11:12:01] [Server thread/INFO]: CUBE BLOCK ENTITY RESTORE VERSION PASS: one restoration/capture per native world tick, partial cube unavailable, replacement during restore is rehydrated before publication, test-thread owner access rejected",
+        "[11:12:01] [Server thread/INFO]: CUBE BLOCK ENTITY WORLD LOOKUP PASS: five native instances/four independent cubes, stable3000 lookups at9048/-10952/-12288/12287, zero column request/loader delta; before=Snapshot[requests=2163, createRequests=1895, chunkContainers=0, maximumVerticalSections=0, loaders=334] after=Snapshot[requests=2163, createRequests=1895, chunkContainers=0, maximumVerticalSections=0, loaders=334]",
+        "[11:12:02] [Server thread/INFO]: CUBE BLOCK ENTITY INVENTORY FENCE PASS: dirty8 retained20 server ticks with zero captures/writes while player mutation admission is reserved",
+        "[11:12:03] [Server thread/INFO]: CUBE BLOCK ENTITY ASYNC OWNER PASS: physical write paused20 server ticks, native instance7->8->9, previous durable7, one in-flight save and newer dirty generation retained",
+        "[11:12:03] [Server thread/INFO]: CUBE BLOCK ENTITY SOURCE REPLACEMENT PASS: clean native instances retired/detached, applied replacement restored without stale identity or resource loss",
+        "[11:12:03] [Server thread/INFO]: CUBE BLOCK ENTITY FAILED SAVE/CLOSE PASS: previous durable9 retained, dirty10/pins/world authority retained, explicit retry drains the same ownership",
+        "[11:12:04] [Server thread/INFO]: CUBE BLOCK ENTITY COLD REOPEN PASS: diamond10, four disk cubes/zero regeneration, instance lifecycle=Metrics[cubes=4, entities=5, instanceBytes=30944, peakInstanceBytes=30944, dirtyEntities=0, writing=false, restores=5, captures=0, commits=0, dirtyNotifications=0, admissionDeferrals=0, maximumRestoreNanos=254500, maximumCaptureNanos=0, draining=false, drained=false, failure=]",
+        "[11:12:04] [Server thread/INFO]: CUBE BLOCK ENTITY OWNER PASS: native world/collision lookup, owner-only restoration, generation-preserving async dirty saves, unload/reload, failed close ownership, retry/drain and cold reopen; no menu/player-transfer/ticking/client-render acceptance"
+      ]
+    },
+    {
+      "log": "evidence/block-entity-owner-recovery.txt",
+      "bytes": 157365,
+      "sha256": "8ed7352c4beb47740af45aa946ab21d43c289ac44efc28e2bdf909554b9d39a5",
+      "status": "passed",
+      "gradleElapsed": "5m 4s",
+      "artifactSha256": "400e1c56fd2f0861b83e9b4178e65fadc51226f756d3e8b549829aacd8cf9273",
+      "artifactBytes": 4934150,
+      "finalArtifact": true,
+      "requiredMarkers": [
+        "CUBE SAVED NATIVE REOPEN PASS: Y=9048",
+        "CUBE SAVED NATIVE REOPEN PASS: Y=-10952",
+        "GEOGRAPHIC SAVED BOOTSTRAP PASS",
+        "CUBIC DURABLE EDIT PASS",
+        "SURVIVAL COMMIT DURING QUIT PASS",
+        "SURVIVAL UUID AUTHORITY PASS",
+        "SURVIVAL COST/BLOCK REOPEN PASS"
+      ],
+      "passLines": [
+        "[11:12:27] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4934150 sha256=400e1c56fd2f0861b83e9b4178e65fadc51226f756d3e8b549829aacd8cf9273",
+        "[11:12:32] [Test thread/INFO]: CUBE BOOTSTRAP CONFIGURATION CODEC PASS: exact UUID/token/definition and invalid/truncated receipt/data checks",
+        "[11:12:32] [Test thread/INFO]: CUBE SAVED METADATA PASS: native other-dimension/new-player paths, finite high/low saved coordinates, absent rotation, bounded malformed/nonfinite/out-of-range rejection and unsupported saved dependencies; NBT unchanged",
+        "[11:12:44] [Server thread/INFO]: CUBE SPAWN PREPARATION COMPONENT PASS: Metrics[requestedCubes=125, preparedCubes=125, entityColumns=49, loadedEntityColumns=49, ready=true, closed=false, initialTicketBypasses=0, refreshTicketBypasses=0, preservedEntityWaits=0], overlap refcount, hidden native unload and idempotent close; configuration hooks are checked separately during reopen",
+        "[11:13:04] [Server thread/INFO]: CUBE PRE-ACTOR CONFIGURATION PASS: Y=9048, ownerNetworkPumps=20, preparation=Metrics[requestedCubes=125, preparedCubes=0, entityColumns=49, loadedEntityColumns=49, ready=false, closed=false, initialTicketBypasses=1, refreshTicketBypasses=0, preservedEntityWaits=0], actualNativeSpawnTickets=0/0",
+        "[11:13:08] [Server thread/INFO]: CUBE SAVED PRE-FIRST-TICK HOLD PASS: Y=9048, originalAge=0, actorAge=0, clientAge=0, clientHeldTicks=20, serverHold=Metrics[worldTicks=23, playerTicks=23, clientTicks=0, moves=0]",
+        "[11:13:09] [Server thread/INFO]: CUBE NATIVE ENTITY TRACKING PASS: Y=9048, publicationWaitTicks=0, UUID/name/position exact",
+        "[11:13:09] [Server thread/INFO]: CUBE CONFIGURATION HANDOFF PASS: Y=9048, preparation=Metrics[requestedCubes=125, preparedCubes=125, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1], actualNativeSpawnTickets=0/0",
+        "[11:13:09] [Server thread/INFO]: CUBE SAVED NATIVE REOPEN PASS: Y=9048, diskLoads=125, regenerated=0, residency=Metrics[residentCubes=125, residentBytes=655440, reservedResidentBytes=0, peakResidentAndReservedBytes=2740016, pendingLoads=0, pendingRequests=0, activeLeases=24, loadedCubes=125, peakWorkingBytes=67108864, pendingWrites=0, committedWrites=0, metadataReplacements=0]",
+        "[11:13:17] [Server thread/INFO]: CUBE PRE-ACTOR CONFIGURATION PASS: Y=-10952, ownerNetworkPumps=20, preparation=Metrics[requestedCubes=125, preparedCubes=0, entityColumns=49, loadedEntityColumns=49, ready=false, closed=false, initialTicketBypasses=1, refreshTicketBypasses=0, preservedEntityWaits=0], actualNativeSpawnTickets=0/0",
+        "[11:13:22] [Server thread/INFO]: CUBE SAVED PRE-FIRST-TICK HOLD PASS: Y=-10952, originalAge=0, actorAge=0, clientAge=0, clientHeldTicks=20, serverHold=Metrics[worldTicks=23, playerTicks=23, clientTicks=0, moves=0]",
+        "[11:13:23] [Server thread/INFO]: CUBE NATIVE ENTITY TRACKING PASS: Y=-10952, publicationWaitTicks=0, UUID/name/position exact",
+        "[11:13:23] [Server thread/INFO]: CUBE CONFIGURATION HANDOFF PASS: Y=-10952, preparation=Metrics[requestedCubes=125, preparedCubes=125, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1], actualNativeSpawnTickets=0/0",
+        "[11:13:23] [Server thread/INFO]: CUBE SAVED NATIVE REOPEN PASS: Y=-10952, diskLoads=125, regenerated=0, residency=Metrics[residentCubes=125, residentBytes=655440, reservedResidentBytes=0, peakResidentAndReservedBytes=2740016, pendingLoads=0, pendingRequests=0, activeLeases=26, loadedCubes=125, peakWorkingBytes=67108864, pendingWrites=0, committedWrites=0, metadataReplacements=0]",
+        "[11:13:27] [Test thread/INFO]: CUBE SAVED BOOTSTRAP PASS: actual high/low pre-actor independent cube preparation, retained entity wait, zero native spawn terrain tickets, paired first-tick holds and completed runtime handoff; other native columns remain",
+        "[11:13:53] [Server thread/INFO]: GEOGRAPHIC SAVED BOOTSTRAP PASS: actorY=8654.0 diskLoads=125 generated=0 preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=125, visibleDesiredCubes=125, trackedCubes=125, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=125, clientBytes=2531264, completedLoads=125, appliedCubes=125, forgottenCubes=0, admissionDeferrals=0] sky=Metrics[status=RUNNING, desiredCubes=25, visibleDesiredCubes=25, trackedCubes=25, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=25, clientBytes=51200, completedLoads=25, appliedCubes=25, forgottenCubes=0, admissionDeferrals=0]",
+        "[11:14:28] [Server thread/INFO]: CUBIC NEW WORLD BIRTH PASS: actor=[5304.5,69.0,-13895.5] definition=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12] sourceRecords=Metrics[cubeCount=796, storedBytes=202273, accountedDiskBytes=6533120] preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=847, visibleDesiredCubes=742, trackedCubes=796, pendingLoads=2, pendingTransfers=4, queuedCompletions=2, clientCubes=746, clientBytes=16410320, completedLoads=794, appliedCubes=742, forgottenCubes=0, admissionDeferrals=0] physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=710304, completedLoads=27, appliedCubes=27, forgottenCubes=0, admissionDeferrals=0]",
+        "[11:15:14] [Server thread/INFO]: CUBIC DURABLE EDIT PASS: position=class_2338{x=-48214, y=8647, z=74664} successful=3 injectedFailure=1 old support retained, actor ticks continue, source/server/client/lighting ACK and write drain; physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=840480, completedLoads=54, appliedCubes=57, forgottenCubes=27, admissionDeferrals=2] sky=Metrics[status=RUNNING, desiredCubes=121, visibleDesiredCubes=121, trackedCubes=121, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=121, clientBytes=247808, completedLoads=249, appliedCubes=245, forgottenCubes=124, admissionDeferrals=23]",
+        "[11:15:14] [Server thread/INFO]: CUBIC BLOCK ACTION CODEC PASS: seven full signed elevations -12288..12287, horizontal extremes, offhand and hit fields; truncated/nonfinite/outside-hit rejection",
+        "[11:15:24] [Server thread/INFO]: CUBIC CREATIVE INPUT PASS: same-frame slot switch, offhand bedrock, five held cooldown updates then sixth breaks, fresh click bypasses repeat cooldown; seven successful edits at class_2338{x=-48215, y=8647, z=74664}; native held-sword rejection on client/server, host air, both stacks64",
+        "[11:15:31] [Server thread/INFO]: SURVIVAL INVENTORY/FULL REFUND PASS: high target=class_2338{x=-48215, y=8647, z=74666} one-item cost, moved-stack failed-IO refund, final named item retained in full-inventory escrow; journal must survive quit",
+        "[11:15:31] [Server thread/INFO]: CUBIC BIRTH EXTENDED HEIGHT PASS: actorY=8646.0 nativeHostTop=319 engineTop=12287",
+        "[11:16:36] [Server thread/INFO]: SURVIVAL REFUND REOPEN PASS: class_2338{x=-48215, y=8647, z=74666} one named item recovered into freed slot7, journal/fence cleared",
+        "[11:16:36] [Test thread/INFO]: CUBIC EDIT SAVE/REOPEN PASS: high full-int position=class_2338{x=-48214, y=8647, z=74664} exact glowstone survived",
+        "[11:16:36] [Server thread/INFO]: CUBIC BIRTH SAVE/REOPEN PASS: actorY=69.0 diskLoads=819 generated=0 source=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12]",
+        "[11:16:42] [Test thread/INFO]: SURVIVAL COMMIT DURING QUIT PASS: target=class_2338{x=5305, y=70, z=-13896} last named stone consumed once, pending write released on actual actor stop, native receipt/journal settled",
+        "[11:17:07] [Server thread/INFO]: SURVIVAL UUID AUTHORITY PASS: stale host ignored, corrupt primary refused/retained, disposable fixture restored",
+        "[11:17:07] [Server thread/INFO]: SURVIVAL COST/BLOCK REOPEN PASS: target=class_2338{x=5305, y=70, z=-13896} stone inventory0, block STONE, no pending transaction or duplicate refund"
+      ]
+    },
+    {
+      "log": "evidence/block-entity-owner-crafting.txt",
+      "bytes": 92383,
+      "sha256": "37cce4f5c32dc2a0f8544c774e5f52b58cb0806bd11fb3d9f1ec8ce0ccb2be98",
+      "status": "passed",
+      "gradleElapsed": "5m 37s",
+      "artifactSha256": "400e1c56fd2f0861b83e9b4178e65fadc51226f756d3e8b549829aacd8cf9273",
+      "artifactBytes": 4934150,
+      "finalArtifact": true,
+      "requiredMarkers": [
+        "CUBIC TREE ORDER PASS",
+        "CUBIC NATURAL WOOD/CRAFT PASS",
+        "CUBIC PICKUP/MINING WAIT PASS",
+        "CUBIC NATIVE CRAFTING/TOOLS PASS",
+        "CUBIC CRAFTING DISTANCE CLOSE PASS",
+        "CUBIC HIGH CRAFTING MENU PASS",
+        "CUBIC CRAFTING/TOOLS REOPEN PASS",
+        "CUBIC BIRTH SAVE/REOPEN PASS"
+      ],
+      "passLines": [
+        "[11:17:32] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4934150 sha256=400e1c56fd2f0861b83e9b4178e65fadc51226f756d3e8b549829aacd8cf9273",
+        "[11:18:17] [Server thread/INFO]: CUBIC NEW WORLD BIRTH PASS: actor=[5304.5,69.0,-13895.5] definition=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12] sourceRecords=Metrics[cubeCount=847, storedBytes=215214, accountedDiskBytes=6950912] preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=847, visibleDesiredCubes=710, trackedCubes=847, pendingLoads=0, pendingTransfers=4, queuedCompletions=0, clientCubes=714, clientBytes=15612640, completedLoads=847, appliedCubes=710, forgottenCubes=0, admissionDeferrals=0] physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=710304, completedLoads=27, appliedCubes=27, forgottenCubes=0, admissionDeferrals=0]",
+        "[11:18:17] [pool-5-thread-1/INFO]: CUBIC TREE ORDER PASS: eight complete independent cubes, reversed generation, exact native palette/biome bytes",
+        "[11:19:03] [Test thread/INFO]: CUBIC NATURAL WOOD/CRAFT PASS: naturally generated class_2338{x=5263, y=62, z=-13952}, empty-hand native mining/loot/pickup -> actual2x2 vanilla recipe -> planks4, no supplied resources",
+        "[11:20:02] [Server thread/INFO]: CUBIC NATURAL WALK PASS: actual forward input fromclass_2338{x=5263, y=62, z=-13953} toclass_2338{x=5262, y=61, z=-13953} on dug soil, actor=(5262.387919487659, 61.231523797587016, -13952.5), no teleport for this movement",
+        "[11:20:06] [Test thread/INFO]: CUBIC PICKUP/MINING WAIT PASS: native dirt2 credited, settlement writer paused20 server ticks, one held START and unchanged targetclass_2338{x=5262, y=59, z=-13953}; releasing receipt with no attack retries",
+        "[11:20:18] [Test thread/INFO]: CUBIC NATIVE CRAFTING/TOOLS PASS: gathered wood -> native2x2 table/sticks -> durable tableclass_2338{x=5263, y=62, z=-13952} -> native3x3 wooden pickaxe/axe -> actual trunk/soil/rockclass_2338{x=5262, y=57, z=-13953}, each tool wear1; no supplied resources",
+        "[11:20:50] [Test thread/INFO]: CUBIC CRAFTING DISTANCE CLOSE PASS: native canUse closes the table after actual travel; grid1+cursor3 return as planks4, untaken output absent",
+        "[11:21:36] [Test thread/INFO]: CUBIC HIGH CRAFTING MENU PASS: naturally crafted second tableclass_2338{x=-48216, y=8646, z=74663}, native menu/canUse with held wooden pickaxe above host top319, exact four-plank cost",
+        "[11:21:36] [Server thread/INFO]: CUBIC BIRTH EXTENDED HEIGHT PASS: actorY=8646.0 nativeHostTop=319 engineTop=12287",
+        "[11:22:44] [Test thread/INFO]: CUBIC CRAFTING/TOOLS REOPEN PASS: native tables lowclass_2338{x=5263, y=62, z=-13952}/highclass_2338{x=-48216, y=8646, z=74663}, natural mining edits, two wooden tools wear1, dirt4/rock1 retained without recipe output duplication",
+        "[11:22:44] [Server thread/INFO]: CUBIC BIRTH SAVE/REOPEN PASS: actorY=69.0 diskLoads=821 generated=0 source=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12]"
+      ]
+    }
+  ],
+  "failedControl": {
+    "log": "evidence/block-entity-owner-native-first.txt",
+    "sha256": "7d9b7ac472173a8d52c691d57f11fa4742a54211ac179d7ff5f344136495a7d8",
+    "elapsed": "1m29s",
+    "reason": "New mode enabled legacy height test named-only reflection before owner scenario; corrected suite composition and mapped helper actually tested"
+  },
+  "compileOnly": {
+    "log": "evidence/block-entity-owner-compile.txt",
+    "sha256": "0f01946175ba44a09eabc950b93fd69ff23c5c7d32ab74a2d76fba74880d5288",
+    "elapsed": "59s"
+  },
+  "nativeProof": {
+    "heights": [
+      9048,
+      -10952,
+      -12288,
+      12287
+    ],
+    "instances": 5,
+    "independentCubes": 4,
+    "worldAndCollisionViewLookups": 3000,
+    "columnRequestsBefore": 2163,
+    "columnRequestsAfter": 2163,
+    "loadersBefore": 334,
+    "loadersAfter": 334,
+    "playerAdmissionFenceServerTicks": 20,
+    "capturesWhileFenced": 0,
+    "writesWhileFenced": 0,
+    "pausedPhysicalWriteServerTicks": 20,
+    "maximumRestoresPerFixtureWorldTick": 1,
+    "maximumCapturesPerFixtureWorldTick": 1,
+    "coldDiskCubes": 4,
+    "coldGeneratedCubes": 0,
+    "coldLogicalInstanceBytes": 30944,
+    "coldMaximumRestoreNanos": 254500,
+    "coldCaptures": 0,
+    "measuredJvmHeap": false
+  },
+  "ownership": {
+    "actualWorldAndCollisionLookup": true,
+    "partialCubeUnavailable": true,
+    "changedSourceRestoration": true,
+    "perInstanceDirtyGeneration": true,
+    "oneInFlightSave": true,
+    "ownerOnlyNativeSerialization": true,
+    "immutableIoWorkerInputs": true,
+    "dirtyPaths": [
+      "BlockEntity instance",
+      "BlockEntity static helper",
+      "World.markDirty"
+    ],
+    "comparatorConsumerRequired": true,
+    "actualComparatorDelivery": false,
+    "failedSourceCloseKeepsAuthority": true,
+    "explicitRetryDrainAndColdReload": true
+  },
+  "compatibility": {
+    "gameplaySources": "1-7 unchanged; no automatic component activation",
+    "paletteAndComponentFormatsUnchanged": true,
+    "geographyFingerprintUnchanged": true,
+    "playerAndItemJournalsUnchanged": true,
+    "networkProtocolUnchanged": true,
+    "dependenciesChanged": false,
+    "normalFabricSynchronization": true,
+    "originalUserDataModified": false,
+    "publicReleaseChanged": false,
+    "deletedJarsRestored": false,
+    "eulaAccepted": false,
+    "cloudOrCharges": false
+  },
+  "remaining": [
+    "Persist/admit owner settings and memory in an explicit gameplay successor source/controller.",
+    "Coordinated startup, dirty shutdown and actual quit/crash recovery linked to actors.",
+    "Server-private versus public/client data projection before visual streaming.",
+    "Durable container/player transfers and native menus; mutable-growth preflight.",
+    "Actual ticking/neighbors/comparators/redstone, hoppers/furnaces and client instances/rendering.",
+    "Broader native block-entity families and regular gameplay acceptance.",
+    "Full legacy height suite not newly certified; only its corrected reflection helper is invoked here.",
+    "No uninstrumented full survival, Linux, ordinary TPS/FPS/frame-tail, new release or full V1 acceptance."
+  ]
+}

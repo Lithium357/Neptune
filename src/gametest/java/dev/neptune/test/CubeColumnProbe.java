@@ -27,7 +27,7 @@ public final class CubeColumnProbe {
     }
 
     public static void request(boolean create) {
-        if (Boolean.getBoolean("neptune.test.cubePhysicsSmoke")) {
+        if (Boolean.getBoolean("neptune.test.cubePhysicsSmoke") || Boolean.getBoolean("neptune.test.cubeBlockEntityOwnerSmoke")) {
             REQUESTS.incrementAndGet();
             if (create) {
                 CREATE_REQUESTS.incrementAndGet();
@@ -36,14 +36,14 @@ public final class CubeColumnProbe {
     }
 
     public static void chunkContainer(int verticalSections) {
-        if (Boolean.getBoolean("neptune.test.cubePhysicsSmoke")) {
+        if (Boolean.getBoolean("neptune.test.cubePhysicsSmoke") || Boolean.getBoolean("neptune.test.cubeBlockEntityOwnerSmoke")) {
             CHUNK_CONTAINERS.incrementAndGet();
             MAXIMUM_VERTICAL_SECTIONS.accumulateAndGet(verticalSections, Math::max);
         }
     }
 
     public static void loader() {
-        if (Boolean.getBoolean("neptune.test.cubePhysicsSmoke")) {
+        if (Boolean.getBoolean("neptune.test.cubePhysicsSmoke") || Boolean.getBoolean("neptune.test.cubeBlockEntityOwnerSmoke")) {
             LOADERS.incrementAndGet();
         }
     }

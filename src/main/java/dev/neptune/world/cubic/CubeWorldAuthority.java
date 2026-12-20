@@ -28,6 +28,8 @@ public final class CubeWorldAuthority implements AutoCloseable {
         Optional<NativeCubeSnapshot> get(CubePosition position);
         default void tick() { }
         default void updated(NativeCubeSnapshot snapshot) { }
+        default BlockEntity blockEntity(BlockPos position) { throw new UnsupportedOperationException("Source has no native block-entity instance owner"); }
+        default boolean blockEntityDirty(BlockEntity entity) { return false; }
         default Set<CubePosition> positions() { throw new UnsupportedOperationException("Source does not advertise dynamic cube ownership"); }
         @Override void close();
     }
@@ -74,7 +76,7 @@ public final class CubeWorldAuthority implements AutoCloseable {
         collision = new BlockView() {
             @Override public BlockState getBlockState(BlockPos position) { return contains(position) ? palette.getBlockState(position) : world.getBlockState(position); }
             @Override public FluidState getFluidState(BlockPos position) { return contains(position) ? palette.getFluidState(position) : world.getFluidState(position); }
-            @Override public BlockEntity getBlockEntity(BlockPos position) { return contains(position) ? palette.getBlockEntity(position) : world.getBlockEntity(position); }
+            @Override public BlockEntity getBlockEntity(BlockPos position) { return contains(position) ? blockEntity(position) : world.getBlockEntity(position); }
             @Override public int getBottomY() { return definition.minimumY(); }
             @Override public int getHeight() { return definition.height(); }
         };
@@ -128,7 +130,22 @@ public final class CubeWorldAuthority implements AutoCloseable {
     }
     public BlockState block(BlockPos position) { blockReads.incrementAndGet(); return palette.getBlockState(position); }
     public FluidState fluid(BlockPos position) { fluidReads.incrementAndGet(); return palette.getFluidState(position); }
-    public BlockEntity blockEntity(BlockPos position) { return palette.getBlockEntity(position); }
+    public BlockEntity blockEntity(BlockPos position) {
+        if (!palette.getBlockState(position).hasBlockEntity()) { return null; }
+        checkOwner();
+        return source.blockEntity(position);
+    }
+    public boolean blockEntityDirty(BlockEntity entity) {
+        if (!contains(entity.getPos())) { return false; }
+        checkOwner();
+        return source.blockEntityDirty(entity);
+    }
+    public boolean blockEntityDirty(BlockPos position) {
+        if (!contains(position)) { return false; }
+        checkOwner();
+        var entity = blockEntity(position);
+        return entity != null && source.blockEntityDirty(entity);
+    }
     public BlockView collisionView() { collisionViews.incrementAndGet(); return collision; }
     public boolean ready(Box box, Vec3d movement, double stepHeight) {
         readinessChecks.incrementAndGet();
@@ -152,12 +169,12 @@ public final class CubeWorldAuthority implements AutoCloseable {
     @Override public void close() {
         checkOwner();
         if (!closed) {
+            source.close();
             closed = true;
             if (of(owner) == this) {
                 ((CubeAuthorityAccess) owner).neptune$cubeAuthority(null);
                 synchronized (attached) { attached.removeIf(reference -> reference.get() == null || reference.get() == owner); }
             }
-            source.close();
         }
     }
 }

@@ -2,7 +2,7 @@
   "required": true,
   "package": "dev.neptune.test.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["NetworkSynchronizerWaitMixin", "CubeColumnRequestMixin", "CubeColumnContainerMixin", "CubeColumnLoaderMixin", "CubeBootstrapReadMixin", "CubeBootstrapRuntimeMixin", "CubeSpawnTicketMixin", "CubeBootstrapNetworkPumpMixin", "CubeBootstrapFailureMixin", "CubeBootstrapFailureDisconnectMixin", "CubeBootstrapFailureActorMixin", "CubeQuitWriteMixin", "CubeBlockActionTraceMixin", "CubeItemDecisionMixin", "CubeItemIntentMixin", "CubeInventoryIoMixin", "CubeItemInputTraceMixin"],
+  "mixins": ["NetworkSynchronizerWaitMixin", "CubeBlockEntityStaticDirtyAccess", "CubeColumnRequestMixin", "CubeColumnContainerMixin", "CubeColumnLoaderMixin", "CubeBootstrapReadMixin", "CubeBootstrapRuntimeMixin", "CubeSpawnTicketMixin", "CubeBootstrapNetworkPumpMixin", "CubeBootstrapFailureMixin", "CubeBootstrapFailureDisconnectMixin", "CubeBootstrapFailureActorMixin", "CubeQuitWriteMixin", "CubeBlockActionTraceMixin", "CubeItemDecisionMixin", "CubeItemIntentMixin", "CubeInventoryIoMixin", "CubeItemInputTraceMixin"],
   "injectors": { "defaultRequire": 1 },
   "client": ["CubeCraftMiningTraceMixin"]
 }
