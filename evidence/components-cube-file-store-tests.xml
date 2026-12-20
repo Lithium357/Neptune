@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.neptune.cubic.CubeFileStoreTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-20T17:29:37.265Z" hostname="MASONTURLINGTON" time="0.204">
+  <properties/>
+  <testcase name="explicitReplacementOfADamagedEmptyRecordDoesNotDoubleCountIt()" classname="dev.neptune.cubic.CubeFileStoreTest" time="0.027"/>
+  <testcase name="unsupportedOrUnversionedDirectoriesAndConcurrentOwnersFailExplicitly()" classname="dev.neptune.cubic.CubeFileStoreTest" time="0.021"/>
+  <testcase name="budgetFailureLeavesPreviousCubeReadableAndNoPendingFiles()" classname="dev.neptune.cubic.CubeFileStoreTest" time="0.02"/>
+  <testcase name="payloadAndWorldLimitsFailBeforeCreatingNewRecordsAndClosedStoresRejectWork()" classname="dev.neptune.cubic.CubeFileStoreTest" time="0.007"/>
+  <testcase name="explicitPayloadIdentityIsPersistedBeforeAnyRecordsAndRejectsOtherOwners()" classname="dev.neptune.cubic.CubeFileStoreTest" time="0.026"/>
+  <testcase name="independentExtremeCubesAndBoundaryEditsSurviveAtomicReplacementAndReopen()" classname="dev.neptune.cubic.CubeFileStoreTest" time="0.044"/>
+  <testcase name="historicalManifestBytesRemainReadableUnchangedAndCannotBePromoted()" classname="dev.neptune.cubic.CubeFileStoreTest" time="0.012"/>
+  <testcase name="signedCubeCoordinatesRoundTripAcrossNegativeBoundariesAndIntegerExtremes()" classname="dev.neptune.cubic.CubeFileStoreTest" time="0.003"/>
+  <testcase name="envelopeCorruptionTruncationAndInflationLengthsAreRejected()" classname="dev.neptune.cubic.CubeFileStoreTest" time="0.022"/>
+  <testcase name="seedBoundsAndGeneratorIdentityAreNotSilentlyConverted()" classname="dev.neptune.cubic.CubeFileStoreTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

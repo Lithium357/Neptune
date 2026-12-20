@@ -190,7 +190,7 @@ public final class CubeStorageChecks {
         rejected(() -> NativeCubeSnapshot.decode(new byte[NativeCubeSnapshot.MAXIMUM_PAYLOAD_BYTES + 1], palettes), "oversized payload");
         rejected(() -> NativeCubeSnapshot.decode(java.util.Arrays.copyOf(valid, valid.length + 1), palettes), "trailing payload data");
         var compound = NbtIo.readCompound(new DataInputStream(new ByteArrayInputStream(valid)), NbtSizeTracker.of(16L * 1024 * 1024));
-        compound.putInt("format", NativeCubeSnapshot.FORMAT + 1);
+        compound.putInt("format", NativeCubeSnapshot.BLOCK_ENTITY_FORMAT + 1);
         byte[] unknownFormat = encodeCompound(compound);
         rejected(() -> NativeCubeSnapshot.decode(unknownFormat, palettes), "unknown native cube format");
         compound.putInt("format", NativeCubeSnapshot.FORMAT);

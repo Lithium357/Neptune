@@ -28,13 +28,14 @@ public final class CubeFileStore implements AutoCloseable {
     private static final int FORMAT = 1;
     private static final int HEADER_BYTES = 32;
     private static final Gson JSON = new GsonBuilder().setPrettyPrinting().create();
-    private record Manifest(int format, int cubeSize, CubeWorldDefinition definition) { }
+    private record Manifest(int format, int cubeSize, CubeWorldDefinition definition, String payloadIdentity) { }
     public record Metrics(long cubeCount, long storedBytes, long accountedDiskBytes) { }
 
     private final Path directory;
     private final CubeWorldDefinition definition;
     private final long maximumDiskBytes;
     private final int maximumPayloadBytes;
+    private final String payloadIdentity;
     private final long allocationUnitBytes;
     private final FileChannel lockChannel;
     private final FileLock lock;
@@ -45,13 +46,22 @@ public final class CubeFileStore implements AutoCloseable {
 
     public CubeFileStore(Path directory, CubeWorldDefinition definition, long maximumDiskBytes,
                          int maximumPayloadBytes) throws IOException {
+        this(directory, definition, maximumDiskBytes, maximumPayloadBytes, null);
+    }
+    /** A payload identity selects manifest v2; legacy v1 bytes and record envelopes are unchanged. */
+    public CubeFileStore(Path directory, CubeWorldDefinition definition, long maximumDiskBytes,
+                         int maximumPayloadBytes, String payloadIdentity) throws IOException {
         if (maximumDiskBytes < 1 || maximumPayloadBytes < 1 || maximumPayloadBytes > 8 * 1024 * 1024) {
             throw new IllegalArgumentException("Invalid cube storage budgets");
+        }
+        if (payloadIdentity != null && (payloadIdentity.isBlank() || payloadIdentity.length() > 128)) {
+            throw new IllegalArgumentException("Invalid cube payload identity");
         }
         this.directory = directory.toAbsolutePath().normalize();
         this.definition = java.util.Objects.requireNonNull(definition);
         this.maximumDiskBytes = maximumDiskBytes;
         this.maximumPayloadBytes = maximumPayloadBytes;
+        this.payloadIdentity = payloadIdentity;
         Files.createDirectories(this.directory);
         if (Files.isSymbolicLink(this.directory)) { throw new IOException("Cube root cannot be a symbolic link"); }
         try {
@@ -87,7 +97,7 @@ public final class CubeFileStore implements AutoCloseable {
 
     private void checkManifest() throws IOException {
         Path path = directory.resolve("world.json");
-        var expected = new Manifest(FORMAT, CubePosition.SIZE, definition);
+        var expected = new Manifest(payloadIdentity == null ? FORMAT : 2, CubePosition.SIZE, definition, payloadIdentity);
         if (Files.exists(path)) {
             if (Files.size(path) > 8192) { throw new IOException("Oversized cube manifest"); }
             try {

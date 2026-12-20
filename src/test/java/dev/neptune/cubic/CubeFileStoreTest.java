@@ -18,6 +18,33 @@ class CubeFileStoreTest {
     private static final CubeWorldDefinition WORLD = CubeWorldDefinition.proposedPrimary(47, "cube-storage-test-v1");
     private CubeFileStore open(Path path) throws IOException { return new CubeFileStore(path, WORLD, 8L * 1024 * 1024, 65536); }
 
+    @Test void explicitPayloadIdentityIsPersistedBeforeAnyRecordsAndRejectsOtherOwners() throws Exception {
+        try (var store = new CubeFileStore(temporary, WORLD, 8L * 1024 * 1024, 65536, "native-block-entities-v1")) {
+            assertEquals(0, store.metrics().cubeCount());
+        }
+        byte[] original = Files.readAllBytes(temporary.resolve("world.json"));
+        var json = com.google.gson.JsonParser.parseString(new String(original, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals(2, json.get("format").getAsInt());
+        assertEquals("native-block-entities-v1", json.get("payloadIdentity").getAsString());
+        assertThrows(IOException.class, () -> open(temporary));
+        assertThrows(IOException.class, () -> new CubeFileStore(temporary, WORLD, 8L * 1024 * 1024, 65536, "another-payload-v1"));
+        assertArrayEquals(original, Files.readAllBytes(temporary.resolve("world.json")));
+        try (var reopened = new CubeFileStore(temporary, WORLD, 8L * 1024 * 1024, 65536, "native-block-entities-v1")) {
+            var cube = new CubePosition(0, 0, 0); reopened.write(cube, new byte[]{7});
+            assertArrayEquals(new byte[]{7}, reopened.read(cube).orElseThrow());
+        }
+    }
+
+    @Test void historicalManifestBytesRemainReadableUnchangedAndCannotBePromoted() throws Exception {
+        record LegacyManifest(int format, int cubeSize, CubeWorldDefinition definition) { }
+        var gson = new com.google.gson.GsonBuilder().setPrettyPrinting().create();
+        String legacy = gson.toJson(new LegacyManifest(1, 16, WORLD));
+        try (var store = open(temporary)) { assertEquals(legacy, Files.readString(temporary.resolve("world.json"))); }
+        assertThrows(IOException.class, () -> new CubeFileStore(temporary, WORLD, 8L * 1024 * 1024, 65536, "native-block-entities-v1"));
+        assertEquals(legacy, Files.readString(temporary.resolve("world.json")));
+        try (var reopened = open(temporary)) { assertEquals(0, reopened.metrics().cubeCount()); }
+    }
+
     @Test void signedCubeCoordinatesRoundTripAcrossNegativeBoundariesAndIntegerExtremes() {
         for (int coordinate : new int[]{Integer.MIN_VALUE, -12288, -10952, -17, -16, -1, 0, 15, 16, 9048, 12287, Integer.MAX_VALUE}) {
             var cube = CubePosition.fromBlock(coordinate, coordinate, coordinate);

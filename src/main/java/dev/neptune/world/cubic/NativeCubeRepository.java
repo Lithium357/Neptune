@@ -17,6 +17,18 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /** Async native palette storage and ordered durable data edits; not yet a Minecraft world controller. */
 public final class NativeCubeRepository implements AutoCloseable {
+    public enum PayloadPolicy {
+        PALETTE_ONLY(NativeCubeSnapshot.FORMAT), BLOCK_ENTITIES_V1(NativeCubeSnapshot.BLOCK_ENTITY_FORMAT);
+        final int format;
+        PayloadPolicy(int format) { this.format = format; }
+    }
+    public record BlockEntityEdit(int x, int y, int z, BlockState state, NativeCubeBlockEntityData data) {
+        public BlockEntityEdit {
+            CubePosition.localIndex(x, y, z);
+            java.util.Objects.requireNonNull(state);
+            if (state.hasBlockEntity() != (data != null)) { throw new IllegalArgumentException("Block entity and palette state must be replaced together"); }
+        }
+    }
     public record BlockEdit(int x, int y, int z, BlockState state) {
         public BlockEdit {
             CubePosition.localIndex(x, y, z);
@@ -37,6 +49,7 @@ public final class NativeCubeRepository implements AutoCloseable {
     private final AtomicLong generated = new AtomicLong();
     private final CubeColumnRevisions skyRevisions;
     private final boolean immutableGeographicBase;
+    private final PayloadPolicy payloadPolicy;
     private final java.util.concurrent.atomic.AtomicReference<MutationTicket> mutation = new java.util.concurrent.atomic.AtomicReference<>();
     private final Object mutationAdmission = new Object();
     public final class MutationTicket implements AutoCloseable {
@@ -84,6 +97,7 @@ public final class NativeCubeRepository implements AutoCloseable {
         var saved = store.read(position);
         if (saved.isEmpty()) { return java.util.Optional.empty(); }
         var snapshot = NativeCubeSnapshot.decode(saved.get(), palettes);
+        requirePayloadPolicy(snapshot);
         if (!snapshot.position().equals(position)) { throw new IOException("Stored sky source cube identity mismatch"); }
         return java.util.Optional.of(snapshot);
     }
@@ -94,16 +108,22 @@ public final class NativeCubeRepository implements AutoCloseable {
     }
     public NativeCubeRepository(Path directory, CubeWorldDefinition definition, long diskBytes,
                                 CubeResidency.Limits limits, PalettesFactory palettes, Generator generator, int maximumSkyColumns) throws IOException {
+        this(directory, definition, diskBytes, limits, palettes, generator, maximumSkyColumns, PayloadPolicy.PALETTE_ONLY);
+    }
+    public NativeCubeRepository(Path directory, CubeWorldDefinition definition, long diskBytes,
+                                CubeResidency.Limits limits, PalettesFactory palettes, Generator generator, int maximumSkyColumns, PayloadPolicy payloadPolicy) throws IOException {
         java.util.Objects.requireNonNull(palettes);
         java.util.Objects.requireNonNull(generator);
         this.definition = java.util.Objects.requireNonNull(definition);
         this.palettes = palettes;
+        this.payloadPolicy = java.util.Objects.requireNonNull(payloadPolicy);
         immutableGeographicBase = generator instanceof NativeGeographicCubeGenerator geographic && definition.equals(geographic.definition());
         skyRevisions = new CubeColumnRevisions(maximumSkyColumns, limits.workers() + 1);
         if (limits.maximumCubeBytes() < 1048576 || limits.workingPerLoad() < 32L * 1048576) {
             throw new IllegalArgumentException("Native cube decoding requires a 1MiB maximum cache charge and 32MiB working reservation");
         }
-        store = new CubeFileStore(directory, definition, diskBytes, NativeCubeSnapshot.MAXIMUM_PAYLOAD_BYTES);
+        store = new CubeFileStore(directory, definition, diskBytes, NativeCubeSnapshot.MAXIMUM_PAYLOAD_BYTES,
+            payloadPolicy == PayloadPolicy.PALETTE_ONLY ? null : "native-block-entities-v1");
         try {
             residency = new CubeResidency<>(definition, limits, position -> {
                 var saved = store.read(position);
@@ -115,6 +135,7 @@ public final class NativeCubeRepository implements AutoCloseable {
                     snapshot = java.util.Objects.requireNonNull(generator.generate(position), "Generated native cube");
                 }
                 if (!snapshot.position().equals(position)) { throw new IOException("Native payload cube identity differs from requested record"); }
+                requirePayloadPolicy(snapshot);
                 if (snapshot.estimatedResidentBytes() > limits.maximumCubeBytes()) { throw new IOException("Native palette exceeds maximum residency charge"); }
                 if (saved.isEmpty()) {
                     write(position, snapshot, true);
@@ -165,7 +186,7 @@ public final class NativeCubeRepository implements AutoCloseable {
                         }
                         section.setBlockState(edit.x(), edit.y(), edit.z(), edit.state());
                     }
-                    return new NativeCubeSnapshot(current.position(), section);
+                    return current.withSection(section);
                 }, (position, replacement) -> {
                     if (!replacement.position().equals(position)) { throw new IOException("Edited native cube identity mismatch"); }
                     write(position, replacement, false);
@@ -176,6 +197,54 @@ public final class NativeCubeRepository implements AutoCloseable {
             }
             if (ticket != null) { ticket.writing = result; }
             return result;
+        }
+    }
+    /** Explicit component-capable datasets only; the expected immutable version prevents stale inventory writes. */
+    public CompletableFuture<NativeCubeSnapshot> replaceBlockEntities(CubeResidency.Lease<NativeCubeSnapshot> lease,
+        NativeCubeSnapshot expected, List<BlockEntityEdit> changes) {
+        synchronized (mutationAdmission) {
+            if (payloadPolicy != PayloadPolicy.BLOCK_ENTITIES_V1) { throw new UnsupportedOperationException("This dataset retains its palette-only component policy"); }
+            if (mutation.get() != null) { throw new CubeResidency.CapacityException("A player inventory mutation owns admission"); }
+            java.util.Objects.requireNonNull(expected);
+            var edits = List.copyOf(changes);
+            if (!lease.position().equals(expected.position()) || edits.isEmpty() || edits.size() > CubePosition.VOLUME) {
+                throw new IllegalArgumentException("Component edit requires its exact cube and 1..4096 changes");
+            }
+            var indices = new java.util.HashSet<Integer>();
+            for (var edit : edits) {
+                var pos = new BlockPos(lease.position().minBlockX() + edit.x(), lease.position().minBlockY() + edit.y(), lease.position().minBlockZ() + edit.z());
+                if (!definition.containsBlock(pos.getX(), pos.getY(), pos.getZ()) || !indices.add(CubePosition.localIndex(edit.x(), edit.y(), edit.z()))
+                    || edit.data() != null && !edit.data().position().equals(pos)) {
+                    throw new IllegalArgumentException("Component edit exceeds finite bounds, repeats a position or has different native coordinates");
+                }
+            }
+            return residency.update(lease, current -> {
+                if (current != expected) { throw new java.util.ConcurrentModificationException("Component edit is based on a retired snapshot"); }
+                var section = current.copySection();
+                var components = new java.util.TreeMap<>(current.blockEntities());
+                for (var edit : edits) {
+                    int index = CubePosition.localIndex(edit.x(), edit.y(), edit.z());
+                    section.setBlockState(edit.x(), edit.y(), edit.z(), edit.state());
+                    if (edit.data() == null) { components.remove(index); }
+                    else { components.put(index, edit.data()); }
+                }
+                return new NativeCubeSnapshot(current.position(), section, components);
+            }, (position, replacement) -> {
+                if (!replacement.position().equals(position)) { throw new IOException("Component cube identity mismatch"); }
+                requirePayloadPolicy(replacement);
+                write(position, replacement, false);
+            });
+        }
+    }
+    private void requirePayloadPolicy(NativeCubeSnapshot snapshot) throws IOException {
+        if (snapshot.format() != payloadPolicy.format) {
+            throw new IOException("Native cube component format differs from the explicitly selected dataset policy; conversion is not automatic");
+        }
+        for (var data : snapshot.blockEntities().values()) {
+            var position = data.position();
+            if (!definition.containsBlock(position.getX(), position.getY(), position.getZ())) {
+                throw new IOException("Native block-entity component lies outside the finite world");
+            }
         }
     }
     public boolean evict(CubePosition position) { return residency.evict(position); }

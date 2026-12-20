@@ -29,6 +29,7 @@ public final class CubeStorageGameTest implements FabricClientGameTest {
                 CubeViewChecks.verify(palettes);
                 CubeRepositoryChecks.verify(palettes, output);
                 CubeEditChecks.verify(palettes, output);
+                CubeBlockEntityChecks.verify(server.getOverworld(), output);
             });
         }
     }

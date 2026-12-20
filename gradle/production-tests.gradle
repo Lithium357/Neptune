@@ -68,9 +68,10 @@ tasks.register('productionClientGameTest', clientTaskType) {
         crafting: ['cubeBirthSmoke', 'cubeTreeSmoke', 'cubeCraftingSmoke'],
         items: ['cubeBirthSmoke', 'cubeItemSmoke'],
         recovery: ['cubeBirthSmoke', 'cubeEditSmoke', 'cubeSurvivalSmoke', 'cubeGeographicBootstrapSmoke', 'cubeBootstrapSmoke'],
-        inventory: ['cubeBirthSmoke', 'cubeMiningSmoke', 'cubeInventorySmoke']
+        inventory: ['cubeBirthSmoke', 'cubeMiningSmoke', 'cubeInventorySmoke'],
+        components: ['cubeSmoke']
     ]
-    if (!flags.containsKey(mode)) { throw new GradleException('productionSmoke must be birth, walk, crafting, items, recovery or inventory') }
+    if (!flags.containsKey(mode)) { throw new GradleException('productionSmoke must be birth, walk, crafting, items, recovery, inventory or components') }
     runDir = layout.buildDirectory.dir('run/productionClientGameTest-' + mode)
     useXVFB = false
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
