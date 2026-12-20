@@ -8,6 +8,7 @@
     "neptune-test.mixins.json"
   ],
   "entrypoints": {
+    "client": ["dev.neptune.test.ProductionEnvironmentChecks"],
     "fabric-client-gametest": [
       "dev.neptune.test.ExtremeHeightTest",
       "dev.neptune.test.GeographicWorldTest",

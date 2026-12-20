@@ -1,0 +1,326 @@
+{
+  "checkpoint": "Windows packaged production runtime",
+  "recordedLocalDate": "2026-12-20",
+  "nativeExecutionLocalDate": "2026-12-19",
+  "goalStatus": "active",
+  "artifact": {
+    "artifact": "neptune-0.4.2-cubic-foundation.jar",
+    "bytes": 4904659,
+    "sha256": "25fe4e5b7e5f789fe592b25155dbc86a9fe8dc585a453764b0126143e1914ebc",
+    "minecraft": "=1.21.11",
+    "loader": "=0.20.1",
+    "nestedDependencies": [
+      "META-INF/jars/fabric-api-0.141.7+1.21.11.jar",
+      "META-INF/jars/lwjgl-3.3.3-natives-linux.jar",
+      "META-INF/jars/lwjgl-3.3.3-natives-windows.jar",
+      "META-INF/jars/lwjgl-3.3.3.jar",
+      "META-INF/jars/lwjgl-opencl-3.3.3.jar"
+    ],
+    "testHooks": [],
+    "directReferencesToSdkWidenedNestedClasses": [],
+    "testHelpers": [
+      {
+        "artifact": "neptune-0.4.2-cubic-foundation-production-probe.jar",
+        "id": "neptune-production-probe",
+        "bytes": 5819,
+        "sha256": "bf76e17cd69d9381622eb49e3f21b530760d6661f80b62663f2d21c482f7cf35",
+        "published": false
+      },
+      {
+        "artifact": "neptune-0.4.2-cubic-foundation-production-tests.jar",
+        "id": "neptune-test",
+        "bytes": 527862,
+        "sha256": "45989cb110880105528354b66a12cface9012dc39e501b68de6ecb4623aa0ac4",
+        "published": false
+      }
+    ],
+    "publishedPlayableRelease": false,
+    "linuxVerified": false,
+    "public041Sha256": "7bcc81c28569f79839918bcfe96ce12a6f5982691fc0e9a879ee4bd1c967061a"
+  },
+  "unitResults": {
+    "tests": 317,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "successfulExecutions": [
+    {
+      "log": "evidence/production-standalone-prepared.txt",
+      "sha256": "6a4e8147c46695022503ae1064dcbdf194b3bacda78e8f04f58dc0b5ff8b731f",
+      "bytes": 12823,
+      "gradleElapsed": "32s",
+      "status": "passed",
+      "requiredMarkers": [
+        "PRODUCTION STANDALONE BOOT PASS"
+      ],
+      "passLines": [
+        "[23:05:27] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4904659 sha256=25fe4e5b7e5f789fe592b25155dbc86a9fe8dc585a453764b0126143e1914ebc",
+        "[23:05:33] [Render thread/INFO]: PRODUCTION STANDALONE BOOT PASS: title screen ready, demo=true, ticks=90, no client game-test API/test mixins; bundled dependencies loaded"
+      ]
+    },
+    {
+      "log": "evidence/production-birth-runtime.txt",
+      "sha256": "81d5e3fdc525fb0dc51748de5553405ea4f13de99aef79fe682f649ab47bfcbe",
+      "bytes": 52401,
+      "gradleElapsed": "3m",
+      "status": "passed",
+      "requiredMarkers": [
+        "CUBIC NEW WORLD BIRTH PASS",
+        "CUBIC BIRTH EXTENDED HEIGHT PASS",
+        "CUBIC BIRTH SAVE/REOPEN PASS"
+      ],
+      "passLines": [
+        "[23:07:19] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4904659 sha256=25fe4e5b7e5f789fe592b25155dbc86a9fe8dc585a453764b0126143e1914ebc",
+        "[23:07:59] [Server thread/INFO]: CUBIC NEW WORLD BIRTH PASS: actor=[5304.5,69.0,-13895.5] definition=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12] sourceRecords=Metrics[cubeCount=774, storedBytes=197014, accountedDiskBytes=6352896] preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=847, visibleDesiredCubes=742, trackedCubes=773, pendingLoads=2, pendingTransfers=4, queuedCompletions=2, clientCubes=746, clientBytes=16377216, completedLoads=771, appliedCubes=742, forgottenCubes=0, admissionDeferrals=0] physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=710304, completedLoads=27, appliedCubes=27, forgottenCubes=0, admissionDeferrals=0]",
+        "[23:08:37] [Server thread/INFO]: CUBIC BIRTH EXTENDED HEIGHT PASS: actorY=8646.0 nativeHostTop=319 engineTop=12287",
+        "[23:09:42] [Server thread/INFO]: CUBIC BIRTH SAVE/REOPEN PASS: actorY=69.0 diskLoads=808 generated=0 source=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12]"
+      ]
+    },
+    {
+      "log": "evidence/production-walk-runtime.txt",
+      "sha256": "20d7d3698efb485edbc35141ccd49eb0c73db749d6e9ecf69636a3cecd8ad200",
+      "bytes": 62796,
+      "gradleElapsed": "3m56s",
+      "status": "passed",
+      "requiredMarkers": [
+        "CUBIC NATURAL WALK STREAM PASS",
+        "missingGroundMeshSamples=0",
+        "CUBIC BIRTH SAVE/REOPEN PASS"
+      ],
+      "passLines": [
+        "[23:19:22] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4904659 sha256=25fe4e5b7e5f789fe592b25155dbc86a9fe8dc585a453764b0126143e1914ebc",
+        "[23:20:01] [Server thread/INFO]: CUBIC NEW WORLD BIRTH PASS: actor=[5304.5,69.0,-13895.5] definition=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12] sourceRecords=Metrics[cubeCount=774, storedBytes=196190, accountedDiskBytes=6352896] preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=847, visibleDesiredCubes=744, trackedCubes=773, pendingLoads=2, pendingTransfers=4, queuedCompletions=2, clientCubes=748, clientBytes=16451360, completedLoads=771, appliedCubes=744, forgottenCubes=0, admissionDeferrals=0] physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=710304, completedLoads=27, appliedCubes=27, forgottenCubes=0, admissionDeferrals=0]",
+        "[23:20:02] [Server thread/INFO]: CUBIC EMPTY PALETTE PASS: mixed air, sparse solid/water/lava/torch/leaves/chest, serialized counts and immutable last-block removal",
+        "[23:21:00] [Server thread/INFO]: CUBIC NATURAL WALK STREAM PASS: routeSteps=132 visitedCubes=10 samples=752 missingGroundMeshSamples=0 elapsedMs=46928.8278 endpoint=(5176.329229026167, 59.0, -13897.499996508586) authority=Metrics[blockReads=35607, fluidReads=13883, collisionViews=25026, readinessChecks=7893, blockedMoves=0, networkHolds=0, voidQueries=1573]; no fixture blocks/items or actor velocity/flight/teleport writes during route; endpoint used for actual quit/reopen",
+        "[23:21:40] [Server thread/INFO]: CUBIC BIRTH EXTENDED HEIGHT PASS: actorY=8646.0 nativeHostTop=319 engineTop=12287",
+        "[23:22:44] [Server thread/INFO]: CUBIC BIRTH SAVE/REOPEN PASS: actorY=59.0 diskLoads=834 generated=0 source=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12]"
+      ]
+    },
+    {
+      "log": "evidence/production-crafting-runtime.txt",
+      "sha256": "2ddcf0a7b23f4f07e24fba86eb574fa9576aa14c6edf5449b343aa4f1fbd1e52",
+      "bytes": 89134,
+      "gradleElapsed": "6m15s",
+      "status": "passed",
+      "requiredMarkers": [
+        "CUBIC BIRTH SAVE/REOPEN PASS",
+        "CUBIC TREE ORDER PASS",
+        "CUBIC NATURAL WOOD/CRAFT PASS",
+        "CUBIC PICKUP/MINING WAIT PASS",
+        "CUBIC NATIVE CRAFTING/TOOLS PASS",
+        "CUBIC CRAFTING DISTANCE CLOSE PASS",
+        "CUBIC HIGH CRAFTING MENU PASS",
+        "CUBIC CRAFTING/TOOLS REOPEN PASS"
+      ],
+      "passLines": [
+        "[23:12:40] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4904659 sha256=25fe4e5b7e5f789fe592b25155dbc86a9fe8dc585a453764b0126143e1914ebc",
+        "[23:13:20] [Server thread/INFO]: CUBIC NEW WORLD BIRTH PASS: actor=[5304.5,69.0,-13895.5] definition=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12] sourceRecords=Metrics[cubeCount=815, storedBytes=207452, accountedDiskBytes=6688768] preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=847, visibleDesiredCubes=785, trackedCubes=815, pendingLoads=2, pendingTransfers=4, queuedCompletions=2, clientCubes=789, clientBytes=17353536, completedLoads=813, appliedCubes=785, forgottenCubes=0, admissionDeferrals=0] physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=710304, completedLoads=27, appliedCubes=27, forgottenCubes=0, admissionDeferrals=0]",
+        "[23:13:20] [pool-6-thread-1/INFO]: CUBIC TREE ORDER PASS: eight complete independent cubes, reversed generation, exact native palette/biome bytes",
+        "[23:14:03] [Test thread/INFO]: CUBIC NATURAL WOOD/CRAFT PASS: naturally generated class_2338{x=5263, y=62, z=-13952}, empty-hand native mining/loot/pickup -> actual2x2 vanilla recipe -> planks4, no supplied resources",
+        "[23:15:01] [Server thread/INFO]: CUBIC NATURAL WALK PASS: actual forward input fromclass_2338{x=5263, y=62, z=-13953} toclass_2338{x=5262, y=61, z=-13953} on dug soil, actor=(5262.387919487659, 61.231523797587016, -13952.5), no teleport for this movement",
+        "[23:15:05] [Test thread/INFO]: CUBIC PICKUP/MINING WAIT PASS: native dirt2 credited, settlement writer paused20 server ticks, one held START and unchanged targetclass_2338{x=5262, y=59, z=-13953}; releasing receipt with no attack retries",
+        "[23:15:19] [Test thread/INFO]: CUBIC NATIVE CRAFTING/TOOLS PASS: gathered wood -> native2x2 table/sticks -> durable tableclass_2338{x=5263, y=62, z=-13952} -> native3x3 wooden pickaxe/axe -> actual trunk/soil/rockclass_2338{x=5262, y=57, z=-13953}, each tool wear1; no supplied resources",
+        "[23:15:51] [Test thread/INFO]: CUBIC CRAFTING DISTANCE CLOSE PASS: native canUse closes the table after actual travel; grid1+cursor3 return as planks4, untaken output absent",
+        "[23:16:36] [Test thread/INFO]: CUBIC HIGH CRAFTING MENU PASS: naturally crafted second tableclass_2338{x=-48216, y=8646, z=74663}, native menu/canUse with held wooden pickaxe above host top319, exact four-plank cost",
+        "[23:16:36] [Server thread/INFO]: CUBIC BIRTH EXTENDED HEIGHT PASS: actorY=8646.0 nativeHostTop=319 engineTop=12287",
+        "[23:17:43] [Test thread/INFO]: CUBIC CRAFTING/TOOLS REOPEN PASS: native tables lowclass_2338{x=5263, y=62, z=-13952}/highclass_2338{x=-48216, y=8646, z=74663}, natural mining edits, two wooden tools wear1, dirt4/rock1 retained without recipe output duplication",
+        "[23:17:43] [Server thread/INFO]: CUBIC BIRTH SAVE/REOPEN PASS: actorY=69.0 diskLoads=788 generated=0 source=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12]"
+      ]
+    },
+    {
+      "log": "evidence/production-inventory-runtime.txt",
+      "sha256": "7e288ba7a2b4dc35175d674538c7a8d90f6a0e4bf881bcd7ab0f6da4ab513ec9",
+      "bytes": 77357,
+      "gradleElapsed": "4m20s",
+      "status": "passed",
+      "requiredMarkers": [
+        "ASYNC INVENTORY ACTUAL QUIT PASS",
+        "CUBE MINING THIRD OPEN PASS"
+      ],
+      "passLines": [
+        "[23:23:57] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4904659 sha256=25fe4e5b7e5f789fe592b25155dbc86a9fe8dc585a453764b0126143e1914ebc",
+        "[23:24:36] [Server thread/INFO]: CUBIC NEW WORLD BIRTH PASS: actor=[5304.5,69.0,-13895.5] definition=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12] sourceRecords=Metrics[cubeCount=756, storedBytes=194117, accountedDiskBytes=6205440] preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=847, visibleDesiredCubes=722, trackedCubes=753, pendingLoads=2, pendingTransfers=4, queuedCompletions=2, clientCubes=726, clientBytes=15960880, completedLoads=751, appliedCubes=722, forgottenCubes=0, admissionDeferrals=0] physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=710304, completedLoads=27, appliedCubes=27, forgottenCubes=0, admissionDeferrals=0]",
+        "[23:24:36] [Server thread/INFO]: CUBE RESOURCE CONTRACT PASS: named-runtime inherited tool/block callbacks, grass/log acceptance, ice/XP/container/shears rejection, legacy policy unchanged",
+        "[23:24:44] [Test thread/INFO]: CUBE NATURAL SOIL RESOURCE PASS: actual grassclass_2338{x=5304, y=64, z=-13897} -> AIR, native shovel wear1, native dirt pickup1, original safe spawn restored",
+        "[23:24:45] [Test thread/INFO]: ASYNC INVENTORY LIVE TICKS PASS: fail=false serverTicks=20 ordinary saves queued behind actual native Q escrow",
+        "[23:24:48] [Test thread/INFO]: ASYNC INVENTORY RESOURCE/ORDER PASS: fail=false actual dirt1 restored once, no dropped entity, latest native receipt retained",
+        "[23:24:49] [Test thread/INFO]: ASYNC INVENTORY LIVE TICKS PASS: fail=true serverTicks=20 ordinary saves queued behind actual native Q escrow",
+        "[23:24:50] [Test thread/INFO]: ASYNC INVENTORY RESOURCE/ORDER PASS: fail=true actual dirt1 restored once, no dropped entity, latest native receipt retained",
+        "[23:25:36] [Test thread/INFO]: CUBE NATURAL MINING PASS: actual mountain blockclass_2338{x=-48215, y=8645, z=74664} removed by held native client input, original selected tool wear1",
+        "[23:25:38] [Test thread/INFO]: CUBE MINING CANCEL/FAILURE PASS: packet flood/cancel no free break; failed palette write preserves terrain and original wear1 tool after held slot changed",
+        "[23:25:40] [Test thread/INFO]: CUBE MINING COMPONENT RECOVERY PASS: committed AIR, failed loot record replayed, selected tool wear2 and native cobblestone loot",
+        "[23:26:04] [Test thread/INFO]: CUBE NATIVE LOG PLACEMENT PASS: one real survival item interaction, OAK_LOG axisX atclass_2338{x=-48215, y=8647, z=74664} and original log consumed once",
+        "[23:26:06] [Test thread/INFO]: CUBE NATIVE AXE MINING PASS: real placed axisX oak log -> AIR/native OAK_LOG, selected axe wear1",
+        "[23:26:07] [Test thread/INFO]: CUBE NATIVE LOG PLACEMENT PASS: one real survival item interaction, OAK_LOG axisX atclass_2338{x=-48215, y=8647, z=74664} and original log consumed once",
+        "[23:26:09] [Test thread/INFO]: CUBE MINING NATIVE RULES PASS: silk-touch STONE, ordinary COBBLESTONE, bare-hand/dirt no stone loot, held dirt64 retained, last-durability tool consumed; resources retained for cold reload",
+        "[23:26:09] [Test thread/INFO]: CUBE MINING FULL INVENTORY OWNERSHIP PASS: committed AIR and native log loot, named iron axe fixture owed with wear4, all2053 dirt retained through actual quit",
+        "[23:26:09] [Server thread/INFO]: CUBIC BIRTH EXTENDED HEIGHT PASS: actorY=8646.0 nativeHostTop=319 engineTop=12287",
+        "[23:26:51] [Test thread/INFO]: ASYNC INVENTORY ACTUAL QUIT PASS: matching actor stop released paused native UUID IO; actual world close returned",
+        "[23:27:18] [Server thread/INFO]: CUBIC BIRTH SAVE/REOPEN PASS: actorY=69.0 diskLoads=818 generated=0 source=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12]",
+        "[23:27:21] [Test thread/INFO]: CUBE MINING REOPEN/PICKUP PASS: natural/fixture AIR, original tool wear4, 5 exact UUID/stack loot entities cold-loaded and picked up",
+        "[23:27:46] [Test thread/INFO]: CUBE MINING THIRD OPEN PASS: tool wear4, all loot collected once, all2053 dirt, no pending transaction"
+      ]
+    },
+    {
+      "log": "evidence/production-recovery-runtime.txt",
+      "sha256": "fbeae7dc1515162c93ccc9f2fcb55e78b7b52eb445ada001997fc68b608fc0ce",
+      "bytes": 157503,
+      "gradleElapsed": "5m12s",
+      "status": "passed",
+      "requiredMarkers": [
+        "CUBIC BIRTH SAVE/REOPEN PASS",
+        "CUBE SAVED NATIVE REOPEN PASS: Y=9048",
+        "CUBE SAVED NATIVE REOPEN PASS: Y=-10952",
+        "CUBIC DURABLE EDIT PASS",
+        "SURVIVAL COMMIT DURING QUIT PASS",
+        "SURVIVAL UUID AUTHORITY PASS",
+        "SURVIVAL COST/BLOCK REOPEN PASS"
+      ],
+      "passLines": [
+        "[23:29:04] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4904659 sha256=25fe4e5b7e5f789fe592b25155dbc86a9fe8dc585a453764b0126143e1914ebc",
+        "[23:29:09] [Test thread/INFO]: CUBE BOOTSTRAP CONFIGURATION CODEC PASS: exact UUID/token/definition and invalid/truncated receipt/data checks",
+        "[23:29:09] [Test thread/INFO]: CUBE SAVED METADATA PASS: native other-dimension/new-player paths, finite high/low saved coordinates, absent rotation, bounded malformed/nonfinite/out-of-range rejection and unsupported saved dependencies; NBT unchanged",
+        "[23:29:21] [Server thread/INFO]: CUBE SPAWN PREPARATION COMPONENT PASS: Metrics[requestedCubes=125, preparedCubes=125, entityColumns=49, loadedEntityColumns=49, ready=true, closed=false, initialTicketBypasses=0, refreshTicketBypasses=0, preservedEntityWaits=0], overlap refcount, hidden native unload and idempotent close; configuration hooks are checked separately during reopen",
+        "[23:29:37] [Server thread/INFO]: CUBE PRE-ACTOR CONFIGURATION PASS: Y=9048, ownerNetworkPumps=20, preparation=Metrics[requestedCubes=125, preparedCubes=0, entityColumns=49, loadedEntityColumns=49, ready=false, closed=false, initialTicketBypasses=1, refreshTicketBypasses=0, preservedEntityWaits=0], actualNativeSpawnTickets=0/0",
+        "[23:29:42] [Server thread/INFO]: CUBE SAVED PRE-FIRST-TICK HOLD PASS: Y=9048, originalAge=0, actorAge=0, clientAge=0, clientHeldTicks=20, serverHold=Metrics[worldTicks=21, playerTicks=21, clientTicks=0, moves=0]",
+        "[23:29:42] [Server thread/INFO]: CUBE NATIVE ENTITY TRACKING PASS: Y=9048, publicationWaitTicks=0, UUID/name/position exact",
+        "[23:29:42] [Server thread/INFO]: CUBE CONFIGURATION HANDOFF PASS: Y=9048, preparation=Metrics[requestedCubes=125, preparedCubes=125, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1], actualNativeSpawnTickets=0/0",
+        "[23:29:42] [Server thread/INFO]: CUBE SAVED NATIVE REOPEN PASS: Y=9048, diskLoads=125, regenerated=0, residency=Metrics[residentCubes=125, residentBytes=655440, reservedResidentBytes=0, peakResidentAndReservedBytes=2740016, pendingLoads=0, pendingRequests=0, activeLeases=22, loadedCubes=125, peakWorkingBytes=67108864, pendingWrites=0, committedWrites=0, metadataReplacements=0]",
+        "[23:29:49] [Server thread/INFO]: CUBE PRE-ACTOR CONFIGURATION PASS: Y=-10952, ownerNetworkPumps=20, preparation=Metrics[requestedCubes=125, preparedCubes=0, entityColumns=49, loadedEntityColumns=49, ready=false, closed=false, initialTicketBypasses=1, refreshTicketBypasses=0, preservedEntityWaits=0], actualNativeSpawnTickets=0/0",
+        "[23:29:54] [Server thread/INFO]: CUBE SAVED PRE-FIRST-TICK HOLD PASS: Y=-10952, originalAge=0, actorAge=0, clientAge=0, clientHeldTicks=20, serverHold=Metrics[worldTicks=22, playerTicks=22, clientTicks=0, moves=0]",
+        "[23:29:54] [Server thread/INFO]: CUBE NATIVE ENTITY TRACKING PASS: Y=-10952, publicationWaitTicks=0, UUID/name/position exact",
+        "[23:29:54] [Server thread/INFO]: CUBE CONFIGURATION HANDOFF PASS: Y=-10952, preparation=Metrics[requestedCubes=125, preparedCubes=125, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1], actualNativeSpawnTickets=0/0",
+        "[23:29:54] [Server thread/INFO]: CUBE SAVED NATIVE REOPEN PASS: Y=-10952, diskLoads=125, regenerated=0, residency=Metrics[residentCubes=125, residentBytes=655440, reservedResidentBytes=0, peakResidentAndReservedBytes=2740016, pendingLoads=0, pendingRequests=0, activeLeases=28, loadedCubes=125, peakWorkingBytes=67108864, pendingWrites=0, committedWrites=0, metadataReplacements=0]",
+        "[23:30:00] [Test thread/INFO]: CUBE SAVED BOOTSTRAP PASS: actual high/low pre-actor independent cube preparation, retained entity wait, zero native spawn terrain tickets, paired first-tick holds and completed runtime handoff; other native columns remain",
+        "[23:30:28] [Server thread/INFO]: GEOGRAPHIC SAVED BOOTSTRAP PASS: actorY=8654.0 diskLoads=125 generated=0 preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=125, visibleDesiredCubes=125, trackedCubes=125, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=125, clientBytes=2531264, completedLoads=125, appliedCubes=125, forgottenCubes=0, admissionDeferrals=0] sky=Metrics[status=RUNNING, desiredCubes=25, visibleDesiredCubes=25, trackedCubes=25, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=25, clientBytes=51200, completedLoads=25, appliedCubes=25, forgottenCubes=0, admissionDeferrals=0]",
+        "[23:31:02] [Server thread/INFO]: CUBIC NEW WORLD BIRTH PASS: actor=[5304.5,69.0,-13895.5] definition=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12] sourceRecords=Metrics[cubeCount=752, storedBytes=192491, accountedDiskBytes=6172672] preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=847, visibleDesiredCubes=687, trackedCubes=752, pendingLoads=2, pendingTransfers=4, queuedCompletions=2, clientCubes=691, clientBytes=15216368, completedLoads=750, appliedCubes=687, forgottenCubes=0, admissionDeferrals=0] physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=710304, completedLoads=27, appliedCubes=27, forgottenCubes=0, admissionDeferrals=0]",
+        "[23:31:45] [Server thread/INFO]: CUBIC DURABLE EDIT PASS: position=class_2338{x=-48214, y=8647, z=74664} successful=3 injectedFailure=1 old support retained, actor ticks continue, source/server/client/lighting ACK and write drain; physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=840480, completedLoads=54, appliedCubes=57, forgottenCubes=27, admissionDeferrals=0] sky=Metrics[status=RUNNING, desiredCubes=121, visibleDesiredCubes=121, trackedCubes=121, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=121, clientBytes=247808, completedLoads=249, appliedCubes=245, forgottenCubes=124, admissionDeferrals=8]",
+        "[23:31:45] [Server thread/INFO]: CUBIC BLOCK ACTION CODEC PASS: seven full signed elevations -12288..12287, horizontal extremes, offhand and hit fields; truncated/nonfinite/outside-hit rejection",
+        "[23:31:59] [Server thread/INFO]: CUBIC CREATIVE INPUT PASS: same-frame slot switch, offhand bedrock, five held cooldown updates then sixth breaks, fresh click bypasses repeat cooldown; seven successful edits at class_2338{x=-48215, y=8647, z=74664}; native held-sword rejection on client/server, host air, both stacks64",
+        "[23:32:05] [Server thread/INFO]: SURVIVAL INVENTORY/FULL REFUND PASS: high target=class_2338{x=-48215, y=8647, z=74666} one-item cost, moved-stack failed-IO refund, final named item retained in full-inventory escrow; journal must survive quit",
+        "[23:32:05] [Server thread/INFO]: CUBIC BIRTH EXTENDED HEIGHT PASS: actorY=8646.0 nativeHostTop=319 engineTop=12287",
+        "[23:33:12] [Server thread/INFO]: SURVIVAL REFUND REOPEN PASS: class_2338{x=-48215, y=8647, z=74666} one named item recovered into freed slot7, journal/fence cleared",
+        "[23:33:12] [Test thread/INFO]: CUBIC EDIT SAVE/REOPEN PASS: high full-int position=class_2338{x=-48214, y=8647, z=74664} exact glowstone survived",
+        "[23:33:12] [Server thread/INFO]: CUBIC BIRTH SAVE/REOPEN PASS: actorY=69.0 diskLoads=825 generated=0 source=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12]",
+        "[23:33:17] [Test thread/INFO]: SURVIVAL COMMIT DURING QUIT PASS: target=class_2338{x=5305, y=70, z=-13896} last named stone consumed once, pending write released on actual actor stop, native receipt/journal settled",
+        "[23:33:42] [Server thread/INFO]: SURVIVAL UUID AUTHORITY PASS: stale host ignored, corrupt primary refused/retained, disposable fixture restored",
+        "[23:33:42] [Server thread/INFO]: SURVIVAL COST/BLOCK REOPEN PASS: target=class_2338{x=5305, y=70, z=-13896} stone inventory0, block STONE, no pending transaction or duplicate refund"
+      ]
+    },
+    {
+      "log": "evidence/production-items-runtime.txt",
+      "sha256": "e78dedcb86d2095067008d393ef89078d9b77794563ff374dbc87992b56e5d96",
+      "bytes": 75180,
+      "gradleElapsed": "3m41s",
+      "status": "passed",
+      "requiredMarkers": [
+        "CUBE LARGE VANILLA BOOK PASS",
+        "CUBE ITEM INDEPENDENT CROSSING PASS",
+        "CUBE ITEM TICK FREEZE PASS",
+        "CUBE ITEM THIRD OPEN PASS"
+      ],
+      "passLines": [
+        "[23:39:13] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4904659 sha256=25fe4e5b7e5f789fe592b25155dbc86a9fe8dc585a453764b0126143e1914ebc",
+        "[23:39:51] [Server thread/INFO]: CUBIC NEW WORLD BIRTH PASS: actor=[5304.5,69.0,-13895.5] definition=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12] sourceRecords=Metrics[cubeCount=753, storedBytes=191831, accountedDiskBytes=6180864] preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=847, visibleDesiredCubes=720, trackedCubes=750, pendingLoads=2, pendingTransfers=4, queuedCompletions=2, clientCubes=724, clientBytes=15918368, completedLoads=748, appliedCubes=720, forgottenCubes=0, admissionDeferrals=0] physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=710304, completedLoads=27, appliedCubes=27, forgottenCubes=0, admissionDeferrals=0]",
+        "[23:40:28] [Test thread/INFO]: CUBE ITEM BYTE BUDGET PASS: oversized native Q candidate rejected before escrow, predicted client count corrected7, no world copy",
+        "[23:40:32] [Test thread/INFO]: CUBE LARGE VANILLA BOOK PASS: native Q/drop/pickup preserves100 pages of1024 Unicode characters; second drop retained for actual cold reload",
+        "[23:40:35] [Test thread/INFO]: CUBE NATIVE DROP/PICKUP PASS: one normal Q input, native thrown physics/delay/collision, inventory7->6->7, item component deleted without duplicate",
+        "[23:40:35] [Test thread/INFO]: CUBE ITEM UNDECIDED WRITE REFUND PASS: pre-decision IO failed, original named item returned to moved stack, different held dirt unchanged",
+        "[23:40:38] [Test thread/INFO]: CUBE ITEM DECIDED WRITE RECOVERY PASS: record write failed after durable redo decision, drop completed/paid once, native pickup restored7",
+        "[23:40:39] [Test thread/INFO]: CUBE ITEM CHECKPOINT INPUT PASS: one native Ctrl-Q queued without retries or early cost while real checkpoint IO was paused",
+        "[23:40:40] [Server thread/INFO]: CUBE ITEM PHYSICS PASS: uuid=173eff65-efc7-4238-a8e2-520508aa4486 itemY=8646.0 ageDelta=20 worldTicks=20 owner=Metrics[cubes=27, items=2, pendingLoads=0, writing=false, loads=90, commits=10]",
+        "[23:40:41] [Server thread/INFO]: CUBE ITEM INDEPENDENT CROSSING PASS: CubePosition[x=-3014, y=540, z=4666] -> CubePosition[x=-3013, y=541, z=4666], native columns HIDDEN, raw spatial results0 versus cube results1, ageDelta=20",
+        "[23:40:42] [Test thread/INFO]: CUBE ITEM TICK FREEZE PASS: native tick-manager freeze preserves the cube-owned item age",
+        "[23:40:42] [Test thread/INFO]: CUBE ITEM FULL REFUND OWNERSHIP PASS: one named stone remains journal-owned, native inventory full, independent high diamond7 retained across pending quit",
+        "[23:40:42] [Server thread/INFO]: CUBIC BIRTH EXTENDED HEIGHT PASS: actorY=8646.0 nativeHostTop=319 engineTop=12287",
+        "[23:41:50] [Server thread/INFO]: CUBIC BIRTH SAVE/REOPEN PASS: actorY=69.0 diskLoads=808 generated=0 source=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12]",
+        "[23:41:51] [Server thread/INFO]: CUBE ITEM FULL REFUND REOPEN PASS: native click/cursor recovery, owed named stone1, all2179 dirt preserved",
+        "[23:41:53] [Test thread/INFO]: CUBE ITEM SAVE/REOPEN/PICKUP PASS: 173eff65-efc7-4238-a8e2-520508aa4486 loaded from its independent high cube, native collision delivered all7 once, tombstone persisted",
+        "[23:42:20] [Server thread/INFO]: CUBE ITEM THIRD OPEN PASS: named inventory7, zero world copies, no pending transfer"
+      ]
+    }
+  ],
+  "failedSetupControls": [
+    {
+      "log": "evidence/production-birth-first.txt",
+      "sha256": "8b760e26a78b2da94456d2fafb39c4edc792fcda23067e9829a39ff3149b85af",
+      "status": "failed-control",
+      "reason": "Applied Gradle script task-type resolution before launch"
+    },
+    {
+      "log": "evidence/production-birth-loader.txt",
+      "sha256": "dc2894de670b4d660b3c4dc8e20f1c706babe5e18f78a15304bd3f007a80d911",
+      "status": "failed-control",
+      "reason": "Offline cache missing pinned intermediary runtime artifact"
+    },
+    {
+      "log": "evidence/production-standalone-first.txt",
+      "sha256": "377a6ced1c457218f5a1af56afc28e8a5b9ddf76f338c9015ab147b0a3564496",
+      "status": "failed-control",
+      "reason": "Ready-title deadline before isolated onboarding preparation; screen capture unavailable"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "evidence/production-crafting-0000_neptune-cubic-natural-forest-ready.png",
+      "sha256": "759d852955f62c6d241cd86351f9c3877fa8620bd8779b2f678462416d781b30",
+      "bytes": 131920
+    },
+    {
+      "path": "evidence/production-crafting-0001_neptune-cubic-natural-forest-wide.png",
+      "sha256": "f356f2e0caf9195b0662c9d17231278b587fe75698b1111cd8fcdd09d792ecf5",
+      "bytes": 362455
+    },
+    {
+      "path": "evidence/production-crafting-0002_neptune-cubic-native-wooden-tools.png",
+      "sha256": "81eedf3f05d70c50b63967242b46203ad3b3218bf459adde55d95ce6ea20614c",
+      "bytes": 57457
+    },
+    {
+      "path": "evidence/production-crafting-0003_neptune-cubic-high-native-crafting.png",
+      "sha256": "d1b788b563985e928c88f4f3047eb6180abe162849c293cd8c0b30dcec005f85",
+      "bytes": 36345
+    },
+    {
+      "path": "evidence/production-walk-0000_neptune-cubic-walk-start-ready.png",
+      "sha256": "86a7f2d80460447430388d333a6adc9108864dea0ffc8bff48117dd7ab2f5c63",
+      "bytes": 269314
+    },
+    {
+      "path": "evidence/production-walk-0001_neptune-cubic-walk-destination-immediate.png",
+      "sha256": "26a7c591cfbbb06c92ac7da774a9494825c7e414647acdb51853d78e14aeb543",
+      "bytes": 288734
+    },
+    {
+      "path": "evidence/production-walk-0002_neptune-cubic-walk-destination.png",
+      "sha256": "238369201727f61dff7fded9833467147285d9f7c0c200051e6cbe79687ff86a",
+      "bytes": 338059
+    }
+  ],
+  "dependencyCoordinatesUnchanged": true,
+  "mainGameplayArtifactUnchanged": true,
+  "normalFabricNetworkSynchronization": true,
+  "originalUserProfilesAndSavesModified": false,
+  "eulaAccepted": false,
+  "newPlayableReleasePublished": false,
+  "walk": {
+    "horizontalBlocks": 128,
+    "routeSteps": 132,
+    "actorCubes": 10,
+    "groundedSamples": 752,
+    "missingGroundMeshes": 0,
+    "movementMs": 37005.4873,
+    "destination81FootprintWaitMs": 9911.3512,
+    "serverOnlyPlanningSnapshots": 200,
+    "serverOnlyPlanningConservativeBytes": 4622368
+  },
+  "limits": [
+    "World scenarios use separately packaged test SDK/mixins/access widening; standalone title probe excludes SDK.",
+    "Full uninstrumented world survival not accepted.",
+    "Linux unverified.",
+    "No normal TPS/FPS/frame-tail or full-distance performance acceptance.",
+    "Native host columns remain compatibility infrastructure.",
+    "Full cube-owned block entities/containers/ticks, amended content and release gates remain incomplete."
+  ]
+}

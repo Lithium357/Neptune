@@ -1,5 +1,7 @@
 # Neptune for Minecraft — V1 development
 
+Current development source is **0.4.2-cubic-foundation** for exactly **Minecraft1.21.11 / Java21**, using explicit source7 `geographic-native-trees-v1`. Natural wood, native crafting tables/wooden tools, independent terrain edits/items and cold recovery are connected to the singleplayer cubic preset. The128-block automated input test retains support meshes at all752 grounded samples. Packaged production-mode bootstrap and all six focused world/input/crafting/mining/item/recovery scenarios now pass against the exact distributable on Windows. The standalone title-screen check excludes the test SDK; world scenarios use separately packaged instrumentation. Full simulation/components/containers, all amended content, broad human play and release performance remain unfinished. The published0.4.1 JAR is unchanged. Historical entries below apply to their named checkpoints; GOAL.md preserves the complete V1 objective.
+
 December17 newest source selects explicit format6, `geographic-native-resources-v1`. It supports standard inherited mining behavior for native tools and blocks, including actual grass gathering with a shovel and oriented log placement/mining; sources1–5 retain their saved modes. The new resource path shares durable inventory/block/item ownership and save recovery. Generated forests, caves/ores and complete world simulation/progression are still unfinished, so no new playable release is published. Public0.4.1 remains the download; BENCHMARKS.md and KNOWN_ISSUES.md distinguish tested behavior from remaining work.
 
 December17 latest unreleased source creates explicit format5, `geographic-cube-mining-v1`, adding held survival mining to the independent block/item save lifecycle. Directed native tests pass actual high mountain mining, tool wear and loot rules, failed-write recovery, full-inventory tool escrow through quit/reopen, pickup and a third-open no-duplicate check. This is still a limited engine/gameplay checkpoint: specialized blocks/tools, full callbacks/simulation/content and release performance remain unfinished. Formats1–4 retain their saved modes; no conversion is performed. The published download remains0.4.1. Consult BENCHMARKS.md and KNOWN_ISSUES.md for scope and measured results.
@@ -204,3 +206,19 @@ The focused edit command now also tests same-frame hotbar changes, offhand place
 ```
 
 This adds actual survival placement, original-item refunds after failed disk writes and moved stacks, a full-inventory owed item across quit/reopen, and consuming the final item while a write finishes during quit. It verifies the paid block and inventory again on a third open. New cubic worlds use explicit source format3 and bounded UUID player-file authority; old formats are not converted. The test retains ordinary Fabric synchronization. See BENCHMARKS.md for failed and passing run identities. Mining, dynamic simulation and full survival remain open, so this development source is not a completed release.
+
+## Verifying the packaged runtime locally
+
+Use the pinned Java21 toolchain and Gradle wrapper. These checks run locally in isolated directories under `build/run`; they do not use original launcher profiles or saves. The normal distributable remains `build/libs/neptune-0.4.2-cubic-foundation.jar`.
+
+```powershell
+.\gradlew.bat build productionClientBoot
+.\gradlew.bat build productionClientGameTest -PproductionSmoke=birth
+.\gradlew.bat build productionClientGameTest -PproductionSmoke=walk
+.\gradlew.bat build productionClientGameTest -PproductionSmoke=crafting
+.\gradlew.bat build productionClientGameTest -PproductionSmoke=items
+.\gradlew.bat build productionClientGameTest -PproductionSmoke=recovery
+.\gradlew.bat build productionClientGameTest -PproductionSmoke=inventory
+```
+
+`productionClientBoot` uses a separate bootstrap probe, with no game-test API or test mixins, and checks a ready demo title screen. It prepares the first-launch accessibility flag only in its workspace profile. The full scenarios use Fabric's pinned client test API and an independently remapped test harness. Both routes require development mode off, intermediary runtime, exact Minecraft1.21.11/Java21 and the precise distributable origin/hash. Framework network synchronization remains enabled. The separate probe/test JARs in `build/testlibs` are workspace tooling and must not be distributed as Neptune dependencies. These tasks require a local graphical display; Linux execution remains unverified. Recorded outcomes, including failed setup attempts and scope limits, are in BENCHMARKS.md and `evidence/production-*`.

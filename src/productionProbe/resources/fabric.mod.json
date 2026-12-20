@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "neptune-production-probe",
+  "version": "1.0.0",
+  "name": "Neptune workspace production bootstrap probe",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.neptune.test.ProductionBootChecks"]
+  },
+  "depends": {
+    "fabricloader": "=0.20.1",
+    "minecraft": "=1.21.11",
+    "neptune": "*"
+  }
+}

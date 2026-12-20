@@ -1,0 +1,90 @@
+configurations {
+    productionTestApi {
+        canBeResolved = true
+        canBeConsumed = false
+        transitive = false
+    }
+}
+dependencies {
+    productionTestApi 'net.fabricmc.fabric-api:fabric-client-gametest-api-v1:4.3.5+bfe9fcf43e'
+}
+
+def loomTaskLoader = plugins.getPlugin('fabric-loom').class.classLoader
+def remapTaskType = loomTaskLoader.loadClass('net.fabricmc.loom.task.RemapJarTask')
+def clientTaskType = loomTaskLoader.loadClass('net.fabricmc.loom.task.prod.ClientProductionRunTask')
+def testJar = tasks.register('productionTestsJar', Jar) {
+    archiveClassifier = 'production-tests-dev'
+    destinationDirectory = layout.buildDirectory.dir('testlibs')
+    from sourceSets.gametest.output
+}
+def remappedTests = tasks.register('remapProductionTests', remapTaskType) {
+    inputFile = testJar.flatMap { it.archiveFile }
+    archiveClassifier = 'production-tests'
+    destinationDirectory = layout.buildDirectory.dir('testlibs')
+    classpath.from sourceSets.gametest.compileClasspath
+    addNestedDependencies = false
+    includesClientOnlyClasses = true
+    clientOnlySourceSetName = 'gametest'
+}
+
+def probeJar = tasks.register('productionProbeJar', Jar) {
+    archiveClassifier = 'production-probe-dev'
+    destinationDirectory = layout.buildDirectory.dir('testlibs')
+    from(sourceSets.gametest.output.classesDirs) {
+        include 'dev/neptune/test/ProductionEnvironmentChecks*.class', 'dev/neptune/test/ProductionBootChecks*.class'
+    }
+    from 'src/productionProbe/resources'
+}
+def remappedProbe = tasks.register('remapProductionProbe', remapTaskType) {
+    inputFile = probeJar.flatMap { it.archiveFile }
+    archiveClassifier = 'production-probe'
+    destinationDirectory = layout.buildDirectory.dir('testlibs')
+    classpath.from sourceSets.gametest.compileClasspath
+    addNestedDependencies = false
+}
+tasks.register('productionClientBoot', clientTaskType) {
+    runDir = layout.buildDirectory.dir('run/productionClientBoot')
+    useXVFB = false
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    mods.setFrom(tasks.named('remapJar'), remappedProbe)
+    jvmArgs.addAll('-Xmx4G', '-Dneptune.test.production=true')
+    jvmArgs.add(tasks.named('remapJar').flatMap { it.archiveFile }.map { '-Dneptune.test.productionJar=' + it.asFile.absolutePath })
+    programArgs.addAll('--demo', '--username', 'NeptuneProbe', '--version', '1.21.11', '--accessToken', '0')
+    doFirst {
+        def options = runDir.file('options.txt').get().asFile
+        options.parentFile.mkdirs()
+        def lines = options.exists() ? options.readLines('UTF-8').findAll { !it.startsWith('onboardAccessibility:') } : []
+        lines.add('onboardAccessibility:false')
+        options.setText(lines.join('\n') + '\n', 'UTF-8')
+        logger.lifecycle('Standalone production mods: {}; prepared isolated onboarding setting', mods.files.collect { it.name }.sort())
+    }
+}
+
+tasks.register('productionClientGameTest', clientTaskType) {
+    def mode = providers.gradleProperty('productionSmoke').getOrElse('birth')
+    def flags = [
+        birth: ['cubeBirthSmoke'],
+        walk: ['cubeBirthSmoke', 'cubeWalkSmoke'],
+        crafting: ['cubeBirthSmoke', 'cubeTreeSmoke', 'cubeCraftingSmoke'],
+        items: ['cubeBirthSmoke', 'cubeItemSmoke'],
+        recovery: ['cubeBirthSmoke', 'cubeEditSmoke', 'cubeSurvivalSmoke', 'cubeGeographicBootstrapSmoke', 'cubeBootstrapSmoke'],
+        inventory: ['cubeBirthSmoke', 'cubeMiningSmoke', 'cubeInventorySmoke']
+    ]
+    if (!flags.containsKey(mode)) { throw new GradleException('productionSmoke must be birth, walk, crafting, items, recovery or inventory') }
+    runDir = layout.buildDirectory.dir('run/productionClientGameTest-' + mode)
+    useXVFB = false
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    mods.from(remappedTests, configurations.productionTestApi)
+    programArgs.addAll('--username', 'FabricMC', '--version', '1.21.11', '--accessToken', 'FabricMC')
+    jvmArgs.addAll('-Xmx4G', '-Dfabric.client.gametest=true', '-Dfabric.client.gametest.modid=neptune-test',
+        '-Dneptune.test.production=true', '-Dneptune.test.project=' + projectDir.absolutePath)
+    jvmArgs.add(tasks.named('remapJar').flatMap { it.archiveFile }.map { '-Dneptune.test.productionJar=' + it.asFile.absolutePath })
+    flags[mode].each { flag -> jvmArgs.add('-Dneptune.test.' + flag + '=true') }
+    if (mode == 'walk') { jvmArgs.add('-Dneptune.test.cubeWalkDistance=128') }
+    doFirst {
+        if (mods.files.any { !it.isFile() || !it.name.endsWith('.jar') }) {
+            throw new GradleException('Production verification requires packaged mod JAR inputs')
+        }
+        logger.lifecycle('Production smoke mode: {}; packaged mods: {}', mode, mods.files.collect { it.name }.sort())
+    }
+}

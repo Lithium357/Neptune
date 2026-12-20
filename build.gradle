@@ -59,6 +59,7 @@ fabricApi {
         eula = false
     }
 }
+apply from: 'gradle/production-tests.gradle'
 if (providers.gradleProperty('cubeWalkSmoke').isPresent() || providers.gradleProperty('cubeWalkLongSmoke').isPresent()) {
     loom.runs.configureEach {
         if (name == 'clientGameTest') {

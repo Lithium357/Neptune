@@ -1,0 +1,678 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileClientJava UP-TO-DATE
+> Task :processClientResources UP-TO-DATE
+> Task :jar UP-TO-DATE
+> Task :processIncludeJars UP-TO-DATE
+> Task :remapJar UP-TO-DATE
+> Task :remapSourcesJar SKIPPED
+> Task :assemble UP-TO-DATE
+> Task :clientClasses UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :processGametestResources UP-TO-DATE
+> Task :gametestClasses UP-TO-DATE
+> Task :productionTestsJar UP-TO-DATE
+> Task :compileTestJava UP-TO-DATE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+> Task :build
+> Task :downloadAssets UP-TO-DATE
+> Task :remapProductionTests UP-TO-DATE
+
+> Task :productionClientGameTest
+Production smoke mode: crafting; packaged mods: [fabric-client-gametest-api-v1-4.3.5+bfe9fcf43e.jar, neptune-0.4.2-cubic-foundation-production-tests.jar, neptune-0.4.2-cubic-foundation.jar]
+[23:12:29] [main/INFO]: Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
+[23:12:29] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
+[23:12:29] [main/INFO]: Loading 55 mods:
+	- fabric-client-gametest-api-v1 4.3.5+bfe9fcf43e
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- java 21
+	- minecraft 1.21.11
+	- neptune 0.4.2-cubic-foundation
+	   |-- fabric-api 0.141.7+1.21.11
+	   |    |-- fabric-api-base 1.0.5+4ebb5c083e
+	   |    |-- fabric-api-lookup-api-v1 1.6.114+20dc27073e
+	   |    |-- fabric-biome-api-v1 17.1.1+4fc5413f3e
+	   |    |-- fabric-block-api-v1 1.1.10+4ebb5c083e
+	   |    |-- fabric-block-view-api-v2 1.0.39+4ebb5c083e
+	   |    |-- fabric-command-api-v2 2.4.7+6b42a6003e
+	   |    |-- fabric-content-registries-v0 10.2.15+4fc5413f3e
+	   |    |-- fabric-convention-tags-v1 2.1.55+7f945d5b3e
+	   |    |-- fabric-convention-tags-v2 2.17.3+8ef948ba3e
+	   |    |-- fabric-crash-report-info-v1 0.3.23+4ebb5c083e
+	   |    |-- fabric-data-attachment-api-v1 1.8.49+eed0806f3e
+	   |    |-- fabric-data-generation-api-v1 23.5.1+88d7da613e
+	   |    |-- fabric-dimensions-v1 4.0.28+4fc5413f3e
+	   |    |-- fabric-entity-events-v1 3.1.1+1d0ab4303e
+	   |    |-- fabric-events-interaction-v0 4.1.1+3b89ecf63e
+	   |    |-- fabric-game-rule-api-v1 2.0.3+4fc5413f3e
+	   |    |-- fabric-item-api-v1 11.6.1+67f17bb43e
+	   |    |-- fabric-item-group-api-v1 4.2.37+4fc5413f3e
+	   |    |-- fabric-key-binding-api-v1 1.1.7+4fc5413f3e
+	   |    |-- fabric-lifecycle-events-v1 2.6.15+4ebb5c083e
+	   |    |-- fabric-loot-api-v2 3.0.74+3f89f5a53e
+	   |    |-- fabric-loot-api-v3 2.0.21+78c8b4663e
+	   |    |-- fabric-message-api-v1 6.1.12+4ebb5c083e
+	   |    |-- fabric-model-loading-api-v1 6.0.15+4fc5413f3e
+	   |    |-- fabric-networking-api-v1 5.1.6+6b6d71a53e
+	   |    |-- fabric-object-builder-api-v1 21.1.41+4fc5413f3e
+	   |    |-- fabric-particles-v1 4.2.12+4fc5413f3e
+	   |    |-- fabric-recipe-api-v1 8.2.4+4ebb5c083e
+	   |    |-- fabric-registry-sync-v0 6.2.6+1718722b3e
+	   |    |-- fabric-renderer-api-v1 8.0.3+f4ffd2e53e
+	   |    |-- fabric-renderer-indigo 5.0.3+f4ffd2e53e
+	   |    |-- fabric-rendering-fluids-v1 3.1.43+4ebb5c083e
+	   |    |-- fabric-rendering-v1 16.2.10+0290ad933e
+	   |    |-- fabric-resource-conditions-api-v1 5.0.35+4fc5413f3e
+	   |    |-- fabric-resource-loader-v0 3.3.5+4fc5413f3e
+	   |    |-- fabric-resource-loader-v1 1.0.11+41ac47f03e
+	   |    |-- fabric-screen-api-v1 3.1.7+4ebb5c083e
+	   |    |-- fabric-screen-handler-api-v1 1.3.162+4fc5413f3e
+	   |    |-- fabric-serialization-api-v1 1.0.5+4ebb5c083e
+	   |    |-- fabric-sound-api-v1 1.0.51+4fc5413f3e
+	   |    |-- fabric-tag-api-v1 1.3.1+88d7da613e
+	   |    |-- fabric-transfer-api-v1 6.0.25+4fc5413f3e
+	   |    \-- fabric-transitive-access-wideners-v1 7.1.0+014c8cec3e
+	   |-- org_lwjgl_lwjgl 3.3.3
+	   |-- org_lwjgl_lwjgl-opencl 3.3.3
+	   |-- org_lwjgl_lwjgl_natives-linux 3.3.3
+	   \-- org_lwjgl_lwjgl_natives-windows 3.3.3
+	- neptune-test 1.0.0
+[23:12:30] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/C:/Users/turli/Documents/Codex/2026-12-04/read-specification-md-in-its-entirety/work/verification/gradle-cache/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[23:12:33] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[23:12:34] [Datafixer Bootstrap/INFO]: 287 Datafixer optimizations took 412 milliseconds
+[23:12:34] [main/WARN]: Invalid registry value type detected for PerfOS counters. Should be REG_DWORD. Ignoring: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PerfOS\Performance\Disable Performance Counters.
+[23:12:39] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[23:12:39] [Render thread/INFO]: Setting user: FabricMC
+[23:12:40] [Render thread/INFO]: Neptune development initialized on Minecraft 1.21.11; 53 blocks registered; geographic terrain integration is in progress
+[23:12:40] [Download-2/ERROR]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at knot//com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:59)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:150)
+	at knot//net.minecraft.class_310.method_55608(class_310.java:457)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 401
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:103)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:56)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:121)
+	... 5 more
+[23:12:40] [Render thread/INFO]: [Indigo] Registering Indigo renderer!
+[23:12:40] [Render thread/INFO]: Neptune client initialized; normal new worlds use geographic generation; the Technical Foundation preset is diagnostic
+[23:12:40] [Render thread/INFO]: PRODUCTION ENVIRONMENT PASS: development=false namespace=intermediary Minecraft=1.21.11 Java=21.0.13.1+2-LTS artifact=neptune-0.4.2-cubic-foundation.jar bytes=4904659 sha256=25fe4e5b7e5f789fe592b25155dbc86a9fe8dc585a453764b0126143e1914ebc
+[23:12:41] [Render thread/ERROR]: Illegal option value 0 for Anisotropic Filtering
+[23:12:41] [Render thread/INFO]: Backend library: LWJGL version 3.3.3-snapshot
+[23:12:41] [Render thread/INFO]: Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[23:12:42] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, neptune
+[23:12:42] [Download-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[23:12:42] [Download-1/ERROR]: Failed to fetch Realms feature flags
+net.minecraft.class_4355: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot//net.minecraft.class_4341.method_20998(class_4341.java:526)
+	at knot//net.minecraft.class_4341.method_68466(class_4341.java:186)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[23:12:42] [Worker-Main-6/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[23:12:42] [Worker-Main-10/INFO]: Found unifont_pua-17.0.01.hex, loading
+[23:12:42] [Worker-Main-7/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+[23:12:43] [Render thread/INFO]: OpenAL initialized on device OpenAL Soft on Receiver (High Definition Audio Device)
+[23:12:43] [Render thread/INFO]: Sound engine started
+[23:12:43] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[23:12:43] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[23:12:44] [IO-Worker-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[23:12:44] [IO-Worker-1/ERROR]: Couldn't connect to realms
+net.minecraft.class_4355: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot//net.minecraft.class_4341.method_20998(class_4341.java:526)
+	at knot//net.minecraft.class_4341.method_21027(class_4341.java:307)
+	at knot//net.minecraft.class_8647.method_52627(class_8647.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[23:12:47] [Render thread/INFO]: Loaded 1554 recipes
+[23:12:47] [Render thread/INFO]: Loaded 1668 advancements
+[23:12:47] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_424@493e29ff
+[23:12:47] [Render thread/INFO]: Applied 0 biome modifications to 0 of 65 new biomes in 1.620 ms
+[23:12:47] [Server thread/INFO]: Starting integrated minecraft server version 1.21.11
+[23:12:47] [Server thread/INFO]: Generating keypair
+[23:12:50] [Server thread/INFO]: Selecting global world spawn...
+[23:12:50] [Server thread/INFO]: Loading 0 persistent chunks...
+[23:12:50] [Server thread/INFO]: Preparing spawn area: 16%
+[23:12:50] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:50] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [neptune-saved-cube-geography/INFO]: Selected OpenCL: gfx1101
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:51] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:55] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:56] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:57] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:overworld
+[23:12:58] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_end
+[23:12:58] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_nether
+[23:12:58] [Server thread/INFO]: ThreadedAnvilChunkStorage (Neptune Automatic Cubic Birth): All chunks are saved
+[23:12:58] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:12:58] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:12:58] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[23:12:58] [Server thread/INFO]: New geographic cube world ready: spawn=class_2338{x=5304, y=70, z=-13896} boundsY=-12288..12287 initializationNanos=6784735800
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Loading 27 chunks for player spawn...
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 16%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 16%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 16%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 23%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 29%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 35%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 41%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 47%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 53%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 60%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 66%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 72%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 78%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 84%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 90%
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:58] [Server thread/INFO]: Preparing spawn area: 96%
+[23:12:58] [Server thread/INFO]: Time elapsed: 8716 ms
+[23:12:58] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Server thread/INFO]: FabricMC[local:E:0b4c86ab] logged in with entity id 1 at (5304.5, 70.0, -13895.5)
+[23:12:59] [Server thread/INFO]: FabricMC joined the game
+[23:12:59] [Server thread/INFO]: Changing view distance to 2, from 10
+[23:12:59] [Server thread/INFO]: Changing simulation distance to 5, from 0
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:12:59] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:13:00] [Render thread/INFO]: Loaded 2 advancements
+[23:13:00] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:13:00] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:13:00] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:13:00] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@265001a7
+[23:13:00] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[23:13:20] [Server thread/INFO]: CUBIC NEW WORLD BIRTH PASS: actor=[5304.5,69.0,-13895.5] definition=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12] sourceRecords=Metrics[cubeCount=815, storedBytes=207452, accountedDiskBytes=6688768] preparation=Metrics[requestedCubes=27, preparedCubes=27, entityColumns=49, loadedEntityColumns=49, ready=true, closed=true, initialTicketBypasses=1, refreshTicketBypasses=1, preservedEntityWaits=1] visual=Metrics[status=RUNNING, desiredCubes=847, visibleDesiredCubes=785, trackedCubes=815, pendingLoads=2, pendingTransfers=4, queuedCompletions=2, clientCubes=789, clientBytes=17353536, completedLoads=813, appliedCubes=785, forgottenCubes=0, admissionDeferrals=0] physics=Metrics[status=RUNNING, desiredCubes=27, visibleDesiredCubes=27, trackedCubes=27, pendingLoads=0, pendingTransfers=0, queuedCompletions=0, clientCubes=27, clientBytes=710304, completedLoads=27, appliedCubes=27, forgottenCubes=0, admissionDeferrals=0]
+[23:13:20] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[23:13:20] [pool-6-thread-1/INFO]: CUBIC TREE ORDER PASS: eight complete independent cubes, reversed generation, exact native palette/biome bytes
+[23:13:33] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[23:13:37] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[23:13:41] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[23:13:41] [Render thread/INFO]: CUBIC FOREST SURFACE CHECK: missing=[CubePosition[x=324, y=5, z=-877], CubePosition[x=325, y=4, z=-877], CubePosition[x=326, y=3, z=-877], CubePosition[x=327, y=4, z=-877], CubePosition[x=328, y=4, z=-877], CubePosition[x=329, y=4, z=-877], CubePosition[x=330, y=4, z=-877], CubePosition[x=331, y=4, z=-877], CubePosition[x=332, y=4, z=-877], CubePosition[x=324, y=5, z=-876], CubePosition[x=325, y=4, z=-876], CubePosition[x=326, y=5, z=-876], CubePosition[x=327, y=4, z=-876], CubePosition[x=328, y=4, z=-876], CubePosition[x=329, y=4, z=-876], CubePosition[x=330, y=4, z=-876], CubePosition[x=331, y=4, z=-876], CubePosition[x=332, y=5, z=-876], CubePosition[x=324, y=3, z=-875], CubePosition[x=325, y=3, z=-875], CubePosition[x=326, y=3, z=-875], CubePosition[x=327, y=3, z=-875], CubePosition[x=328, y=3, z=-875], CubePosition[x=329, y=3, z=-875], CubePosition[x=330, y=3, z=-875], CubePosition[x=331, y=3, z=-875], CubePosition[x=332, y=5, z=-875], CubePosition[x=324, y=4, z=-874], CubePosition[x=325, y=4, z=-874], CubePosition[x=326, y=3, z=-874], CubePosition[x=330, y=3, z=-874], CubePosition[x=331, y=3, z=-874], CubePosition[x=332, y=3, z=-874], CubePosition[x=324, y=4, z=-873], CubePosition[x=325, y=5, z=-873], CubePosition[x=326, y=3, z=-873], CubePosition[x=331, y=3, z=-873], CubePosition[x=332, y=3, z=-873], CubePosition[x=324, y=5, z=-872], CubePosition[x=325, y=5, z=-872], CubePosition[x=326, y=3, z=-872], CubePosition[x=331, y=3, z=-872], CubePosition[x=332, y=3, z=-872], CubePosition[x=324, y=5, z=-871], CubePosition[x=325, y=3, z=-871], CubePosition[x=326, y=3, z=-871], CubePosition[x=331, y=3, z=-871], CubePosition[x=332, y=3, z=-871], CubePosition[x=324, y=4, z=-870], CubePosition[x=325, y=5, z=-870], CubePosition[x=326, y=5, z=-870], CubePosition[x=327, y=5, z=-870], CubePosition[x=330, y=4, z=-870], CubePosition[x=331, y=3, z=-870], CubePosition[x=332, y=3, z=-870], CubePosition[x=324, y=4, z=-869], CubePosition[x=325, y=3, z=-869], CubePosition[x=326, y=3, z=-869], CubePosition[x=327, y=3, z=-869], CubePosition[x=328, y=3, z=-869], CubePosition[x=329, y=3, z=-869], CubePosition[x=330, y=4, z=-869], CubePosition[x=331, y=4, z=-869], CubePosition[x=332, y=3, z=-869]] metrics=Metrics[candidates=405, cached=93, gpuMeshes=30, jobs=2, globalClaims=1, peakGlobalClaims=2, ready=1, buildCpuBytes=51037840, peakBuildCpuBytes=102666544, gpuBytes=3194520, submitted=60, published=37, empty=2168, airSkipped=2147, stale=1, missingHalo=20959, maximumBuildNanos=222992000, maximumUploadNanos=1800500, missingLight=3, computedLightBuilds=58, maximumLightCaptureNanos=73120600, maximumLightSolveNanos=109547300, certifiedLightBuilds=58, uncertainLightBuilds=0, deferredLight=0, failure=]
+[23:13:46] [Render thread/INFO]: CUBIC FOREST SURFACE CHECK: missing=[CubePosition[x=324, y=5, z=-877], CubePosition[x=325, y=3, z=-877], CubePosition[x=326, y=3, z=-877], CubePosition[x=327, y=4, z=-877], CubePosition[x=328, y=4, z=-877], CubePosition[x=329, y=4, z=-877], CubePosition[x=330, y=4, z=-877], CubePosition[x=331, y=4, z=-877], CubePosition[x=332, y=3, z=-877], CubePosition[x=324, y=5, z=-876], CubePosition[x=325, y=3, z=-876], CubePosition[x=326, y=5, z=-876], CubePosition[x=327, y=3, z=-876], CubePosition[x=328, y=4, z=-876], CubePosition[x=329, y=4, z=-876], CubePosition[x=330, y=4, z=-876], CubePosition[x=331, y=3, z=-876], CubePosition[x=332, y=3, z=-876], CubePosition[x=324, y=3, z=-875], CubePosition[x=325, y=3, z=-875], CubePosition[x=331, y=3, z=-875], CubePosition[x=332, y=5, z=-875], CubePosition[x=324, y=4, z=-874], CubePosition[x=325, y=3, z=-874], CubePosition[x=332, y=3, z=-874], CubePosition[x=324, y=4, z=-873], CubePosition[x=325, y=3, z=-873], CubePosition[x=331, y=3, z=-873], CubePosition[x=332, y=3, z=-873], CubePosition[x=324, y=4, z=-872], CubePosition[x=325, y=3, z=-872], CubePosition[x=326, y=3, z=-872], CubePosition[x=332, y=3, z=-872], CubePosition[x=324, y=3, z=-871], CubePosition[x=325, y=3, z=-871], CubePosition[x=332, y=3, z=-871], CubePosition[x=324, y=4, z=-870], CubePosition[x=325, y=3, z=-870], CubePosition[x=326, y=5, z=-870], CubePosition[x=327, y=5, z=-870], CubePosition[x=330, y=4, z=-870], CubePosition[x=331, y=3, z=-870], CubePosition[x=332, y=3, z=-870], CubePosition[x=324, y=3, z=-869], CubePosition[x=325, y=3, z=-869], CubePosition[x=326, y=3, z=-869], CubePosition[x=330, y=4, z=-869], CubePosition[x=331, y=4, z=-869], CubePosition[x=332, y=3, z=-869]] metrics=Metrics[candidates=405, cached=138, gpuMeshes=55, jobs=3, globalClaims=2, peakGlobalClaims=2, ready=2, buildCpuBytes=102070464, peakBuildCpuBytes=102666544, gpuBytes=6206480, submitted=113, published=62, empty=2365, airSkipped=2317, stale=1, missingHalo=22303, maximumBuildNanos=222992000, maximumUploadNanos=1800500, missingLight=3, computedLightBuilds=110, maximumLightCaptureNanos=73120600, maximumLightSolveNanos=109547300, certifiedLightBuilds=110, uncertainLightBuilds=0, deferredLight=0, failure=]
+[23:13:47] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[23:13:51] [Render thread/INFO]: CUBIC FOREST SURFACE CHECK: missing=[CubePosition[x=324, y=3, z=-877], CubePosition[x=325, y=3, z=-877], CubePosition[x=331, y=4, z=-877], CubePosition[x=332, y=3, z=-877], CubePosition[x=324, y=3, z=-876], CubePosition[x=327, y=3, z=-876], CubePosition[x=328, y=4, z=-876], CubePosition[x=329, y=4, z=-876], CubePosition[x=330, y=4, z=-876], CubePosition[x=332, y=3, z=-876], CubePosition[x=325, y=3, z=-875], CubePosition[x=325, y=3, z=-874], CubePosition[x=324, y=3, z=-873], CubePosition[x=325, y=3, z=-873], CubePosition[x=332, y=3, z=-873], CubePosition[x=324, y=3, z=-872], CubePosition[x=325, y=3, z=-872], CubePosition[x=326, y=3, z=-872], CubePosition[x=325, y=3, z=-871], CubePosition[x=324, y=3, z=-870], CubePosition[x=326, y=3, z=-870], CubePosition[x=330, y=4, z=-870], CubePosition[x=332, y=3, z=-870], CubePosition[x=324, y=3, z=-869], CubePosition[x=325, y=3, z=-869], CubePosition[x=330, y=4, z=-869], CubePosition[x=331, y=4, z=-869], CubePosition[x=332, y=3, z=-869]] metrics=Metrics[candidates=405, cached=230, gpuMeshes=92, jobs=3, globalClaims=2, peakGlobalClaims=2, ready=2, buildCpuBytes=102042608, peakBuildCpuBytes=102666544, gpuBytes=10034920, submitted=213, published=99, empty=2461, airSkipped=2350, stale=1, missingHalo=22349, maximumBuildNanos=222992000, maximumUploadNanos=1800500, missingLight=3, computedLightBuilds=210, maximumLightCaptureNanos=73120600, maximumLightSolveNanos=109547300, certifiedLightBuilds=210, uncertainLightBuilds=0, deferredLight=0, failure=]
+[23:13:55] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[23:13:56] [Render thread/INFO]: CUBIC FOREST SURFACE CHECK: missing=[CubePosition[x=330, y=4, z=-876], CubePosition[x=324, y=3, z=-873], CubePosition[x=332, y=3, z=-873], CubePosition[x=324, y=3, z=-872], CubePosition[x=330, y=4, z=-870]] metrics=Metrics[candidates=405, cached=378, gpuMeshes=139, jobs=3, globalClaims=2, peakGlobalClaims=2, ready=2, buildCpuBytes=102037936, peakBuildCpuBytes=102666544, gpuBytes=14907200, submitted=313, published=146, empty=2564, airSkipped=2400, stale=1, missingHalo=22349, maximumBuildNanos=222992000, maximumUploadNanos=1800500, missingLight=3, computedLightBuilds=310, maximumLightCaptureNanos=73120600, maximumLightSolveNanos=109547300, certifiedLightBuilds=310, uncertainLightBuilds=0, deferredLight=0, failure=]
+[23:13:57] [Render thread/INFO]: CUBIC FOREST SURFACE CHECK: missing=[] metrics=Metrics[candidates=405, cached=404, gpuMeshes=146, jobs=2, globalClaims=1, peakGlobalClaims=2, ready=1, buildCpuBytes=50972144, peakBuildCpuBytes=102666544, gpuBytes=15754340, submitted=330, published=153, empty=2583, airSkipped=2408, stale=1, missingHalo=22349, maximumBuildNanos=222992000, maximumUploadNanos=1800500, missingLight=3, computedLightBuilds=328, maximumLightCaptureNanos=73120600, maximumLightSolveNanos=109547300, certifiedLightBuilds=328, uncertainLightBuilds=0, deferredLight=0, failure=]
+[23:13:57] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 512 reached during a single frame. New capacity will be 1024.
+[23:13:58] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1183 action=START targetclass_2338{x=5263, y=62, z=-13952} side=north progress=false held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:13:59] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1200 action=CONTINUE targetclass_2338{x=5263, y=62, z=-13952} side=north progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:00] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1220 action=CONTINUE targetclass_2338{x=5263, y=62, z=-13952} side=north progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:00] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1220 action=CONTINUE targetclass_2338{x=5263, y=62, z=-13952} side=north progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:01] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1240 action=CONTINUE targetclass_2338{x=5263, y=62, z=-13952} side=north progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:02] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1259 action=START targetclass_2338{x=5263, y=61, z=-13952} side=up progress=false held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:14:02] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1264 action=CANCEL targetclass_2338{x=5263, y=61, z=-13952} side=up progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:03] [Render thread/INFO]: Loaded 5 advancements
+[23:14:03] [Render thread/INFO]: Loaded 16 advancements
+[23:14:03] [Test thread/INFO]: CUBIC NATURAL WOOD/CRAFT PASS: naturally generated class_2338{x=5263, y=62, z=-13952}, empty-hand native mining/loot/pickup -> actual2x2 vanilla recipe -> planks4, no supplied resources
+[23:14:03] [Render thread/INFO]: Loaded 19 advancements
+[23:14:04] [Render thread/INFO]: CRAFTING MINING INPUT READINESS: targetclass_2338{x=5263, y=63, z=-13952} screen=null nativeAttackCooldown=0 held=0 minecraft:air
+[23:14:04] [Server thread/INFO]: CRAFTING MINING NATIVE PROBE: targetclass_2338{x=5263, y=63, z=-13952} side=north ray=class_2339{x=5263, y=63, z=-13952}/north block=Block{minecraft:birch_log}[axis=y] actor=(5263.5, 62.0, -13952.5) held=0 minecraft:air menu=class_1723
+[23:14:04] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=63, z=-13952} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2338{x=5263, y=63, z=-13952}/north
+[23:14:04] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1309 action=START targetclass_2338{x=5263, y=63, z=-13952} side=north progress=false held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:05] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1320 action=CONTINUE targetclass_2338{x=5263, y=63, z=-13952} side=north progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:05] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1320 action=CONTINUE targetclass_2338{x=5263, y=63, z=-13952} side=north progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:05] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=63, z=-13952} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5263, y=63, z=-13952}/north
+[23:14:06] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1340 action=CONTINUE targetclass_2338{x=5263, y=63, z=-13952} side=north progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:06] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=63, z=-13952} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5263, y=63, z=-13952}/north
+[23:14:07] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1360 action=CONTINUE targetclass_2338{x=5263, y=63, z=-13952} side=north progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:07] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=63, z=-13952} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5263, y=63, z=-13952}/north
+[23:14:08] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1380 action=CONTINUE targetclass_2338{x=5263, y=63, z=-13952} side=north progress=false held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:14:08] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1384 action=START targetclass_2338{x=5263, y=62, z=-13950} side=up progress=false held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:14:08] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1384 action=CANCEL targetclass_2338{x=5263, y=62, z=-13950} side=up progress=true held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:14:08] [Render thread/INFO]: CRAFTING MINING INPUT READINESS: targetclass_2338{x=5263, y=64, z=-13953} screen=null nativeAttackCooldown=0 held=0 minecraft:air
+[23:14:08] [Server thread/INFO]: CRAFTING MINING NATIVE PROBE: targetclass_2338{x=5263, y=64, z=-13953} side=down ray=class_2339{x=5263, y=64, z=-13953}/down block=Block{minecraft:birch_leaves}[distance=1,persistent=false,waterlogged=false] actor=(5263.5, 62.0, -13952.5) held=0 minecraft:air menu=class_1723
+[23:14:08] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=64, z=-13953} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2338{x=5263, y=64, z=-13953}/down
+[23:14:08] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1387 action=START targetclass_2338{x=5263, y=64, z=-13953} side=down progress=false held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:09] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1400 action=CONTINUE targetclass_2338{x=5263, y=64, z=-13953} side=down progress=false held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:14:09] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1400 action=CONTINUE targetclass_2338{x=5263, y=64, z=-13953} side=down progress=false held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:14:09] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=64, z=-13953} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5263, y=65, z=-13953}/down
+[23:14:09] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1408 action=START targetclass_2338{x=5263, y=65, z=-13953} side=down progress=false held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:14:09] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1408 action=CANCEL targetclass_2338{x=5263, y=65, z=-13953} side=down progress=true held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:14:09] [Render thread/INFO]: CRAFTING MINING INPUT READINESS: targetclass_2338{x=5263, y=64, z=-13952} screen=null nativeAttackCooldown=0 held=0 minecraft:air
+[23:14:09] [Server thread/INFO]: CRAFTING MINING NATIVE PROBE: targetclass_2338{x=5263, y=64, z=-13952} side=down ray=class_2339{x=5263, y=64, z=-13952}/down block=Block{minecraft:birch_log}[axis=y] actor=(5263.5, 62.0, -13952.5) held=0 minecraft:air menu=class_1723
+[23:14:09] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=64, z=-13952} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2338{x=5263, y=64, z=-13952}/down
+[23:14:09] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1413 action=START targetclass_2338{x=5263, y=64, z=-13952} side=down progress=false held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:10] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1420 action=CONTINUE targetclass_2338{x=5263, y=64, z=-13952} side=down progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:10] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=64, z=-13952} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5263, y=64, z=-13952}/down
+[23:14:11] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1440 action=CONTINUE targetclass_2338{x=5263, y=64, z=-13952} side=down progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:11] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=64, z=-13952} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5263, y=64, z=-13952}/down
+[23:14:12] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1460 action=CONTINUE targetclass_2338{x=5263, y=64, z=-13952} side=down progress=true held=0 minecraft:air slot=0 itemTransfer=false edits=false editReady=true
+[23:14:12] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=64, z=-13952} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5263, y=64, z=-13952}/down
+[23:14:13] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1480 action=CONTINUE targetclass_2338{x=5263, y=64, z=-13952} side=down progress=false held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:14:13] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1489 action=START targetclass_2338{x=5263, y=64, z=-13951} side=north progress=false held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:14:13] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=1489 action=CANCEL targetclass_2338{x=5263, y=64, z=-13951} side=north progress=true held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:14:14] [Server thread/INFO]: CUBIC NATURAL COLLECTION: native item1 minecraft:birch_log at(5264.052365007788, 63.0, -13951.014492145336) approached via existing prepared actor movement toTarget[x=5263.699, y=63.0, z=-13951.301, yaw=0.0, pitch=0.0]; item velocity is unchanged
+[23:14:25] [Render thread/INFO]: Loaded 27 advancements
+[23:14:45] [Render thread/INFO]: CRAFTING MINING INPUT READINESS: targetclass_2338{x=5263, y=65, z=-13952} screen=null nativeAttackCooldown=0 held=1 minecraft:wooden_axe
+[23:14:45] [Server thread/INFO]: CRAFTING MINING NATIVE PROBE: targetclass_2338{x=5263, y=65, z=-13952} side=down ray=class_2339{x=5263, y=65, z=-13952}/down block=Block{minecraft:birch_log}[axis=y] actor=(5263.5, 63.0, -13951.5) held=1 minecraft:wooden_axe menu=class_1723
+[23:14:45] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=65, z=-13952} pose=(5263.5,63.0,-13951.5) held=1 minecraft:wooden_axe pressed=true cooldown=0 screen=null crosshair=class_2338{x=5263, y=65, z=-13952}/down
+[23:14:45] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2127 action=START targetclass_2338{x=5263, y=65, z=-13952} side=down progress=false held=1 minecraft:wooden_axe slot=0 itemTransfer=false edits=false editReady=true
+[23:14:46] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2140 action=CONTINUE targetclass_2338{x=5263, y=65, z=-13952} side=down progress=true held=1 minecraft:wooden_axe slot=0 itemTransfer=false edits=false editReady=true
+[23:14:46] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2140 action=CONTINUE targetclass_2338{x=5263, y=65, z=-13952} side=down progress=true held=1 minecraft:wooden_axe slot=0 itemTransfer=false edits=false editReady=true
+[23:14:46] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=65, z=-13952} pose=(5263.5,63.0,-13951.5) held=1 minecraft:wooden_axe pressed=true cooldown=0 screen=null crosshair=class_2339{x=5263, y=65, z=-13952}/down
+[23:14:47] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2160 action=START targetclass_2338{x=5263, y=65, z=-13952} side=down progress=false held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=true
+[23:14:47] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2160 action=CONTINUE targetclass_2338{x=5263, y=65, z=-13952} side=down progress=true held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=true
+[23:14:47] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5263, y=65, z=-13952} pose=(5263.5,63.0,-13951.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5263, y=65, z=-13952}/down
+[23:14:47] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2171 action=START targetclass_2338{x=5263, y=66, z=-13952} side=down progress=false held=1 minecraft:wooden_axe slot=0 itemTransfer=true edits=false editReady=false
+[23:14:47] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2171 action=CANCEL targetclass_2338{x=5263, y=66, z=-13952} side=down progress=true held=1 minecraft:wooden_axe slot=0 itemTransfer=true edits=false editReady=false
+[23:14:59] [Render thread/INFO]: CRAFTING MINING INPUT READINESS: targetclass_2338{x=5262, y=61, z=-13953} screen=null nativeAttackCooldown=0 held=0 minecraft:air
+[23:14:59] [Server thread/INFO]: CRAFTING MINING NATIVE PROBE: targetclass_2338{x=5262, y=61, z=-13953} side=up ray=class_2339{x=5262, y=61, z=-13953}/up block=Block{minecraft:grass_block}[snowy=false] actor=(5263.5, 62.0, -13952.5) held=0 minecraft:air menu=class_1723
+[23:14:59] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=61, z=-13953} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2338{x=5262, y=61, z=-13953}/up
+[23:14:59] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2411 action=START targetclass_2338{x=5262, y=61, z=-13953} side=up progress=false held=0 minecraft:air slot=2 itemTransfer=false edits=false editReady=true
+[23:15:00] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2420 action=CONTINUE targetclass_2338{x=5262, y=61, z=-13953} side=up progress=true held=0 minecraft:air slot=2 itemTransfer=false edits=false editReady=true
+[23:15:00] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2420 action=CONTINUE targetclass_2338{x=5262, y=61, z=-13953} side=up progress=true held=0 minecraft:air slot=2 itemTransfer=false edits=false editReady=true
+[23:15:00] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=61, z=-13953} pose=(5263.5,62.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5262, y=61, z=-13953}/up
+[23:15:01] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2440 action=CONTINUE targetclass_2338{x=5262, y=61, z=-13953} side=up progress=false held=0 minecraft:air slot=2 itemTransfer=true edits=false editReady=false
+[23:15:01] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2443 action=START targetclass_2338{x=5261, y=61, z=-13953} side=east progress=false held=0 minecraft:air slot=2 itemTransfer=true edits=false editReady=false
+[23:15:01] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2443 action=CANCEL targetclass_2338{x=5261, y=61, z=-13953} side=east progress=true held=0 minecraft:air slot=2 itemTransfer=true edits=false editReady=false
+[23:15:01] [Server thread/INFO]: CUBIC NATURAL WALK PASS: actual forward input fromclass_2338{x=5263, y=62, z=-13953} toclass_2338{x=5262, y=61, z=-13953} on dug soil, actor=(5262.387919487659, 61.231523797587016, -13952.5), no teleport for this movement
+[23:15:02] [Render thread/INFO]: CRAFTING MINING INPUT READINESS: targetclass_2338{x=5262, y=60, z=-13953} screen=null nativeAttackCooldown=0 held=1 minecraft:dirt
+[23:15:02] [Server thread/INFO]: CRAFTING MINING NATIVE PROBE: targetclass_2338{x=5262, y=60, z=-13953} side=up ray=class_2339{x=5262, y=60, z=-13953}/up block=Block{minecraft:dirt} actor=(5262.300000011921, 61.0, -13952.5) held=1 minecraft:dirt menu=class_1723
+[23:15:02] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=60, z=-13953} pose=(5262.300000011921,61.0,-13952.5) held=1 minecraft:dirt pressed=true cooldown=0 screen=null crosshair=class_2338{x=5262, y=60, z=-13953}/up
+[23:15:02] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2463 action=START targetclass_2338{x=5262, y=60, z=-13953} side=up progress=false held=1 minecraft:dirt slot=2 itemTransfer=false edits=false editReady=true
+[23:15:03] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2480 action=CONTINUE targetclass_2338{x=5262, y=60, z=-13953} side=up progress=false held=0 minecraft:air slot=2 itemTransfer=true edits=false editReady=true
+[23:15:03] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2480 action=START targetclass_2338{x=5262, y=60, z=-13953} side=up progress=false held=0 minecraft:air slot=2 itemTransfer=true edits=false editReady=true
+[23:15:03] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=60, z=-13953} pose=(5262.300000011921,61.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5262, y=60, z=-13953}/up
+[23:15:03] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2492 action=START targetclass_2338{x=5262, y=59, z=-13953} side=up progress=false held=1 minecraft:dirt slot=2 itemTransfer=true edits=false editReady=false
+[23:15:03] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2492 action=CANCEL targetclass_2338{x=5262, y=59, z=-13953} side=up progress=true held=1 minecraft:dirt slot=2 itemTransfer=true edits=false editReady=false
+[23:15:04] [Render thread/INFO]: CRAFTING MINING INPUT READINESS: targetclass_2338{x=5262, y=59, z=-13953} screen=null nativeAttackCooldown=0 held=2 minecraft:dirt
+[23:15:04] [Server thread/INFO]: CRAFTING MINING NATIVE PROBE: targetclass_2338{x=5262, y=59, z=-13953} side=up ray=class_2339{x=5262, y=59, z=-13953}/up block=Block{minecraft:dirt} actor=(5262.300000011921, 60.0, -13952.5) held=2 minecraft:dirt menu=class_1723
+[23:15:04] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=59, z=-13953} pose=(5262.300000011921,60.0,-13952.5) held=2 minecraft:dirt pressed=true cooldown=0 screen=null crosshair=class_2338{x=5262, y=59, z=-13953}/up
+[23:15:04] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2512 action=START targetclass_2338{x=5262, y=59, z=-13953} side=up progress=false held=2 minecraft:dirt slot=2 itemTransfer=true edits=false editReady=true
+[23:15:05] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2520 action=CONTINUE targetclass_2338{x=5262, y=59, z=-13953} side=up progress=true held=2 minecraft:dirt slot=2 itemTransfer=true edits=false editReady=true
+[23:15:05] [Test thread/INFO]: CUBIC PICKUP/MINING WAIT PASS: native dirt2 credited, settlement writer paused20 server ticks, one held START and unchanged targetclass_2338{x=5262, y=59, z=-13953}; releasing receipt with no attack retries
+[23:15:05] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=59, z=-13953} pose=(5262.300000011921,60.0,-13952.5) held=2 minecraft:dirt pressed=true cooldown=0 screen=null crosshair=class_2339{x=5262, y=59, z=-13953}/up
+[23:15:06] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2540 action=CONTINUE targetclass_2338{x=5262, y=59, z=-13953} side=up progress=true held=2 minecraft:dirt slot=2 itemTransfer=false edits=false editReady=true
+[23:15:06] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2540 action=CONTINUE targetclass_2338{x=5262, y=59, z=-13953} side=up progress=true held=2 minecraft:dirt slot=2 itemTransfer=false edits=false editReady=true
+[23:15:06] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=59, z=-13953} pose=(5262.300000011921,60.0,-13952.5) held=2 minecraft:dirt pressed=true cooldown=0 screen=null crosshair=class_2339{x=5262, y=59, z=-13953}/up
+[23:15:06] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2555 action=START targetclass_2338{x=5262, y=59, z=-13953} side=up progress=false held=0 minecraft:air slot=2 itemTransfer=true edits=false editReady=true
+[23:15:07] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2560 action=CONTINUE targetclass_2338{x=5262, y=59, z=-13953} side=up progress=true held=0 minecraft:air slot=2 itemTransfer=true edits=false editReady=false
+[23:15:07] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2566 action=START targetclass_2338{x=5262, y=58, z=-13953} side=up progress=false held=2 minecraft:dirt slot=2 itemTransfer=true edits=false editReady=false
+[23:15:07] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2566 action=CANCEL targetclass_2338{x=5262, y=58, z=-13953} side=up progress=true held=2 minecraft:dirt slot=2 itemTransfer=true edits=false editReady=false
+[23:15:07] [Render thread/INFO]: CRAFTING MINING INPUT READINESS: targetclass_2338{x=5262, y=58, z=-13953} screen=null nativeAttackCooldown=0 held=2 minecraft:dirt
+[23:15:07] [Server thread/INFO]: CRAFTING MINING NATIVE PROBE: targetclass_2338{x=5262, y=58, z=-13953} side=up ray=class_2339{x=5262, y=58, z=-13953}/up block=Block{minecraft:dirt} actor=(5262.300000011921, 59.0, -13952.5) held=2 minecraft:dirt menu=class_1723
+[23:15:07] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=58, z=-13953} pose=(5262.300000011921,59.0,-13952.5) held=2 minecraft:dirt pressed=true cooldown=0 screen=null crosshair=class_2338{x=5262, y=58, z=-13953}/up
+[23:15:07] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2571 action=START targetclass_2338{x=5262, y=58, z=-13953} side=up progress=false held=2 minecraft:dirt slot=2 itemTransfer=false edits=false editReady=true
+[23:15:08] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2580 action=CONTINUE targetclass_2338{x=5262, y=58, z=-13953} side=up progress=true held=2 minecraft:dirt slot=2 itemTransfer=false edits=false editReady=true
+[23:15:08] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2580 action=CONTINUE targetclass_2338{x=5262, y=58, z=-13953} side=up progress=true held=2 minecraft:dirt slot=2 itemTransfer=false edits=false editReady=true
+[23:15:08] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2587 action=START targetclass_2338{x=5262, y=58, z=-13953} side=up progress=false held=3 minecraft:dirt slot=2 itemTransfer=true edits=false editReady=true
+[23:15:08] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=58, z=-13953} pose=(5262.300000011921,59.0,-13952.5) held=3 minecraft:dirt pressed=true cooldown=0 screen=null crosshair=class_2339{x=5262, y=58, z=-13953}/up
+[23:15:09] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2600 action=CONTINUE targetclass_2338{x=5262, y=58, z=-13953} side=up progress=true held=3 minecraft:dirt slot=2 itemTransfer=false edits=false editReady=true
+[23:15:09] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2600 action=CONTINUE targetclass_2338{x=5262, y=58, z=-13953} side=up progress=true held=3 minecraft:dirt slot=2 itemTransfer=false edits=false editReady=true
+[23:15:09] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2606 action=START targetclass_2338{x=5262, y=58, z=-13953} side=up progress=false held=0 minecraft:air slot=2 itemTransfer=true edits=false editReady=true
+[23:15:09] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=58, z=-13953} pose=(5262.300000011921,59.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5262, y=58, z=-13953}/up
+[23:15:10] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2617 action=START targetclass_2338{x=5262, y=57, z=-13953} side=up progress=false held=3 minecraft:dirt slot=2 itemTransfer=true edits=false editReady=false
+[23:15:10] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2617 action=CANCEL targetclass_2338{x=5262, y=57, z=-13953} side=up progress=true held=3 minecraft:dirt slot=2 itemTransfer=true edits=false editReady=false
+[23:15:10] [Render thread/INFO]: CRAFTING MINING INPUT READINESS: targetclass_2338{x=5262, y=57, z=-13953} screen=null nativeAttackCooldown=0 held=1 minecraft:wooden_pickaxe
+[23:15:10] [Server thread/INFO]: CRAFTING MINING NATIVE PROBE: targetclass_2338{x=5262, y=57, z=-13953} side=up ray=class_2339{x=5262, y=57, z=-13953}/up block=Block{minecraft:stone} actor=(5262.300000011921, 58.0, -13952.5) held=1 minecraft:wooden_pickaxe menu=class_1723
+[23:15:10] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=57, z=-13953} pose=(5262.300000011921,58.0,-13952.5) held=1 minecraft:wooden_pickaxe pressed=true cooldown=0 screen=null crosshair=class_2338{x=5262, y=57, z=-13953}/up
+[23:15:10] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2622 action=START targetclass_2338{x=5262, y=57, z=-13953} side=up progress=false held=1 minecraft:wooden_pickaxe slot=0 itemTransfer=false edits=false editReady=true
+[23:15:11] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2640 action=CONTINUE targetclass_2338{x=5262, y=57, z=-13953} side=up progress=true held=1 minecraft:wooden_pickaxe slot=0 itemTransfer=false edits=false editReady=true
+[23:15:11] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2640 action=CONTINUE targetclass_2338{x=5262, y=57, z=-13953} side=up progress=true held=1 minecraft:wooden_pickaxe slot=0 itemTransfer=false edits=false editReady=true
+[23:15:11] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=57, z=-13953} pose=(5262.300000011921,58.0,-13952.5) held=1 minecraft:wooden_pickaxe pressed=true cooldown=0 screen=null crosshair=class_2339{x=5262, y=57, z=-13953}/up
+[23:15:11] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2656 action=START targetclass_2338{x=5262, y=57, z=-13953} side=up progress=false held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=true
+[23:15:12] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2660 action=CONTINUE targetclass_2338{x=5262, y=57, z=-13953} side=up progress=true held=0 minecraft:air slot=0 itemTransfer=true edits=false editReady=false
+[23:15:12] [Render thread/INFO]: CRAFT MINING CLIENT TRACE: targetclass_2338{x=5262, y=57, z=-13953} pose=(5262.300000011921,58.0,-13952.5) held=0 minecraft:air pressed=true cooldown=0 screen=null crosshair=class_2339{x=5262, y=57, z=-13953}/up
+[23:15:12] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2667 action=START targetclass_2338{x=5262, y=56, z=-13953} side=up progress=false held=1 minecraft:wooden_pickaxe slot=0 itemTransfer=true edits=false editReady=false
+[23:15:12] [Server thread/INFO]: CRAFT MINING SERVER TRACE: tick=2667 action=CANCEL targetclass_2338{x=5262, y=56, z=-13953} side=up progress=true held=1 minecraft:wooden_pickaxe slot=0 itemTransfer=true edits=false editReady=false
+[23:15:13] [Server thread/INFO]: FabricMC has made the advancement [Stone Age]
+[23:15:13] [Render thread/INFO]: [System] [CHAT] FabricMC has made the advancement [Stone Age]
+[23:15:13] [Render thread/INFO]: Loaded 43 advancements
+[23:15:19] [Server thread/INFO]: CUBIC NATIVE GRID CLOSE READINESS: input=0 minecraft:air cursor=0 minecraft:air output=0 minecraft:air
+[23:15:19] [Test thread/INFO]: CUBIC NATIVE CRAFTING/TOOLS PASS: gathered wood -> native2x2 table/sticks -> durable tableclass_2338{x=5263, y=62, z=-13952} -> native3x3 wooden pickaxe/axe -> actual trunk/soil/rockclass_2338{x=5262, y=57, z=-13953}, each tool wear1; no supplied resources
+[23:15:51] [Test thread/INFO]: CUBIC CRAFTING DISTANCE CLOSE PASS: native canUse closes the table after actual travel; grid1+cursor3 return as planks4, untaken output absent
+[23:16:36] [Test thread/INFO]: CUBIC HIGH CRAFTING MENU PASS: naturally crafted second tableclass_2338{x=-48216, y=8646, z=74663}, native menu/canUse with held wooden pickaxe above host top319, exact four-plank cost
+[23:16:36] [Server thread/INFO]: CUBIC BIRTH EXTENDED HEIGHT PASS: actorY=8646.0 nativeHostTop=319 engineTop=12287
+[23:17:15] [Server thread/INFO]: FabricMC lost connection: Disconnected
+[23:17:15] [Server thread/INFO]: FabricMC left the game
+[23:17:15] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[23:17:15] [Server thread/WARN]: Cubic actor session stopped: java.lang.IllegalStateException: World session server stopped
+[23:17:15] [Server thread/INFO]: SURVIVAL EDIT OWNER DRAIN: settled=2 refunds=0 owedRecord=false nativeSaveRequests=4 nativeSaveRequestNanos=22458300 maximumNativeSaveRequestNanos=6147100
+[23:17:15] [Server thread/INFO]: CUBE ITEM OWNER DRAIN: cubes=27 items=0 loads=270 checkpoints=22 settledTransfers=19 owed=false inventorySaveRequests=29 inventorySaveRequestNanos=181598900 maximumInventorySaveRequestNanos=17236100
+[23:17:15] [Server thread/INFO]: NATIVE PLAYER IO DRAIN: Metrics[captures=34, captureNanos=15984900, maximumCaptureNanos=1354600, writes=34, writeNanos=1509172600, maximumWriteNanos=1108957700, pending=0, writing=false, failedKeys=0]
+[23:17:15] [Server thread/INFO]: Stopping server
+[23:17:15] [Server thread/INFO]: Saving players
+[23:17:15] [Server thread/INFO]: Saving worlds
+[23:17:16] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:overworld
+[23:17:17] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_end
+[23:17:17] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_nether
+[23:17:17] [Server thread/INFO]: ThreadedAnvilChunkStorage (Neptune Automatic Cubic Birth): All chunks are saved
+[23:17:17] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:17:17] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:17:17] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[23:17:17] [Render thread/INFO]: Cube stream cleared after its client world/connection disappeared; residency=Metrics[residentCubes=736, residentBytes=13379952]
+[23:17:18] [Render thread/INFO]: Loaded 1554 recipes
+[23:17:18] [Render thread/INFO]: Loaded 1668 advancements
+[23:17:18] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_405@3feab37d
+[23:17:18] [Render thread/INFO]: Applied 0 biome modifications to 0 of 65 new biomes in 339.1 μs
+[23:17:18] [Server thread/INFO]: Starting integrated minecraft server version 1.21.11
+[23:17:18] [Server thread/INFO]: Generating keypair
+[23:17:18] [Server thread/INFO]: Loading 0 persistent chunks...
+[23:17:18] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:18] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:18] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:18] [neptune-saved-cube-geography/INFO]: Selected OpenCL: gfx1101
+[23:17:18] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:18] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:18] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:18] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:18] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:18] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:18] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:19] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:20] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Server thread/INFO]: Saved geographic cube source ready: initializationNanos=3121682900 identity=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Server thread/INFO]: Loading 27 chunks for player spawn...
+[23:17:21] [Server thread/INFO]: Preparing spawn area: 16%
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Server thread/INFO]: Preparing spawn area: 16%
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Server thread/INFO]: Preparing spawn area: 16%
+[23:17:21] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:21] [Server thread/INFO]: Preparing spawn area: 23%
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Server thread/INFO]: Preparing spawn area: 29%
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Server thread/INFO]: Preparing spawn area: 35%
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Server thread/INFO]: Preparing spawn area: 41%
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Server thread/INFO]: Preparing spawn area: 47%
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Server thread/INFO]: Preparing spawn area: 84%
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Server thread/INFO]: Time elapsed: 4114 ms
+[23:17:22] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Server thread/INFO]: FabricMC[local:E:b0717724] logged in with entity id 50 at (5304.5, 69.0, -13895.5)
+[23:17:22] [Server thread/INFO]: FabricMC joined the game
+[23:17:22] [Server thread/INFO]: Changing view distance to 2, from 10
+[23:17:22] [Server thread/INFO]: Changing simulation distance to 5, from 0
+[23:17:22] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:22] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:23] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:23] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5e8d3ed7
+[23:17:23] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[23:17:23] [Render thread/INFO]: Loaded 43 advancements
+[23:17:43] [Test thread/INFO]: CUBIC CRAFTING/TOOLS REOPEN PASS: native tables lowclass_2338{x=5263, y=62, z=-13952}/highclass_2338{x=-48216, y=8646, z=74663}, natural mining edits, two wooden tools wear1, dirt4/rock1 retained without recipe output duplication
+[23:17:43] [Server thread/INFO]: CUBIC BIRTH SAVE/REOPEN PASS: actorY=69.0 diskLoads=788 generated=0 source=CubeWorldDefinition[seed=1313165396, width=250000, length=250000, minimumY=-12288, height=24576, seaLevel=48, generatorFingerprint=geographic-native-trees-v1:b0bba9ff0225694c17ea2461763e560ed8f7ced2b0fcc0294f11e15301b8cc12]
+[23:17:43] [Server thread/INFO]: FabricMC lost connection: Disconnected
+[23:17:43] [Server thread/INFO]: FabricMC left the game
+[23:17:43] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[23:17:43] [Server thread/WARN]: Cubic actor session stopped: java.lang.IllegalStateException: World session server stopped
+[23:17:43] [Server thread/INFO]: SURVIVAL EDIT OWNER DRAIN: settled=0 refunds=0 owedRecord=false nativeSaveRequests=0 nativeSaveRequestNanos=0 maximumNativeSaveRequestNanos=0
+[23:17:43] [Server thread/INFO]: CUBE ITEM OWNER DRAIN: cubes=27 items=0 loads=27 checkpoints=0 settledTransfers=0 owed=false inventorySaveRequests=0 inventorySaveRequestNanos=0 maximumInventorySaveRequestNanos=0
+[23:17:43] [Server thread/INFO]: NATIVE PLAYER IO DRAIN: Metrics[captures=1, captureNanos=845500, maximumCaptureNanos=845500, writes=1, writeNanos=22921700, maximumWriteNanos=22921700, pending=0, writing=false, failedKeys=0]
+[23:17:43] [Server thread/INFO]: Stopping server
+[23:17:43] [Server thread/INFO]: Saving players
+[23:17:43] [Server thread/INFO]: Saving worlds
+[23:17:43] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:overworld
+[23:17:43] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_end
+[23:17:43] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Neptune Automatic Cubic Birth]'/minecraft:the_nether
+[23:17:43] [Server thread/INFO]: ThreadedAnvilChunkStorage (Neptune Automatic Cubic Birth): All chunks are saved
+[23:17:43] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:17:43] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:17:43] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[23:17:43] [Render thread/INFO]: Cube stream cleared after its client world/connection disappeared; residency=Metrics[residentCubes=751, residentBytes=14033888]
+[23:17:43] [Render thread/INFO]: Stopping!
+
+BUILD SUCCESSFUL in 6m 15s
+15 actionable tasks: 2 executed, 13 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html
